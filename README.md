@@ -6,18 +6,27 @@
 
 # Power Interview AI
 
-**Practise before the interview. Get help during it.**
+### Walk into every interview prepared.
 
-Realistic mock interviews with a scored report, and live AI suggestions during the real call.<br />
-A desktop app for Windows and macOS, in 97 interview languages.
+Rehearse with an AI interviewer that scores every answer,<br />
+then get live, personalised suggestions during the real call.
+
+<br />
+
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-f97316?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoMTEuNHYxMS40SDB6TTEyLjYgMEgyNHYxMS40SDEyLjZ6TTAgMTIuNmgxMS40VjI0SDB6TTEyLjYgMTIuNkgyNFYyNEgxMi42eiIvPjwvc3ZnPg==)](https://github.com/PowerInterviewAI/client-app/releases/latest)
+&nbsp;
+[![Download for macOS](https://img.shields.io/badge/Download_for_macOS-111111?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/PowerInterviewAI/client-app/releases/latest)
+
+<sub>Free hour included, no card needed · Windows 10/11 · macOS 14.4+ (Apple Silicon and Intel)</sub>
+
+<br />
 
 [![Latest release](https://img.shields.io/github/v/release/PowerInterviewAI/client-app?label=release&color=f97316&sort=semver&cacheSeconds=3600)](https://github.com/PowerInterviewAI/client-app/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/PowerInterviewAI/client-app/total?color=22c55e&cacheSeconds=3600)](https://github.com/PowerInterviewAI/client-app/releases)
-[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-0ea5e9)](#download)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 [![Discord](https://img.shields.io/badge/chat-Discord-5865f2?logo=discord&logoColor=white)](https://discord.gg/TJJp5azK7Z)
 
-[**Download**](#download) · [Website](https://www.powerinterviewai.com) · [Documentation](https://www.powerinterviewai.com/docs) · [Pricing](#pricing) · [Report a bug](https://github.com/PowerInterviewAI/client-app/issues)
+[Website](https://www.powerinterviewai.com) · [Documentation](https://www.powerinterviewai.com/docs) · [Pricing](#pricing) · [FAQ](#faq)
 
 <br />
 
@@ -27,17 +36,26 @@ A desktop app for Windows and macOS, in 97 interview languages.
 
 </div>
 
-## Highlights
+## How it works
 
-- **Mock interviews that talk back**: a spoken AI interviewer, follow-up questions and a scored report with a stronger answer for every question
-- **Live suggestions during the call**: hints appear as soon as the interviewer finishes a question, tailored to your CV and the job
-- **Coding help from a screenshot**: approach, syntax-highlighted solution and complexity in seconds
-- **97 interview languages**, switchable mid-call, and an interface in 9 languages
-- **Private by design**: transcripts are never stored, and the window is hidden from screen capture by default
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3>1. Add your CV</h3>
+      Paste your CV and the job description once. Every question, hint and score is tailored to them.
+    </td>
+    <td width="33%" valign="top">
+      <h3>2. Rehearse</h3>
+      An AI interviewer asks real questions out loud, follows up, and scores every answer.
+    </td>
+    <td width="33%" valign="top">
+      <h3>3. Go live</h3>
+      On the real call, hints appear the moment a question is asked, so you never start from a blank.
+    </td>
+  </tr>
+</table>
 
-## Features
-
-### Before the interview: mock interview
+## Rehearse until it feels easy
 
 <table>
   <tr>
@@ -45,34 +63,36 @@ A desktop app for Windows and macOS, in 97 interview languages.
     <td width="50%"><img src="docs/images/mock-report.png" alt="The mock interview report: overall score, strengths and gaps" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>The interviewer asks out loud and follows up</sub></td>
+    <td align="center"><sub>A spoken interviewer that follows up</sub></td>
     <td align="center"><sub>A scored report when you finish</sub></td>
   </tr>
 </table>
 
-- Pick seniority (junior to staff), difficulty, and 3, 5, 8 or 12 questions. Questions come from your CV and the job description.
-- The interviewer speaks each question and can follow up twice, like a real one.
-- The report gives an overall score, strengths, gaps and per-question feedback with a stronger answer. Export it as **DOCX** or **Markdown**.
+Practise the conversation, not just the answers. Choose your seniority (junior to staff), difficulty and length, then answer out loud as you would on the day.
 
-### During the interview: live assistant
+- **Questions built for your target job**, from your CV and the job description
+- **Real follow-ups**: the interviewer presses up to twice when an answer leaves something open
+- **Know exactly what to fix**: an overall score, strengths, gaps, and a stronger version of every answer
+- **Keep your report** as DOCX or Markdown to review before the real thing
+
+## Never get stuck on a question
 
 <img src="docs/images/live-interview.jpg" alt="The live assistant: a hint-only suggestion above the two-speaker transcript" width="820" />
 
-- **Real-time transcription** of both sides: the interviewer from system audio, you from your microphone.
-- **Live suggestions** as soon as a question is asked. Small talk and fillers are skipped.
-- **Hint-only mode** (default) gives a headline and keywords to say in your own words. **Full-sentence mode** gives a complete answer.
-- Change the microphone or interview language mid-call. Export the transcript and suggestions when you finish.
+During the real call, Power Interview listens to both sides and puts a short, personalised hint on screen as soon as the interviewer finishes asking.
 
-### Coding and screenshot help
+- **Hints, not scripts**: a headline and keywords you can say in your own words. Prefer full answers? Switch to full-sentence mode.
+- **Only real questions**: small talk and filler are skipped, so the screen stays calm
+- **A live transcript** of you and the interviewer, ready to export when you finish
+- **Works with Zoom, Google Meet, Microsoft Teams** and any other app that plays the call through your computer
+
+## Solve coding problems with confidence
 
 <img src="docs/images/coding-help.webp" alt="A coding suggestion: approach, syntax-highlighted solution, complexity and what to say out loud" width="820" />
 
-Capture up to four screenshots of a problem and get the approach, the code, its complexity and what to say out loud.
+Screenshot a problem (up to four images) and get the approach, clean code, its complexity, and how to explain it out loud. Ideal for practising, and for interviews that allow AI tools.
 
-> [!IMPORTANT]
-> Use live help only in interviews and assessments that allow AI tools.
-
-### Languages and setup
+## Interview in your language
 
 <table>
   <tr>
@@ -80,28 +100,19 @@ Capture up to four screenshots of a problem and get the approach, the code, its 
     <td width="50%"><img src="docs/images/first-run-setup.png" alt="The first-run setup wizard" /></td>
   </tr>
   <tr>
-    <td valign="top"><b>97 interview languages.</b> Transcription, suggestions and reports follow the interview language. The interface is available separately in English, German, Spanish, French, Portuguese, Russian, Japanese, Korean and Simplified Chinese.</td>
-    <td valign="top"><b>Guided setup.</b> A short wizard covers app language, CV, job context, microphone (with a live test) and suggestion style. Your profile syncs to your account across devices.</td>
+    <td valign="top"><b>97 interview languages.</b> Transcription, hints and reports all follow the language you choose, and you can switch mid-call.</td>
+    <td valign="top"><b>Ready in minutes.</b> A short guided setup in your own language: English, Deutsch, Español, Français, Português, Русский, 日本語, 한국어 or 中文.</td>
   </tr>
 </table>
-
-### Screen sharing
-
-- The window is **hidden from screen capture by default**. Turn on **Allow screen capture** in Configuration to show it. The app warns you before a live interview and shows a badge whenever the window can be captured.
-- **Stealth mode** removes the taskbar button or Dock icon, keeps the window on top and makes it click-through.
-- Lost the window? Launch the app again and the running copy brings itself back.
-
-> [!NOTE]
-> Hiding from capture is best effort. On macOS, apps built on ScreenCaptureKit (newer recorders and some meeting apps) can still capture the window.
 
 ## Download
 
 | Platform | Requirements | |
 | --- | --- | --- |
 | **Windows** | Windows 10 or 11, x64 | [Download installer (.exe)](https://github.com/PowerInterviewAI/client-app/releases/latest) |
-| **macOS** | macOS 14.4 or later, Apple Silicon or Intel | [Download disk image (.dmg)](https://github.com/PowerInterviewAI/client-app/releases/latest) |
+| **macOS** | macOS 14.4 or later | [Download disk image (.dmg)](https://github.com/PowerInterviewAI/client-app/releases/latest): `arm64` for Apple Silicon, `x64` for Intel |
 
-The app updates itself. See the [installation guide](https://www.powerinterviewai.com/docs/installation) for a walkthrough.
+The app updates itself. New here? Follow the [installation guide](https://www.powerinterviewai.com/docs/installation).
 
 <details>
 <summary><b>Windows: "Windows protected your PC"</b></summary>
@@ -123,34 +134,81 @@ xattr -cr "/Applications/Power Interview AI.app"
 On first use, macOS asks for microphone and screen-recording permission. Both are needed to hear the call.
 </details>
 
-## Quick start
-
-1. **Install and sign up.** New accounts start with a free hour.
-2. **Run the setup wizard.** Add your CV and the job description, and test your microphone.
-3. **Wear headphones.** On speakers, your microphone hears the interviewer too, and suggestions for their questions can be suppressed.
-4. **Practise or go live.** Start a mock interview from the home screen, or press **Start** when your real interview begins.
-
 > [!TIP]
-> Read the [mock interview](https://www.powerinterviewai.com/docs/mock-interview), [live interview](https://www.powerinterviewai.com/docs/live-interview) and [best practices](https://www.powerinterviewai.com/docs/best-practices) guides before your first real interview.
+> **Wear headphones.** On speakers your microphone also hears the interviewer, and hints for their questions can be suppressed. The [best practices guide](https://www.powerinterviewai.com/docs/best-practices) has more tips.
 
 ## Pricing
 
-| Plan | Price | Includes |
-| --- | --- | --- |
-| Free | $0 | One free hour of live and mock interviews on the free model |
-| Monthly | $25 | Unlimited live and mock interviews on the SOTA model for 1 month |
-| Quarterly | $60 | The same, for 3 months |
-| Annual | $180 | The same, for 12 months |
+Start free. Upgrade only when you are ready.
 
-Every pass is prepaid and never auto-renews. See [powerinterviewai.com/pricing](https://www.powerinterviewai.com/pricing).
+| | Free | Monthly | Quarterly | Annual |
+| --- | :---: | :---: | :---: | :---: |
+| **Price** | $0 | $25 | $60 | $180 |
+| **Per month** | | $25 | $20 | **$15** |
+| **Interview time** | 1 hour | Unlimited | Unlimited | Unlimited |
+| **AI model** | Free model | SOTA model | SOTA model | SOTA model |
+| **Mock + live + coding** | ✓ | ✓ | ✓ | ✓ |
+
+Every pass is prepaid and **never auto-renews**. See [powerinterviewai.com/pricing](https://www.powerinterviewai.com/pricing) for details.
+
+## FAQ
+
+<details>
+<summary><b>Is there a free trial?</b></summary>
+<br />
+
+Yes. Every new account gets a free hour with every feature: mock interviews, live hints and coding help. That covers a couple of full mock interviews.
+</details>
+
+<details>
+<summary><b>Which meeting apps does it work with?</b></summary>
+<br />
+
+Any app that plays the call through your computer, including Zoom, Google Meet and Microsoft Teams. Power Interview listens to your system audio and your microphone, so there is nothing to install inside the meeting app.
+</details>
+
+<details>
+<summary><b>Can I use it in a real interview?</b></summary>
+<br />
+
+Some employers and assessment platforms do not allow AI assistance. Check the rules for each interview and use live help only where it is permitted. Mock interviews are always yours to use.
+</details>
+
+<details>
+<summary><b>Is my data private?</b></summary>
+<br />
+
+Yes. Transcripts are never stored on our servers. They exist only for your session. Your CV and job description are saved to your account so they follow you across devices, and you can change or clear them at any time. We never sell or share personal data. See <a href="#privacy">Privacy</a>.
+</details>
+
+<details>
+<summary><b>How do I pay?</b></summary>
+<br />
+
+Passes are paid in cryptocurrency inside the app. No credit card or bank details are needed. Refunds are available within 14 days of purchase: email <a href="mailto:team@vectorleappulse.xyz">team@vectorleappulse.xyz</a> with your order ID.
+</details>
+
+<details>
+<summary><b>Can I use it on more than one computer?</b></summary>
+<br />
+
+Yes. Sign in anywhere and your profile comes with you. An account runs one interview at a time.
+</details>
 
 ## Privacy
 
-- **Transcripts are never stored.** Audio is relayed to the speech provider for live transcription and not kept. Transcripts live in memory for the session only, and the app offers to save them before anything would discard them.
-- **Your interview profile lives on your account.** Name, CV and job context sync across your devices, and you can change or clear them at any time.
+- **Transcripts are never stored.** Audio is relayed to the speech provider for live transcription and not kept. The app offers to save your transcript before anything would discard it.
+- **Your profile lives on your account.** Name, CV and job context sync across your devices, and you can change or clear them at any time.
 - **Device settings stay on the device.** Audio device, window position and similar preferences are stored locally.
 - **Only what a request needs is sent**, over HTTPS and secure WebSockets.
 - **No data mining.** Personal data is never sold or shared.
+
+<details>
+<summary><b>Window and screen-capture settings</b></summary>
+<br />
+
+The app window shows your CV and interview notes, so it is excluded from screen capture by default. Turn on **Allow screen capture** in Configuration to include it in screen shares and recordings; a badge shows whenever the window can be captured. On macOS, apps built on ScreenCaptureKit can capture the window regardless of this setting. If you lose the window, launch the app again and it comes back to the front.
+</details>
 
 ## Development
 
