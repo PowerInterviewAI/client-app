@@ -17,12 +17,13 @@ and gives you live, private AI suggestions during the real call.
 [**Download**](https://github.com/PowerInterviewAI/client-app/releases/latest) ·
 [Website](https://www.powerinterviewai.com) ·
 [Docs](https://www.powerinterviewai.com/docs) ·
-[Watch the 90s tour](https://www.powerinterviewai.com/#tour) ·
 [Discord](https://discord.gg/TJJp5azK7Z)
 
 <br />
 
-<img src="docs/images/live-interview.jpg" alt="Power Interview AI during a live interview: a live suggestion above, the two-speaker transcript below, and the control bar at the bottom" width="860" />
+<a href="https://www.powerinterviewai.com/#tour"><img src="docs/images/tour-cover.webp" alt="Watch the 90-second tour of Power Interview AI: mock interview before, live help during" width="860" /></a>
+
+<sub>▶ Click to watch the 90-second tour. Real app with sample data; the people are fictional.</sub>
 
 </div>
 
