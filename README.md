@@ -1,160 +1,137 @@
+<a id="readme-top"></a>
+
 <div align="center">
 
-<img src="public/logo.png" alt="Power Interview AI logo" width="96" height="96" />
+<img src="public/logo.png" alt="Power Interview AI logo" width="88" height="88" />
 
 # Power Interview AI
 
 **Practise before the interview. Get help during it.**
 
-A desktop app that runs realistic mock interviews with a scored report,<br />
-and gives you live, private AI suggestions during the real call.
+Realistic mock interviews with a scored report, and live AI suggestions during the real call.<br />
+A desktop app for Windows and macOS, in 97 interview languages.
 
 [![Latest release](https://img.shields.io/github/v/release/PowerInterviewAI/client-app?label=release&color=f97316&sort=semver&cacheSeconds=3600)](https://github.com/PowerInterviewAI/client-app/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/PowerInterviewAI/client-app/total?color=22c55e&cacheSeconds=3600)](https://github.com/PowerInterviewAI/client-app/releases)
 [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-0ea5e9)](#download)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
+[![Discord](https://img.shields.io/badge/chat-Discord-5865f2?logo=discord&logoColor=white)](https://discord.gg/TJJp5azK7Z)
 
-[**Download**](https://github.com/PowerInterviewAI/client-app/releases/latest) ·
-[Website](https://www.powerinterviewai.com) ·
-[Docs](https://www.powerinterviewai.com/docs) ·
-[Discord](https://discord.gg/TJJp5azK7Z)
+[**Download**](#download) · [Website](https://www.powerinterviewai.com) · [Documentation](https://www.powerinterviewai.com/docs) · [Pricing](#pricing) · [Report a bug](https://github.com/PowerInterviewAI/client-app/issues)
 
 <br />
 
-<a href="https://www.powerinterviewai.com/media/demos/tour.mp4"><img src="docs/images/tour-cover.webp" alt="Watch the 90-second tour of Power Interview AI: mock interview before, live help during" width="860" /></a>
+<a href="https://www.powerinterviewai.com/media/demos/tour.mp4" title="Watch the 90-second tour"><img src="docs/images/tour-cover.webp" alt="Watch the 90-second tour of Power Interview AI" width="820" /></a>
 
-<sub>▶ Click to watch the 90-second tour. Real app with sample data; the people are fictional.</sub>
+<sub>Real app with sample data. The people in the video are fictional.</sub>
 
 </div>
 
----
+## Highlights
 
-## Contents
-
-- [Two modes, one app](#two-modes-one-app)
-- [Features](#features)
-- [Download](#download)
-- [Quick start](#quick-start)
-- [Pricing](#pricing)
-- [Privacy](#privacy)
-- [For developers](#for-developers)
-- [Support](#support)
-
-## Two modes, one app
-
-<table>
-  <tr>
-    <th width="50%">Before: mock interview</th>
-    <th width="50%">During: live assistant</th>
-  </tr>
-  <tr>
-    <td><img src="docs/images/mock-session.png" alt="A mock interview in progress" /></td>
-    <td><img src="docs/images/live-interview.jpg" alt="The live assistant during a call" /></td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <ul>
-        <li>An AI interviewer asks questions out loud, built from your CV and the job</li>
-        <li>Follow-up questions, just like a real interviewer</li>
-        <li>A scored report with a stronger answer for every question</li>
-      </ul>
-    </td>
-    <td valign="top">
-      <ul>
-        <li>Live transcript of you and the interviewer</li>
-        <li>Suggestions appear as soon as a question is asked</li>
-        <li>Screenshot a coding problem and get a worked solution</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+- **Mock interviews that talk back**: a spoken AI interviewer, follow-up questions and a scored report with a stronger answer for every question
+- **Live suggestions during the call**: hints appear as soon as the interviewer finishes a question, tailored to your CV and the job
+- **Coding help from a screenshot**: approach, syntax-highlighted solution and complexity in seconds
+- **97 interview languages**, switchable mid-call, and an interface in 9 languages
+- **Private by design**: transcripts are never stored, and the window is hidden from screen capture by default
 
 ## Features
 
-### Live suggestions
+### Before the interview: mock interview
 
-Power Interview listens to both sides of the call and answers the interviewer's questions as they are asked, tailored to your CV and the job description.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/mock-session.png" alt="A mock interview in progress, with the interviewer's questions and the candidate's answers" /></td>
+    <td width="50%"><img src="docs/images/mock-report.png" alt="The mock interview report: overall score, strengths and gaps" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The interviewer asks out loud and follows up</sub></td>
+    <td align="center"><sub>A scored report when you finish</sub></td>
+  </tr>
+</table>
 
-- **Hint-only mode** (default): a short headline plus keyword bullets you can glance at and say in your own words
-- **Full-sentence mode**: a complete answer, when you want more to lean on
-- **Two-channel transcription**: the interviewer (system audio) and you (microphone) are transcribed separately and in real time
-- Small talk and fillers are skipped, so only real questions produce a suggestion
-- Change microphone mid-interview without interrupting the transcript
+- Pick seniority (junior to staff), difficulty, and 3, 5, 8 or 12 questions. Questions come from your CV and the job description.
+- The interviewer speaks each question and can follow up twice, like a real one.
+- The report gives an overall score, strengths, gaps and per-question feedback with a stronger answer. Export it as **DOCX** or **Markdown**.
+
+### During the interview: live assistant
+
+<img src="docs/images/live-interview.jpg" alt="The live assistant: a hint-only suggestion above the two-speaker transcript" width="820" />
+
+- **Real-time transcription** of both sides: the interviewer from system audio, you from your microphone.
+- **Live suggestions** as soon as a question is asked. Small talk and fillers are skipped.
+- **Hint-only mode** (default) gives a headline and keywords to say in your own words. **Full-sentence mode** gives a complete answer.
+- Change the microphone or interview language mid-call. Export the transcript and suggestions when you finish.
 
 ### Coding and screenshot help
 
-<img src="docs/images/coding-help.webp" alt="A coding suggestion: approach, syntax-highlighted solution, complexity and what to say out loud" width="760" />
+<img src="docs/images/coding-help.webp" alt="A coding suggestion: approach, syntax-highlighted solution, complexity and what to say out loud" width="820" />
 
-Capture up to four screenshots of a problem and get the approach, syntax-highlighted code, complexity, and what to say out loud.
+Capture up to four screenshots of a problem and get the approach, the code, its complexity and what to say out loud.
 
+> [!IMPORTANT]
 > Use live help only in interviews and assessments that allow AI tools.
 
-### Mock interviews with a scored report
+### Languages and setup
 
-<img src="docs/images/mock-report.png" alt="A mock interview report: overall score, strengths, gaps, and a per-question breakdown" width="760" />
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/language-menu.png" alt="The searchable interview language menu" /></td>
+    <td width="50%"><img src="docs/images/first-run-setup.png" alt="The first-run setup wizard" /></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>97 interview languages.</b> Transcription, suggestions and reports follow the interview language. The interface is available separately in English, German, Spanish, French, Portuguese, Russian, Japanese, Korean and Simplified Chinese.</td>
+    <td valign="top"><b>Guided setup.</b> A short wizard covers app language, CV, job context, microphone (with a live test) and suggestion style. Your profile syncs to your account across devices.</td>
+  </tr>
+</table>
 
-- Choose seniority (junior to staff), difficulty, and 3, 5, 8 or 12 questions
-- The interviewer speaks its questions and can follow up twice on each one
-- The report gives an overall score, strengths, gaps, and per-question feedback with a stronger answer
-- Export the report as **DOCX** or **Markdown**; live interviews can be exported the same way
+### Screen sharing
 
-### 97 interview languages
+- The window is **hidden from screen capture by default**. Turn on **Allow screen capture** in Configuration to show it. The app warns you before a live interview and shows a badge whenever the window can be captured.
+- **Stealth mode** removes the taskbar button or Dock icon, keeps the window on top and makes it click-through.
+- Lost the window? Launch the app again and the running copy brings itself back.
 
-<img src="docs/images/language-menu.png" alt="The searchable interview language menu on the control bar" width="760" />
-
-Transcription, suggestions and reports follow the interview language, which you can switch mid-call. The app itself is available in English, German, Spanish, French, Portuguese, Russian, Japanese, Korean and Simplified Chinese, set separately from the interview language.
-
-### Guided setup
-
-<img src="docs/images/first-run-setup.png" alt="Step 1 of the first-run setup wizard: choosing the app language" width="760" />
-
-A short wizard on first launch covers everything your first interview needs: app language, CV, job context, microphone (with a live test) and suggestion style. Your CV and job context are saved to your account, so they follow you to any device.
-
-### A window that stays out of the way
-
-- The window is hidden from screen capture by default. Turn on **Allow screen capture** in Configuration to show it in screen shares and recordings. The app warns you before a live interview and shows a badge whenever the window can be captured.
-- **Stealth mode** removes the taskbar button (Windows) or Dock icon (macOS), keeps the window on top and makes it click-through.
-- No desktop shortcut is created. Lost the window? Launch the app again and the running copy brings itself back.
-
-> Hiding is best effort. On macOS, apps built on ScreenCaptureKit (newer recorders and some meeting apps) can still capture the window.
+> [!NOTE]
+> Hiding from capture is best effort. On macOS, apps built on ScreenCaptureKit (newer recorders and some meeting apps) can still capture the window.
 
 ## Download
 
-| Platform | Requirements | Download |
+| Platform | Requirements | |
 | --- | --- | --- |
-| **Windows** | Windows 10 or 11, x64 | [Installer (.exe)](https://github.com/PowerInterviewAI/client-app/releases/latest) |
-| **macOS** | macOS 14.4 or later, Apple Silicon or Intel | [Disk image (.dmg)](https://github.com/PowerInterviewAI/client-app/releases/latest) |
+| **Windows** | Windows 10 or 11, x64 | [Download installer (.exe)](https://github.com/PowerInterviewAI/client-app/releases/latest) |
+| **macOS** | macOS 14.4 or later, Apple Silicon or Intel | [Download disk image (.dmg)](https://github.com/PowerInterviewAI/client-app/releases/latest) |
 
-The app checks for updates and installs them for you.
+The app updates itself. See the [installation guide](https://www.powerinterviewai.com/docs/installation) for a walkthrough.
 
 <details>
-<summary><b>Windows says "Windows protected your PC"</b></summary>
+<summary><b>Windows: "Windows protected your PC"</b></summary>
 <br />
 
-The Windows installer is not code-signed yet, so SmartScreen warns about it. Click **More info**, then **Run anyway**.
+The installer is not code-signed yet, so SmartScreen warns about it. Click **More info**, then **Run anyway**.
 </details>
 
 <details>
-<summary><b>macOS says the app is damaged</b></summary>
+<summary><b>macOS: "app is damaged" or permission prompts</b></summary>
 <br />
 
-Releases from v1.9.5 are signed and notarized by Apple and open normally. Releases up to v1.9.4 were not; for those, run:
+Releases from v1.9.5 are signed and notarized by Apple and open normally. For older releases, run:
 
 ```bash
 xattr -cr "/Applications/Power Interview AI.app"
 ```
 
-macOS also asks for microphone and screen-recording permission on first use. See [Installation](https://www.powerinterviewai.com/docs/installation) for a walkthrough.
+On first use, macOS asks for microphone and screen-recording permission. Both are needed to hear the call.
 </details>
 
 ## Quick start
 
 1. **Install and sign up.** New accounts start with a free hour.
-2. **Run the setup wizard.** Add your CV and the job description, then test your microphone.
-3. **Wear headphones.** On speakers your microphone picks up the interviewer too, and suggestions for their questions can be suppressed.
+2. **Run the setup wizard.** Add your CV and the job description, and test your microphone.
+3. **Wear headphones.** On speakers, your microphone hears the interviewer too, and suggestions for their questions can be suppressed.
 4. **Practise or go live.** Start a mock interview from the home screen, or press **Start** when your real interview begins.
 
-Full guides: [Mock interview](https://www.powerinterviewai.com/docs/mock-interview) · [Live interview](https://www.powerinterviewai.com/docs/live-interview) · [Best practices](https://www.powerinterviewai.com/docs/best-practices) · [Troubleshooting](https://www.powerinterviewai.com/docs/troubleshooting)
+> [!TIP]
+> Read the [mock interview](https://www.powerinterviewai.com/docs/mock-interview), [live interview](https://www.powerinterviewai.com/docs/live-interview) and [best practices](https://www.powerinterviewai.com/docs/best-practices) guides before your first real interview.
 
 ## Pricing
 
@@ -165,52 +142,40 @@ Full guides: [Mock interview](https://www.powerinterviewai.com/docs/mock-intervi
 | Quarterly | $60 | The same, for 3 months |
 | Annual | $180 | The same, for 12 months |
 
-Every pass is prepaid and never auto-renews. See [pricing](https://www.powerinterviewai.com/pricing) for details.
+Every pass is prepaid and never auto-renews. See [powerinterviewai.com/pricing](https://www.powerinterviewai.com/pricing).
 
 ## Privacy
 
-- **Transcripts are never stored.** Interview audio is relayed to the speech provider for live transcription and is not kept. Transcripts live in memory for the session only, and the app offers to save them before anything would discard them.
-- **Your interview profile is stored on your account.** Name, CV and job context sync across your devices, and you can change or clear them at any time.
-- **Device settings stay on the device.** Audio device, window position and similar preferences are local only, in your OS user-data folder.
+- **Transcripts are never stored.** Audio is relayed to the speech provider for live transcription and not kept. Transcripts live in memory for the session only, and the app offers to save them before anything would discard them.
+- **Your interview profile lives on your account.** Name, CV and job context sync across your devices, and you can change or clear them at any time.
+- **Device settings stay on the device.** Audio device, window position and similar preferences are stored locally.
 - **Only what a request needs is sent**, over HTTPS and secure WebSockets.
 - **No data mining.** Personal data is never sold or shared.
 
-## For developers
+## Development
 
-<details>
-<summary><b>Build from source, architecture and tech stack</b></summary>
-
-### Prerequisites
-
-- Node.js 22.15 or later
-- pnpm (the repo pins `pnpm@11.1.3` via `packageManager`)
-
-### Run locally
+**Prerequisites:** Node.js 22.15 or later, and pnpm (the repo pins `pnpm@11.1.3` via `packageManager`).
 
 ```bash
 git clone https://github.com/PowerInterviewAI/client-app
 cd client-app
 pnpm install
-pnpm start
-```
+pnpm start         # run the app in development
 
-### Checks
-
-```bash
 pnpm lint          # ESLint
-pnpm build         # tsc + vite build (renderer)
-pnpm test:main     # main-process checks
+pnpm build         # type-check and build the renderer
+pnpm test:main     # main-process tests
 ```
 
-CI runs the same checks on every pull request to `main`.
-
-### Architecture
+<details>
+<summary><b>Architecture and tech stack</b></summary>
+<br />
 
 An Electron desktop client talks to the Power Interview backend over REST and WebSocket.
 
-- **Main process** (`src/main/`): services for transcription, suggestions, auth and window control; all network calls happen here
-- **Renderer** (`src/renderer/`): React UI that talks to main only through a typed IPC bridge
-- **Backend**: FastAPI (Python 3.12), MongoDB and Redis, providing the LLM, speech and auth services
+- **Main process** (`src/main/`): transcription, suggestions, auth and window control. All network calls happen here.
+- **Renderer** (`src/renderer/`): the React UI, which talks to main only through a typed IPC bridge.
+- **Backend**: FastAPI (Python 3.12), MongoDB and Redis, providing the LLM, speech and auth services.
 
 | Layer | Stack |
 | --- | --- |
@@ -218,33 +183,43 @@ An Electron desktop client talks to the Power Interview backend over REST and We
 | UI | Tailwind CSS, shadcn/ui |
 | State | Zustand, TanStack Query |
 
-### Project structure
-
 ```
 client-app/
 ├── src/
 │   ├── main/       Electron main process
 │   └── renderer/   React renderer
-├── test/           Main-process checks (pnpm test:main)
+├── test/           Main-process tests
 ├── public/         Static assets
 ├── build/          Icons, entitlements and installer scripts
 └── docs/           Notes and README images
 ```
 
-### Release signing
+</details>
 
-macOS release builds are signed with a Developer ID Application certificate and notarized. The release workflow needs the `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` and `APPLE_TEAM_ID` repository secrets; `mac.forceCodeSigning` fails the build if the certificate is missing.
+<details>
+<summary><b>Release signing</b></summary>
+<br />
+
+macOS builds are signed with a Developer ID Application certificate and notarized. The release workflow needs the `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` and `APPLE_TEAM_ID` repository secrets, and `mac.forceCodeSigning` fails the build if the certificate is missing. Releases are published manually through the `release.yml` workflow.
 
 </details>
+
+## Contributing
+
+Bug reports, feature requests and pull requests are welcome.
+
+1. Open an [issue](https://github.com/PowerInterviewAI/client-app/issues) to report a bug or discuss a change.
+2. Fork the repo and create a branch from `main`.
+3. Run `pnpm lint`, `pnpm build` and `pnpm test:main` before opening a pull request. CI runs the same checks.
 
 ## Support
 
 - **Email**: [team@vectorleappulse.xyz](mailto:team@vectorleappulse.xyz)
 - **Community**: [Discord](https://discord.gg/TJJp5azK7Z) · [Telegram](https://t.me/power_interview_ai) · [X](https://x.com/power_interview)
-- **Bugs and feature requests**: [GitHub Issues](https://github.com/PowerInterviewAI/client-app/issues)
-
-Pull requests are welcome. Please run the checks above before opening one.
+- **Help center**: [Troubleshooting guide](https://www.powerinterviewai.com/docs/troubleshooting)
 
 ## License
 
-[MIT](LICENSE)
+Distributed under the [MIT License](LICENSE).
+
+<div align="right"><a href="#readme-top">Back to top ↑</a></div>
