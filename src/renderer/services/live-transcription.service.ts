@@ -18,8 +18,15 @@ const CAPTURE_FRAME_STALL_MS = 3000;
 // digital silence is what Windows hands a shared-mode stream whose device another app has taken
 // in exclusive mode. Mic only - loopback is legitimately all zeros while nothing plays.
 const CAPTURE_DIGITAL_SILENCE_MS = 5000;
-// Between recovery attempts, so a device that stays taken is retried without spinning.
+// First wait between recovery attempts, doubled per failed attempt up to the cap. A microphone
+// that is muted at the OS or hardware level also delivers exact zeros, and re-opening it every
+// few seconds for as long as it stays muted would be churn for nothing.
 const CAPTURE_RECOVER_RETRY_MS = 5000;
+const CAPTURE_RECOVER_RETRY_MAX_MS = 60000;
+// Consecutive checks frames must be missing for. A frozen renderer delays the worklet's messages
+// and this check alike, and the check can run first once it thaws; one missed check is not a
+// dead context.
+const CAPTURE_FRAME_STALL_CHECKS = 2;
 const BACKEND_BASE_URL = import.meta.env.DEV
   ? 'http://localhost:8080'
   : 'https://api.powerinterviewai.com';
@@ -239,9 +246,16 @@ export class AudioWsStream {
   // like a quiet interview for the rest of the session (#164).
   private captureTimer: number | null = null;
   private lastFrameAt = 0;
+  // Last frame carrying a nonzero sample. Only maintained when `detectDigitalSilence` is on.
+  private lastSignalAt = 0;
   private zeroSince: number | null = null;
+  // When the current source or graph started being judged. Evidence older than this belongs to
+  // the source that was just replaced, so it can neither condemn nor clear the new one.
+  private judgeFrom = 0;
+  private stalledChecks = 0;
   private recovering = false;
   private lastRecoverAt = 0;
+  private recoverAttempts = 0;
   private captureLost = false;
 
   constructor(
@@ -292,10 +306,17 @@ export class AudioWsStream {
     if (this.outOfCredits) throw new OutOfCreditsError(this.replacedByNewer);
 
     this.active = true;
-    this.lastFrameAt = Date.now();
-    this.zeroSince = null;
     this.captureLost = false;
+    this.recoverAttempts = 0;
+    this.resetCaptureJudgement();
     this.captureTimer = window.setInterval(() => this.checkCapture(), CAPTURE_CHECK_INTERVAL_MS);
+  }
+
+  /** Start judging capture afresh: a new source, a rebuilt graph, or a new session. */
+  private resetCaptureJudgement(): void {
+    this.judgeFrom = Date.now();
+    this.zeroSince = null;
+    this.stalledChecks = 0;
   }
 
   /**
@@ -314,6 +335,13 @@ export class AudioWsStream {
       await ctx.audioWorklet.addModule(workletUrl);
     } finally {
       URL.revokeObjectURL(workletUrl); // clean up immediately
+    }
+
+    // Torn down while the module loaded - stop(), or a recovery that replaced this graph. The
+    // fields now belong to whoever did that, so this graph must not write to them.
+    if (this.ctx !== ctx) {
+      if (ctx.state !== 'closed') await ctx.close().catch(() => {});
+      return;
     }
 
     // 2. Create the worklet node (replaces ScriptProcessorNode)
@@ -386,8 +414,12 @@ export class AudioWsStream {
         break;
       }
     }
-    if (!silent) this.zeroSince = null;
-    else if (this.zeroSince === null) this.zeroSince = now;
+    if (!silent) {
+      this.lastSignalAt = now;
+      this.zeroSince = null;
+    } else if (this.zeroSince === null) {
+      this.zeroSince = now;
+    }
   }
 
   /**
@@ -402,12 +434,27 @@ export class AudioWsStream {
     if (!this.active || this.stopping) return;
     const now = Date.now();
 
+    // No audio track at all counts as ended: there is nothing this channel can transcribe.
     const trackEnded = this.stream.getAudioTracks().every((track) => track.readyState === 'ended');
-    const framesStalled = now - this.lastFrameAt > CAPTURE_FRAME_STALL_MS;
-    const digitallySilent =
-      this.zeroSince !== null && now - this.zeroSince > CAPTURE_DIGITAL_SILENCE_MS;
 
-    const lost = trackEnded || framesStalled || digitallySilent;
+    const framesMissing = now - Math.max(this.lastFrameAt, this.judgeFrom) > CAPTURE_FRAME_STALL_MS;
+    this.stalledChecks = framesMissing ? this.stalledChecks + 1 : 0;
+    const framesStalled = this.stalledChecks >= CAPTURE_FRAME_STALL_CHECKS;
+
+    const digitallySilent =
+      this.detectDigitalSilence &&
+      this.zeroSince !== null &&
+      now - Math.max(this.zeroSince, this.judgeFrom) > CAPTURE_DIGITAL_SILENCE_MS;
+
+    const failing = trackEnded || framesStalled || digitallySilent;
+
+    // Once lost, cleared only on evidence from the current source - frames, and real signal where
+    // that is being checked. Clearing on the mere absence of a failure would read every recovery
+    // attempt that fixed nothing as restored for the seconds it takes to fail again.
+    const framesSeen = this.lastFrameAt > this.judgeFrom;
+    const signalSeen = !this.detectDigitalSilence || this.lastSignalAt > this.judgeFrom;
+    const lost = this.captureLost ? failing || !(framesSeen && signalSeen) : failing;
+
     if (lost !== this.captureLost) {
       console.warn(
         `[AudioWsStream] ${this.channel} capture ${lost ? 'LOST' : 'restored'}` +
@@ -416,12 +463,23 @@ export class AudioWsStream {
             : '')
       );
       this.captureLost = lost;
+      if (!lost) this.recoverAttempts = 0;
     }
-    if (!lost || this.recovering || now - this.lastRecoverAt < CAPTURE_RECOVER_RETRY_MS) return;
+    if (!lost || this.recovering) return;
+
+    const wait = Math.min(
+      CAPTURE_RECOVER_RETRY_MS * 2 ** this.recoverAttempts,
+      CAPTURE_RECOVER_RETRY_MAX_MS
+    );
+    if (now - this.lastRecoverAt < wait) return;
+
+    // A new source for an ended track or for frames that carry no signal; a rebuilt graph alone
+    // for a context that stopped rendering.
+    const needsNewSource = trackEnded || digitallySilent || (framesSeen && !signalSeen);
 
     this.recovering = true;
     this.lastRecoverAt = now;
-    void this.recoverCapture(trackEnded || digitallySilent).finally(() => {
+    void this.recoverCapture(needsNewSource).finally(() => {
       this.recovering = false;
     });
   }
@@ -440,11 +498,15 @@ export class AudioWsStream {
         if (!this.active || this.stopping) return;
         await this.buildGraph();
       }
-      this.lastFrameAt = Date.now();
-      this.zeroSince = null;
+      this.resetCaptureJudgement();
+      // Backed off only once something was actually re-opened. An attempt that throws - the
+      // device is still held exclusively, `getUserMedia` refuses it - opened nothing, so it stays
+      // on the short interval and the source comes back within seconds of being released.
+      this.recoverAttempts += 1;
       console.info(`[AudioWsStream] ${this.channel} capture recovery attempted`);
     } catch (error) {
-      console.error(`[AudioWsStream] ${this.channel} capture recovery failed:`, error);
+      const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      console.error(`[AudioWsStream] ${this.channel} capture recovery failed: ${reason}`);
     }
   }
 
@@ -482,9 +544,8 @@ export class AudioWsStream {
    */
   async setStream(stream: MediaStream): Promise<void> {
     this.stream = stream;
-    // A new source starts with a clean bill of health; the watchdog judges it from here.
-    this.lastFrameAt = Date.now();
-    this.zeroSince = null;
+    // Judged from here on its own evidence; see `checkCapture`.
+    this.resetCaptureJudgement();
 
     // No context yet: start() has not reached one, or stop() tore it down. The field above is
     // enough, because start() builds its source from it.
@@ -932,18 +993,6 @@ class LiveTranscriptionService {
   }
 
   /**
-   * Switch the microphone mid-session.
-   *
-   * A no-op when nothing is running: `micChannel` is null until start(), and start() resolves
-   * the device from the config store itself, so a change made while stopped is already applied
-   * by the time anything reads it.
-   *
-   * The new stream is acquired *before* anything is torn down, and the old one is stopped only
-   * once the swap has succeeded. A device that is unplugged, in use, or refused by permissions
-   * therefore leaves the session running on the microphone it already had, which is the whole
-   * reason this is not a stop-and-start. Only ch_1 moves; ch_0 is loopback audio from the call.
-   */
-  /**
    * The system-audio stream ch_0 transcribes: loopback through `getDisplayMedia`, video dropped.
    */
   private async acquireLoopbackStream(): Promise<MediaStream> {
@@ -999,6 +1048,20 @@ class LiveTranscriptionService {
     previous?.getTracks().forEach((track) => track.stop());
   }
 
+  /**
+   * Switch the microphone mid-session.
+   *
+   * A no-op when nothing is running: `micChannel` is null until start(), and start() resolves
+   * the device from the config store itself, so a change made while stopped is already applied
+   * by the time anything reads it.
+   *
+   * The new stream is acquired *before* anything is torn down, and the old one is stopped only
+   * once the swap has succeeded. A device that is unplugged, in use, or refused by permissions
+   * therefore leaves the session running on the microphone it already had, which is the whole
+   * reason this is not a stop-and-start. Only ch_1 moves; ch_0 is loopback audio from the call.
+   *
+   * Also what the capture watchdog calls to re-acquire a lost microphone, on the same device.
+   */
   async setAudioInputDevice(deviceName: string): Promise<void> {
     const channel = this.micChannel;
     if (!channel) return;

@@ -54,6 +54,50 @@ export async function run() {
   check('digital silence is detected', /CAPTURE_DIGITAL_SILENCE_MS/.test(watchdog));
   check('recovery is rate-limited', /CAPTURE_RECOVER_RETRY_MS/.test(watchdog));
 
+  // A mic muted at the OS or hardware level is also exact zeros. Retrying it at a fixed few
+  // seconds would re-open the device for as long as it stays muted.
+  check(
+    'retries back off exponentially to a cap',
+    /CAPTURE_RECOVER_RETRY_MS \* 2 \*\* this\.recoverAttempts/.test(watchdog) &&
+      /CAPTURE_RECOVER_RETRY_MAX_MS/.test(watchdog)
+  );
+  check(
+    'and the backoff resets once capture is restored',
+    /if \(!lost\) this\.recoverAttempts = 0/.test(watchdog)
+  );
+
+  // A refused re-acquire (device still held exclusively) opened nothing; backing it off only
+  // delays recovery once the device is released. Reproduced: a 60s cap meant up to a minute of
+  // lost audio after the grab ended.
+  const recover = codeOnly(methodBody(source, 'private async recoverCapture('));
+  check(
+    'only an attempt that re-opened something grows the backoff',
+    !/this\.recoverAttempts \+= 1/.test(watchdog) &&
+      recover.indexOf('this.recoverAttempts += 1') >
+        recover.indexOf('this.resetCaptureJudgement()') &&
+      recover.indexOf('this.recoverAttempts += 1') < recover.indexOf('catch (error)')
+  );
+
+  // A frozen renderer delays the worklet's messages and this check alike.
+  check(
+    'stopped frames must persist across consecutive checks',
+    /this\.stalledChecks >= CAPTURE_FRAME_STALL_CHECKS/.test(watchdog)
+  );
+
+  // Clearing on the absence of a failure made every attempt that fixed nothing read as restored
+  // for the seconds it took to fail again - a flickering indicator.
+  check(
+    'a lost capture clears only on evidence from the current source',
+    /this\.captureLost \? failing \|\| !\(framesSeen && signalSeen\) : failing/.test(watchdog) &&
+      /this\.lastFrameAt > this\.judgeFrom/.test(watchdog)
+  );
+
+  // stop() during a rebuild: the graph being built must not write over the torn-down fields.
+  check(
+    'a graph torn down while its worklet loads does not install itself',
+    /if \(this\.ctx !== ctx\)[\s\S]*?return;/.test(graph)
+  );
+
   // Digital silence is a microphone signal only: loopback is all zeros whenever nothing plays,
   // and treating that as lost would re-acquire it every few seconds of every quiet interview.
   const service = methodBody(source, 'async start(\n    audioInputDeviceName');
@@ -62,10 +106,21 @@ export async function run() {
     'digital-silence detection is on for the microphone channel',
     /new AudioWsStream\('ch_1'[\s\S]*?detectDigitalSilence: true/.test(serviceCode)
   );
+  const loopbackCtor = serviceCode.slice(
+    serviceCode.indexOf("new AudioWsStream('ch_0'"),
+    serviceCode.indexOf('});', serviceCode.indexOf("new AudioWsStream('ch_0'"))
+  );
   check(
     'and not for loopback',
-    !/new AudioWsStream\('ch_0'[^)]*?detectDigitalSilence/.test(serviceCode)
+    loopbackCtor.length > 0 && !/detectDigitalSilence/.test(loopbackCtor)
   );
+
+  // The mock interview disables the mic track while the question plays, which is exact zeros by
+  // design; silence detection there would fight the gate.
+  const mock = codeOnly(
+    readSource(new URL('../src/renderer/services/mock-transcription.service.ts', import.meta.url))
+  );
+  check('the mock channel does not treat silence as lost', !/detectDigitalSilence/.test(mock));
   check(
     'a lost microphone is re-acquired through the device-switch path',
     /onCaptureLost: \(\) => this\.setAudioInputDevice\(this\.micDeviceName\)/.test(serviceCode)
