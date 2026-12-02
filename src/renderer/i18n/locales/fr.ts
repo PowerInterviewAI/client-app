@@ -520,6 +520,9 @@ export const fr: Translation = {
       reconnecting: 'Reconnexion…',
       listeningHint: 'Le micro et la transcription sont connectés',
       reconnectingHint: 'Connexion de transcription perdue - reconnexion automatique',
+      audioLost: 'Audio perdu - récupération…',
+      audioLostHint:
+        'Aucun son ne parvient à la transcription - récupération automatique. Une autre application a peut-être pris le micro ou les haut-parleurs.',
     },
   },
 
