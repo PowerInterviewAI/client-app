@@ -21,7 +21,7 @@ and gives you live, private AI suggestions during the real call.
 
 <br />
 
-<a href="https://www.powerinterviewai.com/#tour"><img src="docs/images/tour-cover.webp" alt="Watch the 90-second tour of Power Interview AI: mock interview before, live help during" width="860" /></a>
+<a href="https://www.powerinterviewai.com/media/demos/tour.mp4"><img src="docs/images/tour-cover.webp" alt="Watch the 90-second tour of Power Interview AI: mock interview before, live help during" width="860" /></a>
 
 <sub>▶ Click to watch the 90-second tour. Real app with sample data; the people are fictional.</sub>
 
