@@ -7,6 +7,10 @@
  * both capture contexts - they were clocked by the output device - and both channels sent
  * nothing for the rest of a 35-minute interview while the sockets stayed open and the backend's
  * keepalive hid it. Reproduced live against this file; the checks pin each part of the fix.
+ *
+ * The first fix moved capture onto a `none` sink for good. Measured live, that clock
+ * intermittently renders at ~65% of real time on Windows - a third of the audio dropped, all
+ * session, unreported - so capture stays on the speakers and only falls back while they are taken.
  */
 import { codeOnly, createChecker, methodBody, readSource } from './helpers.mjs';
 
@@ -18,20 +22,34 @@ export async function run() {
   );
   const code = codeOnly(source);
 
-  // Decoupled from the output device: a `none` sink is clocked internally, so taking the
-  // speakers no longer stops capture. With a fallback, because the option can throw.
+  // Two clocks, the software one only on request, with a fallback because the option can throw.
   const ctxFactory = codeOnly(methodBody(source, 'function createCaptureContext('));
   check(
-    'capture contexts render to no output device',
-    /new AudioContext\(\{ sinkId: \{ type: 'none' \} \}/.test(ctxFactory)
+    'the software clock is a `none` sink, built only when asked for',
+    /if \(clock === 'software'\)[\s\S]*new AudioContext\(\{ sinkId: \{ type: 'none' \} \}/.test(
+      ctxFactory
+    )
   );
   check(
-    'with a fallback where that is unsupported',
-    /catch[\s\S]*new AudioContext\(\)/.test(ctxFactory)
+    'and everything else is clocked by the speakers',
+    /return new AudioContext\(\);\s*\}$/.test(ctxFactory.trimEnd())
   );
+  const probe = codeOnly(methodBody(source, 'async function speakersRender('));
   check(
-    'and nothing else builds a capture context directly',
-    (code.match(/new AudioContext\(/g) ?? []).length === 2
+    'nothing but the factory and the speaker probe builds a context',
+    (code.match(/new AudioContext\(/g) ?? []).length === 3 && /new AudioContext\(\)/.test(probe)
+  );
+  // A context on held speakers can report `running` with a clock that does not move.
+  check(
+    'the speaker probe measures the clock, not the state alone',
+    /probe\.currentTime - startedAt/.test(probe) && /finally[\s\S]*probe\.close\(\)/.test(probe)
+  );
+
+  const startBody = codeOnly(methodBody(source, 'async start() {'));
+  check(
+    'a session starts on the speaker clock',
+    startBody.indexOf("this.clock = 'speakers'") > -1 &&
+      startBody.indexOf("this.clock = 'speakers'") < startBody.indexOf('this.buildGraph()')
   );
 
   // Frames are counted before the socket check: a reconnect must not read as dead capture, and a
@@ -42,9 +60,11 @@ export async function run() {
     graph.indexOf('this.noteFrame(') > -1 &&
       graph.indexOf('this.noteFrame(') < graph.indexOf('this.ws?.readyState !== WebSocket.OPEN')
   );
+  // Resuming a context on held speakers flaps it running/suspended hundreds of times a second,
+  // and a check landing on a running instant read the dead graph as healthy.
   check(
-    'a context the OS suspends is resumed',
-    /onstatechange[\s\S]*state === 'suspended'[\s\S]*resume\(\)/.test(graph)
+    'a context leaving `running` is recorded for the watchdog, never resumed',
+    /onstatechange[\s\S]*this\.ctxInterrupted = true/.test(graph) && !/resume\(\)/.test(graph)
   );
 
   // The three ways capture died in the reproduction, each one detected.
@@ -53,6 +73,39 @@ export async function run() {
   check('stopped frames are detected', /CAPTURE_FRAME_STALL_MS/.test(watchdog));
   check('digital silence is detected', /CAPTURE_DIGITAL_SILENCE_MS/.test(watchdog));
   check('recovery is rate-limited', /CAPTURE_RECOVER_RETRY_MS/.test(watchdog));
+  check(
+    'a context that left `running` counts as not rendering',
+    /const ctxDown = this\.ctxInterrupted \|\|/.test(watchdog) &&
+      /framesMissing \|\| ctxDown/.test(watchdog)
+  );
+
+  // The software clock is the fallback, never the resting state.
+  const recoverBody = codeOnly(methodBody(source, 'private async recoverCapture('));
+  check(
+    'a speaker-clocked graph that stopped rendering is rebuilt on the software clock',
+    /if \(this\.clock === 'speakers'\) \{\s*this\.clock = 'software';/.test(recoverBody) &&
+      recoverBody.indexOf("this.clock = 'software'") < recoverBody.indexOf('this.buildGraph()')
+  );
+  check(
+    'while on the software clock, the speakers are re-checked',
+    /this\.clock === 'software' && now - this\.lastSpeakerCheckAt >= SPEAKER_RETURN_CHECK_MS/.test(
+      watchdog
+    ) && /this\.returnToSpeakers\(\)/.test(watchdog)
+  );
+  const returnBody = codeOnly(methodBody(source, 'private async returnToSpeakers('));
+  check(
+    'and capture moves back only once they render',
+    returnBody.indexOf('await speakersRender()') > -1 &&
+      returnBody.indexOf('await speakersRender()') <
+        returnBody.indexOf("this.clock = 'speakers'") &&
+      returnBody.indexOf("this.clock = 'speakers'") < returnBody.indexOf('this.buildGraph()')
+  );
+  // A mic left muted keeps the channel lost; it must not also pin it to the degraded clock.
+  check(
+    'the return check is not gated on capture being healthy',
+    watchdog.indexOf('this.returnToSpeakers()') > watchdog.indexOf('if (lost) {') &&
+      !/if \(!lost \|\| this\.recovering\) return;/.test(watchdog)
+  );
 
   // A mic muted at the OS or hardware level is also exact zeros. Retrying it at a fixed few
   // seconds would re-open the device for as long as it stays muted.
@@ -63,7 +116,7 @@ export async function run() {
   );
   check(
     'and the backoff resets once capture is restored',
-    /if \(!lost\) this\.recoverAttempts = 0/.test(watchdog)
+    /if \(!lost\) \{\s*this\.recoverAttempts = 0;\s*this\.lastRefusal = null;/.test(watchdog)
   );
 
   // A refused re-acquire (device still held exclusively) opened nothing; backing it off only
@@ -76,6 +129,19 @@ export async function run() {
       recover.indexOf('this.recoverAttempts += 1') >
         recover.indexOf('this.resetCaptureJudgement()') &&
       recover.indexOf('this.recoverAttempts += 1') < recover.indexOf('catch (error)')
+  );
+
+  // A refused attempt is retried after a second, not the full wait: measured live, the first
+  // attempt was refused in the second the device was released and the source then stayed silent
+  // for the rest of a 5s wait.
+  check(
+    'a refused attempt is retried quickly',
+    /this\.lastRefusal !== null\s*\?\s*CAPTURE_RECOVER_REFUSED_RETRY_MS/.test(watchdog) &&
+      /this\.lastRefusal = reason/.test(recover)
+  );
+  check(
+    'and a device that stays held logs each distinct refusal once',
+    /if \(reason !== this\.lastRefusal\)/.test(recover)
   );
 
   // A frozen renderer delays the worklet's messages and this check alike.

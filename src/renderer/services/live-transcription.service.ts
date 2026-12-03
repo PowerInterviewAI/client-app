@@ -27,6 +27,14 @@ const CAPTURE_RECOVER_RETRY_MAX_MS = 60000;
 // and this check alike, and the check can run first once it thaws; one missed check is not a
 // dead context.
 const CAPTURE_FRAME_STALL_CHECKS = 2;
+// After an attempt the OS refused - the device is still held exclusively. Refused attempts open
+// nothing and keep the old stream, so retrying quickly is cheap, and it is what brings the source
+// back within a second or two of the other app letting go rather than up to the full retry wait.
+const CAPTURE_RECOVER_REFUSED_RETRY_MS = 1000;
+// While capture is on the software clock: how often to check whether the speakers render again,
+// and how long each check watches a probe context's clock for.
+const SPEAKER_RETURN_CHECK_MS = 3000;
+const SPEAKER_PROBE_MS = 1000;
 const BACKEND_BASE_URL = import.meta.env.DEV
   ? 'http://localhost:8080'
   : 'https://api.powerinterviewai.com';
@@ -106,21 +114,53 @@ export interface AudioWsStreamOptions {
 }
 
 /**
- * A capture context that renders to no output device.
+ * What drives a capture graph's rendering. The graph has to end at `destination` for the worklet
+ * to be pulled at all, so something has to clock it, and neither option is safe on its own.
  *
- * The graph has to end at `destination` for the worklet to be pulled at all, and a default
- * context's destination is the system output device. That tied capture to playback: when another
- * app took the speakers in WASAPI exclusive mode, Chromium suspended every such context at once -
- * both channels stopped within milliseconds and stayed stopped after the device was released,
- * with the sockets still open (#164). A `none` sink is clocked internally, so capture no longer
- * depends on what the speakers are doing. Falls back to the old construction where the option is
- * not supported; the watchdog in `AudioWsStream` still covers that case.
+ * `speakers` is the default output device. It runs at true real time, but when another app takes
+ * the speakers in WASAPI exclusive mode Chromium suspends every context clocked by them - both
+ * channels at once, for good (#164).
+ *
+ * `software` is a `none` sink, clocked by a timer. It survives an exclusive grab, but measured on
+ * Windows it intermittently renders at ~65% of real time (10 ms ticks landing on the default
+ * 15.6 ms timer granularity) - a third of the audio dropped and the rest distorted, for as long as
+ * it lasts, with nothing to report it.
+ *
+ * So capture runs on the speakers, falls back to the software clock only while the speakers
+ * cannot render, and returns as soon as they can. See `AudioWsStream.checkCapture`.
  */
-function createCaptureContext(): AudioContext {
+type CaptureClock = 'speakers' | 'software';
+
+function createCaptureContext(clock: CaptureClock): AudioContext {
+  if (clock === 'software') {
+    try {
+      return new AudioContext({ sinkId: { type: 'none' } } as AudioContextOptions);
+    } catch {
+      // No `none` sink in this runtime; the watchdog keeps retrying the speakers.
+    }
+  }
+  return new AudioContext();
+}
+
+const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/**
+ * Whether the default output device renders at real time right now, judged by a throwaway context
+ * with nothing connected to it. A context on speakers held exclusively stays suspended, or reports
+ * `running` with a clock that does not move, so the clock is what is measured.
+ */
+async function speakersRender(): Promise<boolean> {
+  const probe = new AudioContext();
   try {
-    return new AudioContext({ sinkId: { type: 'none' } } as AudioContextOptions);
+    await Promise.race([probe.resume(), delay(SPEAKER_PROBE_MS)]);
+    const startedAt = probe.currentTime;
+    await delay(SPEAKER_PROBE_MS);
+    const advanced = probe.currentTime - startedAt;
+    return probe.state === 'running' && advanced >= (SPEAKER_PROBE_MS / 1000) * 0.9;
   } catch {
-    return new AudioContext();
+    return false;
+  } finally {
+    void probe.close().catch(() => {});
   }
 }
 
@@ -253,10 +293,17 @@ export class AudioWsStream {
   // the source that was just replaced, so it can neither condemn nor clear the new one.
   private judgeFrom = 0;
   private stalledChecks = 0;
+  // The context left `running` since the last check, however briefly.
+  private ctxInterrupted = false;
   private recovering = false;
   private lastRecoverAt = 0;
   private recoverAttempts = 0;
+  // Reason the last attempt was refused, or null if it opened something. Also keeps one log line
+  // per distinct refusal instead of one a second while a device stays held.
+  private lastRefusal: string | null = null;
   private captureLost = false;
+  private clock: CaptureClock = 'speakers';
+  private lastSpeakerCheckAt = 0;
 
   constructor(
     private readonly channel: Channel,
@@ -295,6 +342,7 @@ export class AudioWsStream {
     this.stopping = false;
     this.outOfCredits = false;
     this.replacedByNewer = false;
+    this.clock = 'speakers';
     await this.connectWithRetry();
 
     await this.buildGraph();
@@ -308,6 +356,7 @@ export class AudioWsStream {
     this.active = true;
     this.captureLost = false;
     this.recoverAttempts = 0;
+    this.lastRefusal = null;
     this.resetCaptureJudgement();
     this.captureTimer = window.setInterval(() => this.checkCapture(), CAPTURE_CHECK_INTERVAL_MS);
   }
@@ -317,6 +366,7 @@ export class AudioWsStream {
     this.judgeFrom = Date.now();
     this.zeroSince = null;
     this.stalledChecks = 0;
+    this.ctxInterrupted = false;
   }
 
   /**
@@ -324,7 +374,7 @@ export class AudioWsStream {
    * context's destination. Shared by `start()` and by the watchdog's rebuild.
    */
   private async buildGraph(): Promise<void> {
-    const ctx = createCaptureContext();
+    const ctx = createCaptureContext(this.clock);
     this.ctx = ctx;
     this.source = ctx.createMediaStreamSource(this.stream);
 
@@ -370,13 +420,11 @@ export class AudioWsStream {
       this.ws?.send(pcm16.buffer as ArrayBuffer);
     };
 
-    // A context Chromium suspends on its own - the output device was taken, an OS audio session
-    // was interrupted - is asked to resume straight away; the watchdog rebuilds it if that fails.
+    // Recorded, not resumed. On speakers another app holds, every resume() flips the context to
+    // running and straight back - hundreds of times a second, measured - and a check landing on
+    // one of the running instants read the dead graph as healthy. The watchdog rebuilds instead.
     ctx.onstatechange = () => {
-      if (this.active && this.ctx === ctx && ctx.state === 'suspended') {
-        console.warn(`[AudioWsStream] ${this.channel} capture context suspended, resuming`);
-        ctx.resume().catch(() => {});
-      }
+      if (this.active && this.ctx === ctx && ctx.state !== 'running') this.ctxInterrupted = true;
     };
 
     // Wire up the audio graph exactly like the old ScriptProcessor version. `start()` may have
@@ -437,16 +485,19 @@ export class AudioWsStream {
     // No audio track at all counts as ended: there is nothing this channel can transcribe.
     const trackEnded = this.stream.getAudioTracks().every((track) => track.readyState === 'ended');
 
+    // A context the OS suspended says so straight away, seconds before its missing frames would.
     const framesMissing = now - Math.max(this.lastFrameAt, this.judgeFrom) > CAPTURE_FRAME_STALL_MS;
-    this.stalledChecks = framesMissing ? this.stalledChecks + 1 : 0;
-    const framesStalled = this.stalledChecks >= CAPTURE_FRAME_STALL_CHECKS;
+    const ctxDown = this.ctxInterrupted || (this.ctx !== null && this.ctx.state !== 'running');
+    this.ctxInterrupted = false;
+    this.stalledChecks = framesMissing || ctxDown ? this.stalledChecks + 1 : 0;
+    const notRendering = this.stalledChecks >= CAPTURE_FRAME_STALL_CHECKS;
 
     const digitallySilent =
       this.detectDigitalSilence &&
       this.zeroSince !== null &&
       now - Math.max(this.zeroSince, this.judgeFrom) > CAPTURE_DIGITAL_SILENCE_MS;
 
-    const failing = trackEnded || framesStalled || digitallySilent;
+    const failing = trackEnded || notRendering || digitallySilent;
 
     // Once lost, cleared only on evidence from the current source - frames, and real signal where
     // that is being checked. Clearing on the mere absence of a failure would read every recovery
@@ -459,29 +510,66 @@ export class AudioWsStream {
       console.warn(
         `[AudioWsStream] ${this.channel} capture ${lost ? 'LOST' : 'restored'}` +
           (lost
-            ? ` (trackEnded=${trackEnded} framesStalled=${framesStalled} silent=${digitallySilent})`
+            ? ` (trackEnded=${trackEnded} notRendering=${notRendering} silent=${digitallySilent})`
             : '')
       );
       this.captureLost = lost;
-      if (!lost) this.recoverAttempts = 0;
+      if (!lost) {
+        this.recoverAttempts = 0;
+        this.lastRefusal = null;
+      }
     }
-    if (!lost || this.recovering) return;
+    if (this.recovering) return;
 
-    const wait = Math.min(
-      CAPTURE_RECOVER_RETRY_MS * 2 ** this.recoverAttempts,
-      CAPTURE_RECOVER_RETRY_MAX_MS
-    );
-    if (now - this.lastRecoverAt < wait) return;
+    if (lost) {
+      const wait =
+        this.lastRefusal !== null
+          ? CAPTURE_RECOVER_REFUSED_RETRY_MS
+          : Math.min(
+              CAPTURE_RECOVER_RETRY_MS * 2 ** this.recoverAttempts,
+              CAPTURE_RECOVER_RETRY_MAX_MS
+            );
+      if (now - this.lastRecoverAt >= wait) {
+        // A new source for an ended track or for frames that carry no signal; a rebuilt graph
+        // alone for a context that stopped rendering.
+        const needsNewSource = trackEnded || digitallySilent || (framesSeen && !signalSeen);
+        this.recovering = true;
+        this.lastRecoverAt = now;
+        void this.recoverCapture(needsNewSource).finally(() => {
+          this.recovering = false;
+        });
+        return;
+      }
+    }
 
-    // A new source for an ended track or for frames that carry no signal; a rebuilt graph alone
-    // for a context that stopped rendering.
-    const needsNewSource = trackEnded || digitallySilent || (framesSeen && !signalSeen);
+    // Checked whether or not capture is lost: a microphone left muted keeps the channel lost for
+    // as long as it stays muted, and must not keep it on the degraded clock for that long too.
+    if (this.clock === 'software' && now - this.lastSpeakerCheckAt >= SPEAKER_RETURN_CHECK_MS) {
+      this.lastSpeakerCheckAt = now;
+      this.recovering = true;
+      void this.returnToSpeakers().finally(() => {
+        this.recovering = false;
+      });
+    }
+  }
 
-    this.recovering = true;
-    this.lastRecoverAt = now;
-    void this.recoverCapture(needsNewSource).finally(() => {
-      this.recovering = false;
-    });
+  /** Move capture back onto the speaker clock once the speakers render again. */
+  private async returnToSpeakers(): Promise<void> {
+    try {
+      if (!(await speakersRender())) return;
+      if (!this.active || this.stopping || this.clock !== 'software') return;
+      this.clock = 'speakers';
+      await this.teardownGraph();
+      if (!this.active || this.stopping) return;
+      await this.buildGraph();
+      this.resetCaptureJudgement();
+      console.info(`[AudioWsStream] ${this.channel} capture back on the speaker clock`);
+    } catch (error) {
+      // Built nothing: the stall check sees no context rendering and rebuilds on the software
+      // clock again.
+      this.clock = 'software';
+      console.error(`[AudioWsStream] ${this.channel} return to the speaker clock failed:`, error);
+    }
   }
 
   private async recoverCapture(needsNewSource: boolean): Promise<void> {
@@ -494,19 +582,32 @@ export class AudioWsStream {
       // A context that is not rendering is rebuilt whatever happened to the source: resuming a
       // context the OS suspended does not reliably bring it back.
       if (needsNewSource ? this.ctx?.state !== 'running' : true) {
+        // On the speaker clock that means the speakers were taken, and a new graph on them would
+        // stop the same way. `checkCapture` moves it back once they render again.
+        if (this.clock === 'speakers') {
+          this.clock = 'software';
+          this.lastSpeakerCheckAt = Date.now();
+          console.warn(
+            `[AudioWsStream] ${this.channel} speakers not rendering, capturing on the software clock`
+          );
+        }
         await this.teardownGraph();
         if (!this.active || this.stopping) return;
         await this.buildGraph();
       }
       this.resetCaptureJudgement();
       // Backed off only once something was actually re-opened. An attempt that throws - the
-      // device is still held exclusively, `getUserMedia` refuses it - opened nothing, so it stays
-      // on the short interval and the source comes back within seconds of being released.
+      // device is still held exclusively, `getUserMedia` refuses it - opened nothing, and is
+      // retried after CAPTURE_RECOVER_REFUSED_RETRY_MS instead.
       this.recoverAttempts += 1;
+      this.lastRefusal = null;
       console.info(`[AudioWsStream] ${this.channel} capture recovery attempted`);
     } catch (error) {
       const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-      console.error(`[AudioWsStream] ${this.channel} capture recovery failed: ${reason}`);
+      if (reason !== this.lastRefusal) {
+        console.error(`[AudioWsStream] ${this.channel} capture recovery failed: ${reason}`);
+      }
+      this.lastRefusal = reason;
     }
   }
 
