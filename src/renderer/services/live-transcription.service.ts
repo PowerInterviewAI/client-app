@@ -406,6 +406,9 @@ export class AudioWsStream {
 
     // Receive raw Float32 audio buffers from the worklet (off-main-thread)
     workletNode.port.onmessage = (event) => {
+      // Still queued from a graph since replaced: neither evidence for the new one nor audio at
+      // its sample rate.
+      if (this.ctx !== ctx) return;
       const float32 = event.data as Float32Array;
       // Counted before the socket check: a reconnect is not a capture failure.
       this.noteFrame(float32);
@@ -416,7 +419,7 @@ export class AudioWsStream {
         return;
       }
 
-      const pcm16 = this.convertTo16kPcm(float32, this.ctx?.sampleRate ?? SAMPLE_RATE);
+      const pcm16 = this.convertTo16kPcm(float32, ctx.sampleRate);
       this.ws?.send(pcm16.buffer as ArrayBuffer);
     };
 

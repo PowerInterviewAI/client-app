@@ -60,6 +60,12 @@ export async function run() {
     graph.indexOf('this.noteFrame(') > -1 &&
       graph.indexOf('this.noteFrame(') < graph.indexOf('this.ws?.readyState !== WebSocket.OPEN')
   );
+  check(
+    'a frame still queued from a replaced graph is ignored',
+    graph.indexOf('if (this.ctx !== ctx) return;') > -1 &&
+      graph.indexOf('if (this.ctx !== ctx) return;') < graph.indexOf('this.noteFrame(') &&
+      /convertTo16kPcm\(float32, ctx\.sampleRate\)/.test(graph)
+  );
   // Resuming a context on held speakers flaps it running/suspended hundreds of times a second,
   // and a check landing on a running instant read the dead graph as healthy.
   check(
