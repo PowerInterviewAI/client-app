@@ -515,6 +515,9 @@ export const es: Translation = {
       reconnecting: 'Reconectando…',
       listeningHint: 'El micrófono y la transcripción están conectados',
       reconnectingHint: 'Se perdió la conexión de transcripción - reconectando automáticamente',
+      audioLost: 'Audio perdido - recuperando…',
+      audioLostHint:
+        'No llega audio a la transcripción - recuperándolo automáticamente. Puede que otra aplicación haya tomado el micrófono o los altavoces.',
     },
   },
 

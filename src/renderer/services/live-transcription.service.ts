@@ -9,6 +9,32 @@ const WS_RETRY_MAX_ATTEMPTS = 5;
 const WS_RETRY_BASE_DELAY_MS = 1000;
 const WS_RETRY_MAX_DELAY_MS = 8000;
 const GET_DISPLAY_MEDIA_TIMEOUT_MS = 20000;
+
+// Capture health, checked once a second per channel while a session runs. See `checkCapture`.
+const CAPTURE_CHECK_INTERVAL_MS = 1000;
+// No worklet frames for this long means the AudioContext stopped rendering.
+const CAPTURE_FRAME_STALL_MS = 3000;
+// A live microphone never delivers exact zeros: its noise floor alone is nonzero. Sustained
+// digital silence is what Windows hands a shared-mode stream whose device another app has taken
+// in exclusive mode. Mic only - loopback is legitimately all zeros while nothing plays.
+const CAPTURE_DIGITAL_SILENCE_MS = 5000;
+// First wait between recovery attempts, doubled per failed attempt up to the cap. A microphone
+// that is muted at the OS or hardware level also delivers exact zeros, and re-opening it every
+// few seconds for as long as it stays muted would be churn for nothing.
+const CAPTURE_RECOVER_RETRY_MS = 5000;
+const CAPTURE_RECOVER_RETRY_MAX_MS = 60000;
+// Consecutive checks frames must be missing for. A frozen renderer delays the worklet's messages
+// and this check alike, and the check can run first once it thaws; one missed check is not a
+// dead context.
+const CAPTURE_FRAME_STALL_CHECKS = 2;
+// After an attempt the OS refused - the device is still held exclusively. Refused attempts open
+// nothing and keep the old stream, so retrying quickly is cheap, and it is what brings the source
+// back within a second or two of the other app letting go rather than up to the full retry wait.
+const CAPTURE_RECOVER_REFUSED_RETRY_MS = 1000;
+// While capture is on the software clock: how often to check whether the speakers render again,
+// and how long each check watches a probe context's clock for.
+const SPEAKER_RETURN_CHECK_MS = 3000;
+const SPEAKER_PROBE_MS = 1000;
 const BACKEND_BASE_URL = import.meta.env.DEV
   ? 'http://localhost:8080'
   : 'https://api.powerinterviewai.com';
@@ -78,6 +104,64 @@ export interface AudioWsStreamOptions {
    * called for a socket refused while `start()` is still running: `start()` throws instead.
    */
   onOutOfCredits?: () => void;
+  /**
+   * Re-acquire this channel's source after its track ended or went digitally silent, and hand it
+   * back through `setStream`. Without one, a lost source can only be reported, not recovered.
+   */
+  onCaptureLost?: () => Promise<void>;
+  /** Treat sustained exact-zero audio as a lost source. For the microphone only. */
+  detectDigitalSilence?: boolean;
+}
+
+/**
+ * What drives a capture graph's rendering. The graph has to end at `destination` for the worklet
+ * to be pulled at all, so something has to clock it, and neither option is safe on its own.
+ *
+ * `speakers` is the default output device. It runs at true real time, but when another app takes
+ * the speakers in WASAPI exclusive mode Chromium suspends every context clocked by them - both
+ * channels at once, for good (#164).
+ *
+ * `software` is a `none` sink, clocked by a timer. It survives an exclusive grab, but measured on
+ * Windows it intermittently renders at ~65% of real time (10 ms ticks landing on the default
+ * 15.6 ms timer granularity) - a third of the audio dropped and the rest distorted, for as long as
+ * it lasts, with nothing to report it.
+ *
+ * So capture runs on the speakers, falls back to the software clock only while the speakers
+ * cannot render, and returns as soon as they can. See `AudioWsStream.checkCapture`.
+ */
+type CaptureClock = 'speakers' | 'software';
+
+function createCaptureContext(clock: CaptureClock): AudioContext {
+  if (clock === 'software') {
+    try {
+      return new AudioContext({ sinkId: { type: 'none' } } as AudioContextOptions);
+    } catch {
+      // No `none` sink in this runtime; the watchdog keeps retrying the speakers.
+    }
+  }
+  return new AudioContext();
+}
+
+const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/**
+ * Whether the default output device renders at real time right now, judged by a throwaway context
+ * with nothing connected to it. A context on speakers held exclusively stays suspended, or reports
+ * `running` with a clock that does not move, so the clock is what is measured.
+ */
+async function speakersRender(): Promise<boolean> {
+  const probe = new AudioContext();
+  try {
+    await Promise.race([probe.resume(), delay(SPEAKER_PROBE_MS)]);
+    const startedAt = probe.currentTime;
+    await delay(SPEAKER_PROBE_MS);
+    const advanced = probe.currentTime - startedAt;
+    return probe.state === 'running' && advanced >= (SPEAKER_PROBE_MS / 1000) * 0.9;
+  } catch {
+    return false;
+  } finally {
+    void probe.close().catch(() => {});
+  }
 }
 
 /**
@@ -194,6 +278,32 @@ export class AudioWsStream {
   private readonly kind: SessionKind;
   private readonly clientSessionId: string | undefined;
   private readonly onOutOfCredits: (() => void) | undefined;
+  private readonly onCaptureLost: (() => Promise<void>) | undefined;
+  private readonly detectDigitalSilence: boolean;
+
+  // Capture health. The socket staying open says nothing about whether audio is reaching it: the
+  // backend keeps an audio-less stream alive indefinitely, so a dead source used to look exactly
+  // like a quiet interview for the rest of the session (#164).
+  private captureTimer: number | null = null;
+  private lastFrameAt = 0;
+  // Last frame carrying a nonzero sample. Only maintained when `detectDigitalSilence` is on.
+  private lastSignalAt = 0;
+  private zeroSince: number | null = null;
+  // When the current source or graph started being judged. Evidence older than this belongs to
+  // the source that was just replaced, so it can neither condemn nor clear the new one.
+  private judgeFrom = 0;
+  private stalledChecks = 0;
+  // The context left `running` since the last check, however briefly.
+  private ctxInterrupted = false;
+  private recovering = false;
+  private lastRecoverAt = 0;
+  private recoverAttempts = 0;
+  // Reason the last attempt was refused, or null if it opened something. Also keeps one log line
+  // per distinct refusal instead of one a second while a device stays held.
+  private lastRefusal: string | null = null;
+  private captureLost = false;
+  private clock: CaptureClock = 'speakers';
+  private lastSpeakerCheckAt = 0;
 
   constructor(
     private readonly channel: Channel,
@@ -210,6 +320,13 @@ export class AudioWsStream {
     this.kind = options.kind ?? 'live';
     this.clientSessionId = options.clientSessionId;
     this.onOutOfCredits = options.onOutOfCredits;
+    this.onCaptureLost = options.onCaptureLost;
+    this.detectDigitalSilence = options.detectDigitalSilence ?? false;
+  }
+
+  /** Whether this channel's audio source is currently lost. Polled by the control bar. */
+  get stalled(): boolean {
+    return this.active && this.captureLost;
   }
 
   get replaced(): boolean {
@@ -225,46 +342,10 @@ export class AudioWsStream {
     this.stopping = false;
     this.outOfCredits = false;
     this.replacedByNewer = false;
+    this.clock = 'speakers';
     await this.connectWithRetry();
 
-    this.ctx = new AudioContext();
-    this.source = this.ctx.createMediaStreamSource(this.stream);
-
-    // 1. Load the AudioWorklet (required once per AudioContext)
-    const workletBlob = new Blob([AUDIO_WORKLET_CODE], { type: 'application/javascript' });
-    const workletUrl = URL.createObjectURL(workletBlob);
-    try {
-      await this.ctx.audioWorklet.addModule(workletUrl);
-    } finally {
-      URL.revokeObjectURL(workletUrl); // clean up immediately
-    }
-
-    // 2. Create the worklet node (replaces ScriptProcessorNode)
-    this.workletNode = new AudioWorkletNode(this.ctx, 'audio-sender-worklet', {
-      numberOfInputs: 1,
-      numberOfOutputs: 1,
-    });
-
-    this.monitorGain = this.ctx.createGain();
-    this.monitorGain.gain.value = 0;
-
-    // Receive raw Float32 audio buffers from the worklet (off-main-thread)
-    this.workletNode.port.onmessage = (event) => {
-      if (!this.active || this.ws?.readyState !== WebSocket.OPEN) return;
-      if ((this.ws?.bufferedAmount ?? 0) > MAX_WS_BUFFERED_BYTES) {
-        console.log(`[AudioWsStream] ws buffer full of ${this.channel} channel, dropping data`);
-        return;
-      }
-
-      const float32 = event.data as Float32Array;
-      const pcm16 = this.convertTo16kPcm(float32, this.ctx?.sampleRate ?? SAMPLE_RATE);
-      this.ws?.send(pcm16.buffer as ArrayBuffer);
-    };
-
-    // Wire up the audio graph exactly like the old ScriptProcessor version
-    this.source.connect(this.workletNode);
-    this.workletNode.connect(this.monitorGain);
-    this.monitorGain.connect(this.ctx.destination);
+    await this.buildGraph();
 
     // Refused for credits while the graph above was being built: the socket opened (the backend
     // accepts before it checks) and was closed straight after. Thrown rather than reported
@@ -273,16 +354,91 @@ export class AudioWsStream {
     if (this.outOfCredits) throw new OutOfCreditsError(this.replacedByNewer);
 
     this.active = true;
+    this.captureLost = false;
+    this.recoverAttempts = 0;
+    this.lastRefusal = null;
+    this.resetCaptureJudgement();
+    this.captureTimer = window.setInterval(() => this.checkCapture(), CAPTURE_CHECK_INTERVAL_MS);
   }
 
-  async stop() {
-    this.active = false;
-    this.stopping = true;
-    if (this.reconnectTimer !== null) {
-      window.clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
+  /** Start judging capture afresh: a new source, a rebuilt graph, or a new session. */
+  private resetCaptureJudgement(): void {
+    this.judgeFrom = Date.now();
+    this.zeroSince = null;
+    this.stalledChecks = 0;
+    this.ctxInterrupted = false;
+  }
+
+  /**
+   * Build the capture graph on `this.stream`: context, source, worklet, a muted gain to the
+   * context's destination. Shared by `start()` and by the watchdog's rebuild.
+   */
+  private async buildGraph(): Promise<void> {
+    const ctx = createCaptureContext(this.clock);
+    this.ctx = ctx;
+    this.source = ctx.createMediaStreamSource(this.stream);
+
+    // 1. Load the AudioWorklet (required once per AudioContext)
+    const workletBlob = new Blob([AUDIO_WORKLET_CODE], { type: 'application/javascript' });
+    const workletUrl = URL.createObjectURL(workletBlob);
+    try {
+      await ctx.audioWorklet.addModule(workletUrl);
+    } finally {
+      URL.revokeObjectURL(workletUrl); // clean up immediately
     }
 
+    // Torn down while the module loaded - stop(), or a recovery that replaced this graph. The
+    // fields now belong to whoever did that, so this graph must not write to them.
+    if (this.ctx !== ctx) {
+      if (ctx.state !== 'closed') await ctx.close().catch(() => {});
+      return;
+    }
+
+    // 2. Create the worklet node (replaces ScriptProcessorNode)
+    const workletNode = new AudioWorkletNode(ctx, 'audio-sender-worklet', {
+      numberOfInputs: 1,
+      numberOfOutputs: 1,
+    });
+    this.workletNode = workletNode;
+
+    this.monitorGain = ctx.createGain();
+    this.monitorGain.gain.value = 0;
+
+    // Receive raw Float32 audio buffers from the worklet (off-main-thread)
+    workletNode.port.onmessage = (event) => {
+      // Still queued from a graph since replaced: neither evidence for the new one nor audio at
+      // its sample rate.
+      if (this.ctx !== ctx) return;
+      const float32 = event.data as Float32Array;
+      // Counted before the socket check: a reconnect is not a capture failure.
+      this.noteFrame(float32);
+
+      if (!this.active || this.ws?.readyState !== WebSocket.OPEN) return;
+      if ((this.ws?.bufferedAmount ?? 0) > MAX_WS_BUFFERED_BYTES) {
+        console.log(`[AudioWsStream] ws buffer full of ${this.channel} channel, dropping data`);
+        return;
+      }
+
+      const pcm16 = this.convertTo16kPcm(float32, ctx.sampleRate);
+      this.ws?.send(pcm16.buffer as ArrayBuffer);
+    };
+
+    // Recorded, not resumed. On speakers another app holds, every resume() flips the context to
+    // running and straight back - hundreds of times a second, measured - and a check landing on
+    // one of the running instants read the dead graph as healthy. The watchdog rebuilds instead.
+    ctx.onstatechange = () => {
+      if (this.active && this.ctx === ctx && ctx.state !== 'running') this.ctxInterrupted = true;
+    };
+
+    // Wire up the audio graph exactly like the old ScriptProcessor version. `start()` may have
+    // been handed a new stream by `setStream` while the worklet module loaded; `this.source` is
+    // whichever source is current.
+    this.source.connect(workletNode);
+    workletNode.connect(this.monitorGain);
+    this.monitorGain.connect(ctx.destination);
+  }
+
+  private async teardownGraph(): Promise<void> {
     this.workletNode?.disconnect();
     this.source?.disconnect();
     this.monitorGain?.disconnect();
@@ -291,10 +447,187 @@ export class AudioWsStream {
     this.source = null;
     this.monitorGain = null;
 
-    if (this.ctx && this.ctx.state !== 'closed') {
-      await this.ctx.close();
-    }
+    const ctx = this.ctx;
     this.ctx = null;
+    if (ctx && ctx.state !== 'closed') {
+      await ctx.close().catch(() => {});
+    }
+  }
+
+  private noteFrame(frame: Float32Array): void {
+    const now = Date.now();
+    this.lastFrameAt = now;
+    if (!this.detectDigitalSilence) return;
+    let silent = true;
+    for (let i = 0; i < frame.length; i++) {
+      if (frame[i] !== 0) {
+        silent = false;
+        break;
+      }
+    }
+    if (!silent) {
+      this.lastSignalAt = now;
+      this.zeroSince = null;
+    } else if (this.zeroSince === null) {
+      this.zeroSince = now;
+    }
+  }
+
+  /**
+   * Whether audio is still reaching this channel, and recovery when it is not.
+   *
+   * Three ways capture dies with the socket still open, all reproduced on Windows (#164):
+   * the context stops rendering (frames stop), the source track ends, or the track keeps
+   * delivering frames that are exact digital silence. The first is fixed in place by rebuilding
+   * the graph on the same stream; the other two need a new source, which only the owner can get.
+   */
+  private checkCapture(): void {
+    if (!this.active || this.stopping) return;
+    const now = Date.now();
+
+    // No audio track at all counts as ended: there is nothing this channel can transcribe.
+    const trackEnded = this.stream.getAudioTracks().every((track) => track.readyState === 'ended');
+
+    // A context the OS suspended says so straight away, seconds before its missing frames would.
+    const framesMissing = now - Math.max(this.lastFrameAt, this.judgeFrom) > CAPTURE_FRAME_STALL_MS;
+    const ctxDown = this.ctxInterrupted || (this.ctx !== null && this.ctx.state !== 'running');
+    this.ctxInterrupted = false;
+    this.stalledChecks = framesMissing || ctxDown ? this.stalledChecks + 1 : 0;
+    const notRendering = this.stalledChecks >= CAPTURE_FRAME_STALL_CHECKS;
+
+    const digitallySilent =
+      this.detectDigitalSilence &&
+      this.zeroSince !== null &&
+      now - Math.max(this.zeroSince, this.judgeFrom) > CAPTURE_DIGITAL_SILENCE_MS;
+
+    const failing = trackEnded || notRendering || digitallySilent;
+
+    // Once lost, cleared only on evidence from the current source - frames, and real signal where
+    // that is being checked. Clearing on the mere absence of a failure would read every recovery
+    // attempt that fixed nothing as restored for the seconds it takes to fail again.
+    const framesSeen = this.lastFrameAt > this.judgeFrom;
+    const signalSeen = !this.detectDigitalSilence || this.lastSignalAt > this.judgeFrom;
+    const lost = this.captureLost ? failing || !(framesSeen && signalSeen) : failing;
+
+    if (lost !== this.captureLost) {
+      console.warn(
+        `[AudioWsStream] ${this.channel} capture ${lost ? 'LOST' : 'restored'}` +
+          (lost
+            ? ` (trackEnded=${trackEnded} notRendering=${notRendering} silent=${digitallySilent})`
+            : '')
+      );
+      this.captureLost = lost;
+      if (!lost) {
+        this.recoverAttempts = 0;
+        this.lastRefusal = null;
+      }
+    }
+    if (this.recovering) return;
+
+    if (lost) {
+      const wait =
+        this.lastRefusal !== null
+          ? CAPTURE_RECOVER_REFUSED_RETRY_MS
+          : Math.min(
+              CAPTURE_RECOVER_RETRY_MS * 2 ** this.recoverAttempts,
+              CAPTURE_RECOVER_RETRY_MAX_MS
+            );
+      if (now - this.lastRecoverAt >= wait) {
+        // A new source for an ended track or for frames that carry no signal; a rebuilt graph
+        // alone for a context that stopped rendering.
+        const needsNewSource = trackEnded || digitallySilent || (framesSeen && !signalSeen);
+        this.recovering = true;
+        this.lastRecoverAt = now;
+        void this.recoverCapture(needsNewSource).finally(() => {
+          this.recovering = false;
+        });
+        return;
+      }
+    }
+
+    // Checked whether or not capture is lost: a microphone left muted keeps the channel lost for
+    // as long as it stays muted, and must not keep it on the degraded clock for that long too.
+    if (this.clock === 'software' && now - this.lastSpeakerCheckAt >= SPEAKER_RETURN_CHECK_MS) {
+      this.lastSpeakerCheckAt = now;
+      this.recovering = true;
+      void this.returnToSpeakers().finally(() => {
+        this.recovering = false;
+      });
+    }
+  }
+
+  /** Move capture back onto the speaker clock once the speakers render again. */
+  private async returnToSpeakers(): Promise<void> {
+    try {
+      if (!(await speakersRender())) return;
+      if (!this.active || this.stopping || this.clock !== 'software') return;
+      this.clock = 'speakers';
+      await this.teardownGraph();
+      if (!this.active || this.stopping) return;
+      await this.buildGraph();
+      this.resetCaptureJudgement();
+      console.info(`[AudioWsStream] ${this.channel} capture back on the speaker clock`);
+    } catch (error) {
+      // Built nothing: the stall check sees no context rendering and rebuilds on the software
+      // clock again.
+      this.clock = 'software';
+      console.error(`[AudioWsStream] ${this.channel} return to the speaker clock failed:`, error);
+    }
+  }
+
+  private async recoverCapture(needsNewSource: boolean): Promise<void> {
+    try {
+      if (needsNewSource && this.onCaptureLost) {
+        // The owner acquires a new source and hands it back through `setStream`.
+        await this.onCaptureLost();
+      }
+      if (!this.active || this.stopping) return;
+      // A context that is not rendering is rebuilt whatever happened to the source: resuming a
+      // context the OS suspended does not reliably bring it back.
+      if (needsNewSource ? this.ctx?.state !== 'running' : true) {
+        // On the speaker clock that means the speakers were taken, and a new graph on them would
+        // stop the same way. `checkCapture` moves it back once they render again.
+        if (this.clock === 'speakers') {
+          this.clock = 'software';
+          this.lastSpeakerCheckAt = Date.now();
+          console.warn(
+            `[AudioWsStream] ${this.channel} speakers not rendering, capturing on the software clock`
+          );
+        }
+        await this.teardownGraph();
+        if (!this.active || this.stopping) return;
+        await this.buildGraph();
+      }
+      this.resetCaptureJudgement();
+      // Backed off only once something was actually re-opened. An attempt that throws - the
+      // device is still held exclusively, `getUserMedia` refuses it - opened nothing, and is
+      // retried after CAPTURE_RECOVER_REFUSED_RETRY_MS instead.
+      this.recoverAttempts += 1;
+      this.lastRefusal = null;
+      console.info(`[AudioWsStream] ${this.channel} capture recovery attempted`);
+    } catch (error) {
+      const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      if (reason !== this.lastRefusal) {
+        console.error(`[AudioWsStream] ${this.channel} capture recovery failed: ${reason}`);
+      }
+      this.lastRefusal = reason;
+    }
+  }
+
+  async stop() {
+    this.active = false;
+    this.stopping = true;
+    this.captureLost = false;
+    if (this.captureTimer !== null) {
+      window.clearInterval(this.captureTimer);
+      this.captureTimer = null;
+    }
+    if (this.reconnectTimer !== null) {
+      window.clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+
+    await this.teardownGraph();
 
     if (this.ws && this.ws.readyState < WebSocket.CLOSING) {
       this.ws.close();
@@ -315,6 +648,8 @@ export class AudioWsStream {
    */
   async setStream(stream: MediaStream): Promise<void> {
     this.stream = stream;
+    // Judged from here on its own evidence; see `checkCapture`.
+    this.resetCaptureJudgement();
 
     // No context yet: start() has not reached one, or stop() tore it down. The field above is
     // enough, because start() builds its source from it.
@@ -640,6 +975,9 @@ class LiveTranscriptionService {
   // Held separately from `channels` because the microphone is the only one a device change can
   // move: ch_0 is loopback, captured from the call rather than from a device the user picks.
   private micChannel: AudioWsStream | null = null;
+  private loopbackChannel: AudioWsStream | null = null;
+  // The device the microphone was opened on, for re-acquiring it after it is lost.
+  private micDeviceName = '';
 
   // Bumped per device change, so a swap can tell it has been superseded while it was awaiting.
   // Two changes in flight resolve in completion order, not request order, so without this the
@@ -675,6 +1013,11 @@ class LiveTranscriptionService {
     return this.running && this.channels.length > 0 && this.channels.every((c) => c.connected);
   }
 
+  /** Whether either channel has lost its audio source and is recovering it. */
+  isCaptureStalled(): boolean {
+    return this.running && this.channels.some((c) => c.stalled);
+  }
+
   /** Whether the session ended because a newer interview on this account replaced it. */
   wasReplaced(): boolean {
     return this.channels.some((channel) => channel.replaced);
@@ -695,33 +1038,14 @@ class LiveTranscriptionService {
     if (!electron) throw new Error('Electron API not available');
     await electron.transcription.setSessionToken(sessionToken);
 
+    this.micDeviceName = audioInputDeviceName;
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
     this.micStream = await navigator.mediaDevices.getUserMedia({
       audio: micDeviceId ? { deviceId: { exact: micDeviceId } } : true,
       video: false,
     });
 
-    let displayStream: MediaStream;
-    try {
-      await electron.transcription.enableLoopbackAudio();
-      displayStream = await Promise.race([
-        navigator.mediaDevices.getDisplayMedia({ audio: true, video: true }),
-        new Promise<never>((_, reject) =>
-          window.setTimeout(
-            () => reject(new Error(currentTranslation().assistant.screenCaptureTimedOut)),
-            GET_DISPLAY_MEDIA_TIMEOUT_MS
-          )
-        ),
-      ]);
-    } finally {
-      await electron.transcription.disableLoopbackAudio().catch(() => {});
-    }
-
-    displayStream.getVideoTracks().forEach((track) => {
-      track.stop();
-      displayStream.removeTrack(track);
-    });
-    this.loopbackStream = displayStream;
+    this.loopbackStream = await this.acquireLoopbackStream();
 
     const onTranscript = async (payload: {
       channel: Channel;
@@ -738,14 +1062,16 @@ class LiveTranscriptionService {
       clientSessionId: crypto.randomUUID(),
       onOutOfCredits: () => this.reportOutOfCredits(),
     };
-    const micChannel = new AudioWsStream('ch_1', this.micStream, language, onTranscript, options);
-    const loopbackChannel = new AudioWsStream(
-      'ch_0',
-      this.loopbackStream,
-      language,
-      onTranscript,
-      options
-    );
+    const micChannel = new AudioWsStream('ch_1', this.micStream, language, onTranscript, {
+      ...options,
+      detectDigitalSilence: true,
+      onCaptureLost: () => this.setAudioInputDevice(this.micDeviceName),
+    });
+    const loopbackChannel = new AudioWsStream('ch_0', this.loopbackStream, language, onTranscript, {
+      ...options,
+      onCaptureLost: () => this.reacquireLoopback(),
+    });
+    this.loopbackChannel = loopbackChannel;
     this.micChannel = micChannel;
     this.channels = [micChannel, loopbackChannel];
     await Promise.all(this.channels.map((channel) => channel.start()));
@@ -771,6 +1097,62 @@ class LiveTranscriptionService {
   }
 
   /**
+   * The system-audio stream ch_0 transcribes: loopback through `getDisplayMedia`, video dropped.
+   */
+  private async acquireLoopbackStream(): Promise<MediaStream> {
+    const electron = getElectron();
+    if (!electron) throw new Error('Electron API not available');
+
+    let displayStream: MediaStream;
+    try {
+      await electron.transcription.enableLoopbackAudio();
+      displayStream = await Promise.race([
+        navigator.mediaDevices.getDisplayMedia({ audio: true, video: true }),
+        new Promise<never>((_, reject) =>
+          window.setTimeout(
+            () => reject(new Error(currentTranslation().assistant.screenCaptureTimedOut)),
+            GET_DISPLAY_MEDIA_TIMEOUT_MS
+          )
+        ),
+      ]);
+    } finally {
+      await electron.transcription.disableLoopbackAudio().catch(() => {});
+    }
+
+    displayStream.getVideoTracks().forEach((track) => {
+      track.stop();
+      displayStream.removeTrack(track);
+    });
+    return displayStream;
+  }
+
+  /**
+   * Replace a loopback stream whose track ended - which is what Windows does to it when another
+   * app takes the output device in exclusive mode (#164). Acquire first, swap, then release, the
+   * same order the microphone path keeps.
+   */
+  private async reacquireLoopback(): Promise<void> {
+    const channel = this.loopbackChannel;
+    if (!channel) return;
+
+    const nextStream = await this.acquireLoopbackStream();
+    if (this.loopbackChannel !== channel) {
+      nextStream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+
+    const previous = this.loopbackStream;
+    try {
+      await channel.setStream(nextStream);
+    } catch (error) {
+      nextStream.getTracks().forEach((track) => track.stop());
+      throw error;
+    }
+    this.loopbackStream = nextStream;
+    previous?.getTracks().forEach((track) => track.stop());
+  }
+
+  /**
    * Switch the microphone mid-session.
    *
    * A no-op when nothing is running: `micChannel` is null until start(), and start() resolves
@@ -781,10 +1163,14 @@ class LiveTranscriptionService {
    * once the swap has succeeded. A device that is unplugged, in use, or refused by permissions
    * therefore leaves the session running on the microphone it already had, which is the whole
    * reason this is not a stop-and-start. Only ch_1 moves; ch_0 is loopback audio from the call.
+   *
+   * Also what the capture watchdog calls to re-acquire a lost microphone, on the same device.
    */
   async setAudioInputDevice(deviceName: string): Promise<void> {
     const channel = this.micChannel;
     if (!channel) return;
+    // Remembered so a lost microphone is re-acquired on the device the user picked.
+    this.micDeviceName = deviceName;
 
     const seq = ++this.micSwitchSeq;
 
@@ -819,6 +1205,7 @@ class LiveTranscriptionService {
     await Promise.all(this.channels.map((channel) => channel.stop()));
     this.channels = [];
     this.micChannel = null;
+    this.loopbackChannel = null;
 
     this.micStream?.getTracks().forEach((track) => track.stop());
     this.loopbackStream?.getTracks().forEach((track) => track.stop());

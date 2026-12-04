@@ -506,6 +506,9 @@ export const ja: Translation = {
       reconnecting: '再接続中…',
       listeningHint: 'マイクと文字起こしは接続されています',
       reconnectingHint: '文字起こしの接続が切れました - 自動で再接続しています',
+      audioLost: '音声が途切れました - 復旧中…',
+      audioLostHint:
+        '文字起こしに音声が届いていません - 自動で復旧しています。別のアプリがマイクまたはスピーカーを占有している可能性があります。',
     },
   },
 

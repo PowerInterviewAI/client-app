@@ -518,6 +518,9 @@ export const de: Translation = {
       listeningHint: 'Mikrofon und Transkription sind verbunden',
       reconnectingHint:
         'Transkriptionsverbindung unterbrochen - wird automatisch wiederhergestellt',
+      audioLost: 'Audio verloren - wird wiederhergestellt…',
+      audioLostHint:
+        'Bei der Transkription kommt kein Audio an - wird automatisch wiederhergestellt. Eine andere App hat möglicherweise Mikrofon oder Lautsprecher übernommen.',
     },
   },
 

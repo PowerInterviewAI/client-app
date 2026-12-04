@@ -84,6 +84,7 @@ for (const module of [
   './speech-chunks.test.mjs',
   './audio-device-switch.test.mjs',
   './language-switch.test.mjs',
+  './capture-stall.test.mjs',
   './rtl-rendering.test.mjs',
   './interviewer-turn.test.mjs',
   './transcript-merge.test.mjs',

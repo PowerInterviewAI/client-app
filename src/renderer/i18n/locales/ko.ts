@@ -494,6 +494,9 @@ export const ko: Translation = {
       reconnecting: '다시 연결 중…',
       listeningHint: '마이크와 전사가 연결되어 있습니다',
       reconnectingHint: '전사 연결이 끊어졌습니다 - 자동으로 다시 연결하는 중',
+      audioLost: '오디오 끊김 - 복구 중…',
+      audioLostHint:
+        '전사에 오디오가 들어오지 않습니다 - 자동으로 복구하는 중입니다. 다른 앱이 마이크나 스피커를 점유했을 수 있습니다.',
     },
   },
 

@@ -521,6 +521,9 @@ export const en = {
       reconnecting: 'Reconnecting…',
       listeningHint: 'Microphone and transcription are connected',
       reconnectingHint: 'Transcription connection dropped - reconnecting automatically',
+      audioLost: 'Audio lost - recovering…',
+      audioLostHint:
+        'No audio is reaching transcription - getting it back automatically. Another app may have taken the microphone or speakers.',
     },
   },
 

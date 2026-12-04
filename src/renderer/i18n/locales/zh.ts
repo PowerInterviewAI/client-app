@@ -479,6 +479,8 @@ export const zh: Translation = {
       reconnecting: '正在重新连接…',
       listeningHint: '麦克风和转录已连接',
       reconnectingHint: '转录连接已断开 - 正在自动重新连接',
+      audioLost: '音频中断 - 正在恢复…',
+      audioLostHint: '转录未收到音频 - 正在自动恢复。可能有其他应用占用了麦克风或扬声器。',
     },
   },
 
