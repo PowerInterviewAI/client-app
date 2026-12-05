@@ -1,7 +1,7 @@
+import { ExternalLink as ExternalLinkIcon, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
 
 import PageHeader from '@/components/custom/page-header';
-import { PasswordSection } from '@/components/custom/settings/password-section';
 import {
   ContextField,
   FullNameField,
@@ -66,9 +66,7 @@ export default function AccountPage() {
               </p>
             </div>
           </div>
-          <div className="border-t border-border/60">
-            <PasswordSection email={email} />
-          </div>
+          <WebAccountRow />
         </section>
 
         <section className="surface overflow-hidden rounded-2xl">
@@ -115,6 +113,37 @@ export default function AccountPage() {
             </Button>
           </div>
         </section>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The password and payments are managed on the website, which opens signed in. The app kept its
+ * own password form until the account area there existed; two copies of one form drift.
+ */
+function WebAccountRow() {
+  const t = useT();
+  const open = async (page: 'overview' | 'security') => {
+    const result = await window.electronAPI?.account.openWeb(page);
+    if (!result?.success) toast.error(t.payment.buy.openFailed);
+  };
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-border/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="text-sm font-medium">{t.account.web.title}</p>
+        <p className="text-xs text-muted-foreground">{t.account.web.body}</p>
+      </div>
+      <div className="flex shrink-0 gap-2">
+        <Button size="sm" variant="outline" onClick={() => void open('security')}>
+          <KeyRound className="h-3.5 w-3.5" />
+          {t.account.web.changePassword}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => void open('overview')}>
+          {t.account.web.manage}
+          <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
       </div>
     </div>
   );

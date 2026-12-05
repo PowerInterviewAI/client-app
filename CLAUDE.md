@@ -748,6 +748,14 @@ lapses - never for one that lapsed before launch, and never across a sign-out. S
 also carry `kind=mock` and a per-session `client_session_id`, which the backend uses only to label
 and group its ledger rows.
 
+### Billing and the password live on the website
+
+**The app shows the plan; the website's account area manages the account.** `/payment` is the current plan and the three pass cards, with prices from `GET /payment/subscription-plans`, and *Choose* / *Extend* opens the website's checkout for that pass. Payment history, payment status and the password change are on the website too: the app's own checkout, history and status tabs and its change-password form are gone, because two copies drifted and every checkout change was a client release (and, on macOS, a notarization). Signing in, the plan status, the low-balance and expiry warnings and the interview profile stay here, since they are what using the app needs.
+
+Every link out goes through `webAccountService.open()` ([web-account.service.ts](src/main/services/web-account.service.ts)), over `account:open-web`. It asks the backend for a single-use, 60-second handoff code (`POST /api/auth/handoff`) and opens `WEBSITE_BASE_URL/<locale>/app-sign-in?next=<page>#code=<code>`: the code rides in the **fragment**, which no server log or Referer sees, and the website trades it for a session of the browser's own. The session token itself never goes into a URL. Without a code (a backend that predates the endpoint, a network blip) the page opens anyway and the website asks the user to sign in, then continues to the same place. The locale prefix follows `uiLanguage`, since the website's locales are the app's. `test/web-account.test.mjs` pins the fragment, the paths, the plan-id check and the fallback.
+
+Nothing needs to watch for the purchase coming back: the health-check ping refreshes the balance every 5 seconds while signed in. A password changed on the website signs out every other session, this one included, so the app returns to sign-in on the next ping - the same as any other device.
+
 ### Window and Stealth Mode
 
 The main window reference is passed to `windowControlService` and `zoomService` after creation. Window bounds persist to Electron Store on `close` and are restored on next launch with minimum-size clamping (`MIN_WIDTH` / `MIN_HEIGHT` from [src/main/consts.ts](src/main/consts.ts)).

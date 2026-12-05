@@ -218,7 +218,6 @@ export const ru: Translation = {
       loginFailed: 'Не удалось войти',
       signupFailed: 'Не удалось создать учётную запись',
       logoutFailed: 'Не удалось выйти',
-      changePasswordFailed: 'Не удалось изменить пароль',
       sendResetCodeFailed: 'Не удалось отправить код сброса пароля',
       invalidResetCode: 'Код сброса неверен или истёк',
       resetFailed: 'Не удалось изменить пароль',
@@ -262,11 +261,11 @@ export const ru: Translation = {
   account: {
     title: 'Учётная запись',
     signedInAs: 'Вы вошли как',
-    password: {
-      title: 'Пароль',
-      description: 'Смена пароля учётной записи',
-      action: 'Изменить пароль',
-      codeSent: (email: string) => `Мы отправили код на ${email}. Вставьте его ниже.`,
+    web: {
+      title: 'Пароль и оплата',
+      body: 'Сменить пароль и посмотреть платежи можно в учётной записи на сайте. Она откроется в браузере, вход уже выполнен.',
+      changePassword: 'Сменить пароль',
+      manage: 'Открыть учётную запись',
     },
     loadFailed:
       'Не удалось загрузить сохранённые данные. Восстановите соединение, прежде чем вносить изменения.',
@@ -370,21 +369,6 @@ export const ru: Translation = {
     description: 'Что распознаётся и на каком языке приходят подсказки.',
     noVoiceNotice:
       'Интервьюер будет писать вопросы, а не произносить их. Отвечать всё равно нужно вслух, и оценка не меняется.',
-  },
-
-  changePassword: {
-    title: 'Изменить пароль',
-    description: 'Введите текущий пароль и выберите новый.',
-    current: 'Текущий пароль',
-    currentPlaceholder: 'Введите текущий пароль',
-    next: 'Новый пароль',
-    nextPlaceholder: 'Введите новый пароль',
-    confirm: 'Подтвердите новый пароль',
-    confirmPlaceholder: 'Повторите новый пароль',
-    submit: 'Изменить пароль',
-    submitting: 'Меняем…',
-    mismatch: 'Новые пароли не совпадают.',
-    succeeded: 'Пароль изменён',
   },
 
   hotkeys: {
@@ -1052,13 +1036,13 @@ export const ru: Translation = {
 
   payment: {
     title: 'Подписка',
-    tabs: {
-      buy: 'Тарифы',
-      history: 'История',
-      status: 'Статус',
-    },
+    historyLink: 'История платежей',
 
     buy: {
+      extend: 'Продлить',
+      opening: 'Открываем…',
+      checkoutOnWeb: 'Оплата откроется в браузере, вход уже выполнен.',
+      openFailed: 'Не удалось открыть браузер.',
       features: {
         unlimited: 'Безлимитные живые и тренировочные собеседования',
         model: 'Наша самая мощная модель ИИ',
@@ -1092,110 +1076,12 @@ export const ru: Translation = {
       refundPrompt: 'Нужен возврат?',
       refundContact: 'Напишите в поддержку',
       extends: 'Подписка активна: новый тариф добавит своё время после текущей даты окончания.',
-      selected: 'Выбрано',
       buy: 'Выбрать',
-      detailsTitle: 'Детали оплаты',
       // Quoted, because the plan names are adjectives ("Месячная") that cannot agree with "тарифа".
-      detailsLead: 'Завершите покупку тарифа «',
-      detailsFor: '» за ',
-      currencyLabel: 'Валюта платежа',
-      currencyPlaceholder: 'Выберите валюту',
-      currencySearchPlaceholder: 'Поиск валюты…',
-      noCurrency: 'Валюта не найдена',
-      createPayment: 'Создать платёж',
-      creatingPayment: 'Создаём платёж…',
-    },
-
-    history: {
-      loading: 'Загружаем историю платежей…',
-      loadFailed: 'Не удалось загрузить историю платежей',
-      emptyTitle: 'История платежей пуста',
-      emptyBody: 'Вы ещё не совершали платежей. Оформите подписку, чтобы начать.',
-      subscribe: 'Тарифы',
-      refreshing: 'Обновляем…',
-      remainder: 'Остаток оплаты',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} ${plural(months, 'месяц', 'месяца', 'месяцев')}`
-          : days > 0
-            ? `${days.toLocaleString('ru-RU')} ${plural(days, 'день', 'дня', 'дней')}`
-            : credits > 0
-              ? `${credits.toLocaleString('ru-RU')} ${plural(credits, 'кредит', 'кредита', 'кредитов')}`
-              : '-',
-      columns: {
-        created: 'Создан',
-        paymentId: 'ID платежа',
-        purchase: 'Покупка',
-        amount: 'Сумма',
-        status: 'Статус',
-        action: 'Действие',
-      },
-      notAvailable: 'Нет данных',
-      view: 'Открыть',
-    },
-
-    status: {
-      title: 'Проверка статуса платежа',
-      description: 'Введите ID платежа, чтобы узнать его текущий статус',
-      idPlaceholder: 'Введите ID платежа',
-      check: 'Проверить статус',
-      checking: 'Проверяем…',
-      notFound: 'Платёж не найден',
-      fetchFailed: 'Не удалось получить статус платежа',
-      order: (orderId: string) => `Заказ №${orderId}`,
-      refreshing: 'Обновляем…',
-      amountToPay: 'Сумма к оплате',
-      priceUsd: 'Цена (USD)',
-      actuallyPaid: 'Фактически оплачено',
-      paymentMethods: 'Способы оплаты',
-      qrTab: 'QR-код',
-      addressTab: 'Адрес',
-      downloadQr: 'Скачать QR-код',
-      qrSaved: 'QR-код сохранён',
-      scanWithWallet: 'Отсканируйте в приложении кошелька',
-      qrIncludes: (amount: string) => `QR-код содержит адрес и сумму (${amount})`,
-      paymentAddress: 'Адрес для оплаты',
-      amountToSend: 'Сумма к отправке',
-      sendExactly: 'Отправьте ровно эту сумму на адрес выше.',
-      successTitle: 'Платёж прошёл',
-      successBody: 'Подписка применена к вашей учётной записи.',
-      expiredTitle: 'Срок платежа истёк',
-      failedTitle: 'Платёж не прошёл',
-      expiredBody: 'Срок этого платежа истёк. Создайте новый платёж.',
-      failedBody: 'Платёж не удалось обработать. Попробуйте ещё раз.',
-      refundedTitle: 'Платёж возвращён',
-      refundedBody: 'Этот платёж возвращён. Если есть вопросы, напишите в поддержку.',
-      receivedTitle: 'Платёж получен',
-      receivedBody:
-        'Платёж подтверждается в сети. Больше ничего отправлять не нужно, подписка применится автоматически.',
-      partialTitle: 'Получена часть оплаты',
-      partialBody:
-        'Готовим новый адрес для остатка. Он появится здесь и придёт на почту. Не отправляйте больше на прежний адрес.',
-      created: 'Создан:',
-      updated: 'Обновлён:',
-      addressCopied: 'Адрес для оплаты скопирован',
-      amountCopied: 'Сумма скопирована',
-      currencyCopied: 'Валюта скопирована',
-    },
-
-    statusLabels: {
-      waiting: 'Ожидает',
-      confirming: 'Подтверждается',
-      confirmed: 'Подтверждён',
-      sending: 'Отправляется',
-      partiallyPaid: 'Оплачен частично',
-      finished: 'Завершён',
-      failed: 'Не прошёл',
-      refunded: 'Возвращён',
-      expired: 'Истёк',
     },
 
     errors: {
       getPlans: 'Не удалось получить тарифы',
-      getCurrencies: 'Не удалось получить список валют',
-      createPayment: 'Не удалось создать платёж',
-      getStatus: 'Не удалось получить статус платежа',
-      getHistory: 'Не удалось получить историю платежей',
     },
   },
 
