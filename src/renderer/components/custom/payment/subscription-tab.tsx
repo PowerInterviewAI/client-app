@@ -1,17 +1,10 @@
-import { Check, Search } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ExternalLink as ExternalLinkIcon, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 import ExternalLink from '@/components/custom/external-link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useNow } from '@/hooks/use-now';
 import { usePayment } from '@/hooks/use-payment';
@@ -24,7 +17,7 @@ import {
   type SubscriptionSummary,
 } from '@/lib/subscription';
 import { cn } from '@/lib/utils';
-import type { AvailableCurrency, SubscriptionPlanInfo } from '@/types/payment';
+import type { SubscriptionPlanInfo } from '@/types/payment';
 
 interface SubscriptionTabProps {
   /** The free-tier balance, in credits. */
@@ -32,7 +25,6 @@ interface SubscriptionTabProps {
   subscription: SubscriptionSummary;
   /** From the backend ping; falls back to the compiled-in mirror while that has not arrived. */
   creditsPerMinute?: number;
-  onPaymentCreated: (paymentId: string) => void;
 }
 
 /** How much cheaper a pass is per month than the dearest one on offer, in whole percent. */
@@ -46,43 +38,11 @@ export default function SubscriptionTab({
   credits,
   subscription,
   creditsPerMinute,
-  onPaymentCreated,
 }: SubscriptionTabProps) {
   const t = useT();
-  const { plans, currencies, loading, error, createPayment } = usePayment();
-  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlanInfo | null>(null);
-  const [selectedCurrency, setSelectedCurrency] = useState<string>('');
-  const [creating, setCreating] = useState(false);
-  const [currencySearch, setCurrencySearch] = useState('');
-  const [currencySelectOpen, setCurrencySelectOpen] = useState(false);
-  const paymentDetailsRef = useRef<HTMLDivElement>(null);
-  const currencySearchInputRef = useRef<HTMLInputElement>(null);
-
-  const currencyMatches = useCallback(
-    (currency: AvailableCurrency) => {
-      const terms = currencySearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      if (terms.length === 0) return true;
-      const haystack = `${currency.name} ${currency.code}`.toLowerCase();
-      return terms.every((term) => haystack.includes(term));
-    },
-    [currencySearch]
-  );
-
-  const hasVisibleCurrency = useMemo(
-    () => currencies.some((currency) => currencyMatches(currency)),
-    [currencies, currencyMatches]
-  );
-
-  useEffect(() => {
-    if (!currencySelectOpen) return;
-    const id = setTimeout(() => currencySearchInputRef.current?.focus(), 0);
-    return () => clearTimeout(id);
-  }, [currencySelectOpen]);
-
-  const handleCurrencySelectOpenChange = useCallback((open: boolean) => {
-    setCurrencySelectOpen(open);
-    if (!open) setCurrencySearch('');
-  }, []);
+  const { plans, loading, error } = usePayment();
+  // The pass whose checkout is being opened: the handoff code is a round trip to the backend.
+  const [opening, setOpening] = useState<string | null>(null);
 
   const now = useNow();
   const freeMinutes = minutesCovered(credits, creditsPerMinute);
@@ -94,32 +54,19 @@ export default function SubscriptionTab({
     return key === 'other' ? plan.plan : t.creditsDisplay.planNames[key];
   };
 
-  const handleSelectPlan = useCallback((plan: SubscriptionPlanInfo) => {
-    setSelectedPlan(plan);
-    setTimeout(() => {
-      paymentDetailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 100);
-  }, []);
-
-  const handleCreatePayment = useCallback(async () => {
-    if (!selectedPlan) return;
-
-    setCreating(true);
+  // Checkout is the website's: it opens on that pass, signed in, and the ping picks up the new
+  // subscription within seconds of the payment confirming.
+  const openCheckout = async (plan: SubscriptionPlanInfo) => {
+    setOpening(plan.plan);
     try {
-      const payment = await createPayment({
-        plan: selectedPlan.plan,
-        pay_currency: selectedCurrency || undefined,
-      });
-
-      if (payment) {
-        onPaymentCreated(payment.payment_id);
-      }
-    } catch (err) {
-      console.error('Failed to create payment:', err);
+      const result = await window.electronAPI?.account.openWeb('billing', plan.plan);
+      if (!result?.success) toast.error(t.payment.buy.openFailed);
+    } catch {
+      toast.error(t.payment.buy.openFailed);
     } finally {
-      setCreating(false);
+      setOpening(null);
     }
-  }, [selectedPlan, selectedCurrency, createPayment, onPaymentCreated]);
+  };
 
   return (
     <div className="space-y-3">
@@ -206,7 +153,8 @@ export default function SubscriptionTab({
           <div className="mx-auto grid gap-2 md:grid-cols-3">
             {plans.map((plan) => {
               const isPopular = plan.popular;
-              const isSelected = selectedPlan?.plan === plan.plan;
+              const isCurrent = active && subscription.plan === plan.plan;
+              const isOpening = opening === plan.plan;
               const key = planKey(plan.plan);
               const planName = planNameOf(plan);
               const planDescription = key === 'other' ? '' : t.payment.buy.planDescriptions[key];
@@ -220,17 +168,9 @@ export default function SubscriptionTab({
                     isPopular
                       ? 'border-primary/60 bg-linear-to-b from-primary/10 to-card shadow-lg hover:shadow-xl'
                       : 'shadow-sm hover:shadow-lg',
-                    isSelected
-                      ? 'ring-2 ring-primary bg-primary/5 shadow-xl -translate-y-0.5'
-                      : 'hover:-translate-y-0.5'
+                    'hover:-translate-y-0.5'
                   )}
                 >
-                  {isSelected && (
-                    <div className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
-                      <Check className="h-3.5 w-3.5" />
-                    </div>
-                  )}
-
                   {isPopular && (
                     <div className="absolute -top-3 left-0 right-0 flex justify-center">
                       <span className="rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground">
@@ -263,27 +203,21 @@ export default function SubscriptionTab({
                   <CardContent className="flex-1 px-4 pt-0">
                     <Button
                       size="sm"
-                      className={cn(
-                        'w-full cursor-pointer',
-                        isSelected
-                          ? ''
-                          : isPopular
-                            ? ''
-                            : 'border border-input bg-background hover:bg-accent hover:text-accent-foreground'
-                      )}
-                      variant={isSelected || isPopular ? 'default' : 'outline'}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleSelectPlan(plan);
-                      }}
+                      className="w-full cursor-pointer"
+                      variant={isPopular ? 'default' : 'outline'}
+                      disabled={opening !== null}
+                      onClick={() => void openCheckout(plan)}
                     >
-                      {isSelected ? (
+                      {isOpening ? (
                         <>
-                          <Check className="h-3.5 w-3.5" />
-                          {t.payment.buy.selected}
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          {t.payment.buy.opening}
                         </>
                       ) : (
-                        t.payment.buy.buy
+                        <>
+                          {isCurrent ? t.payment.buy.extend : t.payment.buy.buy}
+                          <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                        </>
                       )}
                     </Button>
                   </CardContent>
@@ -293,7 +227,7 @@ export default function SubscriptionTab({
           </div>
 
           <p className="text-center text-xs text-muted-foreground">
-            {t.payment.buy.prepaid} {t.payment.buy.refundPrompt}{' '}
+            {t.payment.buy.checkoutOnWeb} {t.payment.buy.prepaid} {t.payment.buy.refundPrompt}{' '}
             <ExternalLink
               href="mailto:team@vectorleappulse.xyz"
               className="underline underline-offset-2"
@@ -301,87 +235,6 @@ export default function SubscriptionTab({
               {t.payment.buy.refundContact}
             </ExternalLink>
           </p>
-
-          {selectedPlan && (
-            <Card ref={paymentDetailsRef} className="gap-3 py-4">
-              <CardHeader className="gap-1 px-4">
-                <CardTitle className="text-base">{t.payment.buy.detailsTitle}</CardTitle>
-                <CardDescription className="text-xs">
-                  {t.payment.buy.detailsLead}
-                  <span className="font-bold">{planNameOf(selectedPlan)}</span>
-                  {t.payment.buy.detailsFor}
-                  <span className="font-bold">${selectedPlan.priceUsd} USD</span>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="px-4 space-y-3">
-                <div>
-                  <label className="text-xs font-medium mb-1.5 block">
-                    {t.payment.buy.currencyLabel} <span className="text-destructive">*</span>
-                  </label>
-                  <Select
-                    value={selectedCurrency}
-                    onValueChange={setSelectedCurrency}
-                    open={currencySelectOpen}
-                    onOpenChange={handleCurrencySelectOpenChange}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder={t.payment.buy.currencyPlaceholder} />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-80">
-                      <div className="sticky top-0 z-10 -mx-1 -mt-1 mb-1 border-b bg-popover p-1.5">
-                        <div className="relative">
-                          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                          <Input
-                            ref={currencySearchInputRef}
-                            value={currencySearch}
-                            onChange={(e) => setCurrencySearch(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key !== 'Escape') e.stopPropagation();
-                            }}
-                            placeholder={t.payment.buy.currencySearchPlaceholder}
-                            className="h-8 pl-7 text-xs"
-                          />
-                        </div>
-                      </div>
-                      {!hasVisibleCurrency ? (
-                        <div className="py-4 text-center text-xs text-muted-foreground">
-                          {t.payment.buy.noCurrency}
-                        </div>
-                      ) : (
-                        currencies.map((currency: AvailableCurrency) => (
-                          <SelectItem
-                            key={currency.code}
-                            value={currency.code}
-                            className={cn(!currencyMatches(currency) && 'hidden')}
-                          >
-                            <div className="flex items-center gap-2">
-                              <img
-                                src={currency.logo_url}
-                                alt={currency.name}
-                                className="w-4 h-4"
-                              />
-                              <span>
-                                {currency.name} ({currency.code.toUpperCase()})
-                              </span>
-                            </div>
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <Button
-                  size="sm"
-                  className="w-full"
-                  onClick={handleCreatePayment}
-                  disabled={creating || !selectedCurrency}
-                >
-                  {creating ? t.payment.buy.creatingPayment : t.payment.buy.createPayment}
-                </Button>
-              </CardContent>
-            </Card>
-          )}
         </>
       )}
     </div>

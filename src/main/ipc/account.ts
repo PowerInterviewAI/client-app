@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron';
 
 import { accountService } from '../services/account.service.js';
+import { WebAccountPage, webAccountService } from '../services/web-account.service.js';
 
 export function registerAccountHandlers(): void {
   // Push local account config changes (full name, profile, context) to the backend
@@ -26,5 +27,10 @@ export function registerAccountHandlers(): void {
   // config, so it follows the user across machines.
   ipcMain.handle('account:set-onboarding-completed', async (_event, completed: boolean) => {
     return accountService.setOnboardingCompleted(completed);
+  });
+
+  // Billing, payment history and the password live on the website; this opens it signed in.
+  ipcMain.handle('account:open-web', async (_event, page: WebAccountPage, plan?: string) => {
+    return webAccountService.open(page, plan);
   });
 }

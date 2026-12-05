@@ -132,27 +132,6 @@ export default function useAuth() {
     }
   };
 
-  // Change the authenticated user's password via the bridge API.
-  const changePassword = async (currentPassword: string, newPassword: string): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await window.electronAPI?.auth.changePassword(currentPassword, newPassword);
-      if (!result?.success) {
-        const errMsg = result?.error || t.auth.errors.changePasswordFailed;
-        setError(errMsg);
-        return false;
-      }
-      return true;
-    } catch (err) {
-      console.error('changePassword error:', err);
-      setError(t.auth.errors.changePasswordFailed);
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // Request a password reset code. A `true` result means the request went through,
   // not that the address is registered - the backend answers the same either way so that
   // the endpoint cannot be used to test who has an account, and the UI must not undo that
@@ -232,7 +211,6 @@ export default function useAuth() {
     login,
     signup,
     logout,
-    changePassword,
     forgotPassword,
     verifyPasswordResetCode,
     resetPassword,

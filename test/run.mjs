@@ -102,8 +102,8 @@ for (const module of [
   // the signed-out redirect off disk.
   './signed-out-redirect.test.mjs',
   './mac-update-util.test.mjs',
-  './change-password.test.mjs',
   './password-reset.test.mjs',
+  './web-account.test.mjs',
 ]) {
   const { run } = await import(module);
   failures.push(...(await run(userDataDir)));

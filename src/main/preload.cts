@@ -64,8 +64,6 @@ const electronApi = {
       ipcRenderer.invoke('auth:signup', username, email, password, verificationCode),
     login: (email: string, password: string) => ipcRenderer.invoke('auth:login', email, password),
     logout: () => ipcRenderer.invoke('auth:logout'),
-    changePassword: (currentPassword: string, newPassword: string) =>
-      ipcRenderer.invoke('auth:change-password', currentPassword, newPassword),
     forgotPassword: (email: string) => ipcRenderer.invoke('auth:forgot-password', email),
     verifyPasswordResetCode: (email: string, code: string) =>
       ipcRenderer.invoke('auth:verify-password-reset-code', email, code),
@@ -80,14 +78,12 @@ const electronApi = {
     get: () => ipcRenderer.invoke('account:get'),
     setOnboardingCompleted: (completed: boolean) =>
       ipcRenderer.invoke('account:set-onboarding-completed', completed),
+    openWeb: (page: 'overview' | 'billing' | 'security', plan?: string) =>
+      ipcRenderer.invoke('account:open-web', page, plan),
   },
 
   payment: {
     getPlans: () => ipcRenderer.invoke('payment:get-plans'),
-    getCurrencies: () => ipcRenderer.invoke('payment:get-currencies'),
-    create: (data: Record<string, unknown>) => ipcRenderer.invoke('payment:create', data),
-    getStatus: (paymentId: string) => ipcRenderer.invoke('payment:get-status', paymentId),
-    getHistory: () => ipcRenderer.invoke('payment:get-history'),
   },
 
   appState: {

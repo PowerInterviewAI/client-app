@@ -4,6 +4,12 @@ export const BACKEND_BASE_URL = EnvUtil.isDev()
   ? 'http://localhost:8080'
   : 'https://api.powerinterviewai.com';
 
+// The website, whose account area is where billing, payment history and the password are managed.
+// The app links there rather than keeping its own copy (see web-account.service.ts).
+export const WEBSITE_BASE_URL = EnvUtil.isDev()
+  ? 'http://localhost:3000'
+  : 'https://www.powerinterviewai.com';
+
 // GitHub repo the release/publish workflow ships to. macOS reads releases from here directly
 // (see mac-update.util.ts) since Squirrel.Mac's silent update needs real Developer ID signing,
 // which this app does not have yet.

@@ -1,16 +1,9 @@
 /**
  * Payment API
- * Handles payment and credit operations
+ * The passes on sale. Checkout, status and history are the website's (see web-account.service.ts).
  */
 
-import {
-  AvailableCurrency,
-  CreatePaymentRequest,
-  CreatePaymentResponse,
-  PaymentHistory,
-  PaymentPlan,
-  PaymentStatusResponse,
-} from '../types/payment.js';
+import { PaymentPlan } from '../types/payment.js';
 import { ApiClient, ApiResponse } from './client.js';
 
 export class PaymentApi extends ApiClient {
@@ -29,33 +22,5 @@ export class PaymentApi extends ApiClient {
     >
   > {
     return this.get('/api/payment/subscription-plans');
-  }
-
-  /**
-   * Get available currencies for payment
-   */
-  async getAvailableCurrencies(): Promise<ApiResponse<AvailableCurrency[]>> {
-    return this.get('/api/payment/currencies');
-  }
-
-  /**
-   * Create a new payment
-   */
-  async createPayment(data: CreatePaymentRequest): Promise<ApiResponse<CreatePaymentResponse>> {
-    return this.post('/api/payment/create', data);
-  }
-
-  /**
-   * Get payment status
-   */
-  async getPaymentStatus(paymentId: string): Promise<ApiResponse<PaymentStatusResponse>> {
-    return this.get(`/api/payment/status/${paymentId}`);
-  }
-
-  /**
-   * Get payment history
-   */
-  async getPaymentHistory(): Promise<ApiResponse<PaymentHistory[]>> {
-    return this.get('/api/payment/history');
   }
 }

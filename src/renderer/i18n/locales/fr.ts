@@ -203,7 +203,6 @@ export const fr: Translation = {
       loginFailed: 'Échec de la connexion',
       signupFailed: 'Échec de l’inscription',
       logoutFailed: 'Échec de la déconnexion',
-      changePasswordFailed: 'Impossible de modifier le mot de passe',
       sendResetCodeFailed: 'Impossible d’envoyer le code de réinitialisation',
       invalidResetCode: 'Code de réinitialisation invalide ou expiré',
       resetFailed: 'Échec de la réinitialisation du mot de passe',
@@ -249,11 +248,11 @@ export const fr: Translation = {
   account: {
     title: 'Compte',
     signedInAs: 'Connecté en tant que',
-    password: {
-      title: 'Mot de passe',
-      description: 'Modifiez le mot de passe de votre compte',
-      action: 'Modifier le mot de passe',
-      codeSent: (email: string) => `Nous avons envoyé un code à ${email}. Collez-le ci-dessous.`,
+    web: {
+      title: 'Mot de passe et paiements',
+      body: 'Changez votre mot de passe et consultez vos paiements dans votre compte sur le site. Il s’ouvre dans votre navigateur, déjà connecté.',
+      changePassword: 'Changer le mot de passe',
+      manage: 'Ouvrir le compte',
     },
     loadFailed:
       'Impossible de charger vos informations enregistrées. Reconnectez-vous avant de modifier.',
@@ -351,21 +350,6 @@ export const fr: Translation = {
     description: 'Ce qui est transcrit, et la langue de vos suggestions.',
     noVoiceNotice:
       'Le recruteur écrira ses questions au lieu de les prononcer. Vous répondez toujours à voix haute, et la notation reste la même.',
-  },
-
-  changePassword: {
-    title: 'Modifier le mot de passe',
-    description: 'Saisissez votre mot de passe actuel et choisissez-en un nouveau.',
-    current: 'Mot de passe actuel',
-    currentPlaceholder: 'Saisissez le mot de passe actuel',
-    next: 'Nouveau mot de passe',
-    nextPlaceholder: 'Saisissez le nouveau mot de passe',
-    confirm: 'Confirmer le nouveau mot de passe',
-    confirmPlaceholder: 'Confirmez le nouveau mot de passe',
-    submit: 'Modifier le mot de passe',
-    submitting: 'Modification…',
-    mismatch: 'Les nouveaux mots de passe ne correspondent pas.',
-    succeeded: 'Mot de passe modifié',
   },
 
   hotkeys: {
@@ -1029,13 +1013,13 @@ export const fr: Translation = {
 
   payment: {
     title: 'Abonnement',
-    tabs: {
-      buy: 'Formules',
-      history: 'Historique',
-      status: 'Statut',
-    },
+    historyLink: 'Historique des paiements',
 
     buy: {
+      extend: 'Prolonger',
+      opening: 'Ouverture…',
+      checkoutOnWeb: 'Le paiement s’ouvre dans votre navigateur, déjà connecté.',
+      openFailed: 'Impossible d’ouvrir le navigateur.',
       features: {
         unlimited: 'Entretiens en direct et d’entraînement illimités',
         model: 'Notre modèle d’IA le plus performant',
@@ -1069,109 +1053,11 @@ export const fr: Translation = {
       refundContact: 'Contacter le support',
       extends:
         'Votre abonnement est actif : un nouveau pass ajoute sa durée après la date de fin actuelle.',
-      selected: 'Sélectionnée',
       buy: 'Choisir',
-      detailsTitle: 'Détails du paiement',
-      detailsLead: 'Finalisez l’achat de la formule ',
-      detailsFor: ' pour ',
-      currencyLabel: 'Devise de paiement',
-      currencyPlaceholder: 'Choisir une devise',
-      currencySearchPlaceholder: 'Rechercher une devise…',
-      noCurrency: 'Aucune devise trouvée',
-      createPayment: 'Créer le paiement',
-      creatingPayment: 'Création du paiement…',
-    },
-
-    history: {
-      loading: 'Chargement de l’historique des paiements…',
-      loadFailed: 'Impossible de charger l’historique des paiements',
-      emptyTitle: 'Aucun paiement',
-      emptyBody: 'Vous n’avez encore effectué aucun paiement. Abonnez-vous pour commencer.',
-      subscribe: 'Voir les formules',
-      refreshing: 'Actualisation…',
-      remainder: 'Solde restant',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} mois`
-          : days > 0
-            ? `${days.toLocaleString('fr-FR')} ${n(days, 'jour', 'jours')}`
-            : credits > 0
-              ? `${credits.toLocaleString('fr-FR')} crédits`
-              : '-',
-      columns: {
-        created: 'Date',
-        paymentId: 'ID du paiement',
-        purchase: 'Achat',
-        amount: 'Montant',
-        status: 'Statut',
-        action: 'Action',
-      },
-      notAvailable: 'N/D',
-      view: 'Voir',
-    },
-
-    status: {
-      title: 'Vérifier un paiement',
-      description: 'Saisissez un ID de paiement pour voir son statut actuel',
-      idPlaceholder: 'Saisissez l’ID du paiement',
-      check: 'Vérifier le statut',
-      checking: 'Vérification…',
-      notFound: 'Paiement introuvable',
-      fetchFailed: 'Impossible d’obtenir le statut du paiement',
-      order: (orderId: string) => `Commande n° ${orderId}`,
-      refreshing: 'Actualisation…',
-      amountToPay: 'Montant à payer',
-      priceUsd: 'Prix (USD)',
-      actuallyPaid: 'Montant réellement payé',
-      paymentMethods: 'Moyens de paiement',
-      qrTab: 'QR code',
-      addressTab: 'Adresse',
-      downloadQr: 'Télécharger le QR code',
-      qrSaved: 'QR code enregistré',
-      scanWithWallet: 'Scannez-le avec votre portefeuille',
-      qrIncludes: (amount: string) => `Le QR code contient l’adresse et le montant (${amount})`,
-      paymentAddress: 'Adresse de paiement',
-      amountToSend: 'Montant à envoyer',
-      sendExactly: 'Envoyez exactement ce montant à l’adresse ci-dessus.',
-      successTitle: 'Paiement réussi !',
-      successBody: 'Votre abonnement a été appliqué à votre compte.',
-      expiredTitle: 'Paiement expiré',
-      failedTitle: 'Paiement échoué',
-      expiredBody: 'Ce paiement a expiré. Veuillez en créer un nouveau.',
-      failedBody: 'Le paiement n’a pas pu être traité. Veuillez réessayer.',
-      refundedTitle: 'Paiement remboursé',
-      refundedBody: 'Ce paiement a été remboursé. Contactez le support pour toute question.',
-      receivedTitle: 'Paiement reçu',
-      receivedBody:
-        'Votre paiement est en cours de confirmation sur le réseau. Aucun autre paiement n’est nécessaire, et votre abonnement sera appliqué automatiquement.',
-      partialTitle: 'Paiement partiel reçu',
-      partialBody:
-        'Nous préparons une nouvelle adresse pour le solde restant. Elle apparaîtra ici et vous sera envoyée par e-mail. N’envoyez rien de plus à l’ancienne adresse.',
-      created: 'Créé :',
-      updated: 'Mis à jour :',
-      addressCopied: 'Adresse de paiement copiée',
-      amountCopied: 'Montant copié',
-      currencyCopied: 'Devise copiée',
-    },
-
-    statusLabels: {
-      waiting: 'En attente',
-      confirming: 'Confirmation',
-      confirmed: 'Confirmé',
-      sending: 'Envoi',
-      partiallyPaid: 'Payé en partie',
-      finished: 'Terminé',
-      failed: 'Échoué',
-      refunded: 'Remboursé',
-      expired: 'Expiré',
     },
 
     errors: {
       getPlans: 'Impossible d’obtenir les formules',
-      getCurrencies: 'Impossible d’obtenir les devises',
-      createPayment: 'Impossible de créer le paiement',
-      getStatus: 'Impossible d’obtenir le statut du paiement',
-      getHistory: 'Impossible d’obtenir l’historique des paiements',
     },
   },
 

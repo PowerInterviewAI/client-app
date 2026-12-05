@@ -26,9 +26,10 @@ export interface AuthToken {
   session_token: string;
 }
 
-export interface ChangePasswordRequest {
-  current_password: string;
-  new_password: string;
+/** A single-use code the website trades for a session of its own; `expires_in` is in seconds. */
+export interface HandoffCode {
+  code: string;
+  expires_in: number;
 }
 
 export interface ForgotPasswordRequest {

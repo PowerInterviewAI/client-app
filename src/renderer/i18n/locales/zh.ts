@@ -191,7 +191,6 @@ export const zh: Translation = {
       loginFailed: '登录失败',
       signupFailed: '注册失败',
       logoutFailed: '退出登录失败',
-      changePasswordFailed: '修改密码失败',
       sendResetCodeFailed: '重置码发送失败',
       invalidResetCode: '重置码无效或已过期',
       resetFailed: '密码重置失败',
@@ -230,11 +229,11 @@ export const zh: Translation = {
   account: {
     title: '账户',
     signedInAs: '当前登录',
-    password: {
-      title: '密码',
-      description: '修改你的账户密码',
-      action: '修改密码',
-      codeSent: (email: string) => `我们已向 ${email} 发送了重置码，请粘贴到下方。`,
+    web: {
+      title: '密码与付款',
+      body: '在网站上的账户中修改密码、查看付款记录。将在浏览器中打开，并已自动登录。',
+      changePassword: '修改密码',
+      manage: '打开账户',
     },
     loadFailed: '无法加载已保存的资料。请重新连接后再编辑。',
     save: '保存更改',
@@ -320,21 +319,6 @@ export const zh: Translation = {
     reconnectFailed: '建议已切换语言，但转录仍在重新连接。如果一直未恢复，请停止并重新启动助手。',
     description: '转录的语言，以及建议使用的语言。',
     noVoiceNotice: '面试官会以文字形式提问，而不是朗读。你仍需口头作答，评分方式不变。',
-  },
-
-  changePassword: {
-    title: '修改密码',
-    description: '输入当前密码并设置新密码。',
-    current: '当前密码',
-    currentPlaceholder: '输入当前密码',
-    next: '新密码',
-    nextPlaceholder: '输入新密码',
-    confirm: '确认新密码',
-    confirmPlaceholder: '再次输入新密码',
-    submit: '修改密码',
-    submitting: '修改中…',
-    mismatch: '两次输入的新密码不一致。',
-    succeeded: '密码修改成功',
   },
 
   hotkeys: {
@@ -966,13 +950,13 @@ export const zh: Translation = {
 
   payment: {
     title: '订阅',
-    tabs: {
-      buy: '套餐',
-      history: '记录',
-      status: '状态',
-    },
+    historyLink: '付款记录',
 
     buy: {
+      extend: '续期',
+      opening: '正在打开…',
+      checkoutOnWeb: '付款将在浏览器中打开，并已自动登录。',
+      openFailed: '无法打开浏览器。',
       features: {
         unlimited: '无限次实时面试和模拟面试',
         model: '我们最强大的 AI 模型',
@@ -1004,108 +988,11 @@ export const zh: Translation = {
       refundPrompt: '需要退款？',
       refundContact: '联系客服',
       extends: '你的订阅正在生效：新通行证的时长会在当前到期日之后累加。',
-      selected: '已选择',
       buy: '选择',
-      detailsTitle: '支付详情',
-      detailsLead: '完成购买 ',
-      detailsFor: ' 套餐，价格 ',
-      currencyLabel: '支付币种',
-      currencyPlaceholder: '选择币种',
-      currencySearchPlaceholder: '搜索币种…',
-      noCurrency: '未找到币种',
-      createPayment: '创建支付',
-      creatingPayment: '正在创建支付…',
-    },
-
-    history: {
-      loading: '正在加载支付记录…',
-      loadFailed: '加载支付记录失败',
-      emptyTitle: '暂无支付记录',
-      emptyBody: '你还没有任何支付。订阅即可开始。',
-      subscribe: '查看套餐',
-      refreshing: '刷新中…',
-      remainder: '剩余待付金额',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} 个月`
-          : days > 0
-            ? `${days.toLocaleString('zh-CN')} 天`
-            : credits > 0
-              ? `${credits.toLocaleString('zh-CN')} 积分`
-              : '-',
-      columns: {
-        created: '创建时间',
-        paymentId: '支付编号',
-        purchase: '购买内容',
-        amount: '金额',
-        status: '状态',
-        action: '操作',
-      },
-      notAvailable: '无',
-      view: '查看',
-    },
-
-    status: {
-      title: '查询支付状态',
-      description: '输入支付编号以查看当前状态',
-      idPlaceholder: '输入支付编号',
-      check: '查询状态',
-      checking: '查询中…',
-      notFound: '未找到该支付',
-      fetchFailed: '获取支付状态失败',
-      order: (orderId: string) => `订单 #${orderId}`,
-      refreshing: '刷新中…',
-      amountToPay: '应付金额',
-      priceUsd: '价格（美元）',
-      actuallyPaid: '实付金额',
-      paymentMethods: '支付方式',
-      qrTab: '二维码',
-      addressTab: '地址',
-      downloadQr: '下载二维码',
-      qrSaved: '二维码已保存',
-      scanWithWallet: '用你的钱包应用扫码',
-      qrIncludes: (amount: string) => `二维码包含地址和金额（${amount}）`,
-      paymentAddress: '支付地址',
-      amountToSend: '发送金额',
-      sendExactly: '请向上方地址发送确切的金额。',
-      successTitle: '支付成功！',
-      successBody: '你的订阅已应用到账户。',
-      expiredTitle: '支付已过期',
-      failedTitle: '支付失败',
-      expiredBody: '此支付已过期，请重新创建支付。',
-      failedBody: '支付无法处理，请重试。',
-      refundedTitle: '已退款',
-      refundedBody: '此支付已退款。如有疑问请联系客服。',
-      receivedTitle: '已收到付款',
-      receivedBody: '你的付款正在网络上确认。无需再次支付，订阅将自动生效。',
-      partialTitle: '已收到部分付款',
-      partialBody:
-        '我们正在为剩余金额准备新的地址，它会显示在这里并通过邮件发送给你。请勿再向之前的地址付款。',
-      created: '创建时间：',
-      updated: '更新时间：',
-      addressCopied: '支付地址已复制到剪贴板',
-      amountCopied: '金额已复制到剪贴板',
-      currencyCopied: '币种已复制到剪贴板',
-    },
-
-    statusLabels: {
-      waiting: '等待中',
-      confirming: '确认中',
-      confirmed: '已确认',
-      sending: '发送中',
-      partiallyPaid: '部分支付',
-      finished: '已完成',
-      failed: '失败',
-      refunded: '已退款',
-      expired: '已过期',
     },
 
     errors: {
       getPlans: '获取套餐失败',
-      getCurrencies: '获取币种失败',
-      createPayment: '创建支付失败',
-      getStatus: '获取支付状态失败',
-      getHistory: '获取支付记录失败',
     },
   },
 

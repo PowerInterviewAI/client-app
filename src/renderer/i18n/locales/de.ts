@@ -201,7 +201,6 @@ export const de: Translation = {
       loginFailed: 'Anmeldung fehlgeschlagen',
       signupFailed: 'Registrierung fehlgeschlagen',
       logoutFailed: 'Abmeldung fehlgeschlagen',
-      changePasswordFailed: 'Passwort konnte nicht geändert werden',
       sendResetCodeFailed: 'Code zum Zurücksetzen konnte nicht gesendet werden',
       invalidResetCode: 'Ungültiger oder abgelaufener Code zum Zurücksetzen',
       resetFailed: 'Zurücksetzen des Passworts fehlgeschlagen',
@@ -243,11 +242,11 @@ export const de: Translation = {
   account: {
     title: 'Konto',
     signedInAs: 'Angemeldet als',
-    password: {
-      title: 'Passwort',
-      description: 'Ändere das Passwort deines Kontos',
-      action: 'Passwort ändern',
-      codeSent: (email: string) => `Wir haben einen Code an ${email} gesendet. Füge ihn unten ein.`,
+    web: {
+      title: 'Passwort und Zahlungen',
+      body: 'Passwort ändern und Zahlungen ansehen kannst du in deinem Konto auf der Website. Es öffnet sich in deinem Browser, du bist schon angemeldet.',
+      changePassword: 'Passwort ändern',
+      manage: 'Konto öffnen',
     },
     loadFailed:
       'Deine gespeicherten Daten konnten nicht geladen werden. Verbinde dich neu, bevor du sie bearbeitest.',
@@ -344,21 +343,6 @@ export const de: Translation = {
     description: 'Was transkribiert wird und in welcher Sprache deine Vorschläge kommen.',
     noVoiceNotice:
       'Der Interviewer schreibt seine Fragen, statt sie zu sprechen. Du antwortest weiterhin laut, und die Bewertung bleibt gleich.',
-  },
-
-  changePassword: {
-    title: 'Passwort ändern',
-    description: 'Gib dein aktuelles Passwort ein und wähle ein neues.',
-    current: 'Aktuelles Passwort',
-    currentPlaceholder: 'Aktuelles Passwort eingeben',
-    next: 'Neues Passwort',
-    nextPlaceholder: 'Neues Passwort eingeben',
-    confirm: 'Neues Passwort bestätigen',
-    confirmPlaceholder: 'Neues Passwort bestätigen',
-    submit: 'Passwort ändern',
-    submitting: 'Wird geändert…',
-    mismatch: 'Die neuen Passwörter stimmen nicht überein.',
-    succeeded: 'Passwort erfolgreich geändert',
   },
 
   hotkeys: {
@@ -1026,13 +1010,13 @@ export const de: Translation = {
 
   payment: {
     title: 'Abonnement',
-    tabs: {
-      buy: 'Tarife',
-      history: 'Verlauf',
-      status: 'Zahlungsstatus',
-    },
+    historyLink: 'Zahlungsverlauf',
 
     buy: {
+      extend: 'Verlängern',
+      opening: 'Wird geöffnet…',
+      checkoutOnWeb: 'Der Kauf öffnet sich in deinem Browser, du bist schon angemeldet.',
+      openFailed: 'Der Browser konnte nicht geöffnet werden.',
       features: {
         unlimited: 'Unbegrenzte Live- und Übungsinterviews',
         model: 'Unser leistungsstärkstes KI-Modell',
@@ -1066,109 +1050,11 @@ export const de: Translation = {
       refundContact: 'Support kontaktieren',
       extends:
         'Dein Abonnement ist aktiv: Ein neuer Pass hängt seine Laufzeit an das aktuelle Enddatum an.',
-      selected: 'Ausgewählt',
       buy: 'Wählen',
-      detailsTitle: 'Zahlungsdetails',
-      detailsLead: 'Schließe den Kauf des Tarifs ',
-      detailsFor: ' ab, für ',
-      currencyLabel: 'Zahlungswährung',
-      currencyPlaceholder: 'Währung auswählen',
-      currencySearchPlaceholder: 'Währung suchen…',
-      noCurrency: 'Keine Währung gefunden',
-      createPayment: 'Zahlung erstellen',
-      creatingPayment: 'Zahlung wird erstellt…',
-    },
-
-    history: {
-      loading: 'Zahlungsverlauf wird geladen…',
-      loadFailed: 'Zahlungsverlauf konnte nicht geladen werden',
-      emptyTitle: 'Keine Zahlungen',
-      emptyBody: 'Du hast noch keine Zahlungen getätigt. Abonniere, um loszulegen.',
-      subscribe: 'Tarife ansehen',
-      refreshing: 'Wird aktualisiert…',
-      remainder: 'Restbetrag',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} ${n(months, 'Monat', 'Monate')}`
-          : days > 0
-            ? `${days.toLocaleString('de-DE')} ${n(days, 'Tag', 'Tage')}`
-            : credits > 0
-              ? `${credits.toLocaleString('de-DE')} Credits`
-              : '-',
-      columns: {
-        created: 'Erstellt',
-        paymentId: 'Zahlungs-ID',
-        purchase: 'Kauf',
-        amount: 'Betrag',
-        status: 'Zahlungsstatus',
-        action: 'Aktion',
-      },
-      notAvailable: 'k. A.',
-      view: 'Ansehen',
-    },
-
-    status: {
-      title: 'Zahlungsstatus prüfen',
-      description: 'Gib eine Zahlungs-ID ein, um ihren aktuellen Status zu sehen',
-      idPlaceholder: 'Zahlungs-ID eingeben',
-      check: 'Status prüfen',
-      checking: 'Wird geprüft…',
-      notFound: 'Zahlung nicht gefunden',
-      fetchFailed: 'Zahlungsstatus konnte nicht abgerufen werden',
-      order: (orderId: string) => `Bestellung #${orderId}`,
-      refreshing: 'Wird aktualisiert…',
-      amountToPay: 'Zu zahlender Betrag',
-      priceUsd: 'Preis (USD)',
-      actuallyPaid: 'Tatsächlich bezahlt',
-      paymentMethods: 'Zahlungsarten',
-      qrTab: 'QR-Code',
-      addressTab: 'Adresse',
-      downloadQr: 'QR-Code herunterladen',
-      qrSaved: 'QR-Code gespeichert',
-      scanWithWallet: 'Mit deiner Wallet-App scannen',
-      qrIncludes: (amount: string) => `Der QR-Code enthält Adresse und Betrag (${amount})`,
-      paymentAddress: 'Zahlungsadresse',
-      amountToSend: 'Zu sendender Betrag',
-      sendExactly: 'Sende genau diesen Betrag an die Adresse oben.',
-      successTitle: 'Zahlung erfolgreich!',
-      successBody: 'Dein Abonnement wurde deinem Konto gutgeschrieben.',
-      expiredTitle: 'Zahlung abgelaufen',
-      failedTitle: 'Zahlung fehlgeschlagen',
-      expiredBody: 'Diese Zahlung ist abgelaufen. Bitte erstelle eine neue.',
-      failedBody: 'Die Zahlung konnte nicht verarbeitet werden. Bitte versuche es erneut.',
-      refundedTitle: 'Zahlung erstattet',
-      refundedBody: 'Diese Zahlung wurde erstattet. Wende dich bei Fragen an den Support.',
-      receivedTitle: 'Zahlung eingegangen',
-      receivedBody:
-        'Deine Zahlung wird im Netzwerk bestätigt. Du musst nichts weiter zahlen, und dein Abonnement wird automatisch gutgeschrieben.',
-      partialTitle: 'Teilzahlung eingegangen',
-      partialBody:
-        'Wir bereiten eine neue Adresse für den Restbetrag vor. Sie erscheint hier und kommt per E-Mail. Sende nichts mehr an die bisherige Adresse.',
-      created: 'Erstellt:',
-      updated: 'Aktualisiert:',
-      addressCopied: 'Zahlungsadresse in die Zwischenablage kopiert',
-      amountCopied: 'Betrag in die Zwischenablage kopiert',
-      currencyCopied: 'Währung in die Zwischenablage kopiert',
-    },
-
-    statusLabels: {
-      waiting: 'Ausstehend',
-      confirming: 'Wird bestätigt',
-      confirmed: 'Bestätigt',
-      sending: 'Wird gesendet',
-      partiallyPaid: 'Teilweise bezahlt',
-      finished: 'Abgeschlossen',
-      failed: 'Fehlgeschlagen',
-      refunded: 'Erstattet',
-      expired: 'Abgelaufen',
     },
 
     errors: {
       getPlans: 'Tarife konnten nicht abgerufen werden',
-      getCurrencies: 'Währungen konnten nicht abgerufen werden',
-      createPayment: 'Zahlung konnte nicht erstellt werden',
-      getStatus: 'Zahlungsstatus konnte nicht abgerufen werden',
-      getHistory: 'Zahlungsverlauf konnte nicht abgerufen werden',
     },
   },
 

@@ -11,7 +11,7 @@ import { disableStealth } from './window-control.service.js';
  * AuthService
  * Wrapper around the low-level `AuthApi` client that provides
  * higher-level methods used by the application (login, signup,
- * logout, changePassword). Each method returns a simple result
+ * logout, password reset). Each method returns a simple result
  * object with `success` and optional `error` message to keep
  * caller-side handling straightforward.
  */
@@ -189,48 +189,6 @@ export class AuthService {
   }
 
   /**
-   * Change the authenticated user's password.
-   * The API expects `current_password` and `new_password` keys.
-   */
-  async changePassword(
-    currentPassword: string,
-    newPassword: string
-  ): Promise<{ success: boolean; error?: string }> {
-    try {
-      const response = await this.client.changePassword({
-        current_password: currentPassword,
-        new_password: newPassword,
-      });
-      if (response.error) {
-        return {
-          success: false,
-          error: response.error.message || uiStrings().authErrors.changePasswordFailed,
-        };
-      }
-
-      // Only persist when the user opted in - login/logout leave the store empty otherwise,
-      // and writing here would put credentials back behind their back.
-      //
-      // Guarded separately from the request, because by this line the password has already
-      // changed on the server. Letting a disk write decide the return value reports a failure
-      // for a change that happened, and the dialog then asks the user to try again with a
-      // current password that is no longer current, so the retry cannot work either. Same
-      // line `resetPassword` draws, and `login.tsx` before it.
-      try {
-        if (configStore.getConfig().rememberMe) {
-          configStore.updateConfig({ password: newPassword });
-        }
-      } catch (err) {
-        console.error('Failed to store the new password after change:', err);
-      }
-
-      return { success: true };
-    } catch {
-      return { success: false, error: uiStrings().authErrors.changePasswordFailed };
-    }
-  }
-
-  /**
    * Request a password reset code for an address.
    *
    * The backend answers the same whether or not that address has an account, so a `true`
@@ -298,7 +256,7 @@ export class AuthService {
       // The login form pre-fills from the store when rememberMe is on, and if what it holds
       // is this account then the password in it is the one that just stopped working.
       //
-      // Two guards, not one. `rememberMe` is the same check changePassword makes: login and
+      // Two guards, not one. `rememberMe` first: login and
       // logout leave the store empty when the user did not opt in, and writing here would put
       // credentials back on disk behind their back. The address check is specific to reset,
       // which is the only password flow that runs while signed out and can therefore be run

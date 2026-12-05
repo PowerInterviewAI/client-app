@@ -200,7 +200,6 @@ export const es: Translation = {
       loginFailed: 'No se pudo iniciar sesión',
       signupFailed: 'No se pudo completar el registro',
       logoutFailed: 'No se pudo cerrar sesión',
-      changePasswordFailed: 'No se pudo cambiar la contraseña',
       sendResetCodeFailed: 'No se pudo enviar el código de restablecimiento',
       invalidResetCode: 'Código de restablecimiento no válido o caducado',
       resetFailed: 'No se pudo restablecer la contraseña',
@@ -245,11 +244,11 @@ export const es: Translation = {
   account: {
     title: 'Cuenta',
     signedInAs: 'Sesión iniciada como',
-    password: {
-      title: 'Contraseña',
-      description: 'Cambia la contraseña de tu cuenta',
-      action: 'Cambiar contraseña',
-      codeSent: (email: string) => `Enviamos un código a ${email}. Pégalo abajo.`,
+    web: {
+      title: 'Contraseña y pagos',
+      body: 'Cambia tu contraseña y consulta tus pagos en tu cuenta del sitio web. Se abre en tu navegador con la sesión ya iniciada.',
+      changePassword: 'Cambiar contraseña',
+      manage: 'Abrir cuenta',
     },
     loadFailed: 'No se pudieron cargar tus datos guardados. Vuelve a conectarte antes de editar.',
     save: 'Guardar cambios',
@@ -347,21 +346,6 @@ export const es: Translation = {
     description: 'Lo que se transcribe y el idioma en que llegan tus sugerencias.',
     noVoiceNotice:
       'El entrevistador escribirá sus preguntas en lugar de decirlas. Tú sigues respondiendo en voz alta y la puntuación es la misma.',
-  },
-
-  changePassword: {
-    title: 'Cambiar contraseña',
-    description: 'Introduce tu contraseña actual y elige una nueva.',
-    current: 'Contraseña actual',
-    currentPlaceholder: 'Introduce la contraseña actual',
-    next: 'Nueva contraseña',
-    nextPlaceholder: 'Introduce la nueva contraseña',
-    confirm: 'Confirmar nueva contraseña',
-    confirmPlaceholder: 'Confirma la nueva contraseña',
-    submit: 'Cambiar contraseña',
-    submitting: 'Cambiando…',
-    mismatch: 'Las nuevas contraseñas no coinciden.',
-    succeeded: 'Contraseña cambiada correctamente',
   },
 
   hotkeys: {
@@ -1021,13 +1005,13 @@ export const es: Translation = {
 
   payment: {
     title: 'Suscripción',
-    tabs: {
-      buy: 'Planes',
-      history: 'Historial',
-      status: 'Estado',
-    },
+    historyLink: 'Historial de pagos',
 
     buy: {
+      extend: 'Ampliar',
+      opening: 'Abriendo…',
+      checkoutOnWeb: 'El pago se abre en tu navegador, con la sesión ya iniciada.',
+      openFailed: 'No se pudo abrir el navegador.',
       features: {
         unlimited: 'Entrevistas en vivo y de práctica ilimitadas',
         model: 'Nuestro modelo de IA más capaz',
@@ -1062,109 +1046,11 @@ export const es: Translation = {
       refundContact: 'Contacta con soporte',
       extends:
         'Tu suscripción está activa: un pase nuevo añade su tiempo después de la fecha de fin actual.',
-      selected: 'Seleccionado',
       buy: 'Elegir',
-      detailsTitle: 'Datos del pago',
-      detailsLead: 'Completa la compra del plan ',
-      detailsFor: ' por ',
-      currencyLabel: 'Moneda de pago',
-      currencyPlaceholder: 'Selecciona una moneda',
-      currencySearchPlaceholder: 'Buscar moneda…',
-      noCurrency: 'No se encontró ninguna moneda',
-      createPayment: 'Crear pago',
-      creatingPayment: 'Creando pago…',
-    },
-
-    history: {
-      loading: 'Cargando el historial de pagos…',
-      loadFailed: 'No se pudo cargar el historial de pagos',
-      emptyTitle: 'Sin historial de pagos',
-      emptyBody: 'Todavía no has hecho ningún pago. Suscríbete para empezar.',
-      subscribe: 'Ver planes',
-      refreshing: 'Actualizando…',
-      remainder: 'Saldo pendiente',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} ${n(months, 'mes', 'meses')}`
-          : days > 0
-            ? `${days.toLocaleString('es-ES')} ${n(days, 'día', 'días')}`
-            : credits > 0
-              ? `${credits.toLocaleString('es-ES')} créditos`
-              : '-',
-      columns: {
-        created: 'Fecha',
-        paymentId: 'ID del pago',
-        purchase: 'Compra',
-        amount: 'Importe',
-        status: 'Estado',
-        action: 'Acción',
-      },
-      notAvailable: 'N/D',
-      view: 'Ver',
-    },
-
-    status: {
-      title: 'Comprobar el estado del pago',
-      description: 'Introduce un ID de pago para ver su estado actual',
-      idPlaceholder: 'Introduce el ID del pago',
-      check: 'Comprobar estado',
-      checking: 'Comprobando…',
-      notFound: 'Pago no encontrado',
-      fetchFailed: 'No se pudo obtener el estado del pago',
-      order: (orderId: string) => `Pedido n.º ${orderId}`,
-      refreshing: 'Actualizando…',
-      amountToPay: 'Importe a pagar',
-      priceUsd: 'Precio (USD)',
-      actuallyPaid: 'Pagado realmente',
-      paymentMethods: 'Métodos de pago',
-      qrTab: 'Código QR',
-      addressTab: 'Dirección',
-      downloadQr: 'Descargar código QR',
-      qrSaved: 'Código QR guardado',
-      scanWithWallet: 'Escanéalo con tu monedero',
-      qrIncludes: (amount: string) => `El código QR incluye la dirección y el importe (${amount})`,
-      paymentAddress: 'Dirección de pago',
-      amountToSend: 'Importe a enviar',
-      sendExactly: 'Envía exactamente este importe a la dirección de arriba.',
-      successTitle: '¡Pago completado!',
-      successBody: 'Tu suscripción se ha aplicado a tu cuenta.',
-      expiredTitle: 'Pago caducado',
-      failedTitle: 'Pago fallido',
-      expiredBody: 'Este pago ha caducado. Crea un pago nuevo.',
-      failedBody: 'No se pudo procesar el pago. Inténtalo de nuevo.',
-      refundedTitle: 'Pago reembolsado',
-      refundedBody: 'Este pago se reembolsó. Contacta con soporte si tienes alguna duda.',
-      receivedTitle: 'Pago recibido',
-      receivedBody:
-        'Tu pago se está confirmando en la red. No hace falta pagar nada más, y tu suscripción se aplicará automáticamente.',
-      partialTitle: 'Pago parcial recibido',
-      partialBody:
-        'Estamos preparando una dirección nueva para el saldo pendiente. Aparecerá aquí y te llegará por correo. No envíes más a la dirección anterior.',
-      created: 'Creado:',
-      updated: 'Actualizado:',
-      addressCopied: 'Dirección de pago copiada al portapapeles',
-      amountCopied: 'Importe copiado al portapapeles',
-      currencyCopied: 'Moneda copiada al portapapeles',
-    },
-
-    statusLabels: {
-      waiting: 'En espera',
-      confirming: 'Confirmando',
-      confirmed: 'Confirmado',
-      sending: 'Enviando',
-      partiallyPaid: 'Pagado en parte',
-      finished: 'Completado',
-      failed: 'Fallido',
-      refunded: 'Reembolsado',
-      expired: 'Caducado',
     },
 
     errors: {
       getPlans: 'No se pudieron obtener los planes',
-      getCurrencies: 'No se pudieron obtener las monedas',
-      createPayment: 'No se pudo crear el pago',
-      getStatus: 'No se pudo obtener el estado del pago',
-      getHistory: 'No se pudo obtener el historial de pagos',
     },
   },
 

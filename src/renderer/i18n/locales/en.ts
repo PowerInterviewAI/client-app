@@ -217,7 +217,6 @@ export const en = {
       loginFailed: 'Login failed',
       signupFailed: 'Signup failed',
       logoutFailed: 'Logout failed',
-      changePasswordFailed: 'Change password failed',
       sendResetCodeFailed: 'Failed to send password reset code',
       invalidResetCode: 'Invalid or expired reset code',
       resetFailed: 'Password reset failed',
@@ -256,11 +255,11 @@ export const en = {
   account: {
     title: 'Account',
     signedInAs: 'Signed in as',
-    password: {
-      title: 'Password',
-      description: 'Change your account password',
-      action: 'Change Password',
-      codeSent: (email: string) => `We sent a reset code to ${email}. Paste it below.`,
+    web: {
+      title: 'Password and billing',
+      body: 'Change your password and see your payments in your account on the website. It opens in your browser, already signed in.',
+      changePassword: 'Change password',
+      manage: 'Open account',
     },
     loadFailed: 'Could not load your saved details. Reconnect before editing.',
     save: 'Save Changes',
@@ -354,21 +353,6 @@ export const en = {
     description: 'What is transcribed, and what your suggestions come back in.',
     noVoiceNotice:
       'The interviewer will write its questions instead of speaking them. You still answer out loud, and the scoring is the same.',
-  },
-
-  changePassword: {
-    title: 'Change Password',
-    description: 'Enter your current password and choose a new one.',
-    current: 'Current Password',
-    currentPlaceholder: 'Enter current password',
-    next: 'New Password',
-    nextPlaceholder: 'Enter new password',
-    confirm: 'Confirm New Password',
-    confirmPlaceholder: 'Confirm new password',
-    submit: 'Change Password',
-    submitting: 'Changing…',
-    mismatch: 'The new passwords do not match.',
-    succeeded: 'Password changed successfully',
   },
 
   hotkeys: {
@@ -1043,13 +1027,13 @@ export const en = {
 
   payment: {
     title: 'Subscription',
-    tabs: {
-      buy: 'Plans',
-      history: 'History',
-      status: 'Status',
-    },
+    historyLink: 'Payment history',
 
     buy: {
+      extend: 'Extend',
+      opening: 'Opening…',
+      checkoutOnWeb: 'Checkout opens in your browser, already signed in.',
+      openFailed: 'Could not open your browser.',
       features: {
         unlimited: 'Unlimited live and mock interviews',
         model: 'Our most capable AI model',
@@ -1082,111 +1066,13 @@ export const en = {
       refundPrompt: 'Need a refund?',
       refundContact: 'Contact support',
       extends: 'Your subscription is active: a new pass adds its time after the current end date.',
-      selected: 'Selected',
       buy: 'Choose',
-      detailsTitle: 'Payment Details',
-      detailsLead: 'Complete your purchase of the ',
-      detailsFor: ' plan for ',
-      currencyLabel: 'Payment Currency',
-      currencyPlaceholder: 'Select a currency',
-      currencySearchPlaceholder: 'Search currency…',
-      noCurrency: 'No currency found',
-      createPayment: 'Create Payment',
-      creatingPayment: 'Creating Payment…',
-    },
-
-    history: {
-      loading: 'Loading payment history…',
-      loadFailed: 'Failed to load payment history',
-      emptyTitle: 'No Payment History',
-      emptyBody: 'You have not made any payments yet. Subscribe to get started.',
-      subscribe: 'See plans',
-      refreshing: 'Refreshing…',
-      remainder: 'Remaining balance',
-      /** What an order bought: days of subscription, or credits on an order from before subscriptions. */
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} ${months === 1 ? 'month' : 'months'}`
-          : days > 0
-            ? `${days.toLocaleString()} ${days === 1 ? 'day' : 'days'}`
-            : credits > 0
-              ? `${credits.toLocaleString()} credits`
-              : '-',
-      columns: {
-        created: 'Created',
-        paymentId: 'Payment ID',
-        purchase: 'Purchase',
-        amount: 'Amount',
-        status: 'Status',
-        action: 'Action',
-      },
-      notAvailable: 'N/A',
-      view: 'View',
-    },
-
-    status: {
-      title: 'Check Payment Status',
-      description: 'Enter a payment ID to check its current status',
-      idPlaceholder: 'Enter payment ID',
-      check: 'Check Status',
-      checking: 'Checking…',
-      notFound: 'Payment not found',
-      fetchFailed: 'Failed to fetch payment status',
-      order: (orderId: string) => `Order #${orderId}`,
-      refreshing: 'Refreshing…',
-      amountToPay: 'Amount to Pay',
-      priceUsd: 'Price (USD)',
-      actuallyPaid: 'Actually Paid',
-      paymentMethods: 'Payment Methods',
-      qrTab: 'QR Code',
-      addressTab: 'Address',
-      downloadQr: 'Download QR Code',
-      qrSaved: 'QR code saved',
-      scanWithWallet: 'Scan with your wallet app',
-      qrIncludes: (amount: string) => `QR code includes address and amount (${amount})`,
-      paymentAddress: 'Payment Address',
-      amountToSend: 'Amount to Send',
-      sendExactly: 'Send exactly this amount to the address above.',
-      successTitle: 'Payment Successful!',
-      successBody: 'Your subscription has been applied to your account.',
-      expiredTitle: 'Payment Expired',
-      failedTitle: 'Payment Failed',
-      expiredBody: 'This payment has expired. Please create a new payment.',
-      failedBody: 'The payment could not be processed. Please try again.',
-      refundedTitle: 'Payment Refunded',
-      refundedBody: 'This payment was refunded. Contact support if you have any questions.',
-      receivedTitle: 'Payment Received',
-      receivedBody:
-        'Your payment is being confirmed on the network. No further payment is needed, and your subscription is applied automatically.',
-      partialTitle: 'Partial Payment Received',
-      partialBody:
-        'We are preparing a new address for the remaining balance. It will appear here and arrive by email. Do not send more to the previous address.',
-      created: 'Created:',
-      updated: 'Updated:',
-      addressCopied: 'Payment address copied to clipboard',
-      amountCopied: 'Amount copied to clipboard',
-      currencyCopied: 'Currency copied to clipboard',
     },
 
     /** Mirrors the backend's `PaymentStatus`; `default` covers a status this build does not know. */
-    statusLabels: {
-      waiting: 'Waiting',
-      confirming: 'Confirming',
-      confirmed: 'Confirmed',
-      sending: 'Sending',
-      partiallyPaid: 'Partially Paid',
-      finished: 'Finished',
-      failed: 'Failed',
-      refunded: 'Refunded',
-      expired: 'Expired',
-    },
 
     errors: {
       getPlans: 'Failed to get plans',
-      getCurrencies: 'Failed to get currencies',
-      createPayment: 'Failed to create payment',
-      getStatus: 'Failed to get payment status',
-      getHistory: 'Failed to get payment history',
     },
   },
 

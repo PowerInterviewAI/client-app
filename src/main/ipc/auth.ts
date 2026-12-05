@@ -31,14 +31,6 @@ export function registerAuthHandlers(): void {
     return authService.logout();
   });
 
-  // Change password
-  ipcMain.handle(
-    'auth:change-password',
-    async (_event, currentPassword: string, newPassword: string) => {
-      return authService.changePassword(currentPassword, newPassword);
-    }
-  );
-
   // Request a password reset code
   ipcMain.handle('auth:forgot-password', async (_event, email: string) => {
     return authService.forgotPassword(email);
