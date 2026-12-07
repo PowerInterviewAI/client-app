@@ -17,6 +17,13 @@ const PAGE_PATHS: Record<WebAccountPage, string> = {
   [WebAccountPage.Security]: '/account/security',
 };
 
+/**
+ * How long to wait for a sign-in code before opening the page without one. The button that asked
+ * is disabled meanwhile, and with no limit a stalled connection held it for the network stack's
+ * own timeout - minutes - when the page opens fine without a code and asks the user to sign in.
+ */
+export const HANDOFF_TIMEOUT_MS = 8000;
+
 /** Plan ids are lowercase words (`monthly`, `quarterly`, `yearly`); anything else is dropped. */
 const PLAN_ID = /^[a-z]{1,32}$/;
 
@@ -37,7 +44,11 @@ export class WebAccountService {
   private client = new AuthApi();
 
   buildUrl(page: WebAccountPage, plan?: string, code?: string): string {
-    const path = PAGE_PATHS[page] ?? PAGE_PATHS[WebAccountPage.Overview];
+    // `page` arrives over IPC, so it is checked rather than trusted: a lookup alone would find
+    // `constructor` and the rest of Object.prototype.
+    const path = Object.hasOwn(PAGE_PATHS, page)
+      ? PAGE_PATHS[page]
+      : PAGE_PATHS[WebAccountPage.Overview];
     const next = plan && PLAN_ID.test(plan) ? `${path}?plan=${plan}` : path;
 
     // Same language as the app's chrome. The website's locales are the app's, and English is
@@ -54,7 +65,7 @@ export class WebAccountService {
   async open(page: WebAccountPage, plan?: string): Promise<{ success: boolean; error?: string }> {
     let code: string | undefined;
     try {
-      const response = await this.client.createHandoff();
+      const response = await this.client.createHandoff(HANDOFF_TIMEOUT_MS);
       code = response.data?.code;
     } catch (error) {
       console.warn('[WebAccountService] No handoff code, opening without one:', error);

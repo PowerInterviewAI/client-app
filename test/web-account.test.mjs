@@ -73,6 +73,23 @@ export async function run() {
     electron.shell.openExternalCalls.at(-1).endsWith('#code=fresh')
   );
 
+  // The code is asked for with a limit, so a stalled backend cannot hold the button for minutes.
+  let askedWith;
+  webAccountService.client = {
+    createHandoff: async (timeoutMs) => {
+      askedWith = timeoutMs;
+      return { status: 200, data: { code: 'x', expires_in: 60 } };
+    },
+  };
+  await webAccountService.open(WebAccountPage.Overview);
+  check('the code request has a time limit', typeof askedWith === 'number' && askedWith > 0);
+
+  // A page name off Object.prototype is not a page.
+  for (const page of ['constructor', '__proto__', 'toString']) {
+    const url = new URL(webAccountService.buildUrl(page));
+    check(`unknown page ${page} falls back to the overview`, url.pathname === '/account');
+  }
+
   configStore.updateConfig({ uiLanguage: original });
   return failures;
 }

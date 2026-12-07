@@ -41,8 +41,8 @@ export class AuthApi extends ApiClient {
   /**
    * A single-use code that signs the website in as this account (backend #89)
    */
-  async createHandoff(): Promise<ApiResponse<HandoffCode>> {
-    return this.post('/api/auth/handoff', {});
+  async createHandoff(timeoutMs?: number): Promise<ApiResponse<HandoffCode>> {
+    return this.post('/api/auth/handoff', {}, timeoutMs);
   }
 
   /**
