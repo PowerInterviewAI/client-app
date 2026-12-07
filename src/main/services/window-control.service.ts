@@ -4,8 +4,8 @@ import {
   CAPTURE_PROTECTION_SETTLE_MS,
   MIN_HEIGHT,
   MIN_WIDTH,
-  OPACITY_LEVELS,
   RAISE_INTERVAL_MS,
+  STEALTH_OPACITY_LEVELS,
 } from '../consts.js';
 import { configStore } from '../store/config.store.js';
 import { RunningState } from '../types/app-state.js';
@@ -33,6 +33,8 @@ let _stealth = configStore.getStealth();
 // Cached so the window events that run applySurfaceVisibility do not hit the disk each time.
 let _hideTaskbarWhileRunning = readHideTaskbarSetting();
 let _allowScreenCapture = readAllowScreenCaptureSetting();
+let _liveOpacity = readLiveOpacitySetting();
+let _stealthOpacity = configStore.getStealthOpacity();
 
 // While surfaces are hidden the window is re-raised on this interval, since something else
 // (a call app, a fullscreen share) can still end up above it.
@@ -44,6 +46,10 @@ let minimizableApplied: boolean | null = null;
 
 // Last content-protection state we asked for, so window events do not re-issue it.
 let contentProtectionApplied: boolean | null = null;
+
+// Last opacity we asked for. On Windows a change below 1 adds the layered window style and a
+// return to 1 drops it, which re-registers the taskbar button, so it is only touched on a change.
+let opacityApplied: number | null = null;
 
 // The app's own screenshots in flight. Each one protects the window for its duration, whatever
 // the setting says, so a capturable window does not end up in the image sent to the model.
@@ -64,6 +70,15 @@ function readHideTaskbarSetting(): boolean {
   } catch (e) {
     console.warn('Failed to read hideTaskbarWhileRunning:', e);
     return false;
+  }
+}
+
+function readLiveOpacitySetting(): number {
+  try {
+    return configStore.getConfig().liveOpacity;
+  } catch (e) {
+    console.warn('Failed to read liveOpacity:', e);
+    return 1;
   }
 }
 
@@ -140,6 +155,7 @@ export function setWindowReference(window: BrowserWindow): void {
   alwaysOnTopApplied = null;
   minimizableApplied = null;
   contentProtectionApplied = null;
+  opacityApplied = null;
   stopRaiseTimer();
 
   // The shell re-registers the taskbar button whenever the window is re-shown or re-shaped, and
@@ -244,6 +260,37 @@ function applyContentProtection(): void {
   }
 }
 
+/**
+ * The window's opacity: the stealth level in stealth, the live setting while an interview runs,
+ * and opaque otherwise - the home screen, the settings and a mock interview are read, not
+ * overlaid on a call. One rule for every path, so a session ending or stealth turning off cannot
+ * leave the window at a level that belonged to a state it has left.
+ */
+function targetOpacity(): number {
+  if (_stealth) return _stealthOpacity;
+  if (isAssistantRunning()) return _liveOpacity;
+  return 1;
+}
+
+function applyOpacity(): void {
+  if (!win || win.isDestroyed()) return;
+  const opacity = targetOpacity();
+  if (opacityApplied === opacity) return;
+  try {
+    // Linux has no window opacity in Electron; this is a no-op there.
+    win.setOpacity(opacity);
+    opacityApplied = opacity;
+  } catch (e) {
+    console.warn('setOpacity failed:', e);
+  }
+}
+
+/** Apply a changed `liveOpacity` setting to the live window. */
+export function setLiveOpacity(value: number): void {
+  _liveOpacity = value;
+  applySurfaceVisibility();
+}
+
 /** Apply a changed `hideTaskbarWhileRunning` setting to the live window. */
 export function setHideTaskbarWhileRunning(value: boolean): void {
   _hideTaskbarWhileRunning = value;
@@ -308,6 +355,9 @@ function applySurfaceVisibility(): void {
   if (win && !win.isDestroyed()) {
     // Ahead of setSkipTaskbar like the other window mutations, in case the shell re-registers.
     applyContentProtection();
+
+    // A style change on Windows (the layered flag), so before setSkipTaskbar as well.
+    applyOpacity();
 
     // Style change, so before setSkipTaskbar for the same reason as the z-order below.
     applyMinimizable();
@@ -666,9 +716,6 @@ export function enableStealth(): void {
     // Make window non-focusable so it doesn't capture keyboard events
     win.setFocusable(false);
 
-    // Make the window semi-transparent using last-used opacity level
-    win.setOpacity(configStore.getOpacityLevel());
-
     _stealth = true;
 
     // After every other window mutation, and after _stealth is set - this reads it. setFocusable
@@ -706,9 +753,6 @@ export function disableStealth(): void {
     win.setFocusable(true);
 
     _stealth = false;
-
-    // Restore full opacity
-    win.setOpacity(1.0);
 
     // Last, after every other window mutation: setFocusable, the z-order change and dropping
     // the layered style all reshuffle the taskbar registration. This also drops always-on-top,
@@ -806,34 +850,27 @@ export function toggleStealth(): void {
 }
 
 /**
- * Toggle opacity between high and low (only in stealth mode)
+ * Cycle the stealth opacity to its next level, and remember it for the next stealth session.
+ * Stealth only: out of stealth the window follows the live setting, which the control bar and
+ * the configuration page set.
  */
-export function toggleOpacity(): void {
+export function cycleStealthOpacity(): void {
   if (!win || win.isDestroyed()) return;
 
   if (!_stealth) {
     pushNotificationService.pushNotification({
-      message: uiStrings().opacityStealthOnly,
+      message: uiStrings().stealthOpacityOnly,
       type: 'warning',
     });
-    console.log('⚠️ Opacity toggle is only available in stealth mode');
     return;
   }
 
-  try {
-    const current = win.getOpacity();
-    const tolerance = 0.05;
-
-    const currentIndex = OPACITY_LEVELS.findIndex(
-      (level) => Math.abs(current - level) <= tolerance
-    );
-    const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % OPACITY_LEVELS.length : 0;
-    const newOpacity = OPACITY_LEVELS[nextIndex];
-
-    win.setOpacity(newOpacity);
-    configStore.saveOpacityLevel(newOpacity);
-    console.log(`🔄 Window opacity toggled to ${(newOpacity * 100).toFixed(0)}%`);
-  } catch (err) {
-    console.warn('⚠️ Opacity toggle not supported on this platform:', err);
-  }
+  // From the remembered level rather than the window's, which Linux never changes. One that
+  // matches no level - a value edited on disk - restarts the cycle at the lowest.
+  const index = STEALTH_OPACITY_LEVELS.findIndex(
+    (level) => Math.abs(_stealthOpacity - level) <= 0.05
+  );
+  _stealthOpacity = STEALTH_OPACITY_LEVELS[(index + 1) % STEALTH_OPACITY_LEVELS.length];
+  configStore.setStealthOpacity(_stealthOpacity);
+  applySurfaceVisibility();
 }

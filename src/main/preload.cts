@@ -215,7 +215,6 @@ const electronApi = {
 
   setStealth: (isStealth: boolean) => ipcRenderer.send('window:set-stealth', !!isStealth),
   toggleStealth: () => ipcRenderer.send('window:toggle-stealth'),
-  toggleOpacity: () => ipcRenderer.send('window:toggle-opacity'),
 
   ping: () => ipcRenderer.send('system:ping'),
   isElectron: true,
