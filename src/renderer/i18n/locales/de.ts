@@ -1118,7 +1118,7 @@ export const de: Translation = {
   },
 
   trialNotice: {
-    freeTierLead: 'Gratis-Tarif: 30 Minuten Interviews mit allen Funktionen mit dem ',
+    freeTierLead: 'Gratis-Tarif: 30 Minuten Interviews mit allen Funktionen, auf dem ',
     freeTier: 'Lite',
     freeTierTail: '-Modell.',
     sotaLead: 'Abonniere für unbegrenzte Interviews mit dem ',

@@ -1111,7 +1111,7 @@ export const es: Translation = {
   },
 
   trialNotice: {
-    freeTierLead: 'Plan gratuito: 30 minutos de entrevistas, con todas las funciones, con el modelo ',
+    freeTierLead: 'Plan gratuito: 30 minutos de entrevistas con todas las funciones en el modelo ',
     freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Suscríbete para tener entrevistas ilimitadas con el modelo ',
