@@ -7,6 +7,7 @@ import PageHeader from '@/components/custom/page-header';
 import { AllowScreenCaptureField } from '@/components/custom/settings/allow-screen-capture-field';
 import { HideTaskbarField } from '@/components/custom/settings/hide-taskbar-field';
 import { LanguageField } from '@/components/custom/settings/language-field';
+import { LiveOpacityField } from '@/components/custom/settings/live-opacity-field';
 import { MicrophoneField } from '@/components/custom/settings/microphone-field';
 import { MockHintsField } from '@/components/custom/settings/mock-hints-field';
 import { SettingsSection } from '@/components/custom/settings/settings-section';
@@ -60,6 +61,7 @@ export default function ConfigurationPage() {
         </SettingsSection>
 
         <SettingsSection title={t.configuration.sections.window}>
+          <LiveOpacityField />
           <HideTaskbarField />
           <AllowScreenCaptureField />
         </SettingsSection>

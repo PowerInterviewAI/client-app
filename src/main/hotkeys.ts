@@ -5,10 +5,10 @@ import { appStateService } from './services/app-state.service.js';
 import { mockInterviewService } from './services/mock-interview.service.js';
 import { actionSuggestionService } from './services/suggestion-action.service.js';
 import {
+  cycleStealthOpacity,
   moveWindowByArrow,
   moveWindowToCorner,
   resizeWindowByArrow,
-  toggleOpacity,
   toggleStealth,
   WindowPosition,
 } from './services/window-control.service.js';
@@ -60,8 +60,9 @@ export function registerGlobalHotkeys(): void {
   // Stealth mode toggle
   registerShortcut(`${BASE}+M`, () => toggleStealth());
 
-  // Opacity toggle: cycle opacity when in stealth mode
-  registerShortcut(`${BASE}+N`, () => toggleOpacity());
+  // Cycle the stealth opacity. Stealth only: a stealth window takes no clicks, so this is its
+  // control; out of stealth the live opacity is set on the control bar.
+  registerShortcut(`${BASE}+N`, () => cycleStealthOpacity());
 
   // Toggle the transcription dock. F8 rather than T because these shortcuts are system-wide, and
   // it keeps the dock reachable in stealth mode, where the control panel carrying the button is
@@ -206,7 +207,7 @@ export function registerGlobalHotkeys(): void {
   console.log(`  ${mod}+= / - / 0 : Zoom in / out / reset`);
   console.log(`  ${mod}+Q : Stop assistant`);
   console.log(`  ${mod}+M : Toggle stealth mode`);
-  console.log(`  ${mod}+N : Toggle opacity (stealth only)`);
+  console.log(`  ${mod}+N : Cycle stealth opacity`);
   console.log(`  ${mod}+F7 : Switch hint-only / full-sentence suggestions`);
   console.log(`  ${mod}+F8 : Toggle transcription dock`);
   console.log(`  ${mod}+1-9 : Place window (numpad layout)`);

@@ -4,6 +4,7 @@ import { appStateService } from '../services/app-state.service.js';
 import {
   setAllowScreenCapture,
   setHideTaskbarWhileRunning,
+  setLiveOpacity,
 } from '../services/window-control.service.js';
 import { configStore, RuntimeConfig } from '../store/config.store.js';
 
@@ -36,6 +37,9 @@ export function registerConfigHandlers(): void {
       if (updates.allowScreenCapture !== undefined) {
         setAllowScreenCapture(config.allowScreenCapture);
       }
+
+      // The resolved value, not the one sent: `getConfig` puts it on the 0.1 grid within range.
+      if (updates.liveOpacity !== undefined) setLiveOpacity(config.liveOpacity);
 
       return config;
     } catch (error) {

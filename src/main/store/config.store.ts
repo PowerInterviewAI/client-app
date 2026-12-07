@@ -5,9 +5,10 @@
 
 import ElectronStore from 'electron-store';
 
-import { OPACITY_DEFAULT } from '../consts.js';
+import { LIVE_OPACITY_DEFAULT, STEALTH_OPACITY_DEFAULT } from '../consts.js';
 import { DEFAULT_LANGUAGE, Language, resolveLanguage } from '../types/language.js';
 import { DEFAULT_UI_LANGUAGE, resolveUiLanguage, UiLanguage } from '../types/ui-language.js';
+import { resolveLiveOpacity } from '../utils/opacity.js';
 
 // Runtime configuration (matches Config type in frontend)
 export interface RuntimeConfig {
@@ -53,6 +54,10 @@ export interface RuntimeConfig {
   // Let screen capture see the main window. Off by default: content protection is on unless the
   // user opts out here. This is the only input - stealth mode does not override it.
   allowScreenCapture: boolean;
+
+  // Window opacity while a live interview runs out of stealth, 0.1-1 in 0.1 steps. Stealth has its
+  // own, cycled by hotkey and kept under `window.stealthOpacity`.
+  liveOpacity: number;
 }
 
 // Default runtime configuration
@@ -96,6 +101,7 @@ const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {
   mockLiveHintsEnabled: true,
   hideTaskbarWhileRunning: false,
   allowScreenCapture: false,
+  liveOpacity: LIVE_OPACITY_DEFAULT,
 };
 
 // interviewConf (full name, profile, context) used to be cached under `runtime`, but it's now
@@ -113,6 +119,8 @@ interface StoredConfig {
     bounds?: { x: number; y: number; width: number; height: number };
     stealth?: boolean;
     zoomFactor?: number;
+    stealthOpacity?: number;
+    /** `stealthOpacity` before it was named for the mode it applies to; read forward once. */
     opacityLevel?: number;
   };
   runtime?: StoredRuntime;
@@ -155,6 +163,9 @@ class ConfigStore {
     // locale table rather than a request body, and comes back undefined - which renders an app
     // with no text in it at all.
     config.uiLanguage = resolveUiLanguage(config.uiLanguage);
+
+    // Goes straight to `setOpacity`, where 0 is an invisible window nobody can find to fix.
+    config.liveOpacity = resolveLiveOpacity(config.liveOpacity);
 
     return config;
   }
@@ -242,18 +253,17 @@ class ConfigStore {
     this.store.set('window.stealth', enabled);
   }
 
-  /**
-   * Get stored stealth opacity level (defaults to second-highest level)
-   */
-  getOpacityLevel(): number {
-    return this.store.get('window.opacityLevel', OPACITY_DEFAULT) as number;
+  /** Window opacity in stealth mode, as last cycled to; the pre-rename key is read forward. */
+  getStealthOpacity(): number {
+    const stored = this.store.get('window.stealthOpacity') ?? this.store.get('window.opacityLevel');
+    return typeof stored === 'number' && stored > 0 && stored <= 1
+      ? stored
+      : STEALTH_OPACITY_DEFAULT;
   }
 
-  /**
-   * Persist stealth opacity level
-   */
-  saveOpacityLevel(level: number): void {
-    this.store.set('window.opacityLevel', level);
+  setStealthOpacity(level: number): void {
+    this.store.set('window.stealthOpacity', level);
+    this.store.delete('window.opacityLevel');
   }
 
   /**
@@ -319,6 +329,7 @@ export const configStore = new ConfigStore();
   }
   if (raw?.hideTaskbarWhileRunning === undefined) migration.hideTaskbarWhileRunning = false;
   if (raw?.allowScreenCapture === undefined) migration.allowScreenCapture = false;
+  if (raw?.liveOpacity === undefined) migration.liveOpacity = LIVE_OPACITY_DEFAULT;
   // perform migration only if there are values to set
   if (Object.keys(migration).length > 0) {
     configStore.updateConfig(migration);

@@ -117,7 +117,7 @@ export interface UiStrings {
   stealthSignedOut: string;
   stealthDuringMock: string;
   stealthNotRunning: string;
-  opacityStealthOnly: string;
+  stealthOpacityOnly: string;
 
   /**
    * The native save dialog's own title and file-type labels.
@@ -217,7 +217,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthDuringMock:
       'Stealth mode is off during a mock interview. This is practice, not a live call.',
     stealthNotRunning: 'Stealth mode is only available during a live interview.',
-    opacityStealthOnly: 'Opacity toggle is only available in stealth mode.',
+    stealthOpacityOnly:
+      'This hotkey sets the stealth opacity. Out of stealth, use the opacity control on the bar.',
 
     saveTranscriptTitle: 'Save Transcript',
     saveMockReportTitle: 'Save Mock Interview Report',
@@ -309,7 +310,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthDuringMock:
       'В пробном собеседовании скрытый режим выключен. Это тренировка, а не настоящий звонок.',
     stealthNotRunning: 'Скрытый режим доступен только во время живого собеседования.',
-    opacityStealthOnly: 'Прозрачность переключается только в скрытом режиме.',
+    stealthOpacityOnly:
+      'Эта клавиша задаёт прозрачность в скрытом режиме. Вне его используйте регулятор прозрачности на панели.',
 
     saveTranscriptTitle: 'Сохранить расшифровку',
     saveMockReportTitle: 'Сохранить отчёт о пробном собеседовании',
@@ -402,7 +404,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthDuringMock:
       'El modo sigiloso está desactivado durante una entrevista de práctica. Esto es práctica, no una llamada real.',
     stealthNotRunning: 'El modo sigiloso solo está disponible durante una entrevista en directo.',
-    opacityStealthOnly: 'La opacidad solo se puede cambiar en modo sigiloso.',
+    stealthOpacityOnly:
+      'Este atajo ajusta la opacidad del modo sigiloso. Fuera de él, usa el control de opacidad de la barra.',
 
     saveTranscriptTitle: 'Guardar transcripción',
     saveMockReportTitle: 'Guardar informe de la entrevista de práctica',
@@ -497,7 +500,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthDuringMock:
       'O modo furtivo fica desligado durante a entrevista simulada. Isto é treino, não uma chamada real.',
     stealthNotRunning: 'O modo furtivo só está disponível durante uma entrevista ao vivo.',
-    opacityStealthOnly: 'A opacidade só pode ser alternada no modo furtivo.',
+    stealthOpacityOnly:
+      'Este atalho ajusta a opacidade do modo furtivo. Fora dele, use o controle de opacidade na barra.',
 
     saveTranscriptTitle: 'Salvar transcrição',
     saveMockReportTitle: 'Salvar relatório da entrevista simulada',
@@ -589,7 +593,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthDuringMock:
       'Im Probeinterview ist der Tarnmodus aus. Das ist Übung, kein echtes Gespräch.',
     stealthNotRunning: 'Der Tarnmodus ist nur während eines Live-Interviews verfügbar.',
-    opacityStealthOnly: 'Die Deckkraft lässt sich nur im Tarnmodus umschalten.',
+    stealthOpacityOnly:
+      'Dieses Tastenkürzel stellt die Deckkraft im Tarnmodus ein. Außerhalb davon nutze den Deckkraftregler in der Leiste.',
 
     saveTranscriptTitle: 'Transkript speichern',
     saveMockReportTitle: 'Bericht zum Probeinterview speichern',
@@ -681,7 +686,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthDuringMock:
       'Le mode furtif est désactivé pendant un entretien d’entraînement. C’est un entraînement, pas un vrai appel.',
     stealthNotRunning: 'Le mode furtif n’est disponible que pendant un entretien en direct.',
-    opacityStealthOnly: 'L’opacité ne peut être modifiée qu’en mode furtif.',
+    stealthOpacityOnly:
+      'Ce raccourci règle l’opacité du mode furtif. En dehors, utilisez le réglage d’opacité de la barre.',
 
     saveTranscriptTitle: 'Enregistrer la transcription',
     saveMockReportTitle: 'Enregistrer le rapport de l’entretien d’entraînement',
@@ -772,7 +778,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthSignedOut: '需要登录才能使用隐身模式。',
     stealthDuringMock: '模拟面试期间隐身模式不可用。这是练习，不是真实通话。',
     stealthNotRunning: '隐身模式仅在实时面试期间可用。',
-    opacityStealthOnly: '仅在隐身模式下可以切换透明度。',
+    stealthOpacityOnly:
+      '此快捷键用于设置隐身模式的透明度。非隐身模式下，请使用控制栏上的透明度控件。',
 
     saveTranscriptTitle: '保存转录',
     saveMockReportTitle: '保存模拟面试报告',
@@ -862,7 +869,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthDuringMock:
       '模擬面接中はステルスモードを使用できません。これは練習で、本番の通話ではありません。',
     stealthNotRunning: 'ステルスモードはライブ面接中のみ使用できます。',
-    opacityStealthOnly: '透明度の切り替えはステルスモードでのみ使用できます。',
+    stealthOpacityOnly:
+      'このショートカットはステルスモードの透明度を設定します。ステルスモード以外では、バーの透明度コントロールを使ってください。',
 
     saveTranscriptTitle: '文字起こしを保存',
     saveMockReportTitle: '模擬面接レポートを保存',
@@ -953,7 +961,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthDuringMock:
       '모의 면접 중에는 스텔스 모드가 꺼집니다. 실제 통화가 아니라 연습이기 때문입니다.',
     stealthNotRunning: '스텔스 모드는 실시간 면접 중에만 사용할 수 있습니다.',
-    opacityStealthOnly: '투명도 전환은 스텔스 모드에서만 사용할 수 있습니다.',
+    stealthOpacityOnly:
+      '이 단축키는 스텔스 모드의 투명도를 설정합니다. 스텔스 모드가 아닐 때는 바의 투명도 조절을 사용하세요.',
 
     saveTranscriptTitle: '전사 저장',
     saveMockReportTitle: '모의 면접 리포트 저장',
