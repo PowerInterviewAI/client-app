@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import useAuth from '@/hooks/use-auth';
 import { useT } from '@/i18n';
 import { APP_NAME } from '@/lib/consts';
-import { MIN_PASSWORD_LENGTH } from '@/lib/password';
+import { MIN_PASSWORD_LENGTH, passwordTooLong } from '@/lib/password';
 
 type Step = 'email' | 'code' | 'password';
 
@@ -74,6 +74,10 @@ export default function ForgotPasswordPage() {
     setError(null);
     if (password.length < MIN_PASSWORD_LENGTH) {
       setError(t.auth.passwordHint);
+      return;
+    }
+    if (passwordTooLong(password)) {
+      setError(t.auth.passwordTooLong);
       return;
     }
     if (password !== passwordConfirm) {

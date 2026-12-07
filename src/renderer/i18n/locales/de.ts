@@ -197,6 +197,8 @@ export const de: Translation = {
 
     passwordHint: 'Mindestens 8 Zeichen.',
 
+    passwordTooLong: 'Dieses Passwort ist zu lang. Verwende weniger Zeichen.',
+
     errors: {
       sendCodeFailed: 'Bestätigungscode konnte nicht gesendet werden',
       invalidCode: 'Ungültiger oder abgelaufener Bestätigungscode',

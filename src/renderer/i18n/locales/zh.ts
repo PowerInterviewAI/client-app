@@ -187,6 +187,8 @@ export const zh: Translation = {
 
     passwordHint: '至少 8 个字符。',
 
+    passwordTooLong: '密码过长，请减少字符数。',
+
     errors: {
       sendCodeFailed: '验证码发送失败',
       invalidCode: '验证码无效或已过期',

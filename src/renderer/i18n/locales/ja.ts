@@ -192,6 +192,8 @@ export const ja: Translation = {
 
     passwordHint: '8 文字以上。',
 
+    passwordTooLong: 'パスワードが長すぎます。文字数を減らしてください。',
+
     errors: {
       sendCodeFailed: '確認コードを送信できませんでした',
       invalidCode: '確認コードが無効か、有効期限が切れています',

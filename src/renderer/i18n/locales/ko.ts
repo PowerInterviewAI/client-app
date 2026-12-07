@@ -192,6 +192,8 @@ export const ko: Translation = {
 
     passwordHint: '8자 이상.',
 
+    passwordTooLong: '비밀번호가 너무 깁니다. 더 짧게 입력해 주세요.',
+
     errors: {
       sendCodeFailed: '인증 코드를 보내지 못했습니다',
       invalidCode: '인증 코드가 올바르지 않거나 만료되었습니다',

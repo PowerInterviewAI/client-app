@@ -209,6 +209,8 @@ export const en = {
 
     passwordHint: 'At least 8 characters.',
 
+    passwordTooLong: 'That password is too long. Use fewer characters.',
+
     /**
      * Fallbacks for a failure the backend did not describe. Anything it does send is passed
      * through untranslated - the client cannot translate a string it did not write.
