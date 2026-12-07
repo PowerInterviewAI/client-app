@@ -21,7 +21,7 @@ export async function run() {
   const { STEALTH_OPACITY_LEVELS, LIVE_OPACITY_DEFAULT } = await loadMain('consts.js');
 
   // The value guard.
-  check('default is 0.7', LIVE_OPACITY_DEFAULT === 0.7 && resolveLiveOpacity(undefined) === 0.7);
+  check('default is 0.9', LIVE_OPACITY_DEFAULT === 0.9 && resolveLiveOpacity(undefined) === 0.9);
   check(
     'snaps to the 0.1 grid',
     resolveLiveOpacity(0.34) === 0.3 && resolveLiveOpacity(0.66) === 0.7
@@ -31,11 +31,11 @@ export async function run() {
   check('never above 1', resolveLiveOpacity(5) === 1);
   check(
     'garbage reads as the default',
-    resolveLiveOpacity('x') === 0.7 && resolveLiveOpacity(NaN) === 0.7
+    resolveLiveOpacity('x') === 0.9 && resolveLiveOpacity(NaN) === 0.9
   );
 
   const original = configStore.getConfig().liveOpacity;
-  check('a fresh install reads the default', original === 0.7);
+  check('a fresh install reads the default', original === 0.9);
   configStore.updateConfig({ liveOpacity: 0 });
   check('a stored 0 is read back as 0.1', configStore.getConfig().liveOpacity === 0.1);
 
