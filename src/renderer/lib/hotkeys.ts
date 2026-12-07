@@ -3,7 +3,7 @@ import { isMac } from './consts';
 export enum Hotkey {
   StopAll = 'StopAll',
   ToggleStealth = 'ToggleStealth',
-  Opacity = 'Opacity',
+  StealthOpacity = 'StealthOpacity',
   ToggleTranscript = 'ToggleTranscript',
   ToggleSuggestionMode = 'ToggleSuggestionMode',
   PlaceWin = 'PlaceWin',
@@ -40,7 +40,7 @@ export const HOTKEY_GROUPS: HotkeyGroup[] = [
     keys: [
       Hotkey.StopAll,
       Hotkey.ToggleStealth,
-      Hotkey.Opacity,
+      Hotkey.StealthOpacity,
       Hotkey.ToggleTranscript,
       Hotkey.ToggleSuggestionMode,
     ],
@@ -81,7 +81,7 @@ export function formatCombo(key: string): string {
 export const HOTKEYS: Record<Hotkey, HotkeyInfo> = {
   [Hotkey.StopAll]: { combo: `${BASE}Q` },
   [Hotkey.ToggleStealth]: { combo: `${BASE}M` },
-  [Hotkey.Opacity]: { combo: `${BASE}N` },
+  [Hotkey.StealthOpacity]: { combo: `${BASE}N` },
   [Hotkey.ToggleTranscript]: { combo: `${BASE}F8` },
   [Hotkey.ToggleSuggestionMode]: { combo: `${BASE}F7` },
   [Hotkey.PlaceWin]: { combo: `${BASE}1-9` },

@@ -323,6 +323,14 @@ export const ja: Translation = {
     description:
       '画面共有や録画でアプリのウィンドウが映るようにします。ステルスモードでも同じです。',
   },
+  liveOpacityField: {
+    label: 'ライブ面接中の不透明度',
+    description: (combo: string) =>
+      `ライブ面接中にウィンドウをどれだけ透かすかを設定します。ステルスモードには別の段階があり、${combo} で切り替えます。`,
+    lower: 'より透明に',
+    higher: 'より不透明に',
+    current: (value: string) => `ライブ面接中の不透明度: ${value}`,
+  },
   mockHintsField: {
     label: '模擬面接でヒントを表示',
     description: '各質問の横にアシスタントの回答を表示し、自分の回答と比べられます。',
@@ -374,8 +382,8 @@ export const ja: Translation = {
         description:
           'ライブ面接中、ウィンドウをクリックが透過するオーバーレイにし、タスクバーから隠します。同じキーで元に戻ります。',
       },
-      Opacity: {
-        title: '透明度の切り替え',
+      StealthOpacity: {
+        title: 'ステルスモードの透明度',
         description: 'ステルスモードでウィンドウの透明度を切り替えます',
       },
       ToggleTranscript: {
@@ -1165,6 +1173,7 @@ export const ja: Translation = {
     saveHideTaskbarFailed: 'タスクバーの設定を保存できませんでした。もう一度お試しください。',
     saveAllowScreenCaptureFailed:
       '画面キャプチャの設定を保存できませんでした。もう一度お試しください。',
+    saveLiveOpacityFailed: 'ライブ面接中の不透明度を保存できませんでした。もう一度お試しください。',
     saveUiLanguageFailed: 'アプリの言語を保存できませんでした',
   },
 
