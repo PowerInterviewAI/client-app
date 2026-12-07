@@ -7,12 +7,12 @@
  */
 
 import { ExternalLink as ExternalLinkIcon, History } from 'lucide-react';
-import { toast } from 'sonner';
 
 import PageHeader from '@/components/custom/page-header';
 import SubscriptionTab from '@/components/custom/payment/subscription-tab';
 import { Button } from '@/components/ui/button';
 import { useAppState } from '@/hooks/use-app-state';
+import { useOpenWeb } from '@/hooks/use-open-web';
 import { useT } from '@/i18n';
 import { subscriptionOf } from '@/lib/subscription';
 
@@ -20,15 +20,18 @@ export default function PaymentPage() {
   const t = useT();
   const { appState } = useAppState();
 
-  const openHistory = async () => {
-    const result = await window.electronAPI?.account.openWeb('billing');
-    if (!result?.success) toast.error(t.payment.buy.openFailed);
-  };
+  const { open, opening } = useOpenWeb();
 
   return (
     <div className="w-full flex flex-col bg-background">
       <PageHeader title={t.payment.title}>
-        <Button variant="ghost" size="sm" className="ml-auto gap-1.5" onClick={openHistory}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ml-auto gap-1.5"
+          disabled={opening !== null}
+          onClick={() => void open('billing')}
+        >
           <History className="h-4 w-4" />
           {t.payment.historyLink}
           <ExternalLinkIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />

@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAccountForm } from '@/hooks/use-account-form';
 import { useAppState } from '@/hooks/use-app-state';
 import { useConfigStore } from '@/hooks/use-config-store';
+import { useOpenWeb } from '@/hooks/use-open-web';
 import { useT } from '@/i18n';
 
 /**
@@ -124,10 +125,7 @@ export default function AccountPage() {
  */
 function WebAccountRow() {
   const t = useT();
-  const open = async (page: 'overview' | 'security') => {
-    const result = await window.electronAPI?.account.openWeb(page);
-    if (!result?.success) toast.error(t.payment.buy.openFailed);
-  };
+  const { open, opening } = useOpenWeb();
 
   return (
     <div className="flex flex-col gap-3 border-t border-border/60 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -136,11 +134,21 @@ function WebAccountRow() {
         <p className="text-xs text-muted-foreground">{t.account.web.body}</p>
       </div>
       <div className="flex shrink-0 gap-2">
-        <Button size="sm" variant="outline" onClick={() => void open('security')}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={opening !== null}
+          onClick={() => void open('security')}
+        >
           <KeyRound className="h-3.5 w-3.5" />
           {t.account.web.changePassword}
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => void open('overview')}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={opening !== null}
+          onClick={() => void open('overview')}
+        >
           {t.account.web.manage}
           <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
