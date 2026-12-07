@@ -143,7 +143,7 @@ export const zh: Translation = {
       sending: '发送中…',
       haveAccount: '已有账户？直接登录',
       codeNotice: (email: string) =>
-        `如果 ${email} 还没有账户，我们已向该邮箱发送验证码，请粘贴到下方。如果已有账户，我们发送的是说明如何登录的邮件。`,
+        `如果 ${email} 还没有账户，我们已向该邮箱发送验证码，请粘贴到下方。如果已有账户，我们发送的是说明如何登录的邮件。一分钟后仍未收到？请检查垃圾邮件文件夹。`,
       verify: '验证',
       verifying: '验证中…',
       changeEmail: '更换邮箱',
@@ -165,7 +165,7 @@ export const zh: Translation = {
       sending: '发送中…',
       backToSignIn: '返回登录',
       codeNotice: (email: string) =>
-        `如果 ${email} 存在账户，我们已向该邮箱发送重置码，请粘贴到下方。重置码只能使用一次，邮件中注明了有效期。`,
+        `如果 ${email} 存在账户，我们已向该邮箱发送重置码，请粘贴到下方。重置码只能使用一次，邮件中注明了有效期。一分钟后仍未收到？请检查垃圾邮件文件夹。`,
       verify: '验证',
       verifying: '验证中…',
       changeEmail: '更换邮箱',

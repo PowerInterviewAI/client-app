@@ -152,7 +152,7 @@ export const de: Translation = {
       sending: 'Wird gesendet…',
       haveAccount: 'Schon ein Konto? Einfach anmelden',
       codeNotice: (email: string) =>
-        `Falls ${email} noch kein Konto hat, haben wir einen Bestätigungscode dorthin geschickt. Füge ihn unten ein. Falls doch, haben wir stattdessen eine Anleitung zur Anmeldung geschickt.`,
+        `Falls ${email} noch kein Konto hat, haben wir einen Bestätigungscode dorthin geschickt. Füge ihn unten ein. Falls doch, haben wir stattdessen eine Anleitung zur Anmeldung geschickt. Nach einer Minute noch nichts da? Sieh im Spam- oder Junk-Ordner nach.`,
       verify: 'Bestätigen',
       verifying: 'Wird bestätigt…',
       changeEmail: 'E-Mail ändern',
@@ -174,7 +174,7 @@ export const de: Translation = {
       sending: 'Wird gesendet…',
       backToSignIn: 'Zurück zur Anmeldung',
       codeNotice: (email: string) =>
-        `Falls es ein Konto für ${email} gibt, haben wir einen Code zum Zurücksetzen dorthin geschickt. Füge ihn unten ein. Er gilt nur einmal, und in der E-Mail steht, wann er abläuft.`,
+        `Falls es ein Konto für ${email} gibt, haben wir einen Code zum Zurücksetzen dorthin geschickt. Füge ihn unten ein. Er gilt nur einmal, und in der E-Mail steht, wann er abläuft. Nach einer Minute noch nichts da? Sieh im Spam- oder Junk-Ordner nach.`,
       verify: 'Bestätigen',
       verifying: 'Wird bestätigt…',
       changeEmail: 'E-Mail ändern',

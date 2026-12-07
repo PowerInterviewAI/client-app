@@ -154,7 +154,7 @@ export const fr: Translation = {
       sending: 'Envoi…',
       haveAccount: 'Déjà un compte ? Connectez-vous',
       codeNotice: (email: string) =>
-        `Si ${email} n’a pas encore de compte, nous y avons envoyé un code de vérification. Collez-le ci-dessous. S’il en a déjà un, nous y avons envoyé un message expliquant comment vous connecter.`,
+        `Si ${email} n’a pas encore de compte, nous y avons envoyé un code de vérification. Collez-le ci-dessous. S’il en a déjà un, nous y avons envoyé un message expliquant comment vous connecter. Rien après une minute ? Vérifiez votre dossier de courrier indésirable (spam).`,
       verify: 'Vérifier',
       verifying: 'Vérification…',
       changeEmail: 'Changer d’adresse',
@@ -177,7 +177,7 @@ export const fr: Translation = {
       sending: 'Envoi…',
       backToSignIn: 'Retour à la connexion',
       codeNotice: (email: string) =>
-        `Si un compte existe pour ${email}, nous y avons envoyé un code de réinitialisation. Collez-le ci-dessous. Il n’est utilisable qu’une fois, et l’e-mail indique quand il expire.`,
+        `Si un compte existe pour ${email}, nous y avons envoyé un code de réinitialisation. Collez-le ci-dessous. Il n’est utilisable qu’une fois, et l’e-mail indique quand il expire. Rien après une minute ? Vérifiez votre dossier de courrier indésirable (spam).`,
       verify: 'Vérifier',
       verifying: 'Vérification…',
       changeEmail: 'Changer d’adresse',

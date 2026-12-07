@@ -164,7 +164,7 @@ export const en = {
        * happened would put the account enumeration back over the top of the fix.
        */
       codeNotice: (email: string) =>
-        `If ${email} does not already have an account, we sent a verification code to it. Paste the code below. If it does, we sent a note explaining how to sign in instead.`,
+        `If ${email} does not already have an account, we sent a verification code to it. Paste the code below. If it does, we sent a note explaining how to sign in instead. Nothing after a minute? Check your spam or junk folder.`,
       verify: 'Verify',
       verifying: 'Verifying…',
       changeEmail: 'Change email',
@@ -186,7 +186,7 @@ export const en = {
       sending: 'Sending…',
       backToSignIn: 'Back to sign in',
       codeNotice: (email: string) =>
-        `If an account exists for ${email}, we sent a reset code to it. Paste the code below. It can only be used once, and the email says when it expires.`,
+        `If an account exists for ${email}, we sent a reset code to it. Paste the code below. It can only be used once, and the email says when it expires. Nothing after a minute? Check your spam or junk folder.`,
       verify: 'Verify',
       verifying: 'Verifying…',
       changeEmail: 'Change email',

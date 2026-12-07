@@ -147,7 +147,7 @@ export const ko: Translation = {
       sending: '보내는 중…',
       haveAccount: '이미 계정이 있으신가요? 로그인하세요',
       codeNotice: (email: string) =>
-        `${email}에 아직 계정이 없다면 인증 코드를 보냈습니다. 아래에 붙여 넣으세요. 이미 계정이 있다면 로그인 방법을 안내하는 메일을 보냈습니다.`,
+        `${email}에 아직 계정이 없다면 인증 코드를 보냈습니다. 아래에 붙여 넣으세요. 이미 계정이 있다면 로그인 방법을 안내하는 메일을 보냈습니다. 1분이 지나도 오지 않으면 스팸함을 확인해 주세요.`,
       verify: '인증',
       verifying: '인증 중…',
       changeEmail: '이메일 변경',
@@ -169,7 +169,7 @@ export const ko: Translation = {
       sending: '보내는 중…',
       backToSignIn: '로그인으로 돌아가기',
       codeNotice: (email: string) =>
-        `${email} 계정이 있다면 재설정 코드를 보냈습니다. 아래에 붙여 넣으세요. 코드는 한 번만 사용할 수 있으며, 만료 시간은 메일에 적혀 있습니다.`,
+        `${email} 계정이 있다면 재설정 코드를 보냈습니다. 아래에 붙여 넣으세요. 코드는 한 번만 사용할 수 있으며, 만료 시간은 메일에 적혀 있습니다. 1분이 지나도 오지 않으면 스팸함을 확인해 주세요.`,
       verify: '인증',
       verifying: '인증 중…',
       changeEmail: '이메일 변경',

@@ -151,7 +151,7 @@ export const pt: Translation = {
       sending: 'Enviando…',
       haveAccount: 'Já tem conta? Entre',
       codeNotice: (email: string) =>
-        `Se ${email} ainda não tem conta, enviamos um código de verificação para ele. Cole o código abaixo. Se já tem, enviamos uma mensagem explicando como entrar.`,
+        `Se ${email} ainda não tem conta, enviamos um código de verificação para ele. Cole o código abaixo. Se já tem, enviamos uma mensagem explicando como entrar. Nada depois de um minuto? Confira a pasta de spam ou lixo eletrônico.`,
       verify: 'Verificar',
       verifying: 'Verificando…',
       changeEmail: 'Trocar e-mail',
@@ -173,7 +173,7 @@ export const pt: Translation = {
       sending: 'Enviando…',
       backToSignIn: 'Voltar para o login',
       codeNotice: (email: string) =>
-        `Se existe uma conta para ${email}, enviamos um código de redefinição para ele. Cole o código abaixo. Ele só pode ser usado uma vez, e o e-mail diz quando expira.`,
+        `Se existe uma conta para ${email}, enviamos um código de redefinição para ele. Cole o código abaixo. Ele só pode ser usado uma vez, e o e-mail diz quando expira. Nada depois de um minuto? Confira a pasta de spam ou lixo eletrônico.`,
       verify: 'Verificar',
       verifying: 'Verificando…',
       changeEmail: 'Trocar e-mail',
