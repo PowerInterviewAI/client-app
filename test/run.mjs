@@ -105,6 +105,7 @@ for (const module of [
   './password-reset.test.mjs',
   './auth-rate-limit.test.mjs',
   './web-account.test.mjs',
+  './user-agent.test.mjs',
 ]) {
   const { run } = await import(module);
   failures.push(...(await run(userDataDir)));

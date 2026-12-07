@@ -6,6 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Import modules
+import { buildUserAgent } from './api/client.js';
 import { DEFAULT_HEIGHT, DEFAULT_WIDTH, MIN_HEIGHT, MIN_WIDTH } from './consts.js';
 import { registerGlobalHotkeys, unregisterHotkeys } from './hotkeys.js';
 import { registerAccountHandlers } from './ipc/account.js';
@@ -33,6 +34,13 @@ import { EnvUtil } from './utils/env.js';
 import { installCloseGuard, registerCloseGuardHandlers } from './window-close-guard.js';
 
 let win: BrowserWindow | null = null;
+
+// Every request the app makes carries its own user agent, the renderer's included. The ASR sockets
+// are opened from the renderer, which cannot set headers, so without this their handshake sent
+// Chromium's - the backend records it as the interview's device and writes it over the session's,
+// and the admin then saw a browser where it should see the app version and architecture. Set
+// before anything loads, as Electron asks.
+app.userAgentFallback = buildUserAgent();
 
 // Must run before app is ready so built-in loopback IPC handlers are registered.
 initializeAudioLoopback();
