@@ -5,7 +5,7 @@
  * is the time left on the subscription expressed in credits, so an old client does not lock a
  * paying user out. This client reads `free_credits` instead whenever it is there. Getting that the
  * wrong way round fails quietly in both directions: a subscriber shown hundreds of thousands of
- * credits, or a free user's free hour hidden behind a number they cannot spend.
+ * credits, or a free user's free time hidden behind a number they cannot spend.
  */
 import { createChecker, loadMain } from './helpers.mjs';
 
@@ -26,7 +26,7 @@ export async function run() {
   check('and the plan', subscriber.subscriptionPlan === 'yearly');
 
   const free = balanceState({ credits: 540, free_credits: 540, subscribed: false });
-  check('a free user shows the free hour left', free.credits === 540);
+  check('a free user shows the free time left', free.credits === 540);
   check('and is not subscribed', free.subscribed === false);
   check('with no end date', free.subscriptionExpiresAt === null);
 

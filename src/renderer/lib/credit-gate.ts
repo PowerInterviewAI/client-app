@@ -4,7 +4,7 @@ import { CREDITS_PER_MINUTE } from './consts';
  * One rule for whether a session may start, shared by the live and mock start paths and the home
  * screen cards that front them.
  *
- * A subscriber may always start: their sessions are not metered. Everyone else spends the free hour,
+ * A subscriber may always start: their sessions are not metered. Everyone else spends the free time,
  * and the rest of this applies to that balance.
  *
  * Both kinds of interview are metered by the minute on their audio socket at the same rate, and

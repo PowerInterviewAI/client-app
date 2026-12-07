@@ -80,7 +80,7 @@ export function useMockInterview() {
 
   // The backend closed the socket because the balance ran out. Ended the same way the End button
   // ends it, so the answer being spoken is kept and the session goes on to its report - which is
-  // still delivered at zero, on the free model. Ignored once scoring has begun: the socket is not
+  // still delivered at zero, on the Lite (free-tier) model. Ignored once scoring has begun: the socket is not
   // needed any more, and ending here would discard the report already being written.
   //
   // The socket opens before main is asked to start, so a refusal can land while the session is

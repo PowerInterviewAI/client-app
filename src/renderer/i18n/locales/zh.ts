@@ -562,8 +562,8 @@ export const zh: Translation = {
   creditsDisplay: {
     freePlan: '免费',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: '免费模型',
-    sotaModel: '最先进模型',
+    freeModel: 'Lite 模型',
+    sotaModel: 'Max 模型',
     planNames: {
       monthly: '月度',
       quarterly: '季度',
@@ -966,7 +966,7 @@ export const zh: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}，至 ${date}`,
       daysLeft: (days: number) => `剩余 ${days} 天`,
       freePlan: '免费套餐',
-      freeLeft: (duration: string) => `免费模型还可面试 ${duration}。`,
+      freeLeft: (duration: string) => `Lite 模型还可面试 ${duration}。`,
       freeUsedUp: '免费时长已用完。订阅后可继续面试。',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -977,9 +977,9 @@ export const zh: Translation = {
       loadingPlans: '正在加载套餐…',
       mostPopular: '最受欢迎',
       planDescriptions: {
-        monthly: '一个月内使用最先进模型不限次面试',
-        quarterly: '三个月内使用最先进模型不限次面试',
-        yearly: '一年内使用最先进模型不限次面试',
+        monthly: '一个月内使用Max 模型不限次面试',
+        quarterly: '三个月内使用Max 模型不限次面试',
+        yearly: '一年内使用Max 模型不限次面试',
       },
       perMonth: ' / 月',
       billedAs: (price: number, months: number) => `一次性支付 $${price}，可用 ${months} 个月`,
@@ -1033,7 +1033,7 @@ export const zh: Translation = {
     replacedHint: '一个账户同一时间只能进行一场面试。',
     lowBalance: (minutes: number) => `免费时长约剩 ${minutes} 分钟`,
     lowBalanceHint: '免费时长用完时会话即结束。',
-    tooLowHint: '一次会话至少需要一分钟。订阅即可使用最先进模型不限次面试。',
+    tooLowHint: '一次会话至少需要一分钟。订阅即可使用Max 模型不限次面试。',
     subscribe: '查看套餐',
   },
 
@@ -1041,15 +1041,15 @@ export const zh: Translation = {
     endingSoon: (days: number) => `你的订阅将在 ${days} 天后到期`,
     endingSoonHint: '再购买一张通行证即可继续不限次面试，其时长会在当前到期日之后累加。',
     ended: '你的订阅已到期',
-    endedHint: '面试现在会在免费模型上消耗你的免费时长。',
+    endedHint: '面试现在会在Lite 模型上消耗你的免费时长。',
   },
 
   trialNotice: {
     freeTierLead: '免费套餐：使用',
-    freeTier: '免费版',
-    freeTierTail: '模型面试 1 小时。',
+    freeTier: 'Lite',
+    freeTierTail: ' 模型面试 30 分钟，功能齐全。',
     sotaLead: '订阅即可使用',
-    sota: '最先进',
-    sotaTail: '的模型不限次面试。',
+    sota: 'Max',
+    sotaTail: ' 模型不限次面试。',
   },
 };

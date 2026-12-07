@@ -51,7 +51,7 @@ export function planKey(plan: string | null): 'monthly' | 'quarterly' | 'yearly'
 }
 
 /**
- * The free hour left, as the title bar and the home plan line both say it. Split into hours and
+ * The free time left, as the title bar and the home plan line both say it. Split into hours and
  * minutes and assembled in the locale, because which plural form each number takes is a property
  * of the language. Under a minute but above zero is its own case: "no free time left" would be
  * untrue, and is what a refused start used to tell a user the title bar said had time left.

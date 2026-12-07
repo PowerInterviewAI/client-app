@@ -593,8 +593,8 @@ export const ja: Translation = {
   creditsDisplay: {
     freePlan: '無料',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: '無料モデル',
-    sotaModel: '最先端モデル',
+    freeModel: 'Lite モデル',
+    sotaModel: 'Max モデル',
     planNames: {
       monthly: '月額',
       quarterly: '3 か月',
@@ -1004,7 +1004,7 @@ export const ja: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}（${date} まで）`,
       daysLeft: (days: number) => `残り ${days} 日`,
       freePlan: '無料プラン',
-      freeLeft: (duration: string) => `無料モデルでの面接は残り ${duration} です。`,
+      freeLeft: (duration: string) => `Lite モデルでの面接は残り ${duration} です。`,
       freeUsedUp:
         '無料時間を使い切りました。面接を続けるにはサブスクリプションに登録してください。',
       duration: (hours: number, minutes: number) => {
@@ -1016,9 +1016,9 @@ export const ja: Translation = {
       loadingPlans: 'プランを読み込んでいます…',
       mostPopular: '一番人気',
       planDescriptions: {
-        monthly: '最先端モデルで 1 か月間面接し放題',
-        quarterly: '最先端モデルで 3 か月間面接し放題',
-        yearly: '最先端モデルで 1 年間面接し放題',
+        monthly: 'Max モデルで 1 か月間面接し放題',
+        quarterly: 'Max モデルで 3 か月間面接し放題',
+        yearly: 'Max モデルで 1 年間面接し放題',
       },
       perMonth: ' / 月',
       billedAs: (price: number, months: number) => `$${price} の一括払いで ${months} か月`,
@@ -1076,7 +1076,7 @@ export const ja: Translation = {
     lowBalance: (minutes: number) => `無料時間は残り約 ${minutes} 分です`,
     lowBalanceHint: '無料時間がなくなるとセッションは終了します。',
     tooLowHint:
-      'セッションには 1 分以上必要です。サブスクリプションに登録すると最先端モデルで面接し放題です。',
+      'セッションには 1 分以上必要です。サブスクリプションに登録するとMax モデルで面接し放題です。',
     subscribe: 'プランを見る',
   },
 
@@ -1085,15 +1085,15 @@ export const ja: Translation = {
     endingSoonHint:
       '面接し放題を続けるには、別のパスを購入してください。期間は現在の終了日のあとに追加されます。',
     ended: 'サブスクリプションが終了しました',
-    endedHint: '今後の面接は、無料モデルで無料時間を使用します。',
+    endedHint: '今後の面接は、Lite モデルで無料時間を使用します。',
   },
 
   trialNotice: {
     freeTierLead: '無料プラン：',
-    freeTier: '無料版',
-    freeTierTail: 'モデルで 1 時間の面接。',
+    freeTier: 'Lite',
+    freeTierTail: ' モデルで 30 分の面接（全機能付き）。',
     sotaLead: 'サブスクリプションに登録すると、',
-    sota: '最先端',
-    sotaTail: 'モデルで面接し放題。',
+    sota: 'Max',
+    sotaTail: ' モデルで面接し放題。',
   },
 };

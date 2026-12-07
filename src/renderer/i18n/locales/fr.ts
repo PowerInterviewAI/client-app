@@ -609,8 +609,8 @@ export const fr: Translation = {
   creditsDisplay: {
     freePlan: 'Gratuit',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: 'Modèle gratuit',
-    sotaModel: 'Modèle SOTA',
+    freeModel: 'Modèle Lite',
+    sotaModel: 'Modèle Max',
     planNames: {
       monthly: 'Mensuel',
       quarterly: 'Trimestriel',
@@ -1030,7 +1030,7 @@ export const fr: Translation = {
       daysLeft: (days: number) => `${days} ${n(days, 'jour restant', 'jours restants')}`,
       freePlan: 'Formule gratuite',
       freeLeft: (duration: string) =>
-        `Il vous reste ${duration} d’entretiens avec le modèle gratuit.`,
+        `Il vous reste ${duration} d’entretiens avec le modèle Lite.`,
       freeUsedUp: 'Plus de temps gratuit. Abonnez-vous pour continuer vos entretiens.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1041,9 +1041,9 @@ export const fr: Translation = {
       loadingPlans: 'Chargement des formules…',
       mostPopular: 'La plus populaire',
       planDescriptions: {
-        monthly: 'Entretiens illimités avec le modèle SOTA pendant un mois',
-        quarterly: 'Entretiens illimités avec le modèle SOTA pendant trois mois',
-        yearly: 'Entretiens illimités avec le modèle SOTA pendant un an',
+        monthly: 'Entretiens illimités avec le modèle Max pendant un mois',
+        quarterly: 'Entretiens illimités avec le modèle Max pendant trois mois',
+        yearly: 'Entretiens illimités avec le modèle Max pendant un an',
       },
       perMonth: ' / mois',
       billedAs: (price: number, months: number) => `${price} $ payés une fois, pour ${months} mois`,
@@ -1106,7 +1106,7 @@ export const fr: Translation = {
       `Il reste environ ${minutes} ${n(minutes, 'minute', 'minutes')} de temps gratuit`,
     lowBalanceHint: 'La séance s’arrête quand votre temps gratuit est épuisé.',
     tooLowHint:
-      'Une séance nécessite au moins une minute. Abonnez-vous pour des entretiens illimités avec le modèle SOTA.',
+      'Une séance nécessite au moins une minute. Abonnez-vous pour des entretiens illimités avec le modèle Max.',
     subscribe: 'Voir les formules',
   },
 
@@ -1116,15 +1116,15 @@ export const fr: Translation = {
     endingSoonHint:
       'Achetez un autre pass pour garder des entretiens illimités. Sa durée s’ajoute après la date de fin actuelle.',
     ended: 'Votre abonnement est terminé',
-    endedHint: 'Les entretiens utilisent désormais votre temps gratuit avec le modèle gratuit.',
+    endedHint: 'Les entretiens utilisent désormais votre temps gratuit avec le modèle Lite.',
   },
 
   trialNotice: {
-    freeTierLead: 'Formule gratuite : 1 heure d’entretiens avec le modèle ',
-    freeTier: 'gratuit',
+    freeTierLead: 'Formule gratuite : 30 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
+    freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Abonnez-vous pour des entretiens illimités avec le modèle ',
-    sota: 'le plus avancé',
+    sota: 'Max',
     sotaTail: '.',
   },
 };

@@ -23,7 +23,7 @@ export const LOW_BALANCE_WARNING_MINUTES = [5, 1] as const;
  *
  * `active` is whether a session is running now; the warnings re-arm each time it turns true.
  *
- * Only the free hour runs down: a subscriber's session is not metered, so it never warns them.
+ * Only the free time runs down: a subscriber's session is not metered, so it never warns them.
  */
 export function useLowBalanceWarning(active: boolean) {
   const t = useT();

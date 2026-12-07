@@ -631,8 +631,8 @@ export const ru: Translation = {
   creditsDisplay: {
     freePlan: 'Бесплатно',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: 'Базовая модель',
-    sotaModel: 'Передовая модель',
+    freeModel: 'Модель Lite',
+    sotaModel: 'Модель Max',
     planNames: {
       monthly: 'Месячная',
       quarterly: 'Квартальная',
@@ -1053,7 +1053,7 @@ export const ru: Translation = {
       daysLeft: (days: number) => `Осталось ${days} ${plural(days, 'день', 'дня', 'дней')}`,
       freePlan: 'Бесплатный тариф',
       // "на" takes the accusative, which is the case `duration` is written in
-      freeLeft: (duration: string) => `Осталось собеседований на ${duration} на базовой модели.`,
+      freeLeft: (duration: string) => `Осталось собеседований на ${duration} на модели Lite.`,
       freeUsedUp: 'Бесплатное время закончилось. Оформите подписку, чтобы продолжить.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1064,9 +1064,9 @@ export const ru: Translation = {
       loadingPlans: 'Загружаем тарифы…',
       mostPopular: 'Популярный выбор',
       planDescriptions: {
-        monthly: 'Собеседования без ограничений на передовой модели на месяц',
-        quarterly: 'Собеседования без ограничений на передовой модели на три месяца',
-        yearly: 'Собеседования без ограничений на передовой модели на год',
+        monthly: 'Собеседования без ограничений на модели Max на месяц',
+        quarterly: 'Собеседования без ограничений на модели Max на три месяца',
+        yearly: 'Собеседования без ограничений на модели Max на год',
       },
       perMonth: ' / месяц',
       billedAs: (price: number, months: number) =>
@@ -1129,7 +1129,7 @@ export const ru: Translation = {
       `Бесплатного времени осталось примерно на ${minutes} ${plural(minutes, 'минуту', 'минуты', 'минут')}`,
     lowBalanceHint: 'Когда бесплатное время закончится, сессия завершится.',
     tooLowHint:
-      'Для сессии нужна хотя бы минута. Оформите подписку для собеседований без ограничений на передовой модели.',
+      'Для сессии нужна хотя бы минута. Оформите подписку для собеседований без ограничений на модели Max.',
     subscribe: 'Тарифы',
   },
 
@@ -1139,15 +1139,15 @@ export const ru: Translation = {
     endingSoonHint:
       'Купите новый срок, чтобы собеседования оставались без ограничений. Его время добавится после текущей даты окончания.',
     ended: 'Подписка закончилась',
-    endedHint: 'Собеседования снова расходуют бесплатное время на базовой модели.',
+    endedHint: 'Собеседования снова расходуют бесплатное время на модели Lite.',
   },
 
   trialNotice: {
-    freeTierLead: 'Бесплатный тариф: 1 час собеседований на модели ',
-    freeTier: 'базового уровня',
+    freeTierLead: 'Бесплатный тариф: 30 минут собеседований со всеми функциями на модели ',
+    freeTier: 'Lite',
     freeTierTail: '.',
-    sotaLead: 'Оформите подписку, чтобы без ограничений работать с ',
-    sota: 'передовой',
-    sotaTail: ' моделью.',
+    sotaLead: 'Оформите подписку для собеседований без ограничений на модели ',
+    sota: 'Max',
+    sotaTail: '.',
   },
 };

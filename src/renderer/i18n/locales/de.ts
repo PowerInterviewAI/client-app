@@ -609,8 +609,8 @@ export const de: Translation = {
   creditsDisplay: {
     freePlan: 'Gratis',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: 'Gratis-Modell',
-    sotaModel: 'SOTA-Modell',
+    freeModel: 'Lite-Modell',
+    sotaModel: 'Max-Modell',
     planNames: {
       monthly: 'Monatlich',
       quarterly: 'Vierteljährlich',
@@ -1026,7 +1026,7 @@ export const de: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, bis ${date}`,
       daysLeft: (days: number) => `Noch ${days} ${n(days, 'Tag', 'Tage')}`,
       freePlan: 'Gratis-Tarif',
-      freeLeft: (duration: string) => `Noch ${duration} Interviews mit dem Gratis-Modell.`,
+      freeLeft: (duration: string) => `Noch ${duration} Interviews mit dem Lite-Modell.`,
       freeUsedUp: 'Keine Gratiszeit mehr. Abonniere, um weitere Interviews zu führen.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1037,9 +1037,9 @@ export const de: Translation = {
       loadingPlans: 'Tarife werden geladen…',
       mostPopular: 'Am beliebtesten',
       planDescriptions: {
-        monthly: 'Unbegrenzte Interviews mit dem SOTA-Modell für einen Monat',
-        quarterly: 'Unbegrenzte Interviews mit dem SOTA-Modell für drei Monate',
-        yearly: 'Unbegrenzte Interviews mit dem SOTA-Modell für ein Jahr',
+        monthly: 'Unbegrenzte Interviews mit dem Max-Modell für einen Monat',
+        quarterly: 'Unbegrenzte Interviews mit dem Max-Modell für drei Monate',
+        yearly: 'Unbegrenzte Interviews mit dem Max-Modell für ein Jahr',
       },
       perMonth: ' / Monat',
       billedAs: (price: number, months: number) =>
@@ -1105,7 +1105,7 @@ export const de: Translation = {
       `Noch etwa ${minutes} ${n(minutes, 'Minute', 'Minuten')} Gratiszeit`,
     lowBalanceHint: 'Die Sitzung endet, wenn deine Gratiszeit aufgebraucht ist.',
     tooLowHint:
-      'Eine Sitzung braucht mindestens eine Minute. Abonniere für unbegrenzte Interviews mit dem SOTA-Modell.',
+      'Eine Sitzung braucht mindestens eine Minute. Abonniere für unbegrenzte Interviews mit dem Max-Modell.',
     subscribe: 'Tarife ansehen',
   },
 
@@ -1114,15 +1114,15 @@ export const de: Translation = {
     endingSoonHint:
       'Kauf einen weiteren Pass, damit die Interviews unbegrenzt bleiben. Seine Laufzeit wird an das aktuelle Enddatum angehängt.',
     ended: 'Dein Abonnement ist abgelaufen',
-    endedHint: 'Interviews nutzen jetzt deine Gratiszeit mit dem Gratis-Modell.',
+    endedHint: 'Interviews nutzen jetzt deine Gratiszeit mit dem Lite-Modell.',
   },
 
   trialNotice: {
-    freeTierLead: 'Gratis-Tarif: 1 Stunde Interviews mit dem ',
-    freeTier: 'Gratis',
+    freeTierLead: 'Gratis-Tarif: 30 Minuten Interviews mit allen Funktionen mit dem ',
+    freeTier: 'Lite',
     freeTierTail: '-Modell.',
     sotaLead: 'Abonniere für unbegrenzte Interviews mit dem ',
-    sota: 'Spitzen',
+    sota: 'Max',
     sotaTail: '-Modell.',
   },
 };

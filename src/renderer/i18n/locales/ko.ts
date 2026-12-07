@@ -581,8 +581,8 @@ export const ko: Translation = {
   creditsDisplay: {
     freePlan: '무료',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: '무료 모델',
-    sotaModel: '최신 모델',
+    freeModel: 'Lite 모델',
+    sotaModel: 'Max 모델',
     planNames: {
       monthly: '월간',
       quarterly: '3개월',
@@ -989,7 +989,7 @@ export const ko: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, ${date}까지`,
       daysLeft: (days: number) => `${days}일 남음`,
       freePlan: '무료 요금제',
-      freeLeft: (duration: string) => `무료 모델로 ${duration} 동안 면접을 볼 수 있습니다.`,
+      freeLeft: (duration: string) => `Lite 모델로 ${duration} 동안 면접을 볼 수 있습니다.`,
       freeUsedUp: '무료 시간을 모두 썼습니다. 계속 면접을 보려면 구독하세요.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1000,9 +1000,9 @@ export const ko: Translation = {
       loadingPlans: '요금제를 불러오는 중…',
       mostPopular: '가장 인기',
       planDescriptions: {
-        monthly: '최신 모델로 1개월간 무제한 면접',
-        quarterly: '최신 모델로 3개월간 무제한 면접',
-        yearly: '최신 모델로 1년간 무제한 면접',
+        monthly: 'Max 모델로 1개월간 무제한 면접',
+        quarterly: 'Max 모델로 3개월간 무제한 면접',
+        yearly: 'Max 모델로 1년간 무제한 면접',
       },
       perMonth: ' / 월',
       billedAs: (price: number, months: number) => `$${price} 일시불, ${months}개월 이용`,
@@ -1059,7 +1059,7 @@ export const ko: Translation = {
     lowBalance: (minutes: number) => `무료 시간이 약 ${minutes}분 남았습니다`,
     lowBalanceHint: '무료 시간이 다 되면 세션이 끝납니다.',
     tooLowHint:
-      '세션에는 최소 1분이 필요합니다. 구독하면 최신 모델로 무제한 면접을 볼 수 있습니다.',
+      '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
     subscribe: '요금제 보기',
   },
 
@@ -1068,15 +1068,15 @@ export const ko: Translation = {
     endingSoonHint:
       '무제한 면접을 이어 가려면 이용권을 하나 더 구매하세요. 기간은 현재 종료일 이후에 추가됩니다.',
     ended: '구독이 끝났습니다',
-    endedHint: '이제 면접은 무료 모델에서 무료 시간을 사용합니다.',
+    endedHint: '이제 면접은 Lite 모델에서 무료 시간을 사용합니다.',
   },
 
   trialNotice: {
     freeTierLead: '무료 요금제: ',
-    freeTier: '무료',
-    freeTierTail: ' 모델로 1시간 면접.',
+    freeTier: 'Lite',
+    freeTierTail: ' 모델로 모든 기능을 갖춘 30분 면접.',
     sotaLead: '구독하면 ',
-    sota: '최신',
+    sota: 'Max',
     sotaTail: ' 모델로 무제한 면접.',
   },
 };

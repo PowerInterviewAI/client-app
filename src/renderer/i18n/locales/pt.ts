@@ -591,8 +591,8 @@ export const pt: Translation = {
   creditsDisplay: {
     freePlan: 'Grátis',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: 'Modelo grátis',
-    sotaModel: 'Modelo SOTA',
+    freeModel: 'Modelo Lite',
+    sotaModel: 'Modelo Max',
     planNames: {
       monthly: 'Mensal',
       quarterly: 'Trimestral',
@@ -1008,7 +1008,7 @@ export const pt: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, até ${date}`,
       daysLeft: (days: number) => `${n(days, 'Resta', 'Restam')} ${days} ${n(days, 'dia', 'dias')}`,
       freePlan: 'Plano grátis',
-      freeLeft: (duration: string) => `${duration} de entrevistas restantes no modelo grátis.`,
+      freeLeft: (duration: string) => `${duration} de entrevistas restantes no modelo Lite.`,
       freeUsedUp: 'Seu tempo grátis acabou. Assine para continuar suas entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1019,9 +1019,9 @@ export const pt: Translation = {
       loadingPlans: 'Carregando planos…',
       mostPopular: 'Mais popular',
       planDescriptions: {
-        monthly: 'Entrevistas ilimitadas no modelo SOTA por um mês',
-        quarterly: 'Entrevistas ilimitadas no modelo SOTA por três meses',
-        yearly: 'Entrevistas ilimitadas no modelo SOTA por um ano',
+        monthly: 'Entrevistas ilimitadas no modelo Max por um mês',
+        quarterly: 'Entrevistas ilimitadas no modelo Max por três meses',
+        yearly: 'Entrevistas ilimitadas no modelo Max por um ano',
       },
       perMonth: ' / mês',
       billedAs: (price: number, months: number) =>
@@ -1082,7 +1082,7 @@ export const pt: Translation = {
       `${n(minutes, 'Resta', 'Restam')} cerca de ${minutes} ${n(minutes, 'minuto', 'minutos')} de tempo grátis`,
     lowBalanceHint: 'A sessão termina quando seu tempo grátis acaba.',
     tooLowHint:
-      'Uma sessão precisa de pelo menos um minuto. Assine para ter entrevistas ilimitadas no modelo SOTA.',
+      'Uma sessão precisa de pelo menos um minuto. Assine para ter entrevistas ilimitadas no modelo Max.',
     subscribe: 'Ver planos',
   },
 
@@ -1091,15 +1091,15 @@ export const pt: Translation = {
     endingSoonHint:
       'Compre outro passe para manter as entrevistas ilimitadas. O tempo dele é somado depois da data de término atual.',
     ended: 'Sua assinatura terminou',
-    endedHint: 'Agora as entrevistas usam seu tempo grátis no modelo grátis.',
+    endedHint: 'Agora as entrevistas usam seu tempo grátis no modelo Lite.',
   },
 
   trialNotice: {
-    freeTierLead: 'Plano grátis: 1 hora de entrevistas com o modelo ',
-    freeTier: 'gratuito',
+    freeTierLead: 'Plano grátis: 30 minutos de entrevistas, com todos os recursos, com o modelo ',
+    freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Assine para ter entrevistas ilimitadas com o modelo ',
-    sota: 'mais avançado',
+    sota: 'Max',
     sotaTail: '.',
   },
 };

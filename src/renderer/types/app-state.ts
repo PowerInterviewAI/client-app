@@ -39,7 +39,7 @@ export interface AppState {
   transcripts: Transcript[];
   liveSuggestions: LiveSuggestion[];
   actionSuggestions: ActionSuggestion[];
-  /** The free-tier balance: the free hour, in credits. Only spent while not subscribed. */
+  /** The free-tier balance: the free trial, in credits. Only spent while not subscribed. */
   credits?: number;
   /**
    * Whether the account has an active subscription: unlimited interviews on the paid model. False
