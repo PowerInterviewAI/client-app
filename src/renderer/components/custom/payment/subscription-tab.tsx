@@ -1,12 +1,11 @@
 import { Check, ExternalLink as ExternalLinkIcon, Loader2 } from 'lucide-react';
-import { useState } from 'react';
-import { toast } from 'sonner';
 
 import ExternalLink from '@/components/custom/external-link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useNow } from '@/hooks/use-now';
+import { useOpenWeb } from '@/hooks/use-open-web';
 import { usePayment } from '@/hooks/use-payment';
 import { useT } from '@/i18n';
 import { minutesCovered } from '@/lib/credit-gate';
@@ -40,9 +39,11 @@ export default function SubscriptionTab({
   creditsPerMinute,
 }: SubscriptionTabProps) {
   const t = useT();
-  const { plans, loading, error } = usePayment();
-  // The pass whose checkout is being opened: the handoff code is a round trip to the backend.
-  const [opening, setOpening] = useState<string | null>(null);
+  const { plans, loading, error, getPlans } = usePayment();
+  // Checkout is the website's: it opens on that pass, signed in, and the ping picks up the new
+  // subscription within seconds of the payment confirming. `opening` names the pass whose
+  // checkout is on its way, since the sign-in code is a round trip to the backend.
+  const { open, opening } = useOpenWeb();
 
   const now = useNow();
   const freeMinutes = minutesCovered(credits, creditsPerMinute);
@@ -52,20 +53,6 @@ export default function SubscriptionTab({
   const planNameOf = (plan: SubscriptionPlanInfo) => {
     const key = planKey(plan.plan);
     return key === 'other' ? plan.plan : t.creditsDisplay.planNames[key];
-  };
-
-  // Checkout is the website's: it opens on that pass, signed in, and the ping picks up the new
-  // subscription within seconds of the payment confirming.
-  const openCheckout = async (plan: SubscriptionPlanInfo) => {
-    setOpening(plan.plan);
-    try {
-      const result = await window.electronAPI?.account.openWeb('billing', plan.plan);
-      if (!result?.success) toast.error(t.payment.buy.openFailed);
-    } catch {
-      toast.error(t.payment.buy.openFailed);
-    } finally {
-      setOpening(null);
-    }
   };
 
   return (
@@ -104,8 +91,13 @@ export default function SubscriptionTab({
       </div>
 
       {error && (
-        <div className="p-3 bg-destructive/10 border border-destructive rounded-lg">
-          <p className="text-sm text-destructive">{error}</p>
+        <div className="flex items-center gap-3 p-3 bg-destructive/10 border border-destructive rounded-lg">
+          <p className="flex-1 text-sm text-destructive" role="alert">
+            {error}
+          </p>
+          <Button size="sm" variant="outline" disabled={loading} onClick={() => void getPlans()}>
+            {t.common.retry}
+          </Button>
         </div>
       )}
 
@@ -206,7 +198,7 @@ export default function SubscriptionTab({
                       className="w-full cursor-pointer"
                       variant={isPopular ? 'default' : 'outline'}
                       disabled={opening !== null}
-                      onClick={() => void openCheckout(plan)}
+                      onClick={() => void open('billing', plan.plan)}
                     >
                       {isOpening ? (
                         <>

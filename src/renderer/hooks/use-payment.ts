@@ -12,7 +12,9 @@ export function usePayment() {
   // language change does not leave the old wording in place for the rest of the session.
   const t = useT();
   const [plans, setPlans] = useState<SubscriptionPlanInfo[]>([]);
-  const [loading, setLoading] = useState(false);
+  // True from the start: the fetch begins in an effect, and a first frame reading "not loading"
+  // with no plans drew an empty grid before the placeholders.
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const getPlans = useCallback(async () => {
