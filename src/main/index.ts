@@ -35,12 +35,13 @@ import { installCloseGuard, registerCloseGuardHandlers } from './window-close-gu
 
 let win: BrowserWindow | null = null;
 
-// Every request the app makes carries its own user agent, the renderer's included. The ASR sockets
-// are opened from the renderer, which cannot set headers, so without this their handshake sent
-// Chromium's - the backend records it as the interview's device and writes it over the session's,
-// and the admin then saw a browser where it should see the app version and architecture. Set
-// before anything loads, as Electron asks.
-app.userAgentFallback = buildUserAgent();
+// Every request the renderer makes carries the app's own token after Chromium's user agent. The
+// ASR sockets are opened from the renderer, which cannot set headers, so without it their
+// handshake sent Chromium's alone - the backend records it as the interview's device and writes it
+// over the session's, and the admin saw a browser where it should see the app version and
+// architecture. Appended rather than replacing it, so anything that reads navigator.userAgent still
+// finds the Chrome it is running in. Set before anything loads, as Electron asks.
+app.userAgentFallback = `${app.userAgentFallback} ${buildUserAgent()}`;
 
 // Must run before app is ready so built-in loopback IPC handlers are registered.
 initializeAudioLoopback();

@@ -7,8 +7,8 @@ import { uiStrings } from '../utils/ui-strings.js';
 
 /**
  * `PowerInterviewAI/<version> (<platform>; <arch>; <os release>)`: what the admin reads to show a
- * session's or an interview's device. Also the whole app's user agent (see index.ts), so the
- * renderer's ASR sockets send it rather than Chromium's, which names no app version.
+ * session's or an interview's device. The renderer appends it to Chromium's (see index.ts), so the
+ * ASR sockets it opens carry it too.
  */
 export function buildUserAgent(): string {
   return `PowerInterviewAI/${app.getVersion()} (${process.platform}; ${process.arch}; ${os.release()})`;
