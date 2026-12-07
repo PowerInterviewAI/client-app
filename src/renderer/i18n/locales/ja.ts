@@ -190,6 +190,8 @@ export const ja: Translation = {
 
     passwordsDoNotMatch: 'パスワードが一致しません',
 
+    passwordHint: '8 文字以上。',
+
     errors: {
       sendCodeFailed: '確認コードを送信できませんでした',
       invalidCode: '確認コードが無効か、有効期限が切れています',

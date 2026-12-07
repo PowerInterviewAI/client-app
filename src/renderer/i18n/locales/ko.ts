@@ -190,6 +190,8 @@ export const ko: Translation = {
 
     passwordsDoNotMatch: '비밀번호가 일치하지 않습니다',
 
+    passwordHint: '8자 이상.',
+
     errors: {
       sendCodeFailed: '인증 코드를 보내지 못했습니다',
       invalidCode: '인증 코드가 올바르지 않거나 만료되었습니다',

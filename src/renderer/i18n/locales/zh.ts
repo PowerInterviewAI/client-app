@@ -185,6 +185,8 @@ export const zh: Translation = {
 
     passwordsDoNotMatch: '两次输入的密码不一致',
 
+    passwordHint: '至少 8 个字符。',
+
     errors: {
       sendCodeFailed: '验证码发送失败',
       invalidCode: '验证码无效或已过期',

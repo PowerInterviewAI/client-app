@@ -195,6 +195,8 @@ export const de: Translation = {
 
     passwordsDoNotMatch: 'Die Passwörter stimmen nicht überein',
 
+    passwordHint: 'Mindestens 8 Zeichen.',
+
     errors: {
       sendCodeFailed: 'Bestätigungscode konnte nicht gesendet werden',
       invalidCode: 'Ungültiger oder abgelaufener Bestätigungscode',

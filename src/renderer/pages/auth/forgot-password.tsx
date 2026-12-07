@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import useAuth from '@/hooks/use-auth';
 import { useT } from '@/i18n';
 import { APP_NAME } from '@/lib/consts';
+import { MIN_PASSWORD_LENGTH } from '@/lib/password';
 
 type Step = 'email' | 'code' | 'password';
 
@@ -71,6 +72,10 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     if (succeeded) return;
     setError(null);
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(t.auth.passwordHint);
+      return;
+    }
     if (password !== passwordConfirm) {
       setError(t.auth.passwordsDoNotMatch);
       return;
@@ -210,9 +215,14 @@ export default function ForgotPasswordPage() {
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                minLength={MIN_PASSWORD_LENGTH}
                 maxLength={128}
+                aria-describedby="reset-password-hint"
                 required
               />
+              <p id="reset-password-hint" className="mt-1 text-xs text-muted-foreground">
+                {t.auth.passwordHint}
+              </p>
             </div>
 
             <div>

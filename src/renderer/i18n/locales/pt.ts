@@ -193,6 +193,8 @@ export const pt: Translation = {
 
     passwordsDoNotMatch: 'As senhas não coincidem',
 
+    passwordHint: 'Pelo menos 8 caracteres.',
+
     errors: {
       sendCodeFailed: 'Não foi possível enviar o código de verificação',
       invalidCode: 'Código de verificação inválido ou expirado',

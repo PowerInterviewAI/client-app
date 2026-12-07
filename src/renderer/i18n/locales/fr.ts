@@ -197,6 +197,8 @@ export const fr: Translation = {
 
     passwordsDoNotMatch: 'Les mots de passe ne correspondent pas',
 
+    passwordHint: 'Au moins 8 caractères.',
+
     errors: {
       sendCodeFailed: 'Impossible d’envoyer le code de vérification',
       invalidCode: 'Code de vérification invalide ou expiré',

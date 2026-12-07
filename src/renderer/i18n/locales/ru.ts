@@ -212,6 +212,8 @@ export const ru: Translation = {
 
     passwordsDoNotMatch: 'Пароли не совпадают',
 
+    passwordHint: 'Не менее 8 символов.',
+
     errors: {
       sendCodeFailed: 'Не удалось отправить код подтверждения',
       invalidCode: 'Код подтверждения неверен или истёк',
