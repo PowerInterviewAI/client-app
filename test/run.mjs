@@ -103,6 +103,7 @@ for (const module of [
   './signed-out-redirect.test.mjs',
   './mac-update-util.test.mjs',
   './password-reset.test.mjs',
+  './auth-rate-limit.test.mjs',
   './web-account.test.mjs',
 ]) {
   const { run } = await import(module);

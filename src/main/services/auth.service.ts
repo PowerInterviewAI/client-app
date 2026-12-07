@@ -5,6 +5,19 @@ import { uiStrings } from '../utils/ui-strings.js';
 import { accountService } from './account.service.js';
 import { appStateService } from './app-state.service.js';
 import { toolsService } from './tools.service.js';
+
+/**
+ * The backend's message for a failed auth call, or `fallback` when it sent none. A 429 is the
+ * exception: the sign-in and recovery forms are rate limited, and the backend words that one in
+ * English, so the app says it in the interface language instead.
+ */
+function authErrorText(
+  response: { status: number; error?: { message?: string } },
+  fallback: string
+): string {
+  if (response.status === 429) return uiStrings().authErrors.tooManyAttempts;
+  return response.error?.message || fallback;
+}
 import { disableStealth } from './window-control.service.js';
 
 /**
@@ -34,7 +47,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.sendCodeFailed,
+          error: authErrorText(response, uiStrings().authErrors.sendCodeFailed),
         };
       }
       return { success: true };
@@ -55,7 +68,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.invalidCode,
+          error: authErrorText(response, uiStrings().authErrors.invalidCode),
         };
       }
       return { success: true };
@@ -84,7 +97,7 @@ export class AuthService {
         if (response.error) {
           return {
             success: false,
-            error: response.error.message || uiStrings().authErrors.signupFailed,
+            error: authErrorText(response, uiStrings().authErrors.signupFailed),
           };
         }
         return { success: true };
@@ -108,7 +121,7 @@ export class AuthService {
         if (response.error) {
           return {
             success: false,
-            error: response.error.message || uiStrings().authErrors.loginFailed,
+            error: authErrorText(response, uiStrings().authErrors.loginFailed),
           };
         }
 
@@ -154,7 +167,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.logoutFailed,
+          error: authErrorText(response, uiStrings().authErrors.logoutFailed),
         };
       }
       return { success: true };
@@ -202,7 +215,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.sendResetCodeFailed,
+          error: authErrorText(response, uiStrings().authErrors.sendResetCodeFailed),
         };
       }
       return { success: true };
@@ -223,7 +236,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.invalidResetCode,
+          error: authErrorText(response, uiStrings().authErrors.invalidResetCode),
         };
       }
       return { success: true };
@@ -249,7 +262,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.resetFailed,
+          error: authErrorText(response, uiStrings().authErrors.resetFailed),
         };
       }
 

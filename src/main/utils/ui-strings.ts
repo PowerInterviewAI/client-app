@@ -52,7 +52,8 @@ export interface UiStrings {
     | 'logoutFailed'
     | 'sendResetCodeFailed'
     | 'invalidResetCode'
-    | 'resetFailed',
+    | 'resetFailed'
+    | 'tooManyAttempts',
     string
   >;
 
@@ -158,6 +159,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: 'Failed to send password reset code',
       invalidResetCode: 'Invalid or expired reset code',
       resetFailed: 'Password reset failed',
+      tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
     },
 
     accountErrors: {
@@ -245,6 +247,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: 'Не удалось отправить код сброса пароля',
       invalidResetCode: 'Код сброса неверен или истёк',
       resetFailed: 'Не удалось изменить пароль',
+      tooManyAttempts: 'Слишком много попыток. Подождите минуту и попробуйте снова.',
     },
 
     accountErrors: {
@@ -332,6 +335,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: 'No se pudo enviar el código de restablecimiento',
       invalidResetCode: 'Código de restablecimiento no válido o caducado',
       resetFailed: 'No se pudo restablecer la contraseña',
+      tooManyAttempts: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
     },
 
     accountErrors: {
@@ -422,6 +426,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: 'Não foi possível enviar o código de redefinição',
       invalidResetCode: 'Código de redefinição inválido ou expirado',
       resetFailed: 'Não foi possível redefinir a senha',
+      tooManyAttempts: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
     },
 
     accountErrors: {
@@ -510,6 +515,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: 'Code zum Zurücksetzen konnte nicht gesendet werden',
       invalidResetCode: 'Ungültiger oder abgelaufener Code zum Zurücksetzen',
       resetFailed: 'Zurücksetzen des Passworts fehlgeschlagen',
+      tooManyAttempts: 'Zu viele Versuche. Warte eine Minute und versuche es erneut.',
     },
 
     accountErrors: {
@@ -597,6 +603,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: 'Impossible d’envoyer le code de réinitialisation',
       invalidResetCode: 'Code de réinitialisation invalide ou expiré',
       resetFailed: 'Échec de la réinitialisation du mot de passe',
+      tooManyAttempts: 'Trop de tentatives. Patientez une minute, puis réessayez.',
     },
 
     accountErrors: {
@@ -686,6 +693,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: '重置码发送失败',
       invalidResetCode: '重置码无效或已过期',
       resetFailed: '密码重置失败',
+      tooManyAttempts: '尝试次数过多。请等待一分钟后重试。',
     },
 
     accountErrors: {
@@ -769,6 +777,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: 'リセットコードを送信できませんでした',
       invalidResetCode: 'リセットコードが無効か、有効期限が切れています',
       resetFailed: 'パスワードの再設定に失敗しました',
+      tooManyAttempts: '試行回数が多すぎます。1 分待ってからもう一度お試しください。',
     },
 
     accountErrors: {
@@ -855,6 +864,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: '비밀번호 재설정 코드를 보내지 못했습니다',
       invalidResetCode: '재설정 코드가 올바르지 않거나 만료되었습니다',
       resetFailed: '비밀번호를 재설정하지 못했습니다',
+      tooManyAttempts: '시도 횟수가 너무 많습니다. 1분 후에 다시 시도해 주세요.',
     },
 
     accountErrors: {
