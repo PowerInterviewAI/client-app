@@ -216,7 +216,7 @@ export default function ForgotPasswordPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={MIN_PASSWORD_LENGTH}
-                maxLength={128}
+                maxLength={72}
                 aria-describedby="reset-password-hint"
                 required
               />
@@ -235,7 +235,7 @@ export default function ForgotPasswordPage() {
                 autoComplete="new-password"
                 value={passwordConfirm}
                 onChange={(e) => setPasswordConfirm(e.target.value)}
-                maxLength={128}
+                maxLength={72}
                 required
               />
             </div>
