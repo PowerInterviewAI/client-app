@@ -34,6 +34,7 @@ import { RunningState } from '@/types/app-state';
 import type { ExportFormat } from '@/types/export';
 
 import { BAR_ACTIVE, BAR_GHOST, BAR_ICON_BUTTON } from './bar';
+import { OpacityControl } from './opacity-control';
 
 interface ToolsGroupProps {
   getDisabled: (state: RunningState, disableOnRunning?: boolean) => boolean;
@@ -210,6 +211,8 @@ export function ToolsGroup({ getDisabled }: ToolsGroupProps) {
           </p>
         </TooltipContent>
       </Tooltip>
+
+      <OpacityControl />
 
       <div className="h-5 w-px bg-border" aria-hidden="true" />
 
