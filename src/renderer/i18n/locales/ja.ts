@@ -1076,7 +1076,7 @@ export const ja: Translation = {
     lowBalance: (minutes: number) => `無料時間は残り約 ${minutes} 分です`,
     lowBalanceHint: '無料時間がなくなるとセッションは終了します。',
     tooLowHint:
-      'セッションには 1 分以上必要です。サブスクリプションに登録するとMax モデルで面接し放題です。',
+      'セッションには 1 分以上必要です。サブスクリプションに登録すると Max モデルで面接し放題です。',
     subscribe: 'プランを見る',
   },
 
