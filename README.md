@@ -17,7 +17,7 @@ then get live, personalised suggestions during the real call.
 &nbsp;
 [![Download for macOS](https://img.shields.io/badge/Download_for_macOS-111111?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/PowerInterviewAI/client-app/releases/latest)
 
-<sub>Free hour included, no card needed · Windows 10/11 · macOS 14.4+ (Apple Silicon and Intel)</sub>
+<sub>30 free minutes included, no card needed · Windows 10/11 · macOS 14.4+ (Apple Silicon and Intel)</sub>
 
 <br />
 
@@ -145,8 +145,8 @@ Start free. Upgrade only when you are ready.
 | --- | :---: | :---: | :---: | :---: |
 | **Price** | $0 | $25 | $60 | $180 |
 | **Per month** | | $25 | $20 | **$15** |
-| **Interview time** | 1 hour | Unlimited | Unlimited | Unlimited |
-| **AI model** | Free model | SOTA model | SOTA model | SOTA model |
+| **Interview time** | 30 minutes | Unlimited | Unlimited | Unlimited |
+| **AI model** | Lite model | Max model | Max model | Max model |
 | **Mock + live + coding** | ✓ | ✓ | ✓ | ✓ |
 
 Every pass is prepaid and **never auto-renews**. See [powerinterviewai.com/pricing](https://www.powerinterviewai.com/pricing) for details.
@@ -157,7 +157,7 @@ Every pass is prepaid and **never auto-renews**. See [powerinterviewai.com/prici
 <summary><b>Is there a free trial?</b></summary>
 <br />
 
-Yes. Every new account gets a free hour with every feature: mock interviews, live hints and coding help. That covers a couple of full mock interviews.
+Yes. Every new account gets 30 free minutes with every feature: mock interviews, live hints and coding help, on the Lite model. That covers one full 8-question mock interview.
 </details>
 
 <details>

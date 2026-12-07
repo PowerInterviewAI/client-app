@@ -610,8 +610,8 @@ export const en = {
   creditsDisplay: {
     freePlan: 'Free',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: 'Free model',
-    sotaModel: 'SOTA model',
+    freeModel: 'Lite model',
+    sotaModel: 'Max model',
     /** The plan an active subscription was bought as; `other` when the backend did not say. */
     planNames: {
       monthly: 'Monthly',
@@ -1043,7 +1043,7 @@ export const en = {
       subscribedUntil: (plan: string, date: string) => `${plan}, until ${date}`,
       daysLeft: (days: number) => `${days} ${days === 1 ? 'day' : 'days'} left`,
       freePlan: 'Free plan',
-      freeLeft: (duration: string) => `${duration} of interviews left on the free model.`,
+      freeLeft: (duration: string) => `${duration} of interviews left on the Lite model.`,
       freeUsedUp: 'No free time left. Subscribe to keep interviewing.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1054,9 +1054,9 @@ export const en = {
       loadingPlans: 'Loading plans…',
       mostPopular: 'Most popular',
       planDescriptions: {
-        monthly: 'Unlimited interviews on the SOTA model for one month',
-        quarterly: 'Unlimited interviews on the SOTA model for three months',
-        yearly: 'Unlimited interviews on the SOTA model for a year',
+        monthly: 'Unlimited interviews on the Max model for one month',
+        quarterly: 'Unlimited interviews on the Max model for three months',
+        yearly: 'Unlimited interviews on the Max model for a year',
       },
       perMonth: ' / month',
       billedAs: (price: number, months: number) =>
@@ -1117,7 +1117,7 @@ export const en = {
       `About ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of free time left`,
     lowBalanceHint: 'The session ends when your free time runs out.',
     tooLowHint:
-      'A session needs at least a minute. Subscribe for unlimited interviews on the SOTA model.',
+      'A session needs at least a minute. Subscribe for unlimited interviews on the Max model.',
     subscribe: 'See plans',
   },
 
@@ -1128,7 +1128,7 @@ export const en = {
     endingSoonHint:
       'Buy another pass to keep interviews unlimited. Its time is added after the current end date.',
     ended: 'Your subscription has ended',
-    endedHint: 'Interviews now use your free time on the free model.',
+    endedHint: 'Interviews now use your free time on the Lite model.',
   },
 
   trialNotice: {
@@ -1138,11 +1138,11 @@ export const en = {
      * English puts "free tier" before the noun it qualifies and Russian puts its equivalent
      * after it, so the tail is what absorbs the difference.
      */
-    freeTierLead: 'Free plan: 1 hour of interviews with the ',
-    freeTier: 'free tier',
+    freeTierLead: 'Free plan: 30 minutes of interviews, every feature, on the ',
+    freeTier: 'Lite',
     freeTierTail: ' model.',
     sotaLead: 'Subscribe for unlimited interviews on the ',
-    sota: 'SOTA',
+    sota: 'Max',
     sotaTail: ' model.',
   },
 };

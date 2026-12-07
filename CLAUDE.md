@@ -688,9 +688,9 @@ body text in every question.
 
 ### What an interview costs
 
-**Pricing is a subscription.** A free hour once on the free-tier model, then a prepaid monthly
-($25), quarterly ($60) or annual ($180) pass: unlimited interviews on the SOTA model, no auto-renewal. A
-subscriber's sockets are not metered; everything below is about the free hour.
+**Pricing is a subscription.** 30 free minutes once on the Lite model, then a prepaid monthly
+($25), quarterly ($60) or annual ($180) pass: unlimited interviews on the Max model, no auto-renewal. A
+subscriber's sockets are not metered; everything below is about the free time. "Lite" and "Max" are the only names the UI gives the two models; the real model names never appear.
 
 **`AppState.credits` is the free balance, and `AppState.subscribed` sits beside it.** The backend
 sends the free balance as `free_credits` and keeps `credits` for clients that predate
@@ -718,7 +718,7 @@ to the subscription page. The
 backend refuses only at zero, because it cannot tell a new session from a reconnect inside one; this
 side can, so the minimum lives here. An unknown balance (before the first ping) is let through
 rather than greying both cards out at launch. The mock setup screen gives an estimate in minutes and,
-on the free hour, says how far the free time goes, rather than disabling lengths.
+on the free trial, says how far the free time goes, rather than disabling lengths.
 
 **The backend ends a socket at zero with close code 4402** (`WS_CLOSE_INSUFFICIENT_CREDITS`), and
 `AudioWsStream` must never reconnect on it - a reconnect is refused the same way, and the backoff

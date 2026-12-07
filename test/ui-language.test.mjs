@@ -56,6 +56,10 @@ const LATIN_BY_DESIGN = new Set([
   'Starter',
   'Pro',
   'Enterprise',
+  // The two model tiers, named as products: the free trial runs on Lite, a subscription on Max.
+  // The model behind each is not named anywhere, so these are the only names they have.
+  'Lite',
+  'Max',
 ]);
 
 /**
@@ -84,9 +88,11 @@ const NATIVE_SCRIPT = {
  * `LATIN_BY_DESIGN`.
  */
 const SAME_AS_ENGLISH = {
+  // `Lite` and `Max` are the model tiers' product names in every locale (see `LATIN_BY_DESIGN`).
+  de: new Set(['Lite', 'Max']),
   // `min` is the Spanish abbreviation for minutes as well.
-  es: new Set(['Plan', 'General', ' min']),
-  pt: new Set([' min']),
+  es: new Set(['Plan', 'General', ' min', 'Lite', 'Max']),
+  pt: new Set([' min', 'Lite', 'Max']),
   fr: new Set([
     'Suggestions',
     'Transcription',
@@ -95,6 +101,8 @@ const SAME_AS_ENGLISH = {
     'Action',
     'minutes',
     ' min',
+    'Lite',
+    'Max',
   ]),
 };
 

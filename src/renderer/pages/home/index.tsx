@@ -143,7 +143,7 @@ export default function HomePage() {
   const mockUnsupported = appState?.mockInterviewSupported === false;
 
   // One rule decides whether either card may start a session: subscribed, or at least a minute of
-  // the free hour left. A card that cannot start says so and goes to the subscription page instead
+  // the free time left. A card that cannot start says so and goes to the subscription page instead
   // of into a start that would be refused.
   const creditsTooLow = !canStartSession(
     appState?.credits,

@@ -605,8 +605,8 @@ export const es: Translation = {
   creditsDisplay: {
     freePlan: 'Gratis',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: 'Modelo gratuito',
-    sotaModel: 'Modelo SOTA',
+    freeModel: 'Modelo Lite',
+    sotaModel: 'Modelo Max',
     planNames: {
       monthly: 'Mensual',
       quarterly: 'Trimestral',
@@ -1022,7 +1022,7 @@ export const es: Translation = {
       daysLeft: (days: number) => `${n(days, 'Queda', 'Quedan')} ${days} ${n(days, 'día', 'días')}`,
       freePlan: 'Plan gratuito',
       freeLeft: (duration: string) =>
-        `Te quedan ${duration} de entrevistas con el modelo gratuito.`,
+        `Te quedan ${duration} de entrevistas con el modelo Lite.`,
       freeUsedUp: 'No te queda tiempo gratis. Suscríbete para seguir con tus entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1033,9 +1033,9 @@ export const es: Translation = {
       loadingPlans: 'Cargando planes…',
       mostPopular: 'El más popular',
       planDescriptions: {
-        monthly: 'Entrevistas ilimitadas con el modelo SOTA durante un mes',
-        quarterly: 'Entrevistas ilimitadas con el modelo SOTA durante tres meses',
-        yearly: 'Entrevistas ilimitadas con el modelo SOTA durante un año',
+        monthly: 'Entrevistas ilimitadas con el modelo Max durante un mes',
+        quarterly: 'Entrevistas ilimitadas con el modelo Max durante tres meses',
+        yearly: 'Entrevistas ilimitadas con el modelo Max durante un año',
       },
       perMonth: ' / mes',
       billedAs: (price: number, months: number) =>
@@ -1098,7 +1098,7 @@ export const es: Translation = {
       `Te ${n(minutes, 'queda', 'quedan')} unos ${minutes} ${n(minutes, 'minuto', 'minutos')} de tiempo gratis`,
     lowBalanceHint: 'La sesión termina cuando se acaba tu tiempo gratis.',
     tooLowHint:
-      'Una sesión necesita al menos un minuto. Suscríbete para tener entrevistas ilimitadas con el modelo SOTA.',
+      'Una sesión necesita al menos un minuto. Suscríbete para tener entrevistas ilimitadas con el modelo Max.',
     subscribe: 'Ver planes',
   },
 
@@ -1107,15 +1107,15 @@ export const es: Translation = {
     endingSoonHint:
       'Compra otro pase para seguir con entrevistas ilimitadas. Su tiempo se añade después de la fecha de fin actual.',
     ended: 'Tu suscripción ha terminado',
-    endedHint: 'Ahora las entrevistas usan tu tiempo gratis con el modelo gratuito.',
+    endedHint: 'Ahora las entrevistas usan tu tiempo gratis con el modelo Lite.',
   },
 
   trialNotice: {
-    freeTierLead: 'Plan gratuito: 1 hora de entrevistas con el modelo ',
-    freeTier: 'gratuito',
+    freeTierLead: 'Plan gratuito: 30 minutos de entrevistas con todas las funciones en el modelo ',
+    freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Suscríbete para tener entrevistas ilimitadas con el modelo ',
-    sota: 'más avanzado',
+    sota: 'Max',
     sotaTail: '.',
   },
 };
