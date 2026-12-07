@@ -1,5 +1,3 @@
-<img width="1854" height="239" alt="release-note" src="https://github.com/user-attachments/assets/7960077d-58c0-47ab-acc7-d1086cbef231" />
-
 ## What's Changed
 
 <!-- Filled in on the published release after the workflow creates it. Never commit real
