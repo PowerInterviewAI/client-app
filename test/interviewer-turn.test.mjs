@@ -28,6 +28,8 @@ export async function run() {
   check('stacked backchannels', skips('Yeah, yeah, got it.'));
   check('praise plus thanks', skips('Great, thanks.'));
   check('hyphenated non-word', skips('Mm-hmm.'));
+  check('the spelling the ASR uses most for it', skips('Mhmm. Okay.'));
+  check('other spellings of the same sound', skips('Mmhm.') && skips('Hmmm.') && skips('Mmm, okay.'));
   check('connective plus filler', skips('And yeah, okay.'));
   check('agreement', skips('Right, exactly.'));
   check('non-speech event only', skips('[laugh]'));
