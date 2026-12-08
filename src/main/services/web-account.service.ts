@@ -60,6 +60,11 @@ export class WebAccountService {
     try {
       const response = await this.client.createHandoff(HANDOFF_TIMEOUT_MS);
       code = response.data?.code;
+      // The client returns failures rather than throwing, so this is where a missing or refused
+      // endpoint shows up.
+      if (!code) {
+        console.warn('[WebAccountService] No handoff code, opening without one:', response.status, response.error?.code);
+      }
     } catch (error) {
       console.warn('[WebAccountService] No handoff code, opening without one:', error);
     }
