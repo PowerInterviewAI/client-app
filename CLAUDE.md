@@ -133,9 +133,11 @@ triggered it, one write per frame.
 ### Saving the interview before it is lost
 
 The transcript and the suggestions live only in main-process memory. Nothing is written to disk
-until an export, so the actions that empty them - Clear, Start (which opens with `clearAll()`),
+until an export, so the actions that empty them - Start (which opens with `clearAll()`),
 Stop, signing out, and closing the app - are the only paths in the app that destroy work with no
-way back. All of them ask first, through one dialog:
+way back. (The control bar had Clear and Export buttons too; both were disabled whenever the
+assistant runs, which is the only time that bar exists, so they were removed. The save is the
+one this dialog offers.) All of them ask first, through one dialog:
 [save-history-dialog.tsx](src/renderer/components/custom/save-history-dialog.tsx), mounted once in
 `MainFrame` because they do not share a screen - the control panel is not rendered in stealth
 mode, the close prompt arrives from main with no component of its own, and the stop prompt
