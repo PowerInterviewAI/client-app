@@ -35,11 +35,15 @@ export function useOpenWeb() {
   const open = useCallback(
     async (page: WebPage, plan?: string) => {
       if (current !== null) return;
+      // Claimed before the prompt, so a second click while it is open finds a link already opening.
+      setCurrent(plan ?? page);
       // Every page there is signed in, so the password can be changed from any of them, and that
       // ends this app's session on its next ping - dropping an unsaved interview. Asked here, once,
       // so no link out can skip it; it asks only when there is something unsaved.
-      if (!(await confirmDiscard('web-account'))) return;
-      setCurrent(plan ?? page);
+      if (!(await confirmDiscard('web-account'))) {
+        setCurrent(null);
+        return;
+      }
       try {
         const result = await window.electronAPI?.account.openWeb(page, plan);
         if (!result?.success) toast.error(t.payment.buy.openFailed);

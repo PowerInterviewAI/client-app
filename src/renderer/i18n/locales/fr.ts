@@ -255,7 +255,7 @@ export const fr: Translation = {
     signedInAs: 'Connecté en tant que',
     web: {
       title: 'Mot de passe et paiements',
-      body: "Changez votre mot de passe et consultez vos paiements dans votre compte sur le site. Il s'ouvre dans votre navigateur, où vous confirmez votre compte.",
+      body: 'Changez votre mot de passe et consultez vos paiements dans votre compte sur le site. Il s’ouvre dans votre navigateur, où vous confirmez votre compte.',
       changePassword: 'Changer le mot de passe',
       manage: 'Ouvrir le compte',
     },
@@ -1044,7 +1044,7 @@ export const fr: Translation = {
     buy: {
       extend: 'Prolonger',
       opening: 'Ouverture…',
-      checkoutOnWeb: "Le paiement s'ouvre dans votre navigateur, où vous confirmez votre compte.",
+      checkoutOnWeb: 'Le paiement s’ouvre dans votre navigateur, où vous confirmez votre compte.',
       openFailed: 'Impossible d’ouvrir le navigateur.',
       features: {
         unlimited: 'Entretiens en direct et d’entraînement illimités',
