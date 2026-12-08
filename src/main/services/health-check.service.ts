@@ -189,7 +189,7 @@ export class HealthCheckService {
               type: 'warning',
               message: uiStrings().sessionExpired,
             });
-            await authService.logout();
+            await authService.logout({ sessionEnded: true });
           } else if (res.data?.credits !== undefined) {
             console.log('client ping response:', res.data);
             appStateService.updateState({

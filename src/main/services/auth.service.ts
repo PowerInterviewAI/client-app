@@ -5,6 +5,7 @@ import { uiStrings } from '../utils/ui-strings.js';
 import { accountService } from './account.service.js';
 import { appStateService } from './app-state.service.js';
 import { toolsService } from './tools.service.js';
+import { disableStealth } from './window-control.service.js';
 
 /**
  * The backend's message for a failed auth call, or `fallback` when it sent none. A 429 is the
@@ -18,7 +19,6 @@ function authErrorText(
   if (response.status === 429) return uiStrings().authErrors.tooManyAttempts;
   return response.error?.message || fallback;
 }
-import { disableStealth } from './window-control.service.js';
 
 /**
  * AuthService
@@ -159,9 +159,14 @@ export class AuthService {
   }
 
   /**
-   * Log the current user out.
+   * Log the current user out. `sessionEnded` is a sign-out the server forced (a 401): the
+   * password is usually why - changed or reset on the website, which ends every session - so a
+   * remembered one is dropped rather than filled into the form, where it would fail as invalid
+   * credentials with nothing saying why. The email stays.
    */
-  async logout(): Promise<{ success: boolean; error?: string }> {
+  async logout(
+    options: { sessionEnded?: boolean } = {}
+  ): Promise<{ success: boolean; error?: string }> {
     try {
       const response = await this.client.logout();
       if (response.error) {
@@ -197,6 +202,8 @@ export class AuthService {
       const config = configStore.getConfig();
       if (!config.rememberMe) {
         configStore.updateConfig({ email: '', password: '' });
+      } else if (options.sessionEnded) {
+        configStore.updateConfig({ password: '' });
       }
     }
   }
