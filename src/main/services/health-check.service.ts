@@ -5,6 +5,7 @@
 
 import { HealthCheckApi } from '../api/health-check.js';
 import { MockInterviewApi } from '../api/mock-interview.js';
+import { configStore } from '../store/config.store.js';
 import { balanceState, CLEARED_BALANCE } from '../utils/balance.js';
 import { safeSleep } from '../utils/sleep.js';
 import { uiStrings } from '../utils/ui-strings.js';
@@ -59,6 +60,15 @@ export class HealthCheckService {
     try {
       const res = await this.client.pingClient();
       loggedIn = res.status === 200;
+      // A session the server ended while the app was closed - usually a password changed or reset
+      // on the website - drops a remembered password the same way a 401 mid-session does, or the
+      // sign-in form opens on a password that no longer works.
+      if (res.status === 401 && configStore.getConfig().sessionToken) {
+        configStore.updateConfig({
+          sessionToken: '',
+          ...(configStore.getConfig().rememberMe ? { password: '' } : {}),
+        });
+      }
       appStateService.updateState({
         isLoggedIn: loggedIn,
         ...(res.data ? balanceState(res.data) : CLEARED_BALANCE),
