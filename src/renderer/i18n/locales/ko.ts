@@ -189,6 +189,7 @@ export const ko: Translation = {
     },
 
     passwordsDoNotMatch: '비밀번호가 일치하지 않습니다',
+    nameRequired: '이름을 입력하세요.',
 
     passwordHint: '8자 이상.',
 

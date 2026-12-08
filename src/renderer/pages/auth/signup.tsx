@@ -49,6 +49,11 @@ export default function SignupPage() {
   const submitDetails = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    // The form is noValidate (for translated password messages), so `required` no longer guards this.
+    if (!username.trim()) {
+      setError(t.auth.nameRequired);
+      return;
+    }
     if (passwordTooShort(password)) {
       setError(t.auth.passwordHint);
       return;

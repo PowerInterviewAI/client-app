@@ -206,6 +206,7 @@ export const en = {
     },
 
     passwordsDoNotMatch: 'Passwords do not match',
+    nameRequired: 'Enter your name.',
 
     passwordHint: 'At least 8 characters.',
 

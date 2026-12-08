@@ -196,6 +196,7 @@ export const fr: Translation = {
     },
 
     passwordsDoNotMatch: 'Les mots de passe ne correspondent pas',
+    nameRequired: 'Saisissez votre nom.',
 
     passwordHint: 'Au moins 8 caractères.',
 

@@ -211,6 +211,7 @@ export const ru: Translation = {
     },
 
     passwordsDoNotMatch: 'Пароли не совпадают',
+    nameRequired: 'Введите имя.',
 
     passwordHint: 'Не менее 8 символов.',
 

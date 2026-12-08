@@ -184,6 +184,7 @@ export const zh: Translation = {
     },
 
     passwordsDoNotMatch: '两次输入的密码不一致',
+    nameRequired: '请输入你的名字。',
 
     passwordHint: '至少 8 个字符。',
 

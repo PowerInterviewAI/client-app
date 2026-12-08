@@ -189,6 +189,7 @@ export const ja: Translation = {
     },
 
     passwordsDoNotMatch: 'パスワードが一致しません',
+    nameRequired: '名前を入力してください。',
 
     passwordHint: '8 文字以上。',
 

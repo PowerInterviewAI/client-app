@@ -193,6 +193,7 @@ export const es: Translation = {
     },
 
     passwordsDoNotMatch: 'Las contraseñas no coinciden',
+    nameRequired: 'Escribe tu nombre.',
 
     passwordHint: 'Al menos 8 caracteres.',
 

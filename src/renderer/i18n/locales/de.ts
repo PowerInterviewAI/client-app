@@ -194,6 +194,7 @@ export const de: Translation = {
     },
 
     passwordsDoNotMatch: 'Die Passwörter stimmen nicht überein',
+    nameRequired: 'Gib deinen Namen ein.',
 
     passwordHint: 'Mindestens 8 Zeichen.',
 
