@@ -859,15 +859,17 @@ export const de: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `Update verfügbar: v${version}`,
-    availableDescription: 'Der Download startet automatisch im Hintergrund.',
+    available: (version: string) => `Erforderliches Update: v${version}`,
+    availableDescription:
+      'Dieses Update ist erforderlich. Es wird im Hintergrund geladen, und bis es installiert ist, funktionieren manche Funktionen möglicherweise nicht.',
     downloading: (percent: string) => `Update wird geladen… ${percent} %`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `Update geladen: v${version}`,
+    downloaded: (version: string) => `Erforderliches Update bereit: v${version}`,
     downloadedDescriptionMac:
-      'Klicke, um das Installationsprogramm zu öffnen, und zieh es in Programme.',
-    downloadedDescription: 'Klicke, um neu zu starten und das Update zu installieren.',
+      'Installiere es jetzt: Öffne das Installationsprogramm und zieh die App in Programme. Bis dahin funktionieren manche Funktionen möglicherweise nicht.',
+    downloadedDescription:
+      'Starte jetzt neu, um es zu installieren. Bis dahin funktionieren manche Funktionen möglicherweise nicht.',
     openInstaller: 'Installationsprogramm öffnen',
     restartNow: 'Jetzt neu starten',
   },

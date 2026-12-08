@@ -842,15 +842,17 @@ export const ja: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `アップデートがあります：v${version}`,
-    availableDescription: 'ダウンロードはバックグラウンドで自動的に始まります。',
+    available: (version: string) => `必須のアップデート：v${version}`,
+    availableDescription:
+      'このアップデートは必須です。バックグラウンドでダウンロードされ、インストールが完了するまで一部の機能が動作しない場合があります。',
     downloading: (percent: string) => `アップデートをダウンロード中… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `アップデートをダウンロードしました：v${version}`,
+    downloaded: (version: string) => `必須のアップデートの準備ができました：v${version}`,
     downloadedDescriptionMac:
-      'クリックしてインストーラを開き、「アプリケーション」にドラッグしてください。',
-    downloadedDescription: 'クリックすると再起動してアップデートをインストールします。',
+      '今すぐインストールしてください。インストーラを開き、アプリを「アプリケーション」にドラッグします。それまでは一部の機能が動作しない場合があります。',
+    downloadedDescription:
+      '今すぐ再起動してインストールしてください。それまでは一部の機能が動作しない場合があります。',
     openInstaller: 'インストーラを開く',
     restartNow: '今すぐ再起動',
   },

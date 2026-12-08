@@ -68,7 +68,8 @@ export function UpdateNotification() {
         if (info) {
           toast.info(t.updateNotification.available(info.version), {
             description: t.updateNotification.availableDescription,
-            duration: 5000,
+            // Long enough to read that the update is required, not only that one exists.
+            duration: 10000,
           });
         }
         break;

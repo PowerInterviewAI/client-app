@@ -845,14 +845,17 @@ export const pt: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `Atualização disponível: v${version}`,
-    availableDescription: 'O download começa automaticamente em segundo plano.',
+    available: (version: string) => `Atualização obrigatória: v${version}`,
+    availableDescription:
+      'Esta atualização é obrigatória. Ela é baixada em segundo plano e, até ser instalada, alguns recursos podem não funcionar.',
     downloading: (percent: string) => `Baixando atualização… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `Atualização baixada: v${version}`,
-    downloadedDescriptionMac: 'Clique para abrir o instalador e arraste-o para Aplicativos.',
-    downloadedDescription: 'Clique para reiniciar e instalar a atualização.',
+    downloaded: (version: string) => `Atualização obrigatória pronta: v${version}`,
+    downloadedDescriptionMac:
+      'Instale agora: abra o instalador e arraste o app para Aplicativos. Até lá, alguns recursos podem não funcionar.',
+    downloadedDescription:
+      'Reinicie agora para instalar. Até lá, alguns recursos podem não funcionar.',
     openInstaller: 'Abrir instalador',
     restartNow: 'Reiniciar agora',
   },

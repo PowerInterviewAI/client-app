@@ -864,15 +864,17 @@ export const fr: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `Mise à jour disponible : v${version}`,
-    availableDescription: 'Le téléchargement démarrera automatiquement en arrière-plan.',
+    available: (version: string) => `Mise à jour obligatoire : v${version}`,
+    availableDescription:
+      'Cette mise à jour est obligatoire. Elle se télécharge en arrière-plan et, tant qu’elle n’est pas installée, certaines fonctionnalités risquent de ne pas marcher.',
     downloading: (percent: string) => `Téléchargement de la mise à jour… ${percent} %`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} Mo / ${totalMb} Mo`,
-    downloaded: (version: string) => `Mise à jour téléchargée : v${version}`,
+    downloaded: (version: string) => `Mise à jour obligatoire prête : v${version}`,
     downloadedDescriptionMac:
-      'Cliquez pour ouvrir le programme d’installation, puis glissez-le dans Applications.',
-    downloadedDescription: 'Cliquez pour redémarrer et installer la mise à jour.',
+      'Installez-la maintenant : ouvrez le programme d’installation et faites glisser l’app dans Applications. D’ici là, certaines fonctionnalités risquent de ne pas marcher.',
+    downloadedDescription:
+      'Redémarrez maintenant pour l’installer. D’ici là, certaines fonctionnalités risquent de ne pas marcher.',
     openInstaller: 'Ouvrir le programme d’installation',
     restartNow: 'Redémarrer maintenant',
   },

@@ -873,14 +873,17 @@ export const en = {
   },
 
   updateNotification: {
-    available: (version: string) => `Update Available: v${version}`,
-    availableDescription: 'Download will start automatically in the background.',
+    available: (version: string) => `Required update: v${version}`,
+    availableDescription:
+      'This update is required. It downloads in the background, and until it is installed some features may not work.',
     downloading: (percent: string) => `Downloading update… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `Update Downloaded: v${version}`,
-    downloadedDescriptionMac: 'Click to open the installer, then drag it into Applications.',
-    downloadedDescription: 'Click to restart and install the update.',
+    downloaded: (version: string) => `Required update ready: v${version}`,
+    downloadedDescriptionMac:
+      'Install it now: open the installer and drag the app into Applications. Until you do, some features may not work.',
+    downloadedDescription:
+      'Restart now to install it. Until you do, some features may not work.',
     openInstaller: 'Open Installer',
     restartNow: 'Restart Now',
   },

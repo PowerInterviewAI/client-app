@@ -885,15 +885,17 @@ export const ru: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `Доступно обновление: v${version}`,
-    availableDescription: 'Загрузка начнётся автоматически в фоне.',
+    available: (version: string) => `Обязательное обновление: v${version}`,
+    availableDescription:
+      'Это обновление обязательно. Оно загружается в фоне, и пока оно не установлено, некоторые функции могут не работать.',
     downloading: (percent: string) => `Загружаем обновление… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} МБ из ${totalMb} МБ`,
-    downloaded: (version: string) => `Обновление загружено: v${version}`,
+    downloaded: (version: string) => `Обязательное обновление готово: v${version}`,
     downloadedDescriptionMac:
-      'Нажмите, чтобы открыть установщик, затем перетащите его в «Программы».',
-    downloadedDescription: 'Нажмите, чтобы перезапустить приложение и установить обновление.',
+      'Установите его сейчас: откройте установщик и перетащите приложение в «Программы». До этого некоторые функции могут не работать.',
+    downloadedDescription:
+      'Перезапустите приложение, чтобы установить его. До этого некоторые функции могут не работать.',
     openInstaller: 'Открыть установщик',
     restartNow: 'Перезапустить',
   },

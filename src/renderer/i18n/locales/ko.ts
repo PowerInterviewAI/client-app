@@ -832,14 +832,17 @@ export const ko: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `업데이트 가능: v${version}`,
-    availableDescription: '백그라운드에서 자동으로 다운로드가 시작됩니다.',
+    available: (version: string) => `필수 업데이트: v${version}`,
+    availableDescription:
+      '이 업데이트는 필수입니다. 백그라운드에서 다운로드되며, 설치가 끝날 때까지 일부 기능이 작동하지 않을 수 있습니다.',
     downloading: (percent: string) => `업데이트 다운로드 중… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `업데이트 다운로드 완료: v${version}`,
-    downloadedDescriptionMac: '클릭해서 설치 프로그램을 연 뒤 응용 프로그램 폴더로 드래그하세요.',
-    downloadedDescription: '클릭하면 다시 시작하고 업데이트를 설치합니다.',
+    downloaded: (version: string) => `필수 업데이트 준비 완료: v${version}`,
+    downloadedDescriptionMac:
+      '지금 설치하세요. 설치 프로그램을 열고 앱을 응용 프로그램 폴더로 드래그하세요. 그 전까지는 일부 기능이 작동하지 않을 수 있습니다.',
+    downloadedDescription:
+      '지금 다시 시작해 설치하세요. 그 전까지는 일부 기능이 작동하지 않을 수 있습니다.',
     openInstaller: '설치 프로그램 열기',
     restartNow: '지금 다시 시작',
   },
