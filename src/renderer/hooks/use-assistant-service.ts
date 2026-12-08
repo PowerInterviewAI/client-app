@@ -46,7 +46,9 @@ export const useAssistantService = create<AssistantService>((set) => ({
       // Clear previous history
       await electron.tools.clearAll();
 
-      const config = useConfigStore.getState().config;
+      // From main, for the same reason as the mock session: the renderer's copy can hold a
+      // signed-out token until a screen that reloads it mounts.
+      const config = (await electron.config.get()) ?? useConfigStore.getState().config;
 
       // Start transcription services
       await electron.transcription.start();

@@ -155,10 +155,13 @@ export function useMockInterview() {
 
     outOfCreditsPending.current = false;
     mainStarted.current = false;
+    // Read from main, not the renderer's copy: that is only reloaded when some screens mount, so
+    // after signing out and back in it can still hold the old token, and the socket is refused.
+    const current = await electron.config.get();
     await mockTranscriptionService.start(
-      config?.audioInputDeviceName ?? '',
-      config?.sessionToken ?? '',
-      config?.language ?? DEFAULT_LANGUAGE
+      current?.audioInputDeviceName ?? config?.audioInputDeviceName ?? '',
+      current?.sessionToken ?? '',
+      current?.language ?? config?.language ?? DEFAULT_LANGUAGE
     );
     captureRunningRef.current = true;
     mockTtsService.setMicTrack(mockTranscriptionService.getStream()?.getAudioTracks()[0] ?? null);
