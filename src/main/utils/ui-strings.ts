@@ -53,7 +53,8 @@ export interface UiStrings {
     | 'sendResetCodeFailed'
     | 'invalidResetCode'
     | 'resetFailed'
-    | 'tooManyAttempts',
+    | 'tooManyAttempts'
+    | 'savedPasswordRejected',
     string
   >;
 
@@ -160,6 +161,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Invalid or expired reset code',
       resetFailed: 'Password reset failed',
       tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
+      savedPasswordRejected: 'The saved password did not work. If you changed it on the website, enter the new one.',
     },
 
     accountErrors: {
@@ -249,6 +251,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Код сброса неверен или истёк',
       resetFailed: 'Не удалось изменить пароль',
       tooManyAttempts: 'Слишком много попыток. Подождите минуту и попробуйте снова.',
+      savedPasswordRejected: 'Сохранённый пароль не подошёл. Если вы меняли его на сайте, введите новый.',
     },
 
     accountErrors: {
@@ -338,6 +341,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Código de restablecimiento no válido o caducado',
       resetFailed: 'No se pudo restablecer la contraseña',
       tooManyAttempts: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+      savedPasswordRejected: 'La contraseña guardada no funcionó. Si la cambiaste en el sitio web, escribe la nueva.',
     },
 
     accountErrors: {
@@ -430,6 +434,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Código de redefinição inválido ou expirado',
       resetFailed: 'Não foi possível redefinir a senha',
       tooManyAttempts: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
+      savedPasswordRejected: 'A senha salva não funcionou. Se você a trocou no site, digite a nova.',
     },
 
     accountErrors: {
@@ -520,6 +525,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Ungültiger oder abgelaufener Code zum Zurücksetzen',
       resetFailed: 'Zurücksetzen des Passworts fehlgeschlagen',
       tooManyAttempts: 'Zu viele Versuche. Warte eine Minute und versuche es erneut.',
+      savedPasswordRejected: 'Das gespeicherte Passwort hat nicht funktioniert. Wenn du es auf der Website geändert hast, gib das neue ein.',
     },
 
     accountErrors: {
@@ -609,6 +615,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Code de réinitialisation invalide ou expiré',
       resetFailed: 'Échec de la réinitialisation du mot de passe',
       tooManyAttempts: 'Trop de tentatives. Patientez une minute, puis réessayez.',
+      savedPasswordRejected: 'Le mot de passe enregistré n’a pas fonctionné. Si vous l’avez changé sur le site, saisissez le nouveau.',
     },
 
     accountErrors: {
@@ -700,6 +707,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: '重置码无效或已过期',
       resetFailed: '密码重置失败',
       tooManyAttempts: '尝试次数过多。请等待一分钟后重试。',
+      savedPasswordRejected: '已保存的密码无效。如果你在网站上修改过密码，请输入新密码。',
     },
 
     accountErrors: {
@@ -785,6 +793,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'リセットコードが無効か、有効期限が切れています',
       resetFailed: 'パスワードの再設定に失敗しました',
       tooManyAttempts: '試行回数が多すぎます。1 分待ってからもう一度お試しください。',
+      savedPasswordRejected: '保存されたパスワードが使えませんでした。ウェブサイトで変更した場合は、新しいパスワードを入力してください。',
     },
 
     accountErrors: {
@@ -873,6 +882,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: '재설정 코드가 올바르지 않거나 만료되었습니다',
       resetFailed: '비밀번호를 재설정하지 못했습니다',
       tooManyAttempts: '시도 횟수가 너무 많습니다. 1분 후에 다시 시도해 주세요.',
+      savedPasswordRejected: '저장된 비밀번호가 맞지 않습니다. 웹사이트에서 변경했다면 새 비밀번호를 입력하세요.',
     },
 
     accountErrors: {

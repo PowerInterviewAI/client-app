@@ -27,7 +27,7 @@ const PLAN_ID = /^[a-z]{1,32}$/;
  * implementation, and a pricing or checkout change ships with a web deploy instead of a client
  * release. What makes that bearable is arriving signed in. The session token never goes into the
  * URL - it is long-lived and would sit in browser history - so the backend swaps it for a
- * single-use code that lives a minute, and the website's `/app-sign-in` trades that for a session
+ * single-use code that lives five minutes, and the website's `/app-sign-in` trades that for a session
  * of the browser's own. The code rides in the fragment, which no server or Referer sees.
  *
  * When the code cannot be had (a backend from before #89, a network blip) the page opens anyway

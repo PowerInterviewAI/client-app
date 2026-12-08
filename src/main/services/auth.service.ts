@@ -119,6 +119,13 @@ export class AuthService {
       try {
         const response = await this.client.login({ email, password });
         if (response.error) {
+          // A remembered password the backend refuses was most likely changed on the website.
+          // Drop it and say so, rather than refill the form with it and fail the same way again.
+          const saved = configStore.getConfig();
+          if (response.status === 401 && saved.rememberMe && saved.password && saved.password === password) {
+            configStore.updateConfig({ password: '' });
+            return { success: false, error: uiStrings().authErrors.savedPasswordRejected };
+          }
           return {
             success: false,
             error: authErrorText(response, uiStrings().authErrors.loginFailed),
@@ -159,14 +166,9 @@ export class AuthService {
   }
 
   /**
-   * Log the current user out. `sessionEnded` is a sign-out the server forced (a 401): the
-   * password is usually why - changed or reset on the website, which ends every session - so a
-   * remembered one is dropped rather than filled into the form, where it would fail as invalid
-   * credentials with nothing saying why. The email stays.
+   * Log the current user out.
    */
-  async logout(
-    options: { sessionEnded?: boolean } = {}
-  ): Promise<{ success: boolean; error?: string }> {
+  async logout(): Promise<{ success: boolean; error?: string }> {
     try {
       const response = await this.client.logout();
       if (response.error) {
@@ -202,8 +204,6 @@ export class AuthService {
       const config = configStore.getConfig();
       if (!config.rememberMe) {
         configStore.updateConfig({ email: '', password: '' });
-      } else if (options.sessionEnded) {
-        configStore.updateConfig({ password: '' });
       }
     }
   }

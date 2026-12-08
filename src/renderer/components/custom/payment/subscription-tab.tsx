@@ -146,7 +146,6 @@ export default function SubscriptionTab({
           <div className="mx-auto grid gap-2 md:grid-cols-3">
             {plans.map((plan) => {
               const isPopular = plan.popular;
-              const isCurrent = active && subscription.plan === plan.plan;
               const isOpening = opening === plan.plan;
               const key = planKey(plan.plan);
               const planName = planNameOf(plan);
@@ -208,7 +207,7 @@ export default function SubscriptionTab({
                         </>
                       ) : (
                         <>
-                          {isCurrent ? t.payment.buy.extend : t.payment.buy.buy}
+                          {active ? t.payment.buy.extend : t.payment.buy.buy}
                           <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
                         </>
                       )}

@@ -60,14 +60,11 @@ export class HealthCheckService {
     try {
       const res = await this.client.pingClient();
       loggedIn = res.status === 200;
-      // A session the server ended while the app was closed - usually a password changed or reset
-      // on the website - drops a remembered password the same way a 401 mid-session does, or the
-      // sign-in form opens on a password that no longer works.
+      // A session the server ended while the app was closed: the token is dead, so drop it. A
+      // remembered password stays - an expired session says nothing about it - and if it was
+      // changed on the website, sign-in refuses it once and clears it with a message saying why.
       if (res.status === 401 && configStore.getConfig().sessionToken) {
-        configStore.updateConfig({
-          sessionToken: '',
-          ...(configStore.getConfig().rememberMe ? { password: '' } : {}),
-        });
+        configStore.updateConfig({ sessionToken: '' });
       }
       appStateService.updateState({
         isLoggedIn: loggedIn,
@@ -199,7 +196,7 @@ export class HealthCheckService {
               type: 'warning',
               message: uiStrings().sessionExpired,
             });
-            await authService.logout({ sessionEnded: true });
+            await authService.logout();
           } else if (res.data?.credits !== undefined) {
             console.log('client ping response:', res.data);
             appStateService.updateState({
