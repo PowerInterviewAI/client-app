@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import useAuth from '@/hooks/use-auth';
 import { useT } from '@/i18n';
 import { APP_NAME } from '@/lib/consts';
-import { MIN_PASSWORD_LENGTH, passwordTooLong } from '@/lib/password';
+import { MIN_PASSWORD_LENGTH, passwordTooLong, passwordTooShort } from '@/lib/password';
 
 type Step = 'email' | 'code' | 'details';
 
@@ -49,7 +49,7 @@ export default function SignupPage() {
   const submitDetails = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (password.length < MIN_PASSWORD_LENGTH) {
+    if (passwordTooShort(password)) {
       setError(t.auth.passwordHint);
       return;
     }
@@ -229,7 +229,6 @@ export default function SignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={MIN_PASSWORD_LENGTH}
-                maxLength={72}
                 aria-describedby="signup-password-hint"
                 required
               />
@@ -248,7 +247,6 @@ export default function SignupPage() {
                 autoComplete="new-password"
                 value={passwordConfirm}
                 onChange={(e) => setPasswordConfirm(e.target.value)}
-                maxLength={72}
                 required
               />
             </div>
