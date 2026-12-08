@@ -90,7 +90,7 @@ During the real call, Power Interview listens to both sides and puts a short, pe
 
 <img src="docs/images/coding-help.webp" alt="A coding suggestion: approach, syntax-highlighted solution, complexity and what to say out loud" width="820" />
 
-Screenshot a problem (up to four images) and get the approach, clean code, its complexity, and how to explain it out loud. Ideal for practising, and for interviews that allow AI tools.
+Screenshot a problem (up to six images) and get the approach, clean code, its complexity, and how to explain it out loud. Ideal for practising, and for interviews that allow AI tools.
 
 ## Interview in your language
 

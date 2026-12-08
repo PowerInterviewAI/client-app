@@ -283,7 +283,7 @@ export class ActionSuggestionService {
         throw new Error('Failed to get stream response');
       }
 
-      // The second is the model's, measured from the headers. Action requests carry up to four
+      // The second is the model's, measured from the headers. Action requests carry up to six
       // screenshots that the backend base64-encodes before the provider emits a token, so they
       // legitimately start much slower than live ones - and folding the upload into the same
       // budget was what made a slow uplink read as a slow model.

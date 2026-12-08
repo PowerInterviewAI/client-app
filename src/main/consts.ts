@@ -85,7 +85,7 @@ export const LIVE_SUGGESTION_NO_SUGGESTION = 'NO_SUGGESTION_NEEDED';
 // Not a cap on generation - a genuinely slow real answer still renders once this fires, it just
 // starts one step behind instead of at the first byte.
 export const LIVE_SUGGESTION_RENDER_DELAY_MS = 900;
-export const ACTION_SUGGESTION_MAX_CAPTURES = 4;
+export const ACTION_SUGGESTION_MAX_CAPTURES = 6;
 export const ACTION_TIMEOUT_MS = 30_000; // 30 seconds
 
 // Longest edge a screenshot is captured at. Capturing at full physical resolution meant
@@ -120,7 +120,7 @@ export const CAPTURE_PROTECTION_SETTLE_MS = 100;
 export const SUGGESTION_CONNECT_MS = 15_000;
 
 // Time to the first byte of the answer, measured from the response headers rather than from the
-// request. Separate budgets: an action request uploads up to four screenshots and the backend
+// request. Separate budgets: an action request uploads up to six screenshots and the backend
 // base64-encodes them before the provider emits a token, so it starts far slower than a live
 // suggestion. These bound a generation that never starts, not one that is merely long.
 export const LIVE_SUGGESTION_TTFB_MS = 20_000;
