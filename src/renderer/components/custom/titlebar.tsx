@@ -75,11 +75,13 @@ export default function Titlebar() {
         style={{ ...DRAG, paddingLeft: macPaddingLeft }}
         className="flex items-center gap-3 h-9 pr-1 pl-1 select-none bg-card border-b border-border"
       >
-        <div className="flex flex-1 items-center gap-2 px-1">
+        <div className="flex min-w-0 flex-1 items-center gap-2 px-1">
           {!isMac && (
             <>
-              <img src={faviconSvg} alt="" className="h-5 w-5" />
-              <div className="text-sm font-medium" style={DRAG}>
+              <img src={faviconSvg} alt="" className="h-5 w-5 shrink-0" />
+              {/* One line, and gone on a narrow window: wrapping put the name on three lines under
+                  the plan chips, and the logo already says whose window this is. */}
+              <div className="hidden truncate whitespace-nowrap text-sm font-medium min-[560px]:block" style={DRAG}>
                 {APP_NAME}
               </div>
             </>

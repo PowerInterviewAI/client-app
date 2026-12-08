@@ -126,9 +126,10 @@ export default function SubscriptionTab({
               same thing for a different length of time, so the cards carry only what differs -
               price, total and saving - and the eye goes straight to that. Only with plans to show:
               when they failed to load, a list of what "every plan" includes above an empty grid
-              advertises something the screen cannot sell. */}
+              advertises something the screen cannot sell. Narrow, it is a left-aligned column
+              centred as a block so the checks line up; wide, one wrapping row. */}
           {plans.length > 0 && (
-            <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 pt-1 pb-4">
+            <ul className="mx-auto grid w-fit gap-y-2 pt-1 pb-4 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-8">
               {[
                 t.payment.buy.features.unlimited,
                 t.payment.buy.features.model,
