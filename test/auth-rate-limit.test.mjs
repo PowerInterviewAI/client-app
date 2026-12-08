@@ -30,9 +30,10 @@ export async function run() {
     forgotPassword: async () => response,
   };
 
-  const previous = configStore.getConfig().uiLanguage;
+  const previous = configStore.getConfig();
   try {
-    configStore.updateConfig({ uiLanguage: 'ru' });
+    // No remembered login, so a refused password takes the ordinary path whatever earlier tests left.
+    configStore.updateConfig({ uiLanguage: 'ru', rememberMe: false, email: '', password: '' });
     const login = await authService.login('a@b.c', 'pw');
     check('a 429 on sign-in fails', login.success === false);
     check('a 429 on sign-in is said in the interface language', /попыток/.test(login.error ?? ''));
@@ -45,7 +46,12 @@ export async function run() {
     const wrong = await authService.login('a@b.c', 'pw');
     check('any other backend message still passes through', wrong.error === 'Wrong password');
   } finally {
-    configStore.updateConfig({ uiLanguage: previous });
+    configStore.updateConfig({
+      uiLanguage: previous.uiLanguage,
+      rememberMe: previous.rememberMe,
+      email: previous.email,
+      password: previous.password,
+    });
     authService.client = realClient;
   }
 

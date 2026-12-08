@@ -136,14 +136,15 @@ export class AuthService {
           ) {
             try {
               configStore.updateConfig({ password: '' });
+              return {
+                success: false,
+                error: uiStrings().authErrors.savedPasswordRejected,
+                savedPasswordCleared: true,
+              };
             } catch (err) {
+              // Still on disk: saying it was dropped would be untrue, and it would fill in again.
               console.error('[AuthService] Could not clear the refused saved password:', err);
             }
-            return {
-              success: false,
-              error: uiStrings().authErrors.savedPasswordRejected,
-              savedPasswordCleared: true,
-            };
           }
           return {
             success: false,
@@ -193,7 +194,8 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: authErrorText(response, uiStrings().authErrors.logoutFailed),
+          // Not `authErrorText`: its 429 text is about sign-in attempts, which a sign-out is not.
+          error: response.error?.message || uiStrings().authErrors.logoutFailed,
         };
       }
       return { success: true };
