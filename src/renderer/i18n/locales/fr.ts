@@ -712,6 +712,11 @@ export const fr: Translation = {
         body: 'La transcription et les suggestions seront perdues.',
         discard: 'Se déconnecter sans enregistrer',
       },
+      'web-account': {
+        title: 'Enregistrer cet entretien avant d’ouvrir votre compte ?',
+        body: 'Changer votre mot de passe sur le site déconnecte cette application, et la transcription et les suggestions seraient perdues.',
+        discard: 'Ouvrir sans enregistrer',
+      },
       stop: {
         title: 'Enregistrer cet entretien ?',
         body: 'L’entretien est terminé. Sa transcription et ses suggestions ne sont encore enregistrées nulle part.',
@@ -755,6 +760,11 @@ export const fr: Translation = {
         title: 'Enregistrer le rapport de l’entretien d’entraînement avant de vous déconnecter ?',
         body: 'Ce rapport et vos réponses seront perdus.',
         discard: 'Se déconnecter sans enregistrer',
+      },
+      'web-account': {
+        title: 'Enregistrer le rapport de votre entretien d’entraînement avant d’ouvrir votre compte ?',
+        body: 'Changer votre mot de passe sur le site déconnecte cette application, et ce rapport et vos réponses seraient perdus.',
+        discard: 'Ouvrir sans enregistrer',
       },
       stop: {
         title: 'Enregistrer le rapport de l’entretien d’entraînement ?',

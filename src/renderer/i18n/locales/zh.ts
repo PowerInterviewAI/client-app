@@ -662,6 +662,11 @@ export const zh: Translation = {
         body: '转录和建议将会丢失。',
         discard: '不保存，直接退出',
       },
+      'web-account': {
+        title: '打开账户前要保存这次面试吗？',
+        body: '在网站上修改密码会让此应用退出登录，转录内容和建议将会丢失。',
+        discard: '不保存直接打开',
+      },
       stop: {
         title: '保存本次面试？',
         body: '面试已结束。转录和建议尚未保存到任何地方。',
@@ -704,6 +709,11 @@ export const zh: Translation = {
         title: '退出登录前保存模拟面试报告？',
         body: '这份报告和你的回答将会丢失。',
         discard: '不保存，直接退出',
+      },
+      'web-account': {
+        title: '打开账户前要保存模拟面试报告吗？',
+        body: '在网站上修改密码会让此应用退出登录，此报告和你的回答将会丢失。',
+        discard: '不保存直接打开',
       },
       stop: {
         title: '保存模拟面试报告？',

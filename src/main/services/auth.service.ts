@@ -124,6 +124,8 @@ export class AuthService {
           const saved = configStore.getConfig();
           if (
             response.status === 401 &&
+            // Only a refused password: an inactive account answers 401 too, with its own message.
+            response.error?.code === 'INVALID_CREDENTIALS' &&
             saved.rememberMe &&
             saved.password &&
             saved.password === password &&

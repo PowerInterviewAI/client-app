@@ -721,6 +721,11 @@ export const en = {
         body: 'The transcript and suggestions will be lost.',
         discard: 'Sign out without saving',
       },
+      'web-account': {
+        title: 'Save this interview before opening your account?',
+        body: 'Changing your password on the website signs this app out, and the transcript and suggestions would be lost.',
+        discard: 'Open without saving',
+      },
       stop: {
         title: 'Save this interview?',
         body: 'The interview has ended. Its transcript and suggestions are not saved anywhere yet.',
@@ -764,6 +769,11 @@ export const en = {
         title: 'Save your mock interview report before signing out?',
         body: 'This report and your answers will be lost.',
         discard: 'Sign out without saving',
+      },
+      'web-account': {
+        title: 'Save your mock interview report before opening your account?',
+        body: 'Changing your password on the website signs this app out, and this report and your answers would be lost.',
+        discard: 'Open without saving',
       },
       stop: {
         title: 'Save your mock interview report?',

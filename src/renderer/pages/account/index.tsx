@@ -13,7 +13,6 @@ import { useAccountForm } from '@/hooks/use-account-form';
 import { useAppState } from '@/hooks/use-app-state';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { useOpenWeb } from '@/hooks/use-open-web';
-import { useSaveHistoryGuard } from '@/hooks/use-save-history-guard';
 import { useT } from '@/i18n';
 
 /**
@@ -127,14 +126,6 @@ export default function AccountPage() {
 function WebAccountRow() {
   const t = useT();
   const { open, opening } = useOpenWeb();
-  const { confirmDiscard } = useSaveHistoryGuard();
-
-  // A password changed on the website ends this app's session on its next ping, which drops the
-  // transcript and any mock report, so it asks first like every other sign-out.
-  const changePassword = async () => {
-    if (!(await confirmDiscard('signout'))) return;
-    void open('security');
-  };
 
   return (
     <div className="flex flex-col gap-3 border-t border-border/60 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -147,7 +138,7 @@ function WebAccountRow() {
           size="sm"
           variant="outline"
           disabled={opening !== null}
-          onClick={() => void changePassword()}
+          onClick={() => void open('security')}
         >
           <KeyRound className="h-3.5 w-3.5" />
           {t.account.web.changePassword}

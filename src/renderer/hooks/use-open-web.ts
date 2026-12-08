@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 
+import { useSaveHistoryGuard } from '@/hooks/use-save-history-guard';
 import { useT } from '@/i18n';
 
 type WebPage = 'overview' | 'billing' | 'security';
@@ -29,10 +30,15 @@ const snapshot = () => current;
 export function useOpenWeb() {
   const t = useT();
   const opening = useSyncExternalStore(subscribe, snapshot);
+  const { confirmDiscard } = useSaveHistoryGuard();
 
   const open = useCallback(
     async (page: WebPage, plan?: string) => {
       if (current !== null) return;
+      // Every page there is signed in, so the password can be changed from any of them, and that
+      // ends this app's session on its next ping - dropping an unsaved interview. Asked here, once,
+      // so no link out can skip it; it asks only when there is something unsaved.
+      if (!(await confirmDiscard('web-account'))) return;
       setCurrent(plan ?? page);
       try {
         const result = await window.electronAPI?.account.openWeb(page, plan);
@@ -43,7 +49,7 @@ export function useOpenWeb() {
         setCurrent(null);
       }
     },
-    [t]
+    [t, confirmDiscard]
   );
 
   return { open, opening };

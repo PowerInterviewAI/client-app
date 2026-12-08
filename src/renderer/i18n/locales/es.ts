@@ -705,6 +705,11 @@ export const es: Translation = {
         body: 'Se perderán la transcripción y las sugerencias.',
         discard: 'Cerrar sesión sin guardar',
       },
+      'web-account': {
+        title: '¿Guardar esta entrevista antes de abrir tu cuenta?',
+        body: 'Si cambias tu contraseña en el sitio web, se cerrará la sesión de esta app y se perderán la transcripción y las sugerencias.',
+        discard: 'Abrir sin guardar',
+      },
       stop: {
         title: '¿Guardar esta entrevista?',
         body: 'La entrevista ha terminado. Su transcripción y sus sugerencias aún no están guardadas en ningún sitio.',
@@ -748,6 +753,11 @@ export const es: Translation = {
         title: '¿Guardar el informe de la entrevista de práctica antes de cerrar sesión?',
         body: 'Se perderán este informe y tus respuestas.',
         discard: 'Cerrar sesión sin guardar',
+      },
+      'web-account': {
+        title: '¿Guardar el informe de tu entrevista de práctica antes de abrir tu cuenta?',
+        body: 'Si cambias tu contraseña en el sitio web, se cerrará la sesión de esta app y se perderán este informe y tus respuestas.',
+        discard: 'Abrir sin guardar',
       },
       stop: {
         title: '¿Guardar el informe de la entrevista de práctica?',

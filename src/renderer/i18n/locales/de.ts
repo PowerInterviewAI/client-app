@@ -709,6 +709,11 @@ export const de: Translation = {
         body: 'Transkript und Vorschläge gehen verloren.',
         discard: 'Abmelden ohne Speichern',
       },
+      'web-account': {
+        title: 'Dieses Interview speichern, bevor du dein Konto öffnest?',
+        body: 'Wenn du dein Passwort auf der Website änderst, wirst du in dieser App abgemeldet, und Transkript und Vorschläge gehen verloren.',
+        discard: 'Ohne Speichern öffnen',
+      },
       stop: {
         title: 'Dieses Interview speichern?',
         body: 'Das Interview ist beendet. Transkript und Vorschläge sind noch nirgends gespeichert.',
@@ -751,6 +756,11 @@ export const de: Translation = {
         title: 'Bericht des Probeinterviews vor dem Abmelden speichern?',
         body: 'Dieser Bericht und deine Antworten gehen verloren.',
         discard: 'Abmelden ohne Speichern',
+      },
+      'web-account': {
+        title: 'Deinen Bericht zum Übungsinterview speichern, bevor du dein Konto öffnest?',
+        body: 'Wenn du dein Passwort auf der Website änderst, wirst du in dieser App abgemeldet, und dieser Bericht und deine Antworten gehen verloren.',
+        discard: 'Ohne Speichern öffnen',
       },
       stop: {
         title: 'Bericht des Probeinterviews speichern?',

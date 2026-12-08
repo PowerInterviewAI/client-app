@@ -695,6 +695,11 @@ export const pt: Translation = {
         body: 'A transcrição e as sugestões serão perdidas.',
         discard: 'Sair sem salvar',
       },
+      'web-account': {
+        title: 'Salvar esta entrevista antes de abrir sua conta?',
+        body: 'Trocar sua senha no site desconecta este app, e a transcrição e as sugestões seriam perdidas.',
+        discard: 'Abrir sem salvar',
+      },
       stop: {
         title: 'Salvar esta entrevista?',
         body: 'A entrevista terminou. A transcrição e as sugestões ainda não foram salvas em lugar nenhum.',
@@ -737,6 +742,11 @@ export const pt: Translation = {
         title: 'Salvar o relatório da entrevista simulada antes de sair?',
         body: 'Este relatório e suas respostas serão perdidos.',
         discard: 'Sair sem salvar',
+      },
+      'web-account': {
+        title: 'Salvar o relatório da sua entrevista simulada antes de abrir sua conta?',
+        body: 'Trocar sua senha no site desconecta este app, e este relatório e suas respostas seriam perdidos.',
+        discard: 'Abrir sem salvar',
       },
       stop: {
         title: 'Salvar o relatório da entrevista simulada?',

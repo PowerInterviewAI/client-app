@@ -19,6 +19,7 @@ export type SaveHistoryReason =
   | 'update'
   | 'stop'
   | 'signout'
+  | 'web-account'
   | 'mock-done'
   | 'mock-again';
 
