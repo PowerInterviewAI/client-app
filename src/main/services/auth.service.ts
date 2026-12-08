@@ -114,7 +114,10 @@ export class AuthService {
    * On success, updates `configStore` with credentials and session token
    * if rememberMe is enabled.
    */
-  async login(email: string, password: string): Promise<{ success: boolean; error?: string }> {
+  async login(
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; error?: string; savedPasswordCleared?: boolean }> {
     if (email && password) {
       try {
         const response = await this.client.login({ email, password });
@@ -129,14 +132,18 @@ export class AuthService {
             saved.rememberMe &&
             saved.password &&
             saved.password === password &&
-            saved.email === email
+            saved.email.trim().toLowerCase() === email.trim().toLowerCase()
           ) {
             try {
               configStore.updateConfig({ password: '' });
             } catch (err) {
               console.error('[AuthService] Could not clear the refused saved password:', err);
             }
-            return { success: false, error: uiStrings().authErrors.savedPasswordRejected };
+            return {
+              success: false,
+              error: uiStrings().authErrors.savedPasswordRejected,
+              savedPasswordCleared: true,
+            };
           }
           return {
             success: false,

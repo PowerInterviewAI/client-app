@@ -17,8 +17,11 @@ const PAGE_PATHS: Record<WebAccountPage, string> = {
   [WebAccountPage.Security]: '/account/security',
 };
 
-/** Plan ids are lowercase words (`monthly`, `quarterly`, `yearly`); anything else is dropped. */
-const PLAN_ID = /^[a-z]{1,32}$/;
+/**
+ * Plan ids are short slugs (`monthly`, `yearly`, and whatever the backend adds, `semi_annual`);
+ * anything else (a path, a query, a fragment) is dropped.
+ */
+const PLAN_ID = /^[a-z0-9_-]{1,32}$/;
 
 /**
  * Opens the website's account area in the user's browser, signed in as this account.

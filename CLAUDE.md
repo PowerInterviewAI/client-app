@@ -331,7 +331,10 @@ to the history, which is the half that matters.
 **Backend error text is passed through untranslated.** The client cannot translate a string it did
 not write, and replacing a specific server message with a generic local one loses the only useful
 half of it. The locale's `errors` blocks are fallbacks, for a failure that arrived without a
-message.
+message. Two exceptions, each because the local text is the more specific one: a 429 on the auth
+forms (the backend's text is a bare "Too Many Requests"), and a saved password the backend refuses,
+which is reported as such (`savedPasswordRejected`) so the user knows the remembered one is the
+problem and has been dropped.
 
 `test/ui-language.test.mjs` covers what the types cannot: an unknown stored code (which would reach
 the lookup and come back `undefined` - an app with no text in it), the two enums drifting, and a

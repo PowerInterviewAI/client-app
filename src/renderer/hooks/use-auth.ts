@@ -76,7 +76,10 @@ export default function useAuth() {
       if (!result?.success) {
         const errMsg = result?.error || t.auth.errors.loginFailed;
         setError(errMsg);
-        throw new Error(errMsg);
+        // Says whether main dropped a refused saved password, so the form can empty its field too.
+        throw Object.assign(new Error(errMsg), {
+          savedPasswordCleared: !!result?.savedPasswordCleared,
+        });
       }
     } finally {
       setLoading(false);

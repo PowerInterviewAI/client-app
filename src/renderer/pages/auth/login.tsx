@@ -60,8 +60,10 @@ export default function LoginPage() {
 
     try {
       await login(email.trim(), password);
-    } catch {
-      // useAuth already set `error`, which is rendered below; nothing else to do here.
+    } catch (err) {
+      // useAuth already set `error`, which is rendered below. A refused saved password is gone from
+      // disk; the field drops it too, or the next press sends it again.
+      if ((err as { savedPasswordCleared?: boolean }).savedPasswordCleared) setPassword('');
     }
   };
 
