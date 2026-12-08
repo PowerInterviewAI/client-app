@@ -1084,8 +1084,6 @@ export const en = {
       buy: 'Choose',
     },
 
-    /** Mirrors the backend's `PaymentStatus`; `default` covers a status this build does not know. */
-
     errors: {
       getPlans: 'Failed to get plans',
     },

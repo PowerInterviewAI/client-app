@@ -10,6 +10,13 @@ export const WEBSITE_BASE_URL = EnvUtil.isDev()
   ? 'http://localhost:3000'
   : 'https://www.powerinterviewai.com';
 
+/**
+ * How long to wait for a sign-in code before opening the page without one. The button that asked
+ * is disabled meanwhile, and with no limit a stalled connection held it for the network stack's
+ * own timeout - minutes - when the page opens fine without a code and asks the user to sign in.
+ */
+export const HANDOFF_TIMEOUT_MS = 8000;
+
 // GitHub repo the release/publish workflow ships to. macOS reads releases from here directly
 // (see mac-update.util.ts) since Squirrel.Mac's silent update needs real Developer ID signing,
 // which this app does not have yet.

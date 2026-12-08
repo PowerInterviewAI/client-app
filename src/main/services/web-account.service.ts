@@ -1,5 +1,5 @@
 import { AuthApi } from '../api/auth.js';
-import { WEBSITE_BASE_URL } from '../consts.js';
+import { HANDOFF_TIMEOUT_MS, WEBSITE_BASE_URL } from '../consts.js';
 import { openExternally } from '../navigation-guard.js';
 import { configStore } from '../store/config.store.js';
 import { DEFAULT_UI_LANGUAGE } from '../types/ui-language.js';
@@ -16,13 +16,6 @@ const PAGE_PATHS: Record<WebAccountPage, string> = {
   [WebAccountPage.Billing]: '/account/billing',
   [WebAccountPage.Security]: '/account/security',
 };
-
-/**
- * How long to wait for a sign-in code before opening the page without one. The button that asked
- * is disabled meanwhile, and with no limit a stalled connection held it for the network stack's
- * own timeout - minutes - when the page opens fine without a code and asks the user to sign in.
- */
-export const HANDOFF_TIMEOUT_MS = 8000;
 
 /** Plan ids are lowercase words (`monthly`, `quarterly`, `yearly`); anything else is dropped. */
 const PLAN_ID = /^[a-z]{1,32}$/;

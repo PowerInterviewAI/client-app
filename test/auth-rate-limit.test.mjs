@@ -23,6 +23,7 @@ export async function run() {
     error: { code: 'INVALID_CREDENTIALS', message: 'Wrong password' },
   };
   let response = tooMany;
+  const realClient = authService.client;
   authService.client = {
     login: async () => response,
     sendVerificationCode: async () => response,
@@ -45,6 +46,7 @@ export async function run() {
     check('any other backend message still passes through', wrong.error === 'Wrong password');
   } finally {
     configStore.updateConfig({ uiLanguage: previous });
+    authService.client = realClient;
   }
 
   return failures;
