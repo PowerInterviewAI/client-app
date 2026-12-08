@@ -243,7 +243,7 @@ export const pt: Translation = {
     signedInAs: 'Conectado como',
     web: {
       title: 'Senha e pagamentos',
-      body: 'Altere sua senha e veja seus pagamentos na sua conta no site. Ela abre no seu navegador, já com login feito.',
+      body: 'Troque sua senha e veja seus pagamentos na sua conta no site. Ele abre no navegador, onde você confirma sua conta para continuar.',
       changePassword: 'Alterar senha',
       manage: 'Abrir conta',
     },
@@ -1012,7 +1012,7 @@ export const pt: Translation = {
     buy: {
       extend: 'Estender',
       opening: 'Abrindo…',
-      checkoutOnWeb: 'O pagamento abre no seu navegador, já com login feito.',
+      checkoutOnWeb: 'O pagamento abre no navegador, onde você confirma sua conta para continuar.',
       openFailed: 'Não foi possível abrir o navegador.',
       features: {
         unlimited: 'Entrevistas ao vivo e de prática ilimitadas',

@@ -235,7 +235,7 @@ export const zh: Translation = {
     signedInAs: '当前登录',
     web: {
       title: '密码与付款',
-      body: '在网站上的账户中修改密码、查看付款记录。将在浏览器中打开，并已自动登录。',
+      body: '在网站的账户中修改密码和查看付款记录。它会在浏览器中打开，确认账户后即可继续。',
       changePassword: '修改密码',
       manage: '打开账户',
     },
@@ -967,7 +967,7 @@ export const zh: Translation = {
     buy: {
       extend: '续期',
       opening: '正在打开…',
-      checkoutOnWeb: '付款将在浏览器中打开，并已自动登录。',
+      checkoutOnWeb: '结账会在浏览器中打开，确认账户后即可继续。',
       openFailed: '无法打开浏览器。',
       features: {
         unlimited: '无限次实时面试和模拟面试',

@@ -241,7 +241,7 @@ export const ko: Translation = {
     signedInAs: '로그인 계정',
     web: {
       title: '비밀번호 및 결제',
-      body: '비밀번호 변경과 결제 내역 확인은 웹사이트의 계정에서 할 수 있습니다. 브라우저에서 로그인된 상태로 열립니다.',
+      body: '비밀번호 변경과 결제 내역 확인은 웹사이트의 계정에서 할 수 있습니다. 브라우저에서 열리며, 그곳에서 계정을 확인한 뒤 계속합니다.',
       changePassword: '비밀번호 변경',
       manage: '계정 열기',
     },
@@ -993,7 +993,7 @@ export const ko: Translation = {
     buy: {
       extend: '연장하기',
       opening: '여는 중…',
-      checkoutOnWeb: '결제는 브라우저에서 로그인된 상태로 열립니다.',
+      checkoutOnWeb: '결제는 브라우저에서 열리며, 그곳에서 계정을 확인한 뒤 계속합니다.',
       openFailed: '브라우저를 열 수 없습니다.',
       features: {
         unlimited: '라이브 및 모의 면접 무제한',

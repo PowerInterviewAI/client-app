@@ -261,7 +261,7 @@ export const en = {
     signedInAs: 'Signed in as',
     web: {
       title: 'Password and billing',
-      body: 'Change your password and see your payments in your account on the website. It opens in your browser, already signed in.',
+      body: 'Change your password and see your payments in your account on the website. It opens in your browser, where you confirm your account to continue.',
       changePassword: 'Change password',
       manage: 'Open account',
     },
@@ -1047,7 +1047,7 @@ export const en = {
     buy: {
       extend: 'Extend',
       opening: 'Opening…',
-      checkoutOnWeb: 'Checkout opens in your browser, already signed in.',
+      checkoutOnWeb: 'Checkout opens in your browser, where you confirm your account to continue.',
       openFailed: 'Could not open your browser.',
       features: {
         unlimited: 'Unlimited live and mock interviews',

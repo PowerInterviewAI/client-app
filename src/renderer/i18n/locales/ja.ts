@@ -242,7 +242,7 @@ export const ja: Translation = {
     signedInAs: 'ログイン中のアカウント',
     web: {
       title: 'パスワードとお支払い',
-      body: 'パスワードの変更や支払いの確認は、ウェブサイトのアカウントで行います。ブラウザで、ログイン済みの状態で開きます。',
+      body: 'パスワードの変更や支払いの確認は、ウェブサイトのアカウントで行います。ブラウザで開き、そこでアカウントを確認して続けます。',
       changePassword: 'パスワードを変更',
       manage: 'アカウントを開く',
     },
@@ -1005,7 +1005,7 @@ export const ja: Translation = {
     buy: {
       extend: '延長する',
       opening: '開いています…',
-      checkoutOnWeb: '購入画面はブラウザで、ログイン済みの状態で開きます。',
+      checkoutOnWeb: '購入はブラウザで開き、そこでアカウントを確認して続けます。',
       openFailed: 'ブラウザを開けませんでした。',
       features: {
         unlimited: 'ライブ面接と模擬面接が無制限',

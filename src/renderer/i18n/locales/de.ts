@@ -248,7 +248,7 @@ export const de: Translation = {
     signedInAs: 'Angemeldet als',
     web: {
       title: 'Passwort und Zahlungen',
-      body: 'Passwort ändern und Zahlungen ansehen kannst du in deinem Konto auf der Website. Es öffnet sich in deinem Browser, du bist schon angemeldet.',
+      body: 'Passwort ändern und Zahlungen ansehen kannst du in deinem Konto auf der Website. Sie öffnet sich im Browser, wo du dein Konto bestätigst.',
       changePassword: 'Passwort ändern',
       manage: 'Konto öffnen',
     },
@@ -1027,7 +1027,7 @@ export const de: Translation = {
     buy: {
       extend: 'Verlängern',
       opening: 'Wird geöffnet…',
-      checkoutOnWeb: 'Der Kauf öffnet sich in deinem Browser, du bist schon angemeldet.',
+      checkoutOnWeb: 'Der Kauf öffnet sich im Browser, wo du dein Konto bestätigst.',
       openFailed: 'Der Browser konnte nicht geöffnet werden.',
       features: {
         unlimited: 'Unbegrenzte Live- und Übungsinterviews',
