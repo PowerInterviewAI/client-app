@@ -68,7 +68,10 @@ export default function LoginPage() {
   };
 
   useEffect(() => {
-    // Pre-fill email from config (fallback if Electron API not available)
+    // Pre-fill from the cached store only when there is no Electron API to read fresh config from.
+    // With one, this cache can still hold a password a forced sign-out has just cleared on disk,
+    // and filling it would fail as invalid credentials with nothing saying why.
+    if (window.electronAPI?.auth) return;
     if (config?.rememberMe) {
       setRememberMe(config.rememberMe);
       if (config?.email) {
