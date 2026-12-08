@@ -334,6 +334,14 @@ export const de: Translation = {
     description:
       'Lässt Bildschirmfreigaben und Aufnahmen das App-Fenster sehen. Gilt auch im Tarnmodus.',
   },
+  liveOpacityField: {
+    label: 'Deckkraft im Live-Interview',
+    description: (combo: string) =>
+      `Wie durchsichtig das Fenster während eines Live-Interviews ist. Der Tarnmodus hat eine eigene Stufe, umschaltbar mit ${combo}.`,
+    lower: 'Durchsichtiger',
+    higher: 'Deckender',
+    current: (value: string) => `Deckkraft im Live-Interview: ${value}`,
+  },
   mockHintsField: {
     label: 'Hinweise in Probeinterviews anzeigen',
     description: 'Zeigt die Antwort des Assistenten neben jeder Frage, zum Vergleich mit deiner.',
@@ -370,9 +378,9 @@ export const de: Translation = {
         description:
           'Macht das Fenster während eines Live-Interviews zu einem durchklickbaren Overlay ohne Taskleistensymbol. Dieselben Tasten holen es zurück.',
       },
-      Opacity: {
-        title: 'Deckkraft',
-        description: 'Schaltet die Deckkraft des Fensters im Tarnmodus um',
+      StealthOpacity: {
+        title: 'Deckkraft im Tarnmodus',
+        description: 'Wechselt die Deckkraft des Fensters im Tarnmodus',
       },
       ToggleTranscript: {
         title: 'Transkript ein/aus',
@@ -1080,6 +1088,8 @@ export const de: Translation = {
       'Die Taskleisten-Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.',
     saveAllowScreenCaptureFailed:
       'Die Einstellung zur Bildschirmaufnahme konnte nicht gespeichert werden. Bitte versuche es erneut.',
+    saveLiveOpacityFailed:
+      'Die Deckkraft im Live-Interview konnte nicht gespeichert werden. Bitte versuche es erneut.',
     saveUiLanguageFailed: 'Die App-Sprache konnte nicht gespeichert werden',
   },
 

@@ -40,6 +40,7 @@ for (const module of [
   // After the stealth tests: it drives the shared appStateService singleton, and the dock test
   // reads the same running state through its own copy of window-control.
   './running-surface.test.mjs',
+  './live-opacity.test.mjs',
   './tools-export.test.mjs',
   './mock-export.test.mjs',
   // After tools-export: it drives the shared appStateService singleton through the placeholder

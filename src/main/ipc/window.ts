@@ -97,12 +97,4 @@ export function registerWindowHandlers(): void {
       return 1;
     }
   });
-
-  ipcMain.on('window:toggle-opacity', () => {
-    try {
-      windowControls.toggleOpacity();
-    } catch (err) {
-      console.warn('window:toggle-opacity handler error:', err);
-    }
-  });
 }

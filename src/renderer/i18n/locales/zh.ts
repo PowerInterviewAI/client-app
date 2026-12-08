@@ -312,6 +312,14 @@ export const zh: Translation = {
     label: '允许屏幕捕获',
     description: '允许屏幕共享和录屏看到应用窗口。隐身模式下同样适用。',
   },
+  liveOpacityField: {
+    label: '实时面试不透明度',
+    description: (combo: string) =>
+      `实时面试时窗口的透明程度。隐身模式有单独的档位，用 ${combo} 切换。`,
+    lower: '更透明',
+    higher: '更不透明',
+    current: (value: string) => `实时面试不透明度：${value}`,
+  },
   mockHintsField: {
     label: '模拟面试中显示提示',
     description: '在每道题旁显示助手的回答，方便与你的回答对比。',
@@ -343,7 +351,7 @@ export const zh: Translation = {
         description:
           '实时面试期间将窗口变为可点击穿透的悬浮层，并从任务栏隐藏。再按一次相同按键即可恢复。',
       },
-      Opacity: { title: '切换透明度', description: '在隐身模式下切换窗口透明度' },
+      StealthOpacity: { title: '隐身模式透明度', description: '在隐身模式下切换窗口透明度' },
       ToggleTranscript: {
         title: '切换转录',
         description: '显示或隐藏转录面板 - 隐身模式下同样可用',
@@ -1012,6 +1020,7 @@ export const zh: Translation = {
     saveMockHintsFailed: '保存实时建议设置失败',
     saveHideTaskbarFailed: '无法保存任务栏设置，请重试。',
     saveAllowScreenCaptureFailed: '无法保存屏幕捕获设置，请重试。',
+    saveLiveOpacityFailed: '无法保存实时面试不透明度，请重试。',
     saveUiLanguageFailed: '保存应用语言失败',
   },
 

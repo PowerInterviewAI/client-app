@@ -343,6 +343,14 @@ export const en = {
     description:
       'Lets screen shares and recordings see the app window. Applies in stealth mode too.',
   },
+  liveOpacityField: {
+    label: 'Live interview opacity',
+    description: (combo: string) =>
+      `How see-through the window is while a live interview runs. Stealth mode keeps its own level, cycled with ${combo}.`,
+    lower: 'Less opaque',
+    higher: 'More opaque',
+    current: (value: string) => `Live interview opacity: ${value}`,
+  },
   mockHintsField: {
     label: 'Show hints in mock interviews',
     description: "Shows the assistant's answer beside each mock question, to compare with yours.",
@@ -382,7 +390,10 @@ export const en = {
         description:
           'Make the window a click-through overlay with no taskbar button during a live interview. The same keys bring it back.',
       },
-      Opacity: { title: 'Toggle Opacity', description: 'Toggle window opacity in stealth mode' },
+      StealthOpacity: {
+        title: 'Stealth Opacity',
+        description: 'Cycle the window opacity in stealth mode',
+      },
       ToggleTranscript: {
         title: 'Toggle Transcription',
         description: 'Show or hide the transcription dock - works in stealth mode too',
@@ -1093,6 +1104,7 @@ export const en = {
     saveMockHintsFailed: 'Failed to save live suggestions setting',
     saveHideTaskbarFailed: 'Could not save the taskbar setting. Please try again.',
     saveAllowScreenCaptureFailed: 'Could not save the screen capture setting. Please try again.',
+    saveLiveOpacityFailed: 'Could not save the live interview opacity. Please try again.',
     saveUiLanguageFailed: 'Failed to save the app language',
   },
 

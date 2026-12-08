@@ -320,6 +320,14 @@ export const ko: Translation = {
     label: '화면 캡처 허용',
     description: '화면 공유와 녹화에서 앱 창이 보이도록 합니다. 스텔스 모드에도 적용됩니다.',
   },
+  liveOpacityField: {
+    label: '실시간 면접 불투명도',
+    description: (combo: string) =>
+      `실시간 면접 중 창이 얼마나 비쳐 보이는지 정합니다. 스텔스 모드는 별도의 단계를 쓰며 ${combo}(으)로 전환합니다.`,
+    lower: '더 투명하게',
+    higher: '더 불투명하게',
+    current: (value: string) => `실시간 면접 불투명도: ${value}`,
+  },
   mockHintsField: {
     label: '모의 면접에서 힌트 표시',
     description: '각 질문 옆에 어시스턴트의 답변을 보여 주어 내 답변과 비교할 수 있습니다.',
@@ -356,7 +364,10 @@ export const ko: Translation = {
         description:
           '실시간 면접 중 창을 클릭이 통과하는 오버레이로 바꾸고 작업 표시줄에서 숨깁니다. 같은 키를 누르면 다시 나타납니다.',
       },
-      Opacity: { title: '투명도 전환', description: '스텔스 모드에서 창 투명도를 전환합니다' },
+      StealthOpacity: {
+        title: '스텔스 모드 투명도',
+        description: '스텔스 모드에서 창 투명도를 전환합니다',
+      },
       ToggleTranscript: {
         title: '전사 전환',
         description: '전사 패널을 표시하거나 숨깁니다 - 스텔스 모드에서도 작동합니다',
@@ -1037,6 +1048,7 @@ export const ko: Translation = {
     saveMockHintsFailed: '실시간 제안 설정을 저장하지 못했습니다',
     saveHideTaskbarFailed: '작업 표시줄 설정을 저장하지 못했습니다. 다시 시도하세요.',
     saveAllowScreenCaptureFailed: '화면 캡처 설정을 저장하지 못했습니다. 다시 시도하세요.',
+    saveLiveOpacityFailed: '실시간 면접 불투명도를 저장하지 못했습니다. 다시 시도하세요.',
     saveUiLanguageFailed: '앱 언어를 저장하지 못했습니다',
   },
 

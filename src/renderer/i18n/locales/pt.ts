@@ -328,6 +328,14 @@ export const pt: Translation = {
     description:
       'Deixa compartilhamentos de tela e gravações verem a janela do app. Vale também no modo furtivo.',
   },
+  liveOpacityField: {
+    label: 'Opacidade na entrevista ao vivo',
+    description: (combo: string) =>
+      `O quanto a janela fica transparente durante uma entrevista ao vivo. O modo furtivo tem seu próprio nível, alternado com ${combo}.`,
+    lower: 'Mais transparente',
+    higher: 'Mais opaca',
+    current: (value: string) => `Opacidade na entrevista ao vivo: ${value}`,
+  },
   mockHintsField: {
     label: 'Mostrar dicas nas entrevistas simuladas',
     description:
@@ -362,7 +370,10 @@ export const pt: Translation = {
         description:
           'Durante uma entrevista ao vivo, transforma a janela numa sobreposição que deixa passar cliques, sem botão na barra de tarefas. As mesmas teclas a trazem de volta.',
       },
-      Opacity: { title: 'Opacidade', description: 'Alterna a opacidade da janela no modo furtivo' },
+      StealthOpacity: {
+        title: 'Opacidade no modo furtivo',
+        description: 'Alterna a opacidade da janela no modo furtivo',
+      },
       ToggleTranscript: {
         title: 'Mostrar transcrição',
         description: 'Mostra ou esconde o painel de transcrição; funciona também no modo furtivo',
@@ -1059,6 +1070,8 @@ export const pt: Translation = {
       'Não foi possível salvar a configuração da barra de tarefas. Tente de novo.',
     saveAllowScreenCaptureFailed:
       'Não foi possível salvar a configuração de captura de tela. Tente de novo.',
+    saveLiveOpacityFailed:
+      'Não foi possível salvar a opacidade da entrevista ao vivo. Tente de novo.',
     saveUiLanguageFailed: 'Não foi possível salvar o idioma do app',
   },
 

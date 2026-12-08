@@ -223,9 +223,6 @@ declare global {
     // Stealth control helpers
     setStealth: (isStealth: boolean) => void;
     toggleStealth: () => void;
-
-    // Opacity toggle helper
-    toggleOpacity: () => void;
   }
 
   interface Window {

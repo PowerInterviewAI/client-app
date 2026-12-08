@@ -336,6 +336,14 @@ export const es: Translation = {
     description:
       'Permite que al compartir pantalla o grabar se vea la ventana de la aplicación. También en modo sigiloso.',
   },
+  liveOpacityField: {
+    label: 'Opacidad en la entrevista en directo',
+    description: (combo: string) =>
+      `Cuánto se transparenta la ventana durante una entrevista en directo. El modo sigiloso tiene su propio nivel, que se cambia con ${combo}.`,
+    lower: 'Más transparente',
+    higher: 'Más opaca',
+    current: (value: string) => `Opacidad en la entrevista en directo: ${value}`,
+  },
   mockHintsField: {
     label: 'Mostrar pistas en las entrevistas de práctica',
     description:
@@ -373,8 +381,8 @@ export const es: Translation = {
         description:
           'Durante una entrevista, convierte la ventana en una capa que deja pasar los clics, sin botón en la barra de tareas. Las mismas teclas la vuelven a mostrar.',
       },
-      Opacity: {
-        title: 'Opacidad',
+      StealthOpacity: {
+        title: 'Opacidad en modo sigiloso',
         description: 'Cambia la opacidad de la ventana en modo sigiloso',
       },
       ToggleTranscript: {
@@ -1074,6 +1082,8 @@ export const es: Translation = {
       'No se pudo guardar el ajuste de la barra de tareas. Inténtalo de nuevo.',
     saveAllowScreenCaptureFailed:
       'No se pudo guardar el ajuste de captura de pantalla. Inténtalo de nuevo.',
+    saveLiveOpacityFailed:
+      'No se pudo guardar la opacidad de la entrevista en directo. Inténtalo de nuevo.',
     saveUiLanguageFailed: 'No se pudo guardar el idioma de la aplicación',
   },
 

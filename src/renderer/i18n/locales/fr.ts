@@ -340,6 +340,14 @@ export const fr: Translation = {
     description:
       'Laisse les partages d’écran et les enregistrements voir la fenêtre de l’application. S’applique aussi en mode furtif.',
   },
+  liveOpacityField: {
+    label: 'Opacité en entretien en direct',
+    description: (combo: string) =>
+      `Le degré de transparence de la fenêtre pendant un entretien en direct. Le mode furtif garde son propre niveau, à changer avec ${combo}.`,
+    lower: 'Plus transparente',
+    higher: 'Plus opaque',
+    current: (value: string) => `Opacité en entretien en direct : ${value}`,
+  },
   mockHintsField: {
     label: 'Afficher des indices pendant les entretiens d’entraînement',
     description:
@@ -378,7 +386,10 @@ export const fr: Translation = {
         description:
           'Pendant un entretien en direct, transforme la fenêtre en calque traversable par les clics, sans bouton dans la barre des tâches. Les mêmes touches la font revenir.',
       },
-      Opacity: { title: 'Opacité', description: 'Bascule l’opacité de la fenêtre en mode furtif' },
+      StealthOpacity: {
+        title: 'Opacité en mode furtif',
+        description: 'Fait défiler l’opacité de la fenêtre en mode furtif',
+      },
       ToggleTranscript: {
         title: 'Afficher la transcription',
         description: 'Affiche ou masque le panneau de transcription, y compris en mode furtif',
@@ -1082,6 +1093,8 @@ export const fr: Translation = {
       'Impossible d’enregistrer le réglage de la barre des tâches. Veuillez réessayer.',
     saveAllowScreenCaptureFailed:
       'Impossible d’enregistrer le réglage de capture d’écran. Veuillez réessayer.',
+    saveLiveOpacityFailed:
+      'Impossible d’enregistrer l’opacité de l’entretien en direct. Veuillez réessayer.',
     saveUiLanguageFailed: 'Impossible d’enregistrer la langue de l’application',
   },
 
