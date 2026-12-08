@@ -49,13 +49,11 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
 
-    // Persisting the remember-me choice must never block the sign-in attempt.
+    // Persisting the remember-me choice must never block the sign-in attempt. The credentials
+    // themselves are stored by a successful sign-in only: writing them first would make a typo look
+    // like a remembered password the server no longer accepts.
     try {
-      await updateConfig({
-        rememberMe,
-        email: rememberMe ? email.trim() : '',
-        password: rememberMe ? password : '',
-      });
+      await updateConfig(rememberMe ? { rememberMe } : { rememberMe, email: '', password: '' });
     } catch (err) {
       console.error('Failed to save remember-me preference:', err);
     }

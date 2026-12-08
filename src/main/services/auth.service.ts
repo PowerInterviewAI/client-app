@@ -122,7 +122,13 @@ export class AuthService {
           // A remembered password the backend refuses was most likely changed on the website.
           // Drop it and say so, rather than refill the form with it and fail the same way again.
           const saved = configStore.getConfig();
-          if (response.status === 401 && saved.rememberMe && saved.password && saved.password === password) {
+          if (
+            response.status === 401 &&
+            saved.rememberMe &&
+            saved.password &&
+            saved.password === password &&
+            saved.email === email
+          ) {
             configStore.updateConfig({ password: '' });
             return { success: false, error: uiStrings().authErrors.savedPasswordRejected };
           }
