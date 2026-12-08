@@ -1006,7 +1006,7 @@ export const pt: Translation = {
       title: 'Onde ficam suas configurações',
       accountLabel: 'Conta',
       accountBody:
-        ' guarda quem você é: o nome que você usa, o perfil ou currículo de onde saem as sugestões, o contexto da vaga e a sua senha.',
+        ' guarda quem você é: o nome que você usa, o perfil ou currículo de onde saem as sugestões e o contexto da vaga. Sua senha, seu plano e seus pagamentos ficam na sua conta no site, que se abre por aqui.',
       configurationLabel: 'Configurações',
       configurationBody:
         ' guarda como a entrevista funciona: o idioma do app, seu microfone (com teste), o idioma da entrevista, o estilo das sugestões e se o painel de transcrição fica fixo. Nada precisa ser salvo; cada mudança vale na hora.',

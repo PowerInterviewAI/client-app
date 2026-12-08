@@ -1016,7 +1016,7 @@ export const es: Translation = {
       title: 'Dónde están tus ajustes',
       accountLabel: 'Cuenta',
       accountBody:
-        ' guarda quién eres: el nombre que usas, el perfil o CV del que salen tus sugerencias, el contexto del puesto al que te presentas y tu contraseña.',
+        ' guarda quién eres: el nombre que usas, el perfil o CV del que salen tus sugerencias y el contexto del puesto al que te presentas. Tu contraseña, tu plan y tus pagos están en tu cuenta del sitio web, que se abre desde aquí.',
       configurationLabel: 'Configuración',
       configurationBody:
         ' guarda cómo funciona la entrevista: el idioma de la aplicación, tu micrófono (con prueba), el idioma de la entrevista, el estilo de las sugerencias y si el panel de transcripción está acoplado. No hay que guardar nada; cada cambio se aplica al momento.',

@@ -1021,7 +1021,7 @@ export const de: Translation = {
       title: 'Wo deine Einstellungen liegen',
       accountLabel: 'Konto',
       accountBody:
-        ' enthält, wer du bist - den Namen, unter dem du auftrittst, das Profil oder den Lebenslauf, aus dem die Vorschläge entstehen, den Stellenkontext deines Interviews und dein Passwort.',
+        ' enthält, wer du bist - den Namen, unter dem du auftrittst, das Profil oder den Lebenslauf, aus dem die Vorschläge entstehen, und den Stellenkontext deines Interviews. Passwort, Tarif und Zahlungen findest du in deinem Konto auf der Website, das sie für dich öffnet.',
       configurationLabel: 'Einstellungen',
       configurationBody:
         ' enthalten, wie das Interview läuft - die App-Sprache, dein Mikrofon (mit Test), die Interviewsprache, den Stil der Vorschläge und ob der Transkript-Bereich angedockt ist. Speichern ist nicht nötig; jede Änderung wirkt sofort.',

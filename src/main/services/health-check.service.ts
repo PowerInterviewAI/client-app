@@ -58,24 +58,31 @@ export class HealthCheckService {
     appStateService.updateState({ isLoggedIn: null });
     let loggedIn = false;
     try {
+      // The token this ping carries: a sign-in that lands while it is in flight stores a new one,
+      // which the ping's 401 says nothing about.
+      const sentToken = configStore.getConfig().sessionToken;
       const res = await this.client.pingClient();
-      loggedIn = res.status === 200;
-      // A session the server ended while the app was closed: the token is dead, so drop it. A
-      // remembered password stays - an expired session says nothing about it - and if it was
-      // changed on the website, sign-in refuses it once and clears it with a message saying why.
-      if (res.status === 401 && configStore.getConfig().sessionToken) {
-        configStore.updateConfig({ sessionToken: '' });
+      // A sign-in already landed and set the state from its own answer; this one is stale.
+      const superseded = configStore.getConfig().sessionToken !== sentToken;
+      if (!superseded) {
+        loggedIn = res.status === 200;
+        // A session the server ended while the app was closed: the token is dead, so drop it. A
+        // remembered password stays - an expired session says nothing about it - and if it was
+        // changed on the website, sign-in refuses it once and clears it with a message saying why.
+        if (res.status === 401 && sentToken) {
+          configStore.updateConfig({ sessionToken: '' });
+        }
+        appStateService.updateState({
+          isLoggedIn: loggedIn,
+          ...(res.data ? balanceState(res.data) : CLEARED_BALANCE),
+          userRole: res.data?.user_role,
+          providedLLMModel: res.data?.provided_llm_model,
+          // Undefined here means "not answered yet", not free and not the compiled-in default -
+          // the renderer falls back to its own mirror for that case. An unusable rate is folded
+          // into that same absence; see `usableRate`.
+          creditsPerMinute: usableRate(res.data?.credits_per_minute),
+        });
       }
-      appStateService.updateState({
-        isLoggedIn: loggedIn,
-        ...(res.data ? balanceState(res.data) : CLEARED_BALANCE),
-        userRole: res.data?.user_role,
-        providedLLMModel: res.data?.provided_llm_model,
-        // Undefined here means "not answered yet", not free and not the compiled-in default -
-        // the renderer falls back to its own mirror for that case. An unusable rate is folded
-        // into that same absence; see `usableRate`.
-        creditsPerMinute: usableRate(res.data?.credits_per_minute),
-      });
     } catch (error) {
       console.error('[HealthCheckService] Initial client ping error:', error);
       appStateService.updateState({ isLoggedIn: false });

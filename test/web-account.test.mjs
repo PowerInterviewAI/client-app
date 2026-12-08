@@ -47,6 +47,8 @@ export async function run() {
 
   // No code from the backend: the page opens anyway.
   configStore.updateConfig({ uiLanguage: 'en' });
+  // Put back after the stubs below, so a later test never gets one.
+  const realClient = webAccountService.client;
   webAccountService.client = {
     createHandoff: async () => ({ status: 404, error: { message: 'Not Found' } }),
   };
@@ -90,6 +92,7 @@ export async function run() {
     check(`unknown page ${page} falls back to the overview`, url.pathname === '/account');
   }
 
+  webAccountService.client = realClient;
   configStore.updateConfig({ uiLanguage: original });
   return failures;
 }

@@ -185,7 +185,7 @@ Yes. Transcripts are never stored on our servers. They exist only for your sessi
 <summary><b>How do I pay?</b></summary>
 <br />
 
-Passes are paid in cryptocurrency inside the app. No credit card or bank details are needed. Refunds are available within 14 days of purchase: email <a href="mailto:team@vectorleappulse.xyz">team@vectorleappulse.xyz</a> with your order ID.
+Passes are paid in cryptocurrency, at checkout in your account on the website, which the app opens already signed in. No credit card or bank details are needed. Refunds are available within 14 days of purchase: email <a href="mailto:team@vectorleappulse.xyz">team@vectorleappulse.xyz</a> with your order ID.
 </details>
 
 <details>

@@ -1041,7 +1041,7 @@ export const en = {
       title: 'Where your settings live',
       accountLabel: 'Account',
       accountBody:
-        ' holds who you are - the name you go by, the profile or CV your suggestions are written from, the job context you are interviewing against, and your password.',
+        ' holds who you are - the name you go by, the profile or CV your suggestions are written from, and the job context you are interviewing against. Your password, plan and payments are in your account on the website, which it opens for you.',
       configurationLabel: 'Configuration',
       configurationBody:
         ' holds how the interview runs - the app language, your microphone (with a test), the interview language, the suggestion style, and whether the transcript panel is docked. Nothing there needs saving; each change takes effect as you make it.',

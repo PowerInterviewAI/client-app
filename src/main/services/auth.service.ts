@@ -131,7 +131,11 @@ export class AuthService {
             saved.password === password &&
             saved.email === email
           ) {
-            configStore.updateConfig({ password: '' });
+            try {
+              configStore.updateConfig({ password: '' });
+            } catch (err) {
+              console.error('[AuthService] Could not clear the refused saved password:', err);
+            }
             return { success: false, error: uiStrings().authErrors.savedPasswordRejected };
           }
           return {

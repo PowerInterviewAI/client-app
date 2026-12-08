@@ -1027,7 +1027,7 @@ export const fr: Translation = {
       title: 'Où se trouvent vos réglages',
       accountLabel: 'Compte',
       accountBody:
-        ' contient qui vous êtes : le nom que vous utilisez, le profil ou CV dont s’inspirent vos suggestions, le contexte du poste visé et votre mot de passe.',
+        ' contient qui vous êtes : le nom que vous utilisez, le profil ou CV dont s’inspirent vos suggestions et le contexte du poste visé. Votre mot de passe, votre formule et vos paiements sont dans votre compte sur le site, qu’elle ouvre pour vous.',
       configurationLabel: 'Réglages',
       configurationBody:
         ' contient le déroulement de l’entretien : la langue de l’application, votre micro (avec un test), la langue de l’entretien, le style des suggestions et l’ancrage du panneau de transcription. Rien n’est à enregistrer ; chaque modification s’applique aussitôt.',
