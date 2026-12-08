@@ -201,7 +201,7 @@ export default function SignupPage() {
         )}
 
         {step === 'details' && (
-          <form onSubmit={submitDetails} className="space-y-4">
+          <form onSubmit={submitDetails} className="space-y-4" noValidate>
             <div>
               <label htmlFor="signup-username" className="text-sm block mb-1">
                 {t.auth.fields.username}

@@ -206,7 +206,7 @@ export default function ForgotPasswordPage() {
         )}
 
         {step === 'password' && (
-          <form onSubmit={submitPassword} className="space-y-4">
+          <form onSubmit={submitPassword} className="space-y-4" noValidate>
             <p className="text-sm text-muted-foreground">{t.auth.reset.signsYouOut}</p>
 
             <div>
