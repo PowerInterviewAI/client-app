@@ -1166,7 +1166,7 @@ export const en = {
      * English puts "free tier" before the noun it qualifies and Russian puts its equivalent
      * after it, so the tail is what absorbs the difference.
      */
-    freeTierLead: 'Free plan: 30 minutes of interviews, every feature, on the ',
+    freeTierLead: 'Free plan: 15 minutes of interviews, every feature, on the ',
     freeTier: 'Lite',
     freeTierTail: ' model.',
     sotaLead: 'Subscribe for unlimited interviews on the ',

@@ -1117,7 +1117,7 @@ export const ja: Translation = {
   trialNotice: {
     freeTierLead: '無料プラン：',
     freeTier: 'Lite',
-    freeTierTail: ' モデルで 30 分の面接（全機能付き）。',
+    freeTierTail: ' モデルで 15 分の面接（全機能付き）。',
     sotaLead: 'サブスクリプションに登録すると、',
     sota: 'Max',
     sotaTail: ' モデルで面接し放題。',

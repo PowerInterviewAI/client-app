@@ -693,7 +693,7 @@ body text in every question.
 
 ### What an interview costs
 
-**Pricing is a subscription.** 30 free minutes once on the Lite model, then a prepaid monthly
+**Pricing is a subscription.** 15 free minutes once on the Lite model, then a prepaid monthly
 ($25), quarterly ($60) or annual ($180) pass: unlimited interviews on the Max model, no auto-renewal. A
 subscriber's sockets are not metered; everything below is about the free time. "Lite" and "Max" are the only names the UI gives the two models; the real model names never appear.
 

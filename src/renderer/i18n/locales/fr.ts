@@ -1150,7 +1150,7 @@ export const fr: Translation = {
   },
 
   trialNotice: {
-    freeTierLead: 'Formule gratuite : 30 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
+    freeTierLead: 'Formule gratuite : 15 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
     freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Abonnez-vous pour des entretiens illimités avec le modèle ',

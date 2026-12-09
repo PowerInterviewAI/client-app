@@ -1126,7 +1126,7 @@ export const pt: Translation = {
   },
 
   trialNotice: {
-    freeTierLead: 'Plano grátis: 30 minutos de entrevistas com todos os recursos no modelo ',
+    freeTierLead: 'Plano grátis: 15 minutos de entrevistas com todos os recursos no modelo ',
     freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Assine para ter entrevistas ilimitadas com o modelo ',

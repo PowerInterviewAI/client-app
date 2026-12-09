@@ -1104,7 +1104,7 @@ export const ko: Translation = {
   trialNotice: {
     freeTierLead: '무료 요금제: ',
     freeTier: 'Lite',
-    freeTierTail: ' 모델로 모든 기능을 갖춘 30분 면접.',
+    freeTierTail: ' 모델로 모든 기능을 갖춘 15분 면접.',
     sotaLead: '구독하면 ',
     sota: 'Max',
     sotaTail: ' 모델로 무제한 면접.',

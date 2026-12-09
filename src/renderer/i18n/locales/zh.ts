@@ -1074,7 +1074,7 @@ export const zh: Translation = {
   trialNotice: {
     freeTierLead: '免费套餐：使用 ',
     freeTier: 'Lite',
-    freeTierTail: ' 模型面试 30 分钟，功能齐全。',
+    freeTierTail: ' 模型面试 15 分钟，功能齐全。',
     sotaLead: '订阅即可使用 ',
     sota: 'Max',
     sotaTail: ' 模型不限次面试。',
