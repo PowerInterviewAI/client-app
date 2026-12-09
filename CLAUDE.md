@@ -346,8 +346,9 @@ in the main-process table as well as the renderer, and how it decides depends on
 
 - **Russian, Japanese, Korean, Chinese** (`NATIVE_SCRIPT`): Latin letters with none of the locale's
   own script in the same string. `LATIN_BY_DESIGN` is the allowlist, and every entry is a
-  written-out claim that one string is correct in Latin script (`Markdown`, `Junior`, a domain, a
-  BCP-47 tag).
+  written-out claim that one string is correct in Latin script (`Markdown`, `Junior`, `/docs`, a
+  BCP-47 tag). The domain itself is not in any locale: strings that show it take it as an
+  argument from `src/main/domain.ts`.
 - **German, Spanish, French, Portuguese**: a script check cannot see these, so a string identical
   to an English one is flagged instead. `SAME_AS_ENGLISH` lists, per locale, the words that are
   spelled the same and genuinely belong to that language (French `Transcription`, Spanish `Plan`).
@@ -817,7 +818,7 @@ Background throttling is disabled globally (via `app.commandLine` switches and `
 
 ### Backend and Constants
 
-Backend URL: `localhost:8080` in dev, `api.powerinterviewai.com` in prod - switched by `EnvUtil.isDev()` in [src/main/consts.ts](src/main/consts.ts). All feature constants (zoom steps, suggestion gaps, transcript merge window) live in the same file.
+Backend URL: `localhost:8080` in dev, `BACKEND_URL` (`api.` on the domain) in prod - switched by `EnvUtil.isDev()` in [src/main/consts.ts](src/main/consts.ts). [src/main/domain.ts](src/main/domain.ts) is the only place code names the domain: the backend, website, docs and support addresses are built from its `APP_DOMAIN`, and it imports nothing so the renderer can import it too. All feature constants (zoom steps, suggestion gaps, transcript merge window) live in the same file.
 
 [src/main/api/client.ts](src/main/api/client.ts) reads `sessionToken` from the config store before every request and sets it as the Bearer token. Streaming responses return a raw `ReadableStream<Uint8Array>`.
 
