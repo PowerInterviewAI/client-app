@@ -25,12 +25,9 @@ export function ToolsGroup() {
   // action-suggestion service serially, so overlapping calls would race each other for no benefit.
   const [actionBusy, setActionBusy] = useState(false);
 
-  // The three action-suggestion buttons are the exact inverse of every other control on this bar,
-  // and cannot use `getDisabled`: that disables on `Running`, which is the *only* state these
-  // three work in. `captureScreenshot`, `clearImages` and `startGenerateSuggestion` each refuse
-  // outright unless the assistant is running (suggestion-action.service.ts), so gating them the
-  // usual way left them clickable only while idle - where all three answer with a "not running"
-  // warning - and greyed out for the whole interview they exist to be used during.
+  // The three action-suggestion buttons work only while the assistant runs:
+  // `captureScreenshot`, `clearImages` and `startGenerateSuggestion` each refuse outright
+  // otherwise (suggestion-action.service.ts), answering with a "not running" warning.
   const actionDisabled = runningState !== RunningState.Running || actionBusy;
 
   // Same reasoning, same state, and deliberately not folded into `actionDisabled`: that one also
