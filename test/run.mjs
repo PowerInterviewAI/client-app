@@ -86,6 +86,7 @@ for (const module of [
   './mock-session-scroll.test.mjs',
   './speech-chunks.test.mjs',
   './audio-device-switch.test.mjs',
+  './virtual-microphone.test.mjs',
   './language-switch.test.mjs',
   './capture-stall.test.mjs',
   './rtl-rendering.test.mjs',

@@ -52,10 +52,11 @@ export function AudioGroup({
   const { config, updateConfig } = useConfigStore();
   const { deviceName, switching, failedDeviceName, setDevice, clearFailedDevice } =
     useAudioInputDevice();
-  const usableAudioInputDevices = audioInputDevices.filter((d) => {
-    if (d.name.toLowerCase().includes('virtual')) return false;
-    return true;
-  });
+  // A virtual device is never the default (below), but the one already chosen stays in the list,
+  // the same rule as MicrophoneField: it is a device the user picked on purpose.
+  const usableAudioInputDevices = audioInputDevices.filter(
+    (d) => !d.name.toLowerCase().includes('virtual') || d.name === deviceName
+  );
 
   // First usable device as the default, once. In an effect rather than in the render body: a
   // store write during render re-enters React mid-commit, and because `updateConfig` rolls the
@@ -68,7 +69,9 @@ export function AudioGroup({
   // reaching a valid initial state, not a device change, and routing it through the live swap
   // would put a spinner on a control the user has not touched.
   const pickedDefault = useRef(false);
-  const firstUsableDeviceName = usableAudioInputDevices[0]?.name;
+  const firstUsableDeviceName = audioInputDevices.find(
+    (d) => !d.name.toLowerCase().includes('virtual')
+  )?.name;
 
   useEffect(() => {
     if (pickedDefault.current) return;
