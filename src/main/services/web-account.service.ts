@@ -18,7 +18,7 @@ const PAGE_PATHS: Record<WebAccountPage, string> = {
 };
 
 /**
- * Plan ids are short slugs (`monthly`, `yearly`, and whatever the backend adds, `semi_annual`);
+ * Plan ids are short slugs (`monthly`, `quarterly`, `yearly`, and whatever the backend adds);
  * anything else (a path, a query, a fragment) is dropped.
  */
 const PLAN_ID = /^[a-z0-9_-]{1,32}$/;

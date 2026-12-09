@@ -17,7 +17,7 @@ import { useT } from '@/i18n';
 
 /**
  * Who you are: the sign-in identity, the profile and job context every suggestion is written
- * from, and the password.
+ * from, and the links to the website's account area, where the password and billing are managed.
  *
  * Split from the configuration page rather than left as two tabs of one Settings screen. These
  * are the two questions a user actually arrives with - "change something about my account" and
@@ -52,9 +52,9 @@ export default function AccountPage() {
       <PageHeader title={t.account.title} />
 
       <div className="mx-auto w-full max-w-2xl space-y-5 px-6 py-6">
-        {/* Sign-in identity and password together, ahead of the profile. The password used
-                to sit between the profile fields and their Save button, which read as though
-                Save covered it - it does not, the section changes it on its own. */}
+        {/* Sign-in identity and the website links together, ahead of the profile, so the
+                links do not sit between the profile fields and their Save button and read as
+                though Save covered them. */}
         <section className="surface overflow-hidden rounded-2xl">
           <div className="flex items-center gap-4 p-5">
             <Avatar name={displayName} email={email} />
