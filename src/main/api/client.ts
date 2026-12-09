@@ -5,7 +5,12 @@ import { BACKEND_BASE_URL } from '../consts.js';
 import { configStore } from '../store/config.store.js';
 import { uiStrings } from '../utils/ui-strings.js';
 
-function buildUserAgent(): string {
+/**
+ * `PowerInterviewAI/<version> (<platform>; <arch>; <os release>)`: what the admin reads to show a
+ * session's or an interview's device. The renderer appends it to Chromium's (see index.ts), so the
+ * ASR sockets it opens carry it too.
+ */
+export function buildUserAgent(): string {
   return `PowerInterviewAI/${app.getVersion()} (${process.platform}; ${process.arch}; ${os.release()})`;
 }
 

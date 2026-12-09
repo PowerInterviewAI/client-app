@@ -1,7 +1,7 @@
+import { ExternalLink as ExternalLinkIcon, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
 
 import PageHeader from '@/components/custom/page-header';
-import { PasswordSection } from '@/components/custom/settings/password-section';
 import {
   ContextField,
   FullNameField,
@@ -12,11 +12,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAccountForm } from '@/hooks/use-account-form';
 import { useAppState } from '@/hooks/use-app-state';
 import { useConfigStore } from '@/hooks/use-config-store';
+import { useOpenWeb } from '@/hooks/use-open-web';
 import { useT } from '@/i18n';
 
 /**
  * Who you are: the sign-in identity, the profile and job context every suggestion is written
- * from, and the password.
+ * from, and the links to the website's account area, where the password and billing are managed.
  *
  * Split from the configuration page rather than left as two tabs of one Settings screen. These
  * are the two questions a user actually arrives with - "change something about my account" and
@@ -51,9 +52,9 @@ export default function AccountPage() {
       <PageHeader title={t.account.title} />
 
       <div className="mx-auto w-full max-w-2xl space-y-5 px-6 py-6">
-        {/* Sign-in identity and password together, ahead of the profile. The password used
-                to sit between the profile fields and their Save button, which read as though
-                Save covered it - it does not, the section changes it on its own. */}
+        {/* Sign-in identity and the website links together, ahead of the profile, so the
+                links do not sit between the profile fields and their Save button and read as
+                though Save covered them. */}
         <section className="surface overflow-hidden rounded-2xl">
           <div className="flex items-center gap-4 p-5">
             <Avatar name={displayName} email={email} />
@@ -66,9 +67,7 @@ export default function AccountPage() {
               </p>
             </div>
           </div>
-          <div className="border-t border-border/60">
-            <PasswordSection email={email} />
-          </div>
+          <WebAccountRow />
         </section>
 
         <section className="surface overflow-hidden rounded-2xl">
@@ -115,6 +114,44 @@ export default function AccountPage() {
             </Button>
           </div>
         </section>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The password and payments are managed on the website, which opens signed in. The app kept its
+ * own password form until the account area there existed; two copies of one form drift.
+ */
+function WebAccountRow() {
+  const t = useT();
+  const { open, opening } = useOpenWeb();
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-border/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="text-sm font-medium">{t.account.web.title}</p>
+        <p className="text-xs text-muted-foreground">{t.account.web.body}</p>
+      </div>
+      <div className="flex shrink-0 gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={opening !== null}
+          onClick={() => void open('security')}
+        >
+          <KeyRound className="h-3.5 w-3.5" />
+          {t.account.web.changePassword}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={opening !== null}
+          onClick={() => void open('overview')}
+        >
+          {t.account.web.manage}
+          <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
       </div>
     </div>
   );

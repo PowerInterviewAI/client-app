@@ -6,6 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Import modules
+import { buildUserAgent } from './api/client.js';
 import { DEFAULT_HEIGHT, DEFAULT_WIDTH, MIN_HEIGHT, MIN_WIDTH } from './consts.js';
 import { registerGlobalHotkeys, unregisterHotkeys } from './hotkeys.js';
 import { registerAccountHandlers } from './ipc/account.js';
@@ -24,6 +25,7 @@ import { initializeAudioLoopback, registerTranscriptHandlers } from './ipc/trans
 import { registerWindowHandlers } from './ipc/window.js';
 import { installNavigationGuard } from './navigation-guard.js';
 import { autoUpdaterService } from './services/auto-updater.service.js';
+import { migratePlaintextPassword } from './services/credential-store.js';
 import { healthCheckService } from './services/health-check.service.js';
 import { transcriptService } from './services/transcript.service.js';
 import { restoreWindow, setWindowReference } from './services/window-control.service.js';
@@ -33,6 +35,14 @@ import { EnvUtil } from './utils/env.js';
 import { installCloseGuard, registerCloseGuardHandlers } from './window-close-guard.js';
 
 let win: BrowserWindow | null = null;
+
+// Every request the renderer makes carries the app's own token after Chromium's user agent. The
+// ASR sockets are opened from the renderer, which cannot set headers, so without it their
+// handshake sent Chromium's alone - the backend records it as the interview's device and writes it
+// over the session's, and the admin saw a browser where it should see the app version and
+// architecture. Appended rather than replacing it, so anything that reads navigator.userAgent still
+// finds the Chrome it is running in. Set before anything loads, as Electron asks.
+app.userAgentFallback = `${app.userAgentFallback} ${buildUserAgent()}`;
 
 // Must run before app is ready so built-in loopback IPC handlers are registered.
 initializeAudioLoopback();
@@ -198,6 +208,14 @@ async function createWindow() {
 // APP LIFECYCLE
 // -------------------------------------------------------------
 app.whenReady().then(async () => {
+  // Not in the config store's migration block: that runs at import, before `ready`, when
+  // safeStorage reports encryption unavailable and the password would be deleted instead.
+  try {
+    migratePlaintextPassword();
+  } catch (error) {
+    console.error('[Main] Failed to migrate the saved password:', error);
+  }
+
   // Register all IPC handlers
   registerConfigHandlers();
   registerAppStateHandlers();

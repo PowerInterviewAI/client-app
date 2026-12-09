@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron';
 
 import { appStateService } from '../services/app-state.service.js';
+import { clearPassword } from '../services/credential-store.js';
 import {
   setAllowScreenCapture,
   setHideTaskbarWhileRunning,
@@ -23,6 +24,9 @@ export function registerConfigHandlers(): void {
   ipcMain.handle('config:update', async (_event, updates: Partial<RuntimeConfig>) => {
     try {
       const config = configStore.updateConfig(updates);
+
+      // Opting out of remember-me forgets the remembered password along with it.
+      if (updates.rememberMe === false) clearPassword();
 
       // The placeholder panel copy is written by main and only rewritten on launch and after a
       // Clear, so a chrome language changed between those two would leave English sample text in

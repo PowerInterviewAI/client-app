@@ -49,6 +49,9 @@ export interface GenerateLiveSuggestionRequest extends LLMRequest {
 // action request reuses live fields but adds image names
 export interface GenerateActionSuggestionRequest extends GenerateLiveSuggestionRequest {
   image_names: string[];
+  // Captures sent with earlier triggers this session. Optional on the wire: a backend that predates
+  // it ignores the field and answers from `image_names` alone.
+  previous_image_names?: string[];
 }
 
 // summarize request reuses live fields

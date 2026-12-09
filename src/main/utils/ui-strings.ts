@@ -50,10 +50,11 @@ export interface UiStrings {
     | 'invalidCredentials'
     | 'loginFailed'
     | 'logoutFailed'
-    | 'changePasswordFailed'
     | 'sendResetCodeFailed'
     | 'invalidResetCode'
-    | 'resetFailed',
+    | 'resetFailed'
+    | 'tooManyAttempts'
+    | 'savedPasswordRejected',
     string
   >;
 
@@ -76,10 +77,7 @@ export interface UiStrings {
   transportErrors: Record<'timedOut' | 'networkFailed', string>;
 
   /** Same shape again for the payment service, whose every path sets its own message. */
-  paymentErrors: Record<
-    'getPlans' | 'getCurrencies' | 'createPayment' | 'getStatus' | 'getHistory',
-    string
-  >;
+  paymentErrors: Record<'getPlans', string>;
 
   /**
    * Written onto a suggestion's `error` field, which the panel renders verbatim on the card the
@@ -159,10 +157,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidCredentials: 'Invalid email or password',
       loginFailed: 'Login failed',
       logoutFailed: 'Logout failed',
-      changePasswordFailed: 'Change password failed',
       sendResetCodeFailed: 'Failed to send password reset code',
       invalidResetCode: 'Invalid or expired reset code',
       resetFailed: 'Password reset failed',
+      tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
+      savedPasswordRejected: 'The saved password did not work. If you changed it on the website, enter the new one.',
     },
 
     accountErrors: {
@@ -180,10 +179,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     paymentErrors: {
       getPlans: 'Failed to get plans',
-      getCurrencies: 'Failed to get available currencies',
-      createPayment: 'Failed to create payment',
-      getStatus: 'Failed to get payment status',
-      getHistory: 'Failed to get payment history',
     },
 
     suggestionErrors: {
@@ -252,10 +247,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidCredentials: 'Неверная почта или пароль',
       loginFailed: 'Не удалось войти',
       logoutFailed: 'Не удалось выйти',
-      changePasswordFailed: 'Не удалось изменить пароль',
       sendResetCodeFailed: 'Не удалось отправить код сброса пароля',
       invalidResetCode: 'Код сброса неверен или истёк',
       resetFailed: 'Не удалось изменить пароль',
+      tooManyAttempts: 'Слишком много попыток. Подождите минуту и попробуйте снова.',
+      savedPasswordRejected: 'Сохранённый пароль не подошёл. Если вы меняли его на сайте, введите новый.',
     },
 
     accountErrors: {
@@ -273,10 +269,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     paymentErrors: {
       getPlans: 'Не удалось получить тарифы',
-      getCurrencies: 'Не удалось получить список доступных валют',
-      createPayment: 'Не удалось создать платёж',
-      getStatus: 'Не удалось получить статус платежа',
-      getHistory: 'Не удалось получить историю платежей',
     },
 
     suggestionErrors: {
@@ -345,10 +337,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidCredentials: 'Correo o contraseña incorrectos',
       loginFailed: 'No se pudo iniciar sesión',
       logoutFailed: 'No se pudo cerrar sesión',
-      changePasswordFailed: 'No se pudo cambiar la contraseña',
       sendResetCodeFailed: 'No se pudo enviar el código de restablecimiento',
       invalidResetCode: 'Código de restablecimiento no válido o caducado',
       resetFailed: 'No se pudo restablecer la contraseña',
+      tooManyAttempts: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+      savedPasswordRejected: 'La contraseña guardada no funcionó. Si la cambiaste en el sitio web, escribe la nueva.',
     },
 
     accountErrors: {
@@ -366,10 +359,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     paymentErrors: {
       getPlans: 'No se pudieron obtener los planes',
-      getCurrencies: 'No se pudieron obtener las monedas disponibles',
-      createPayment: 'No se pudo crear el pago',
-      getStatus: 'No se pudo obtener el estado del pago',
-      getHistory: 'No se pudo obtener el historial de pagos',
     },
 
     suggestionErrors: {
@@ -441,10 +430,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidCredentials: 'E-mail ou senha incorretos',
       loginFailed: 'Não foi possível entrar',
       logoutFailed: 'Não foi possível sair',
-      changePasswordFailed: 'Não foi possível alterar a senha',
       sendResetCodeFailed: 'Não foi possível enviar o código de redefinição',
       invalidResetCode: 'Código de redefinição inválido ou expirado',
       resetFailed: 'Não foi possível redefinir a senha',
+      tooManyAttempts: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
+      savedPasswordRejected: 'A senha salva não funcionou. Se você a trocou no site, digite a nova.',
     },
 
     accountErrors: {
@@ -462,10 +452,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     paymentErrors: {
       getPlans: 'Não foi possível obter os planos',
-      getCurrencies: 'Não foi possível obter as moedas disponíveis',
-      createPayment: 'Não foi possível criar o pagamento',
-      getStatus: 'Não foi possível obter a situação do pagamento',
-      getHistory: 'Não foi possível obter o histórico de pagamentos',
     },
 
     suggestionErrors: {
@@ -535,10 +521,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidCredentials: 'E-Mail oder Passwort ist falsch',
       loginFailed: 'Anmeldung fehlgeschlagen',
       logoutFailed: 'Abmeldung fehlgeschlagen',
-      changePasswordFailed: 'Passwort konnte nicht geändert werden',
       sendResetCodeFailed: 'Code zum Zurücksetzen konnte nicht gesendet werden',
       invalidResetCode: 'Ungültiger oder abgelaufener Code zum Zurücksetzen',
       resetFailed: 'Zurücksetzen des Passworts fehlgeschlagen',
+      tooManyAttempts: 'Zu viele Versuche. Warte eine Minute und versuche es erneut.',
+      savedPasswordRejected: 'Das gespeicherte Passwort hat nicht funktioniert. Wenn du es auf der Website geändert hast, gib das neue ein.',
     },
 
     accountErrors: {
@@ -556,10 +543,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     paymentErrors: {
       getPlans: 'Tarife konnten nicht abgerufen werden',
-      getCurrencies: 'Verfügbare Währungen konnten nicht abgerufen werden',
-      createPayment: 'Zahlung konnte nicht erstellt werden',
-      getStatus: 'Zahlungsstatus konnte nicht abgerufen werden',
-      getHistory: 'Zahlungsverlauf konnte nicht abgerufen werden',
     },
 
     suggestionErrors: {
@@ -628,10 +611,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidCredentials: 'Adresse e-mail ou mot de passe incorrect',
       loginFailed: 'Échec de la connexion',
       logoutFailed: 'Échec de la déconnexion',
-      changePasswordFailed: 'Impossible de modifier le mot de passe',
       sendResetCodeFailed: 'Impossible d’envoyer le code de réinitialisation',
       invalidResetCode: 'Code de réinitialisation invalide ou expiré',
       resetFailed: 'Échec de la réinitialisation du mot de passe',
+      tooManyAttempts: 'Trop de tentatives. Patientez une minute, puis réessayez.',
+      savedPasswordRejected: 'Le mot de passe enregistré n’a pas fonctionné. Si vous l’avez changé sur le site, saisissez le nouveau.',
     },
 
     accountErrors: {
@@ -649,10 +633,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     paymentErrors: {
       getPlans: 'Impossible d’obtenir les formules',
-      getCurrencies: 'Impossible d’obtenir les devises disponibles',
-      createPayment: 'Impossible de créer le paiement',
-      getStatus: 'Impossible d’obtenir le statut du paiement',
-      getHistory: 'Impossible d’obtenir l’historique des paiements',
     },
 
     suggestionErrors: {
@@ -723,10 +703,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidCredentials: '邮箱或密码错误',
       loginFailed: '登录失败',
       logoutFailed: '退出登录失败',
-      changePasswordFailed: '修改密码失败',
       sendResetCodeFailed: '重置码发送失败',
       invalidResetCode: '重置码无效或已过期',
       resetFailed: '密码重置失败',
+      tooManyAttempts: '尝试次数过多。请等待一分钟后重试。',
+      savedPasswordRejected: '已保存的密码无效。如果你在网站上修改过密码，请输入新密码。',
     },
 
     accountErrors: {
@@ -744,10 +725,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     paymentErrors: {
       getPlans: '获取套餐失败',
-      getCurrencies: '获取可用币种失败',
-      createPayment: '创建支付失败',
-      getStatus: '获取支付状态失败',
-      getHistory: '获取支付记录失败',
     },
 
     suggestionErrors: {
@@ -812,10 +789,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidCredentials: 'メールアドレスまたはパスワードが正しくありません',
       loginFailed: 'ログインに失敗しました',
       logoutFailed: 'ログアウトに失敗しました',
-      changePasswordFailed: 'パスワードを変更できませんでした',
       sendResetCodeFailed: 'リセットコードを送信できませんでした',
       invalidResetCode: 'リセットコードが無効か、有効期限が切れています',
       resetFailed: 'パスワードの再設定に失敗しました',
+      tooManyAttempts: '試行回数が多すぎます。1 分待ってからもう一度お試しください。',
+      savedPasswordRejected: '保存されたパスワードが使えませんでした。ウェブサイトで変更した場合は、新しいパスワードを入力してください。',
     },
 
     accountErrors: {
@@ -833,10 +811,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     paymentErrors: {
       getPlans: 'プランを取得できませんでした',
-      getCurrencies: '利用できる通貨を取得できませんでした',
-      createPayment: '支払いを作成できませんでした',
-      getStatus: '支払いステータスを取得できませんでした',
-      getHistory: '支払い履歴を取得できませんでした',
     },
 
     suggestionErrors: {
@@ -904,10 +878,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidCredentials: '이메일 또는 비밀번호가 올바르지 않습니다',
       loginFailed: '로그인하지 못했습니다',
       logoutFailed: '로그아웃하지 못했습니다',
-      changePasswordFailed: '비밀번호를 변경하지 못했습니다',
       sendResetCodeFailed: '비밀번호 재설정 코드를 보내지 못했습니다',
       invalidResetCode: '재설정 코드가 올바르지 않거나 만료되었습니다',
       resetFailed: '비밀번호를 재설정하지 못했습니다',
+      tooManyAttempts: '시도 횟수가 너무 많습니다. 1분 후에 다시 시도해 주세요.',
+      savedPasswordRejected: '저장된 비밀번호가 맞지 않습니다. 웹사이트에서 변경했다면 새 비밀번호를 입력하세요.',
     },
 
     accountErrors: {
@@ -925,10 +900,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     paymentErrors: {
       getPlans: '요금제를 가져오지 못했습니다',
-      getCurrencies: '사용 가능한 통화를 가져오지 못했습니다',
-      createPayment: '결제를 생성하지 못했습니다',
-      getStatus: '결제 상태를 가져오지 못했습니다',
-      getHistory: '결제 내역을 가져오지 못했습니다',
     },
 
     suggestionErrors: {

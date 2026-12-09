@@ -103,10 +103,16 @@ const BACKCHANNEL_PHRASES = [
   'uh huh',
   'mm hmm',
   'mhm',
+  // Deepgram writes the same sound several ways, "Mhmm" most often; each missing spelling put a
+  // card on screen for the interviewer's most common acknowledgement.
+  'mhmm',
+  'mmhm',
   'mmhmm',
   'hmm',
+  'hmmm',
   'hm',
   'mm',
+  'mmm',
   'um',
   'uh',
   'er',

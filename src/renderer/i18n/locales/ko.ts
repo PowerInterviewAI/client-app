@@ -147,7 +147,7 @@ export const ko: Translation = {
       sending: '보내는 중…',
       haveAccount: '이미 계정이 있으신가요? 로그인하세요',
       codeNotice: (email: string) =>
-        `${email}에 아직 계정이 없다면 인증 코드를 보냈습니다. 아래에 붙여 넣으세요. 이미 계정이 있다면 로그인 방법을 안내하는 메일을 보냈습니다.`,
+        `${email}에 아직 계정이 없다면 인증 코드를 보냈습니다. 아래에 붙여 넣으세요. 이미 계정이 있다면 로그인 방법을 안내하는 메일을 보냈습니다. 1분이 지나도 오지 않으면 스팸함을 확인해 주세요.`,
       verify: '인증',
       verifying: '인증 중…',
       changeEmail: '이메일 변경',
@@ -169,7 +169,7 @@ export const ko: Translation = {
       sending: '보내는 중…',
       backToSignIn: '로그인으로 돌아가기',
       codeNotice: (email: string) =>
-        `${email} 계정이 있다면 재설정 코드를 보냈습니다. 아래에 붙여 넣으세요. 코드는 한 번만 사용할 수 있으며, 만료 시간은 메일에 적혀 있습니다.`,
+        `${email} 계정이 있다면 재설정 코드를 보냈습니다. 아래에 붙여 넣으세요. 코드는 한 번만 사용할 수 있으며, 만료 시간은 메일에 적혀 있습니다. 1분이 지나도 오지 않으면 스팸함을 확인해 주세요.`,
       verify: '인증',
       verifying: '인증 중…',
       changeEmail: '이메일 변경',
@@ -189,6 +189,11 @@ export const ko: Translation = {
     },
 
     passwordsDoNotMatch: '비밀번호가 일치하지 않습니다',
+    nameRequired: '이름을 입력하세요.',
+
+    passwordHint: '8자 이상.',
+
+    passwordTooLong: '비밀번호가 너무 깁니다. 더 짧게 입력해 주세요.',
 
     errors: {
       sendCodeFailed: '인증 코드를 보내지 못했습니다',
@@ -196,7 +201,6 @@ export const ko: Translation = {
       loginFailed: '로그인하지 못했습니다',
       signupFailed: '가입하지 못했습니다',
       logoutFailed: '로그아웃하지 못했습니다',
-      changePasswordFailed: '비밀번호를 변경하지 못했습니다',
       sendResetCodeFailed: '비밀번호 재설정 코드를 보내지 못했습니다',
       invalidResetCode: '재설정 코드가 올바르지 않거나 만료되었습니다',
       resetFailed: '비밀번호를 재설정하지 못했습니다',
@@ -236,11 +240,11 @@ export const ko: Translation = {
   account: {
     title: '계정',
     signedInAs: '로그인 계정',
-    password: {
-      title: '비밀번호',
-      description: '계정 비밀번호를 변경합니다',
-      action: '비밀번호 변경',
-      codeSent: (email: string) => `${email}(으)로 재설정 코드를 보냈습니다. 아래에 붙여넣으세요.`,
+    web: {
+      title: '비밀번호 및 결제',
+      body: '비밀번호 변경과 결제 내역 확인은 웹사이트의 계정에서 할 수 있습니다. 브라우저에서 열리며, 그곳에서 계정을 확인한 뒤 계속합니다.',
+      changePassword: '비밀번호 변경',
+      manage: '계정 열기',
     },
     loadFailed: '저장된 정보를 불러오지 못했습니다. 수정하기 전에 다시 연결하세요.',
     save: '변경 사항 저장',
@@ -338,21 +342,6 @@ export const ko: Translation = {
     description: '전사되는 언어와 제안을 받는 언어입니다.',
     noVoiceNotice:
       '면접관이 질문을 읽어 주는 대신 글로 보여 줍니다. 답변은 여전히 소리 내어 하며 채점 방식은 같습니다.',
-  },
-
-  changePassword: {
-    title: '비밀번호 변경',
-    description: '현재 비밀번호를 입력하고 새 비밀번호를 정하세요.',
-    current: '현재 비밀번호',
-    currentPlaceholder: '현재 비밀번호 입력',
-    next: '새 비밀번호',
-    nextPlaceholder: '새 비밀번호 입력',
-    confirm: '새 비밀번호 확인',
-    confirmPlaceholder: '새 비밀번호 다시 입력',
-    submit: '비밀번호 변경',
-    submitting: '변경 중…',
-    mismatch: '새 비밀번호가 일치하지 않습니다.',
-    succeeded: '비밀번호를 변경했습니다',
   },
 
   hotkeys: {
@@ -608,8 +597,8 @@ export const ko: Translation = {
   creditsDisplay: {
     freePlan: '무료',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: '무료 모델',
-    sotaModel: '최신 모델',
+    freeModel: 'Lite 모델',
+    sotaModel: 'Max 모델',
     planNames: {
       monthly: '월간',
       quarterly: '3개월',
@@ -695,6 +684,11 @@ export const ko: Translation = {
         body: '전사와 제안이 사라집니다.',
         discard: '저장하지 않고 로그아웃',
       },
+      'web-account': {
+        title: '계정을 열기 전에 이 면접을 저장할까요?',
+        body: '웹사이트에서 비밀번호를 변경하면 이 앱에서 로그아웃되어 녹취록과 제안이 사라집니다.',
+        discard: '저장하지 않고 열기',
+      },
       stop: {
         title: '이 면접을 저장할까요?',
         body: '면접이 끝났습니다. 전사와 제안은 아직 어디에도 저장되지 않았습니다.',
@@ -737,6 +731,11 @@ export const ko: Translation = {
         title: '로그아웃하기 전에 모의 면접 리포트를 저장할까요?',
         body: '이 리포트와 답변이 사라집니다.',
         discard: '저장하지 않고 로그아웃',
+      },
+      'web-account': {
+        title: '계정을 열기 전에 모의 면접 보고서를 저장할까요?',
+        body: '웹사이트에서 비밀번호를 변경하면 이 앱에서 로그아웃되어 이 보고서와 답변이 사라집니다.',
+        discard: '저장하지 않고 열기',
       },
       stop: {
         title: '모의 면접 리포트를 저장할까요?',
@@ -833,14 +832,17 @@ export const ko: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `업데이트 가능: v${version}`,
-    availableDescription: '백그라운드에서 자동으로 다운로드가 시작됩니다.',
+    available: (version: string) => `필수 업데이트: v${version}`,
+    availableDescription:
+      '이 업데이트는 필수입니다. 백그라운드에서 다운로드되며, 설치가 끝날 때까지 일부 기능이 작동하지 않을 수 있습니다.',
     downloading: (percent: string) => `업데이트 다운로드 중… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `업데이트 다운로드 완료: v${version}`,
-    downloadedDescriptionMac: '클릭해서 설치 프로그램을 연 뒤 응용 프로그램 폴더로 드래그하세요.',
-    downloadedDescription: '클릭하면 다시 시작하고 업데이트를 설치합니다.',
+    downloaded: (version: string) => `필수 업데이트 준비 완료: v${version}`,
+    downloadedDescriptionMac:
+      '지금 설치하세요. 설치 프로그램을 열고 앱을 응용 프로그램 폴더로 드래그하세요. 그 전까지는 일부 기능이 작동하지 않을 수 있습니다.',
+    downloadedDescription:
+      '지금 다시 시작해 설치하세요. 그 전까지는 일부 기능이 작동하지 않을 수 있습니다.',
     openInstaller: '설치 프로그램 열기',
     restartNow: '지금 다시 시작',
   },
@@ -988,7 +990,7 @@ export const ko: Translation = {
       title: '설정이 있는 곳',
       accountLabel: '계정',
       accountBody:
-        '에는 회원님에 관한 정보가 있습니다 - 사용하는 이름, 제안의 바탕이 되는 프로필이나 이력서, 면접 보는 직무의 배경 정보, 비밀번호.',
+        '에는 회원님에 관한 정보가 있습니다 - 사용하는 이름, 제안의 바탕이 되는 프로필이나 이력서, 면접 보는 직무의 배경 정보. 비밀번호, 요금제, 결제 내역은 웹사이트의 계정에 있으며 여기에서 열 수 있습니다.',
       configurationLabel: '설정',
       configurationBody:
         '에는 면접 진행 방식이 있습니다 - 앱 언어, 마이크(테스트 포함), 면접 언어, 제안 스타일, 전사 패널 고정 여부. 따로 저장할 필요 없이 바꾸는 즉시 적용됩니다.',
@@ -1000,13 +1002,13 @@ export const ko: Translation = {
 
   payment: {
     title: '구독',
-    tabs: {
-      buy: '요금제',
-      history: '내역',
-      status: '상태',
-    },
+    historyLink: '결제 내역',
 
     buy: {
+      extend: '연장하기',
+      opening: '여는 중…',
+      checkoutOnWeb: '결제는 브라우저에서 열리며, 그곳에서 계정을 확인한 뒤 계속합니다.',
+      openFailed: '브라우저를 열 수 없습니다.',
       features: {
         unlimited: '라이브 및 모의 면접 무제한',
         model: '가장 뛰어난 AI 모델',
@@ -1016,7 +1018,7 @@ export const ko: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, ${date}까지`,
       daysLeft: (days: number) => `${days}일 남음`,
       freePlan: '무료 요금제',
-      freeLeft: (duration: string) => `무료 모델로 ${duration} 동안 면접을 볼 수 있습니다.`,
+      freeLeft: (duration: string) => `Lite 모델로 ${duration} 동안 면접을 볼 수 있습니다.`,
       freeUsedUp: '무료 시간을 모두 썼습니다. 계속 면접을 보려면 구독하세요.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1027,9 +1029,9 @@ export const ko: Translation = {
       loadingPlans: '요금제를 불러오는 중…',
       mostPopular: '가장 인기',
       planDescriptions: {
-        monthly: '최신 모델로 1개월간 무제한 면접',
-        quarterly: '최신 모델로 3개월간 무제한 면접',
-        yearly: '최신 모델로 1년간 무제한 면접',
+        monthly: 'Max 모델로 1개월간 무제한 면접',
+        quarterly: 'Max 모델로 3개월간 무제한 면접',
+        yearly: 'Max 모델로 1년간 무제한 면접',
       },
       perMonth: ' / 월',
       billedAs: (price: number, months: number) => `$${price} 일시불, ${months}개월 이용`,
@@ -1038,109 +1040,11 @@ export const ko: Translation = {
       refundPrompt: '환불이 필요하신가요?',
       refundContact: '지원팀에 문의',
       extends: '구독이 활성 상태입니다. 새 이용권의 기간은 현재 종료일 이후에 추가됩니다.',
-      selected: '선택됨',
       buy: '선택',
-      detailsTitle: '결제 정보',
-      detailsLead: '',
-      detailsFor: ' 요금제 구매를 완료하세요. 금액: ',
-      currencyLabel: '결제 통화',
-      currencyPlaceholder: '통화 선택',
-      currencySearchPlaceholder: '통화 검색…',
-      noCurrency: '통화를 찾을 수 없습니다',
-      createPayment: '결제 생성',
-      creatingPayment: '결제를 생성하는 중…',
-    },
-
-    history: {
-      loading: '결제 내역을 불러오는 중…',
-      loadFailed: '결제 내역을 불러오지 못했습니다',
-      emptyTitle: '결제 내역 없음',
-      emptyBody: '아직 결제한 내역이 없습니다. 구독해서 시작하세요.',
-      subscribe: '요금제 보기',
-      refreshing: '새로 고치는 중…',
-      remainder: '남은 금액',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months}개월`
-          : days > 0
-            ? `${days.toLocaleString('ko-KR')}일`
-            : credits > 0
-              ? `${credits.toLocaleString('ko-KR')} 크레딧`
-              : '-',
-      columns: {
-        created: '생성일',
-        paymentId: '결제 ID',
-        purchase: '구매 항목',
-        amount: '금액',
-        status: '상태',
-        action: '작업',
-      },
-      notAvailable: '없음',
-      view: '보기',
-    },
-
-    status: {
-      title: '결제 상태 확인',
-      description: '결제 ID를 입력해 현재 상태를 확인하세요',
-      idPlaceholder: '결제 ID 입력',
-      check: '상태 확인',
-      checking: '확인 중…',
-      notFound: '결제를 찾을 수 없습니다',
-      fetchFailed: '결제 상태를 가져오지 못했습니다',
-      order: (orderId: string) => `주문 번호 ${orderId}`,
-      refreshing: '새로 고치는 중…',
-      amountToPay: '결제 금액',
-      priceUsd: '가격(미국 달러)',
-      actuallyPaid: '실제 결제 금액',
-      paymentMethods: '결제 방법',
-      qrTab: 'QR 코드',
-      addressTab: '주소',
-      downloadQr: 'QR 코드 다운로드',
-      qrSaved: 'QR 코드를 저장했습니다',
-      scanWithWallet: '지갑 앱으로 스캔하세요',
-      qrIncludes: (amount: string) => `QR 코드에는 주소와 금액(${amount})이 포함되어 있습니다`,
-      paymentAddress: '결제 주소',
-      amountToSend: '보낼 금액',
-      sendExactly: '위 주소로 정확히 이 금액을 보내세요.',
-      successTitle: '결제가 완료되었습니다!',
-      successBody: '구독이 계정에 적용되었습니다.',
-      expiredTitle: '결제 만료',
-      failedTitle: '결제 실패',
-      expiredBody: '이 결제는 만료되었습니다. 새 결제를 생성하세요.',
-      failedBody: '결제를 처리하지 못했습니다. 다시 시도하세요.',
-      refundedTitle: '환불 완료',
-      refundedBody: '이 결제는 환불되었습니다. 궁금한 점은 지원팀에 문의하세요.',
-      receivedTitle: '입금 확인',
-      receivedBody:
-        '네트워크에서 입금을 확인하는 중입니다. 추가 결제는 필요 없으며 구독은 자동으로 적용됩니다.',
-      partialTitle: '일부 입금 확인',
-      partialBody:
-        '남은 금액을 위한 새 주소를 준비하고 있습니다. 여기에 표시되고 이메일로도 보내 드립니다. 이전 주소로는 더 보내지 마세요.',
-      created: '생성:',
-      updated: '업데이트:',
-      addressCopied: '결제 주소를 클립보드에 복사했습니다',
-      amountCopied: '금액을 클립보드에 복사했습니다',
-      currencyCopied: '통화를 클립보드에 복사했습니다',
-    },
-
-    statusLabels: {
-      waiting: '대기 중',
-      confirming: '확인 중',
-      confirmed: '확인됨',
-      sending: '전송 중',
-      partiallyPaid: '일부 결제됨',
-      finished: '완료',
-      failed: '실패',
-      refunded: '환불됨',
-      expired: '만료됨',
     },
 
     errors: {
       getPlans: '요금제를 가져오지 못했습니다',
-      getCurrencies: '통화를 가져오지 못했습니다',
-      createPayment: '결제를 생성하지 못했습니다',
-      getStatus: '결제 상태를 가져오지 못했습니다',
-      getHistory: '결제 내역을 가져오지 못했습니다',
     },
   },
 
@@ -1185,7 +1089,7 @@ export const ko: Translation = {
     lowBalance: (minutes: number) => `무료 시간이 약 ${minutes}분 남았습니다`,
     lowBalanceHint: '무료 시간이 다 되면 세션이 끝납니다.',
     tooLowHint:
-      '세션에는 최소 1분이 필요합니다. 구독하면 최신 모델로 무제한 면접을 볼 수 있습니다.',
+      '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
     subscribe: '요금제 보기',
   },
 
@@ -1194,15 +1098,15 @@ export const ko: Translation = {
     endingSoonHint:
       '무제한 면접을 이어 가려면 이용권을 하나 더 구매하세요. 기간은 현재 종료일 이후에 추가됩니다.',
     ended: '구독이 끝났습니다',
-    endedHint: '이제 면접은 무료 모델에서 무료 시간을 사용합니다.',
+    endedHint: '이제 면접은 Lite 모델에서 무료 시간을 사용합니다.',
   },
 
   trialNotice: {
     freeTierLead: '무료 요금제: ',
-    freeTier: '무료',
-    freeTierTail: ' 모델로 1시간 면접.',
+    freeTier: 'Lite',
+    freeTierTail: ' 모델로 모든 기능을 갖춘 15분 면접.',
     sotaLead: '구독하면 ',
-    sota: '최신',
+    sota: 'Max',
     sotaTail: ' 모델로 무제한 면접.',
   },
 };

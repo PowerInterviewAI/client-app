@@ -25,7 +25,7 @@ Power Interview is an Electron desktop application that provides real-time trans
 ```
 src/
   main/          Electron main process (Node.js)
-    api/         HTTP clients (AuthApi, LLMApi, PaymentApi, HealthCheckApi, UsersApi)
+    api/         HTTP clients (AuthApi, LLMApi, MockInterviewApi, PaymentApi, HealthCheckApi, UsersApi)
     ipc/         IPC handler files, one per domain
     services/    Business logic called by IPC handlers
     store/       config.store.ts - electron-store wrapper for local settings
@@ -39,7 +39,7 @@ test/            Node-based checks for the main process (pnpm test:main)
 
 ## IPC Namespaces
 
-`window.electronAPI` exposes the namespaces `config`, `auth`, `account`, `payment`, `llm`, `appState`, `transcription`, `liveSuggestion`, `actionSuggestion`, `tools`, `autoUpdater`, `zoom`, and `permissions`, plus flat window controls (`close`, `minimize`, `maximize`) and shell helpers (`openExternal`, `openFile`, `showInFolder`).
+`window.electronAPI` exposes the namespaces `config`, `auth`, `account`, `payment`, `llm`, `appState`, `transcription`, `liveSuggestion`, `actionSuggestion`, `mockInterview`, `tools`, `autoUpdater`, `zoom`, and `permissions`, plus flat window controls (`close`, `minimize`, `maximize`) and shell helpers (`openExternal`, `openFile`, `showInFolder`).
 
 ## Key Features
 
@@ -53,7 +53,7 @@ Streaming AI responses generated from the user's CV and job description, trigger
 
 ### Action Suggestions
 
-Screenshot-based problem solving. Accepts up to 4 images, sends them to the LLM backend, returns syntax-highlighted code output. Service: [src/main/services/suggestion-action.service.ts](src/main/services/suggestion-action.service.ts).
+Screenshot-based problem solving. Accepts up to 6 new images per trigger, plus up to 6 earlier ones from the same session (12 in all), sends them to the LLM backend, returns syntax-highlighted code output. Service: [src/main/services/suggestion-action.service.ts](src/main/services/suggestion-action.service.ts).
 
 ### Leaving a Mock Interview
 
@@ -69,7 +69,7 @@ Earlier attempts worked on this from the other end - having the reveal wait for 
 
 ### What a Mock Interview Costs
 
-Nothing extra. Pricing is a subscription: a free hour once on the free-tier model, then a $25 monthly, $60 quarterly or $180 annual pass with unlimited interviews on the SOTA model. A subscriber's mock and live sessions are not metered at all. A free user's sessions, live or mock, spend the free hour by the minute on their transcription socket and stop when it runs out; a mock still ends with its report.
+Nothing extra. Pricing is a subscription: 15 free minutes once on the Lite model, then a $25 monthly, $60 quarterly or $180 annual pass with unlimited interviews on the Max model. A subscriber's mock and live sessions are not metered at all. A free user's sessions, live or mock, spend the free time by the minute on their transcription socket and stop when it runs out; a mock still ends with its report.
 
 The setup dialog gives an estimate in minutes. For a free user it adds how far the free time goes and that the session ends early if it runs out; for a subscriber it says the session is unlimited. No length is ever refused.
 
@@ -79,7 +79,7 @@ The default. Restructures both live and triggered suggestions into a bold one-li
 
 ### Interface Language
 
-The app's own chrome - buttons, headings, dialogs, toasts - follows `uiLanguage`, which is English or Russian. A **separate setting** from the interview language, asked outright on the first step of the first-run wizard and settable on the configuration page, and never inferred from the other: a Russian speaker interviewing in English wants an English transcript and a Russian app.
+The app's own chrome - buttons, headings, dialogs, toasts - follows `uiLanguage`: English, German, Spanish, French, Portuguese, Russian, Japanese, Korean or Simplified Chinese. A **separate setting** from the interview language, asked outright on the first step of the first-run wizard and settable on the configuration page, and never inferred from the other: a Russian speaker interviewing in English wants an English transcript and a Russian app.
 
 A typed dictionary rather than i18next, so a missing or misspelled translation is a build error rather than a key rendered on screen ([src/renderer/i18n](src/renderer/i18n)). Strings that take a value are functions, which is what makes Russian's three plural forms expressible. Main keeps its own table for the copy it writes itself - the panel placeholders and the push notifications it raises as toasts ([src/main/utils/ui-strings.ts](src/main/utils/ui-strings.ts)).
 
@@ -97,7 +97,7 @@ Nothing in it is a trap: Skip is on every step, every setting has a working defa
 
 ### Navigation
 
-`/` is a launch hub naming the five things a user comes to the app to do: start a mock interview, start the live assistant, open Account (`/account` - sign-in identity, profile, context, password), open Configuration (`/configuration` - app language, microphone, interview language, suggestion style, interface size, transcript panel), or manage the subscription.
+`/` is a launch hub naming the five things a user comes to the app to do: start a mock interview, start the live assistant, open Account (`/account` - sign-in identity, profile, context, and links to the website for the password and billing), open Configuration (`/configuration` - app language, microphone, interview language, suggestion style, interface size, transcript panel), or manage the subscription.
 
 **It is the only place a session begins.** Both launch buttons start one; neither implements starting one. Live hands off to `/main` through router state, because `/main`'s control panel owns the whole start sequence; mock hands off to `/mock-interview` with the setup its dialog collected. `/main` itself carries only Stop - it is the live assistant, not a place to choose one - and shows a way back to `/` on the rare idle visit (a start cancelled at the headphone notice, or the route opened directly). Stopping asks whether to save the interview, clears it, and returns to `/`. See [docs/ux-conventions.md](docs/ux-conventions.md) for where a new capability belongs.
 
@@ -111,7 +111,7 @@ Full name, profile/CV, and context are stored on the user's backend account and 
 
 ### Subscription and Payments
 
-Route: `/payment`. The Plans tab shows the account's plan (the active pass and its end date, or the free time left) and the passes on sale from `/api/payment/subscription-plans`, bought through the same crypto checkout as before. Passes are prepaid and never renew; each runs for calendar months, and buying one while subscribed adds its time after the current end date. Plans, the balance and the subscription are always served by the backend (`credits`, `free_credits`, `subscribed`, `subscription_expires_at`, `subscription_plan` and `credits_per_minute` on every 5-second `/api/health-check/ping-client`); a failed plan fetch surfaces as an error rather than falling back to stale figures. A toast warns at three, two and one days before a pass ends, and once when it lapses while the app is open.
+Route: `/payment`. The page shows the account's plan (the active pass and its end date, or the free time left) and the passes on sale from `/api/payment/subscription-plans`, bought at the website's checkout, which *Choose* / *Extend* opens already signed in (payment history, payment status and the password change are in that account area too, and the header's *Payment history* link opens it). There is no in-app checkout, payment history or password change. Passes are prepaid and never renew; each runs for calendar months, and buying one while subscribed adds its time after the current end date. Plans, the balance and the subscription are always served by the backend (`credits`, `free_credits`, `subscribed`, `subscription_expires_at`, `subscription_plan` and `credits_per_minute` on every 5-second `/api/health-check/ping-client`); a failed plan fetch surfaces as an error rather than falling back to stale figures. A toast warns at three, two and one days before a pass ends, and once when it lapses while the app is open.
 
 `AppState.credits` is always the free balance: `free_credits` when the backend sends it, else `credits` (`balanceState` in `src/main/utils/balance.ts`). The backend's own `credits` is, for a subscriber, a compatibility figure for clients that predate subscriptions, and must not be shown. `CREDITS_PER_MINUTE` in `renderer/lib/consts.ts` is a fallback mirror only, used while `AppState.creditsPerMinute` is `undefined` - before the first ping answers, or against a backend old enough not to send it - since the real rate is an env-overridable deployment setting rather than a constant.
 

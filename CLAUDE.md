@@ -77,7 +77,7 @@ The classifier is deliberately asymmetric, and `test/interviewer-turn.test.mjs` 
 
 `Answer` and `Uncertain` both reach the backend, as `turn_verdict` on `GenerateLiveSuggestionRequest` ([types/llm.ts](src/main/types/llm.ts) mirrors the wire values `answer` / `uncertain`; `Skip` never becomes a request and has no wire value). `Answer` tells the backend to trust the client and skip its own classifier; `Uncertain` asks it to run one. The backend's decision is speculative - it runs *beside* the generation it might cancel, not in front of it - and the client cooperates by holding the card back: `generateSuggestion()` in [suggestion-live.service.ts](src/main/services/suggestion-live.service.ts) does not append a `Pending` card on request start. It arms a `LIVE_SUGGESTION_RENDER_DELAY_MS` timer instead, so a turn the backend suppresses within that window produces no card at all rather than one that flashes and is retracted - the exact failure this whole cascade exists to remove. Any real write (loading state once headers arrive, a streamed chunk, an error) cancels the timer and renders immediately through `publish()`; a `Stopped` state from being superseded before ever rendering goes through `refresh()` instead, which is a no-op unless a card already exists, so a card the candidate never saw pending does not appear only to say it was cancelled.
 
-Action suggestions are independent of transcripts - triggered by screenshot captures (up to `ACTION_SUGGESTION_MAX_CAPTURES` = 4 images per request).
+Action suggestions are independent of transcripts - triggered by screenshot captures (up to `ACTION_SUGGESTION_MAX_CAPTURES` = 6 new captures per trigger). Each trigger also carries the session's earlier captures as `previous_image_names`, up to `ACTION_SUGGESTION_MAX_IMAGES` = 12 images in all, so a follow-up ("now the failing test") is answered with the problem still in view. `src/main/utils/action-images.ts` decides which go (this trigger's own always win the room), Clear (Ctrl+Shift+F10) and a new session empty the history, and a backend that predates the field ignores it. `test/action-image-history.test.mjs` pins it.
 
 **Hint-only mode** (`hintOnlyMode` in ConfigStore, on by default) asks the backend for hints - a headline plus keyword bullets - instead of the full sentences of full-sentence mode. Both suggestion services read the flag once at the top of `generateSuggestion` and send it as `mode` on the request; the backend defaults it to `normal`, so the field is safe to omit against an older deployment.
 
@@ -133,9 +133,11 @@ triggered it, one write per frame.
 ### Saving the interview before it is lost
 
 The transcript and the suggestions live only in main-process memory. Nothing is written to disk
-until an export, so the actions that empty them - Clear, Start (which opens with `clearAll()`),
+until an export, so the actions that empty them - Start (which opens with `clearAll()`),
 Stop, signing out, and closing the app - are the only paths in the app that destroy work with no
-way back. All of them ask first, through one dialog:
+way back. (The control bar had Clear and Export buttons too; both were disabled whenever the
+assistant runs, which is the only time that bar exists, so they were removed. The save is the
+one this dialog offers.) All of them ask first, through one dialog:
 [save-history-dialog.tsx](src/renderer/components/custom/save-history-dialog.tsx), mounted once in
 `MainFrame` because they do not share a screen - the control panel is not rendered in stealth
 mode, the close prompt arrives from main with no component of its own, and the stop prompt
@@ -160,7 +162,7 @@ for, and the next Start still asks about the transcript it left behind.
 
 **The question is only worth asking about a real interview, and length cannot tell you that.**
 `setPlaceholderState()` seeds the panels with one transcript and two suggestions so an empty app
-has something to show, and it runs on launch and again after every Clear - so
+has something to show, and it runs on launch and again after every Stop - so
 `transcripts.length === 0` is never true and the old guard let the placeholder through. That was
 already a live defect on the export path: Export on a machine that had never run an interview
 passed the length check and billed a summarize call on "Transcripts will be here", then wrote the
@@ -187,8 +189,8 @@ a different door. The export guard and `nothingToExport` both read the flag now,
 `hasMockContent` means a report exists; `hasUnsavedMockContent` means there is something a save
 would capture that is not captured yet. Both are derived in `withMockContent` and stripped off
 incoming updates, exactly as `hasHistory` is. The guards read the second - the close guard, the
-update notice, `useSaveHistoryGuard` - and the export surfaces read the first: the control bar's
-Export menu and the save dialog choosing which of the two exports to offer. Collapsing them breaks
+update notice, `useSaveHistoryGuard` - and the export surface reads the first: the save dialog
+choosing which of the two exports to offer. Collapsing them breaks
 whichever caller loses, silently and in opposite directions. Read as "exists", Done and Practise
 again ask the candidate to save the file they saved thirty seconds ago. Read as "unsaved", asking
 for Markdown after Word answers "there is nothing to export yet".
@@ -201,7 +203,7 @@ afterwards retires it again, which is why the three sites that pushed onto `answ
 because the flag moves without the answers moving and that is the whole of what `markExported`
 does. `test/mock-export-guard.test.mjs` pins both directions.
 
-**Closing is the one that cannot ask on its own behalf.** Clear and Start are renderer-initiated
+**Closing is the one that cannot ask on its own behalf.** Start and sign-out are renderer-initiated
 and confirm before they act; a close is decided in main - the window button, Cmd+Q, `app.quit()` -
 and the renderer would hear about it too late to matter. So
 [window-close-guard.ts](src/main/window-close-guard.ts) vetoes the close, sends
@@ -324,14 +326,17 @@ expires, stealth refused at the IPC boundary. Same shape as `export-labels.ts` a
 that table: the report follows the *interview* language because it is handed to someone who was not
 there, this follows the *chrome* language because it is read by the person using the app.
 `appStateService.refreshPlaceholderLanguage()` is what keeps the two in step - the placeholder is
-written on launch and after a Clear, so a language changed between those two would otherwise leave
+written on launch and after a Stop, so a language changed between those two would otherwise leave
 English sample copy in the panels of a Russian app. It is a no-op once a real interview has written
 to the history, which is the half that matters.
 
 **Backend error text is passed through untranslated.** The client cannot translate a string it did
 not write, and replacing a specific server message with a generic local one loses the only useful
 half of it. The locale's `errors` blocks are fallbacks, for a failure that arrived without a
-message.
+message. Two exceptions, each because the local text is the more specific one: a 429 on the auth
+forms (the backend's text is a bare "Too Many Requests"), and a saved password the backend refuses,
+which is reported as such (`savedPasswordRejected`) so the user knows the remembered one is the
+problem and has been dropped.
 
 `test/ui-language.test.mjs` covers what the types cannot: an unknown stored code (which would reach
 the lookup and come back `undefined` - an app with no text in it), the two enums drifting, and a
@@ -513,7 +518,9 @@ The wizard also holds a session-local dismissal (`use-onboarding-dismissed.ts`) 
 
 **The signup wizard works the same way, for the same reason.** `send-verification-code` used to answer 409 for an address that already had an account, so signup reported it inline and immediately - which made the care taken in the reset wizard pointless, since the same question was answerable one screen over. The backend now answers 200 either way and mails a code to a free address or a "you already have an account" notice to a taken one, so signup's step two copy is conditional in the same shape ("if x@y.z does not already have an account...") and mentions the notice, because for that user the code they are waiting to paste is never coming. `AuthService.sendVerificationCode` resolving true means the request went through, not that the address is free.
 
-`AuthService.resetPassword` rewrites the stored password behind **two** guards, `rememberMe` and the address matching the remembered one. The login form pre-fills from that store, so skipping the write leaves a filled-in password that has just stopped working; writing it on `rememberMe` alone puts credentials on disk for a user who did not opt in. The address check is specific to reset, the only password flow that runs while signed out and therefore the only one that can be run for an account other than the remembered one - on a shared machine, writing unconditionally would replace someone else's remembered login with this one. That write is wrapped in its own `try`, separate from the request. By the time it runs the password has already changed and the code is spent, so letting a disk failure decide the return value would report a failure for a reset that succeeded and send the user to retry with a code that can no longer work - the same trap the login form avoids when it persists remember-me. `test/password-reset.test.mjs` pins all of it, including the failed-reset case and a store that throws.
+`AuthService.resetPassword` rewrites the stored password behind **two** guards, `rememberMe` and the address matching the remembered one. The login form pre-fills from that store, so skipping the write leaves a filled-in password that has just stopped working; writing it on `rememberMe` alone puts credentials on disk for a user who did not opt in. The address check is specific to reset, the one password flow left in the app (changing it is the website's) and one that runs while signed out, so it can be run for an account other than the remembered one - on a shared machine, writing unconditionally would replace someone else's remembered login with this one. That write is wrapped in its own `try`, separate from the request. By the time it runs the password has already changed and the code is spent, so letting a disk failure decide the return value would report a failure for a reset that succeeded and send the user to retry with a code that can no longer work - the same trap the login form avoids when it persists remember-me. `test/password-reset.test.mjs` pins all of it, including the failed-reset case and a store that throws.
+
+**The remembered password is never on disk in plaintext.** It is stored as safeStorage ciphertext (DPAPI on Windows, Keychain on macOS, the Secret Service or KWallet on Linux), base64 under `runtime.passwordEnc`, and every read and write goes through [credential-store.ts](src/main/services/credential-store.ts). It was plaintext under `runtime.password` until this, readable by anything that could read the profile directory. `config:get` strips both keys and `updateConfig` refuses them, so the renderer cannot read the ciphertext or write a password through `config:update`; the login form gets the decrypted password from main over `auth:get-saved-credentials`, for the prefill only. With no secure backend (encryption unavailable, or Linux's `basic_text`, whose key is hardcoded in Chromium) nothing is saved and only the email is remembered. Ciphertext that no longer decrypts - a changed OS key, a profile copied from another machine - reads as no saved password and is removed. An older install's plaintext is migrated at `app.whenReady()`, not in the config store's migration block: that runs at import, before `ready`, when safeStorage reports encryption unavailable and the password would be deleted instead of kept. Electron 40 has only the sync safeStorage API; it is deprecated in 45 and removed in 46, so an upgrade past 44 has to move this file to the async methods. `test/credential-store.test.mjs` pins it.
 
 The final step latches on success. `loading` is already back to false while the two-second redirect runs, so a live button there would let a second click resend a code the backend has just spent, toasting a guaranteed failure over the success still on screen.
 
@@ -688,9 +695,9 @@ body text in every question.
 
 ### What an interview costs
 
-**Pricing is a subscription.** A free hour once on the free-tier model, then a prepaid monthly
-($25), quarterly ($60) or annual ($180) pass: unlimited interviews on the SOTA model, no auto-renewal. A
-subscriber's sockets are not metered; everything below is about the free hour.
+**Pricing is a subscription.** 15 free minutes once on the Lite model, then a prepaid monthly
+($25), quarterly ($60) or annual ($180) pass: unlimited interviews on the Max model, no auto-renewal. A
+subscriber's sockets are not metered; everything below is about the free time. "Lite" and "Max" are the only names the UI gives the two models; the real model names never appear.
 
 **`AppState.credits` is the free balance, and `AppState.subscribed` sits beside it.** The backend
 sends the free balance as `free_credits` and keeps `credits` for clients that predate
@@ -713,12 +720,12 @@ pins it, and that nothing still declares per-turn billing - a backend that preda
 would honour such a declaration *and* run the clock.
 
 **One start rule for both** (`lib/credit-gate.ts`): subscribed, or at least one minute of the free
-hour. The home cards, the live control panel and the mock setup form all use it and send the user
+time. The home cards, the live control panel and the mock setup form all use it and send the user
 to the subscription page. The
 backend refuses only at zero, because it cannot tell a new session from a reconnect inside one; this
 side can, so the minimum lives here. An unknown balance (before the first ping) is let through
 rather than greying both cards out at launch. The mock setup screen gives an estimate in minutes and,
-on the free hour, says how far the free time goes, rather than disabling lengths.
+on the free trial, says how far the free time goes, rather than disabling lengths.
 
 **The backend ends a socket at zero with close code 4402** (`WS_CLOSE_INSUFFICIENT_CREDITS`), and
 `AudioWsStream` must never reconnect on it - a reconnect is refused the same way, and the backoff
@@ -747,6 +754,16 @@ once at each of three, two and one days left, and once when a subscription this 
 lapses - never for one that lapsed before launch, and never across a sign-out. Sockets
 also carry `kind=mock` and a per-session `client_session_id`, which the backend uses only to label
 and group its ledger rows.
+
+### Billing and the password live on the website
+
+**The app shows the plan; the website's account area manages the account.** `/payment` is the current plan and the three pass cards, with prices from `GET /api/payment/subscription-plans`, and *Choose* / *Extend* opens the website's checkout for that pass. Payment history, payment status and the password change are on the website too: the app's own checkout, history and status tabs and its change-password form are gone, because two copies drifted and every checkout change was a client release (and, on macOS, a notarization). Signing in, the plan status, the low-balance and expiry warnings and the interview profile stay here, since they are what using the app needs.
+
+Every link out goes through `webAccountService.open()` ([web-account.service.ts](src/main/services/web-account.service.ts)), over `account:open-web`. It asks the backend for a single-use handoff code that lives five minutes (the backend's `HANDOFF_CODE_TTL_SECONDS`) (`POST /api/auth/handoff`) and opens `WEBSITE_BASE_URL/<locale>/app-sign-in?next=<page>#code=<code>`: the code rides in the **fragment**, which no server log or Referer sees, and the website trades it for a session of the browser's own. The session token itself never goes into a URL. Without a code (a backend that predates the endpoint, a network blip) the page opens anyway and the website asks the user to sign in, then continues to the same place. The locale prefix follows `uiLanguage`, since the website's locales are the app's. `test/web-account.test.mjs` pins the fragment, the paths, the plan-id check and the fallback.
+
+Opening the website is also a save-history guard (`'web-account'` in `useOpenWeb`, [use-open-web.ts](src/renderer/hooks/use-open-web.ts)): any page there can change the password, which ends this session on its next ping and drops an unsaved interview, so it asks first when there is something to save. The same hook allows one link out at a time for the whole window, since each one mints a code and a tab.
+
+Nothing needs to watch for the purchase coming back: the health-check ping refreshes the balance every 5 seconds while signed in. A password changed on the website signs out every other session, this one included, so the app returns to sign-in on the next ping - the same as any other device.
 
 ### Window and Stealth Mode
 

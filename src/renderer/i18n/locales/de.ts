@@ -152,7 +152,7 @@ export const de: Translation = {
       sending: 'Wird gesendet…',
       haveAccount: 'Schon ein Konto? Einfach anmelden',
       codeNotice: (email: string) =>
-        `Falls ${email} noch kein Konto hat, haben wir einen Bestätigungscode dorthin geschickt. Füge ihn unten ein. Falls doch, haben wir stattdessen eine Anleitung zur Anmeldung geschickt.`,
+        `Falls ${email} noch kein Konto hat, haben wir einen Bestätigungscode dorthin geschickt. Füge ihn unten ein. Falls doch, haben wir stattdessen eine Anleitung zur Anmeldung geschickt. Nach einer Minute noch nichts da? Sieh im Spam- oder Junk-Ordner nach.`,
       verify: 'Bestätigen',
       verifying: 'Wird bestätigt…',
       changeEmail: 'E-Mail ändern',
@@ -174,7 +174,7 @@ export const de: Translation = {
       sending: 'Wird gesendet…',
       backToSignIn: 'Zurück zur Anmeldung',
       codeNotice: (email: string) =>
-        `Falls es ein Konto für ${email} gibt, haben wir einen Code zum Zurücksetzen dorthin geschickt. Füge ihn unten ein. Er gilt nur einmal, und in der E-Mail steht, wann er abläuft.`,
+        `Falls es ein Konto für ${email} gibt, haben wir einen Code zum Zurücksetzen dorthin geschickt. Füge ihn unten ein. Er gilt nur einmal, und in der E-Mail steht, wann er abläuft. Nach einer Minute noch nichts da? Sieh im Spam- oder Junk-Ordner nach.`,
       verify: 'Bestätigen',
       verifying: 'Wird bestätigt…',
       changeEmail: 'E-Mail ändern',
@@ -194,6 +194,11 @@ export const de: Translation = {
     },
 
     passwordsDoNotMatch: 'Die Passwörter stimmen nicht überein',
+    nameRequired: 'Gib deinen Namen ein.',
+
+    passwordHint: 'Mindestens 8 Zeichen.',
+
+    passwordTooLong: 'Dieses Passwort ist zu lang. Verwende weniger Zeichen.',
 
     errors: {
       sendCodeFailed: 'Bestätigungscode konnte nicht gesendet werden',
@@ -201,7 +206,6 @@ export const de: Translation = {
       loginFailed: 'Anmeldung fehlgeschlagen',
       signupFailed: 'Registrierung fehlgeschlagen',
       logoutFailed: 'Abmeldung fehlgeschlagen',
-      changePasswordFailed: 'Passwort konnte nicht geändert werden',
       sendResetCodeFailed: 'Code zum Zurücksetzen konnte nicht gesendet werden',
       invalidResetCode: 'Ungültiger oder abgelaufener Code zum Zurücksetzen',
       resetFailed: 'Zurücksetzen des Passworts fehlgeschlagen',
@@ -243,11 +247,11 @@ export const de: Translation = {
   account: {
     title: 'Konto',
     signedInAs: 'Angemeldet als',
-    password: {
-      title: 'Passwort',
-      description: 'Ändere das Passwort deines Kontos',
-      action: 'Passwort ändern',
-      codeSent: (email: string) => `Wir haben einen Code an ${email} gesendet. Füge ihn unten ein.`,
+    web: {
+      title: 'Passwort und Zahlungen',
+      body: 'Passwort ändern und Zahlungen ansehen kannst du in deinem Konto auf der Website. Sie öffnet sich im Browser, wo du dein Konto bestätigst.',
+      changePassword: 'Passwort ändern',
+      manage: 'Konto öffnen',
     },
     loadFailed:
       'Deine gespeicherten Daten konnten nicht geladen werden. Verbinde dich neu, bevor du sie bearbeitest.',
@@ -352,21 +356,6 @@ export const de: Translation = {
     description: 'Was transkribiert wird und in welcher Sprache deine Vorschläge kommen.',
     noVoiceNotice:
       'Der Interviewer schreibt seine Fragen, statt sie zu sprechen. Du antwortest weiterhin laut, und die Bewertung bleibt gleich.',
-  },
-
-  changePassword: {
-    title: 'Passwort ändern',
-    description: 'Gib dein aktuelles Passwort ein und wähle ein neues.',
-    current: 'Aktuelles Passwort',
-    currentPlaceholder: 'Aktuelles Passwort eingeben',
-    next: 'Neues Passwort',
-    nextPlaceholder: 'Neues Passwort eingeben',
-    confirm: 'Neues Passwort bestätigen',
-    confirmPlaceholder: 'Neues Passwort bestätigen',
-    submit: 'Passwort ändern',
-    submitting: 'Wird geändert…',
-    mismatch: 'Die neuen Passwörter stimmen nicht überein.',
-    succeeded: 'Passwort erfolgreich geändert',
   },
 
   hotkeys: {
@@ -633,8 +622,8 @@ export const de: Translation = {
   creditsDisplay: {
     freePlan: 'Gratis',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: 'Gratis-Modell',
-    sotaModel: 'SOTA-Modell',
+    freeModel: 'Lite-Modell',
+    sotaModel: 'Max-Modell',
     planNames: {
       monthly: 'Monatlich',
       quarterly: 'Vierteljährlich',
@@ -720,6 +709,11 @@ export const de: Translation = {
         body: 'Transkript und Vorschläge gehen verloren.',
         discard: 'Abmelden ohne Speichern',
       },
+      'web-account': {
+        title: 'Dieses Interview speichern, bevor du dein Konto öffnest?',
+        body: 'Wenn du dein Passwort auf der Website änderst, wirst du in dieser App abgemeldet, und Transkript und Vorschläge gehen verloren.',
+        discard: 'Ohne Speichern öffnen',
+      },
       stop: {
         title: 'Dieses Interview speichern?',
         body: 'Das Interview ist beendet. Transkript und Vorschläge sind noch nirgends gespeichert.',
@@ -762,6 +756,11 @@ export const de: Translation = {
         title: 'Bericht des Probeinterviews vor dem Abmelden speichern?',
         body: 'Dieser Bericht und deine Antworten gehen verloren.',
         discard: 'Abmelden ohne Speichern',
+      },
+      'web-account': {
+        title: 'Deinen Bericht zum Übungsinterview speichern, bevor du dein Konto öffnest?',
+        body: 'Wenn du dein Passwort auf der Website änderst, wirst du in dieser App abgemeldet, und dieser Bericht und deine Antworten gehen verloren.',
+        discard: 'Ohne Speichern öffnen',
       },
       stop: {
         title: 'Bericht des Probeinterviews speichern?',
@@ -860,15 +859,17 @@ export const de: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `Update verfügbar: v${version}`,
-    availableDescription: 'Der Download startet automatisch im Hintergrund.',
+    available: (version: string) => `Erforderliches Update: v${version}`,
+    availableDescription:
+      'Dieses Update ist erforderlich. Es wird im Hintergrund geladen, und bis es installiert ist, funktionieren manche Funktionen möglicherweise nicht.',
     downloading: (percent: string) => `Update wird geladen… ${percent} %`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `Update geladen: v${version}`,
+    downloaded: (version: string) => `Erforderliches Update bereit: v${version}`,
     downloadedDescriptionMac:
-      'Klicke, um das Installationsprogramm zu öffnen, und zieh es in Programme.',
-    downloadedDescription: 'Klicke, um neu zu starten und das Update zu installieren.',
+      'Installiere es jetzt: Öffne das Installationsprogramm und zieh die App in Programme. Bis dahin funktionieren manche Funktionen möglicherweise nicht.',
+    downloadedDescription:
+      'Starte jetzt neu, um es zu installieren. Bis dahin funktionieren manche Funktionen möglicherweise nicht.',
     openInstaller: 'Installationsprogramm öffnen',
     restartNow: 'Jetzt neu starten',
   },
@@ -1022,7 +1023,7 @@ export const de: Translation = {
       title: 'Wo deine Einstellungen liegen',
       accountLabel: 'Konto',
       accountBody:
-        ' enthält, wer du bist - den Namen, unter dem du auftrittst, das Profil oder den Lebenslauf, aus dem die Vorschläge entstehen, den Stellenkontext deines Interviews und dein Passwort.',
+        ' enthält, wer du bist - den Namen, unter dem du auftrittst, das Profil oder den Lebenslauf, aus dem die Vorschläge entstehen, und den Stellenkontext deines Interviews. Passwort, Tarif und Zahlungen findest du in deinem Konto auf der Website, das sie für dich öffnet.',
       configurationLabel: 'Einstellungen',
       configurationBody:
         ' enthalten, wie das Interview läuft - die App-Sprache, dein Mikrofon (mit Test), die Interviewsprache, den Stil der Vorschläge und ob der Transkript-Bereich angedockt ist. Speichern ist nicht nötig; jede Änderung wirkt sofort.',
@@ -1034,13 +1035,13 @@ export const de: Translation = {
 
   payment: {
     title: 'Abonnement',
-    tabs: {
-      buy: 'Tarife',
-      history: 'Verlauf',
-      status: 'Zahlungsstatus',
-    },
+    historyLink: 'Zahlungsverlauf',
 
     buy: {
+      extend: 'Verlängern',
+      opening: 'Wird geöffnet…',
+      checkoutOnWeb: 'Der Kauf öffnet sich im Browser, wo du dein Konto bestätigst.',
+      openFailed: 'Der Browser konnte nicht geöffnet werden.',
       features: {
         unlimited: 'Unbegrenzte Live- und Übungsinterviews',
         model: 'Unser leistungsstärkstes KI-Modell',
@@ -1050,7 +1051,7 @@ export const de: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, bis ${date}`,
       daysLeft: (days: number) => `Noch ${days} ${n(days, 'Tag', 'Tage')}`,
       freePlan: 'Gratis-Tarif',
-      freeLeft: (duration: string) => `Noch ${duration} Interviews mit dem Gratis-Modell.`,
+      freeLeft: (duration: string) => `Noch ${duration} Interviews mit dem Lite-Modell.`,
       freeUsedUp: 'Keine Gratiszeit mehr. Abonniere, um weitere Interviews zu führen.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1061,9 +1062,9 @@ export const de: Translation = {
       loadingPlans: 'Tarife werden geladen…',
       mostPopular: 'Am beliebtesten',
       planDescriptions: {
-        monthly: 'Unbegrenzte Interviews mit dem SOTA-Modell für einen Monat',
-        quarterly: 'Unbegrenzte Interviews mit dem SOTA-Modell für drei Monate',
-        yearly: 'Unbegrenzte Interviews mit dem SOTA-Modell für ein Jahr',
+        monthly: 'Unbegrenzte Interviews mit dem Max-Modell für einen Monat',
+        quarterly: 'Unbegrenzte Interviews mit dem Max-Modell für drei Monate',
+        yearly: 'Unbegrenzte Interviews mit dem Max-Modell für ein Jahr',
       },
       perMonth: ' / Monat',
       billedAs: (price: number, months: number) =>
@@ -1074,109 +1075,11 @@ export const de: Translation = {
       refundContact: 'Support kontaktieren',
       extends:
         'Dein Abonnement ist aktiv: Ein neuer Pass hängt seine Laufzeit an das aktuelle Enddatum an.',
-      selected: 'Ausgewählt',
       buy: 'Wählen',
-      detailsTitle: 'Zahlungsdetails',
-      detailsLead: 'Schließe den Kauf des Tarifs ',
-      detailsFor: ' ab, für ',
-      currencyLabel: 'Zahlungswährung',
-      currencyPlaceholder: 'Währung auswählen',
-      currencySearchPlaceholder: 'Währung suchen…',
-      noCurrency: 'Keine Währung gefunden',
-      createPayment: 'Zahlung erstellen',
-      creatingPayment: 'Zahlung wird erstellt…',
-    },
-
-    history: {
-      loading: 'Zahlungsverlauf wird geladen…',
-      loadFailed: 'Zahlungsverlauf konnte nicht geladen werden',
-      emptyTitle: 'Keine Zahlungen',
-      emptyBody: 'Du hast noch keine Zahlungen getätigt. Abonniere, um loszulegen.',
-      subscribe: 'Tarife ansehen',
-      refreshing: 'Wird aktualisiert…',
-      remainder: 'Restbetrag',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} ${n(months, 'Monat', 'Monate')}`
-          : days > 0
-            ? `${days.toLocaleString('de-DE')} ${n(days, 'Tag', 'Tage')}`
-            : credits > 0
-              ? `${credits.toLocaleString('de-DE')} Credits`
-              : '-',
-      columns: {
-        created: 'Erstellt',
-        paymentId: 'Zahlungs-ID',
-        purchase: 'Kauf',
-        amount: 'Betrag',
-        status: 'Zahlungsstatus',
-        action: 'Aktion',
-      },
-      notAvailable: 'k. A.',
-      view: 'Ansehen',
-    },
-
-    status: {
-      title: 'Zahlungsstatus prüfen',
-      description: 'Gib eine Zahlungs-ID ein, um ihren aktuellen Status zu sehen',
-      idPlaceholder: 'Zahlungs-ID eingeben',
-      check: 'Status prüfen',
-      checking: 'Wird geprüft…',
-      notFound: 'Zahlung nicht gefunden',
-      fetchFailed: 'Zahlungsstatus konnte nicht abgerufen werden',
-      order: (orderId: string) => `Bestellung #${orderId}`,
-      refreshing: 'Wird aktualisiert…',
-      amountToPay: 'Zu zahlender Betrag',
-      priceUsd: 'Preis (USD)',
-      actuallyPaid: 'Tatsächlich bezahlt',
-      paymentMethods: 'Zahlungsarten',
-      qrTab: 'QR-Code',
-      addressTab: 'Adresse',
-      downloadQr: 'QR-Code herunterladen',
-      qrSaved: 'QR-Code gespeichert',
-      scanWithWallet: 'Mit deiner Wallet-App scannen',
-      qrIncludes: (amount: string) => `Der QR-Code enthält Adresse und Betrag (${amount})`,
-      paymentAddress: 'Zahlungsadresse',
-      amountToSend: 'Zu sendender Betrag',
-      sendExactly: 'Sende genau diesen Betrag an die Adresse oben.',
-      successTitle: 'Zahlung erfolgreich!',
-      successBody: 'Dein Abonnement wurde deinem Konto gutgeschrieben.',
-      expiredTitle: 'Zahlung abgelaufen',
-      failedTitle: 'Zahlung fehlgeschlagen',
-      expiredBody: 'Diese Zahlung ist abgelaufen. Bitte erstelle eine neue.',
-      failedBody: 'Die Zahlung konnte nicht verarbeitet werden. Bitte versuche es erneut.',
-      refundedTitle: 'Zahlung erstattet',
-      refundedBody: 'Diese Zahlung wurde erstattet. Wende dich bei Fragen an den Support.',
-      receivedTitle: 'Zahlung eingegangen',
-      receivedBody:
-        'Deine Zahlung wird im Netzwerk bestätigt. Du musst nichts weiter zahlen, und dein Abonnement wird automatisch gutgeschrieben.',
-      partialTitle: 'Teilzahlung eingegangen',
-      partialBody:
-        'Wir bereiten eine neue Adresse für den Restbetrag vor. Sie erscheint hier und kommt per E-Mail. Sende nichts mehr an die bisherige Adresse.',
-      created: 'Erstellt:',
-      updated: 'Aktualisiert:',
-      addressCopied: 'Zahlungsadresse in die Zwischenablage kopiert',
-      amountCopied: 'Betrag in die Zwischenablage kopiert',
-      currencyCopied: 'Währung in die Zwischenablage kopiert',
-    },
-
-    statusLabels: {
-      waiting: 'Ausstehend',
-      confirming: 'Wird bestätigt',
-      confirmed: 'Bestätigt',
-      sending: 'Wird gesendet',
-      partiallyPaid: 'Teilweise bezahlt',
-      finished: 'Abgeschlossen',
-      failed: 'Fehlgeschlagen',
-      refunded: 'Erstattet',
-      expired: 'Abgelaufen',
     },
 
     errors: {
       getPlans: 'Tarife konnten nicht abgerufen werden',
-      getCurrencies: 'Währungen konnten nicht abgerufen werden',
-      createPayment: 'Zahlung konnte nicht erstellt werden',
-      getStatus: 'Zahlungsstatus konnte nicht abgerufen werden',
-      getHistory: 'Zahlungsverlauf konnte nicht abgerufen werden',
     },
   },
 
@@ -1229,7 +1132,7 @@ export const de: Translation = {
       `Noch etwa ${minutes} ${n(minutes, 'Minute', 'Minuten')} Gratiszeit`,
     lowBalanceHint: 'Die Sitzung endet, wenn deine Gratiszeit aufgebraucht ist.',
     tooLowHint:
-      'Eine Sitzung braucht mindestens eine Minute. Abonniere für unbegrenzte Interviews mit dem SOTA-Modell.',
+      'Eine Sitzung braucht mindestens eine Minute. Abonniere für unbegrenzte Interviews mit dem Max-Modell.',
     subscribe: 'Tarife ansehen',
   },
 
@@ -1238,15 +1141,15 @@ export const de: Translation = {
     endingSoonHint:
       'Kauf einen weiteren Pass, damit die Interviews unbegrenzt bleiben. Seine Laufzeit wird an das aktuelle Enddatum angehängt.',
     ended: 'Dein Abonnement ist abgelaufen',
-    endedHint: 'Interviews nutzen jetzt deine Gratiszeit mit dem Gratis-Modell.',
+    endedHint: 'Interviews nutzen jetzt deine Gratiszeit mit dem Lite-Modell.',
   },
 
   trialNotice: {
-    freeTierLead: 'Gratis-Tarif: 1 Stunde Interviews mit dem ',
-    freeTier: 'Gratis',
+    freeTierLead: 'Gratis-Tarif: 15 Minuten Interviews mit allen Funktionen, auf dem ',
+    freeTier: 'Lite',
     freeTierTail: '-Modell.',
     sotaLead: 'Abonniere für unbegrenzte Interviews mit dem ',
-    sota: 'Spitzen',
+    sota: 'Max',
     sotaTail: '-Modell.',
   },
 };

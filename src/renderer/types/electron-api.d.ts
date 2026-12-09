@@ -2,14 +2,7 @@ import type { AppState } from './app-state';
 import type { Config } from './config';
 import type { ExportFormat } from './export';
 import type { MockInterviewSetup } from './mock-interview';
-import type {
-  AvailableCurrency,
-  CreatePaymentRequest,
-  CreatePaymentResponse,
-  PaymentHistory,
-  PaymentStatusResponse,
-  SubscriptionPlanInfo,
-} from './payment';
+import type { SubscriptionPlanInfo } from './payment';
 import type { PushNotification } from './push-notification';
 
 export {};
@@ -48,12 +41,12 @@ declare global {
         password: string,
         verificationCode: string
       ) => Promise<{ success: boolean; error?: string }>;
-      login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+      login: (
+        email: string,
+        password: string
+      ) => Promise<{ success: boolean; error?: string; savedPasswordCleared?: boolean }>;
+      getSavedCredentials: () => Promise<{ rememberMe: boolean; email: string; password: string }>;
       logout: () => Promise<{ success: boolean; error?: string }>;
-      changePassword: (
-        oldPassword: string,
-        newPassword: string
-      ) => Promise<{ success: boolean; error?: string }>;
       // Succeeds whether or not the address has an account: the backend answers identically
       // either way so it cannot be used to test who is registered.
       forgotPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
@@ -82,23 +75,16 @@ declare global {
         error?: string;
       }>;
       setOnboardingCompleted: (completed: boolean) => Promise<{ success: boolean; error?: string }>;
+      /** Opens the website's account area in the browser, signed in as this account. */
+      openWeb: (
+        page: 'overview' | 'billing' | 'security',
+        plan?: string
+      ) => Promise<{ success: boolean; error?: string }>;
     };
 
-    // Payment management
+    // The passes on sale; buying one opens the website (account.openWeb)
     payment: {
       getPlans: () => Promise<{ success: boolean; data?: SubscriptionPlanInfo[]; error?: string }>;
-      getCurrencies: () => Promise<{
-        success: boolean;
-        data?: AvailableCurrency[];
-        error?: string;
-      }>;
-      create: (
-        data: CreatePaymentRequest
-      ) => Promise<{ success: boolean; data?: CreatePaymentResponse; error?: string }>;
-      getStatus: (
-        paymentId: string
-      ) => Promise<{ success: boolean; data?: PaymentStatusResponse; error?: string }>;
-      getHistory: () => Promise<{ success: boolean; data?: PaymentHistory[]; error?: string }>;
     };
 
     // App state management

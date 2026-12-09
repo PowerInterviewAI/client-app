@@ -22,6 +22,7 @@ import {
 } from '../types/app-state.js';
 import { GenerateActionSuggestionRequest, SuggestionMode } from '../types/llm.js';
 import { isMockInterviewSessionActive } from '../types/mock-interview.js';
+import { appendActionHistory, selectActionImages } from '../utils/action-images.js';
 import { DateTimeUtil } from '../utils/datetime.js';
 import { getSuggestionErrorMessage } from '../utils/suggestion-error.js';
 import { uiStrings } from '../utils/ui-strings.js';
@@ -34,6 +35,9 @@ import { withContentProtection } from './window-control.service.js';
 export class ActionSuggestionService {
   private llmApi: LLMApi = new LLMApi();
   private uploadedImageNames: string[] = [];
+  // Captures already sent with earlier triggers this session, oldest first; they ride along with
+  // the next trigger's own (utils/action-images.ts). Emptied with the session and by Clear.
+  private sentImageNames: string[] = [];
   private suggestions: Map<number, ActionSuggestion> = new Map();
   private abortMap: Map<string, AbortController> = new Map();
 
@@ -104,7 +108,9 @@ export class ActionSuggestionService {
       return;
     }
 
+    // Clear starts again: the pending captures and the earlier ones that would ride along.
     this.uploadedImageNames = [];
+    this.sentImageNames = [];
     appStateService.updateState({ actionSuggestions: this.getSuggestions() });
   }
 
@@ -205,6 +211,7 @@ export class ActionSuggestionService {
     this.stopRunningTasks();
     this.suggestions.clear();
     this.uploadedImageNames = [];
+    this.sentImageNames = [];
     appStateService.updateState({ actionSuggestions: [] });
   }
 
@@ -245,7 +252,7 @@ export class ActionSuggestionService {
       profile_data: interviewConfig.profileData,
       context: interviewConfig.context,
       transcripts: transcripts.slice(-TRANSCRIPT_UPLOAD_LIMIT),
-      image_names: [...this.uploadedImageNames],
+      ...selectActionImages(this.uploadedImageNames, this.sentImageNames),
       mode: conf.hintOnlyMode ? SuggestionMode.HintOnly : SuggestionMode.FullSentence,
       language: conf.language,
     };
@@ -262,6 +269,7 @@ export class ActionSuggestionService {
     };
     this.setSuggestion(timestamp, suggestion);
 
+    this.sentImageNames = appendActionHistory(this.sentImageNames, payload.image_names);
     this.uploadedImageNames = [];
 
     // See the live-suggestion service: a resettable timer, not a race against reader.read().
@@ -283,7 +291,7 @@ export class ActionSuggestionService {
         throw new Error('Failed to get stream response');
       }
 
-      // The second is the model's, measured from the headers. Action requests carry up to four
+      // The second is the model's, measured from the headers. Action requests carry up to twelve
       // screenshots that the backend base64-encodes before the provider emits a token, so they
       // legitimately start much slower than live ones - and folding the upload into the same
       // budget was what made a slow uplink read as a slow model.

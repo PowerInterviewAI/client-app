@@ -164,7 +164,7 @@ export const en = {
        * happened would put the account enumeration back over the top of the fix.
        */
       codeNotice: (email: string) =>
-        `If ${email} does not already have an account, we sent a verification code to it. Paste the code below. If it does, we sent a note explaining how to sign in instead.`,
+        `If ${email} does not already have an account, we sent a verification code to it. Paste the code below. If it does, we sent a note explaining how to sign in instead. Nothing after a minute? Check your spam or junk folder.`,
       verify: 'Verify',
       verifying: 'Verifying…',
       changeEmail: 'Change email',
@@ -186,7 +186,7 @@ export const en = {
       sending: 'Sending…',
       backToSignIn: 'Back to sign in',
       codeNotice: (email: string) =>
-        `If an account exists for ${email}, we sent a reset code to it. Paste the code below. It can only be used once, and the email says when it expires.`,
+        `If an account exists for ${email}, we sent a reset code to it. Paste the code below. It can only be used once, and the email says when it expires. Nothing after a minute? Check your spam or junk folder.`,
       verify: 'Verify',
       verifying: 'Verifying…',
       changeEmail: 'Change email',
@@ -206,6 +206,11 @@ export const en = {
     },
 
     passwordsDoNotMatch: 'Passwords do not match',
+    nameRequired: 'Enter your name.',
+
+    passwordHint: 'At least 8 characters.',
+
+    passwordTooLong: 'That password is too long. Use fewer characters.',
 
     /**
      * Fallbacks for a failure the backend did not describe. Anything it does send is passed
@@ -217,7 +222,6 @@ export const en = {
       loginFailed: 'Login failed',
       signupFailed: 'Signup failed',
       logoutFailed: 'Logout failed',
-      changePasswordFailed: 'Change password failed',
       sendResetCodeFailed: 'Failed to send password reset code',
       invalidResetCode: 'Invalid or expired reset code',
       resetFailed: 'Password reset failed',
@@ -256,11 +260,11 @@ export const en = {
   account: {
     title: 'Account',
     signedInAs: 'Signed in as',
-    password: {
-      title: 'Password',
-      description: 'Change your account password',
-      action: 'Change Password',
-      codeSent: (email: string) => `We sent a reset code to ${email}. Paste it below.`,
+    web: {
+      title: 'Password and billing',
+      body: 'Change your password and see your payments in your account on the website. It opens in your browser, where you confirm your account to continue.',
+      changePassword: 'Change password',
+      manage: 'Open account',
     },
     loadFailed: 'Could not load your saved details. Reconnect before editing.',
     save: 'Save Changes',
@@ -362,21 +366,6 @@ export const en = {
     description: 'What is transcribed, and what your suggestions come back in.',
     noVoiceNotice:
       'The interviewer will write its questions instead of speaking them. You still answer out loud, and the scoring is the same.',
-  },
-
-  changePassword: {
-    title: 'Change Password',
-    description: 'Enter your current password and choose a new one.',
-    current: 'Current Password',
-    currentPlaceholder: 'Enter current password',
-    next: 'New Password',
-    nextPlaceholder: 'Enter new password',
-    confirm: 'Confirm New Password',
-    confirmPlaceholder: 'Confirm new password',
-    submit: 'Change Password',
-    submitting: 'Changing…',
-    mismatch: 'The new passwords do not match.',
-    succeeded: 'Password changed successfully',
   },
 
   hotkeys: {
@@ -637,8 +626,8 @@ export const en = {
   creditsDisplay: {
     freePlan: 'Free',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: 'Free model',
-    sotaModel: 'SOTA model',
+    freeModel: 'Lite model',
+    sotaModel: 'Max model',
     /** The plan an active subscription was bought as; `other` when the backend did not say. */
     planNames: {
       monthly: 'Monthly',
@@ -732,6 +721,11 @@ export const en = {
         body: 'The transcript and suggestions will be lost.',
         discard: 'Sign out without saving',
       },
+      'web-account': {
+        title: 'Save this interview before opening your account?',
+        body: 'Changing your password on the website signs this app out, and the transcript and suggestions would be lost.',
+        discard: 'Open without saving',
+      },
       stop: {
         title: 'Save this interview?',
         body: 'The interview has ended. Its transcript and suggestions are not saved anywhere yet.',
@@ -775,6 +769,11 @@ export const en = {
         title: 'Save your mock interview report before signing out?',
         body: 'This report and your answers will be lost.',
         discard: 'Sign out without saving',
+      },
+      'web-account': {
+        title: 'Save your mock interview report before opening your account?',
+        body: 'Changing your password on the website signs this app out, and this report and your answers would be lost.',
+        discard: 'Open without saving',
       },
       stop: {
         title: 'Save your mock interview report?',
@@ -874,14 +873,17 @@ export const en = {
   },
 
   updateNotification: {
-    available: (version: string) => `Update Available: v${version}`,
-    availableDescription: 'Download will start automatically in the background.',
+    available: (version: string) => `Required update: v${version}`,
+    availableDescription:
+      'This update is required. It downloads in the background, and until it is installed some features may not work.',
     downloading: (percent: string) => `Downloading update… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `Update Downloaded: v${version}`,
-    downloadedDescriptionMac: 'Click to open the installer, then drag it into Applications.',
-    downloadedDescription: 'Click to restart and install the update.',
+    downloaded: (version: string) => `Required update ready: v${version}`,
+    downloadedDescriptionMac:
+      'Install it now: open the installer and drag the app into Applications. Until you do, some features may not work.',
+    downloadedDescription:
+      'Restart now to install it. Until you do, some features may not work.',
     openInstaller: 'Open Installer',
     restartNow: 'Restart Now',
   },
@@ -1042,7 +1044,7 @@ export const en = {
       title: 'Where your settings live',
       accountLabel: 'Account',
       accountBody:
-        ' holds who you are - the name you go by, the profile or CV your suggestions are written from, the job context you are interviewing against, and your password.',
+        ' holds who you are - the name you go by, the profile or CV your suggestions are written from, and the job context you are interviewing against. Your password, plan and payments are in your account on the website, which it opens for you.',
       configurationLabel: 'Configuration',
       configurationBody:
         ' holds how the interview runs - the app language, your microphone (with a test), the interview language, the suggestion style, and whether the transcript panel is docked. Nothing there needs saving; each change takes effect as you make it.',
@@ -1054,13 +1056,13 @@ export const en = {
 
   payment: {
     title: 'Subscription',
-    tabs: {
-      buy: 'Plans',
-      history: 'History',
-      status: 'Status',
-    },
+    historyLink: 'Payment history',
 
     buy: {
+      extend: 'Extend',
+      opening: 'Opening…',
+      checkoutOnWeb: 'Checkout opens in your browser, where you confirm your account to continue.',
+      openFailed: 'Could not open your browser.',
       features: {
         unlimited: 'Unlimited live and mock interviews',
         model: 'Our most capable AI model',
@@ -1070,7 +1072,7 @@ export const en = {
       subscribedUntil: (plan: string, date: string) => `${plan}, until ${date}`,
       daysLeft: (days: number) => `${days} ${days === 1 ? 'day' : 'days'} left`,
       freePlan: 'Free plan',
-      freeLeft: (duration: string) => `${duration} of interviews left on the free model.`,
+      freeLeft: (duration: string) => `${duration} of interviews left on the Lite model.`,
       freeUsedUp: 'No free time left. Subscribe to keep interviewing.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1081,9 +1083,9 @@ export const en = {
       loadingPlans: 'Loading plans…',
       mostPopular: 'Most popular',
       planDescriptions: {
-        monthly: 'Unlimited interviews on the SOTA model for one month',
-        quarterly: 'Unlimited interviews on the SOTA model for three months',
-        yearly: 'Unlimited interviews on the SOTA model for a year',
+        monthly: 'Unlimited interviews on the Max model for one month',
+        quarterly: 'Unlimited interviews on the Max model for three months',
+        yearly: 'Unlimited interviews on the Max model for a year',
       },
       perMonth: ' / month',
       billedAs: (price: number, months: number) =>
@@ -1093,111 +1095,11 @@ export const en = {
       refundPrompt: 'Need a refund?',
       refundContact: 'Contact support',
       extends: 'Your subscription is active: a new pass adds its time after the current end date.',
-      selected: 'Selected',
       buy: 'Choose',
-      detailsTitle: 'Payment Details',
-      detailsLead: 'Complete your purchase of the ',
-      detailsFor: ' plan for ',
-      currencyLabel: 'Payment Currency',
-      currencyPlaceholder: 'Select a currency',
-      currencySearchPlaceholder: 'Search currency…',
-      noCurrency: 'No currency found',
-      createPayment: 'Create Payment',
-      creatingPayment: 'Creating Payment…',
-    },
-
-    history: {
-      loading: 'Loading payment history…',
-      loadFailed: 'Failed to load payment history',
-      emptyTitle: 'No Payment History',
-      emptyBody: 'You have not made any payments yet. Subscribe to get started.',
-      subscribe: 'See plans',
-      refreshing: 'Refreshing…',
-      remainder: 'Remaining balance',
-      /** What an order bought: days of subscription, or credits on an order from before subscriptions. */
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} ${months === 1 ? 'month' : 'months'}`
-          : days > 0
-            ? `${days.toLocaleString()} ${days === 1 ? 'day' : 'days'}`
-            : credits > 0
-              ? `${credits.toLocaleString()} credits`
-              : '-',
-      columns: {
-        created: 'Created',
-        paymentId: 'Payment ID',
-        purchase: 'Purchase',
-        amount: 'Amount',
-        status: 'Status',
-        action: 'Action',
-      },
-      notAvailable: 'N/A',
-      view: 'View',
-    },
-
-    status: {
-      title: 'Check Payment Status',
-      description: 'Enter a payment ID to check its current status',
-      idPlaceholder: 'Enter payment ID',
-      check: 'Check Status',
-      checking: 'Checking…',
-      notFound: 'Payment not found',
-      fetchFailed: 'Failed to fetch payment status',
-      order: (orderId: string) => `Order #${orderId}`,
-      refreshing: 'Refreshing…',
-      amountToPay: 'Amount to Pay',
-      priceUsd: 'Price (USD)',
-      actuallyPaid: 'Actually Paid',
-      paymentMethods: 'Payment Methods',
-      qrTab: 'QR Code',
-      addressTab: 'Address',
-      downloadQr: 'Download QR Code',
-      qrSaved: 'QR code saved',
-      scanWithWallet: 'Scan with your wallet app',
-      qrIncludes: (amount: string) => `QR code includes address and amount (${amount})`,
-      paymentAddress: 'Payment Address',
-      amountToSend: 'Amount to Send',
-      sendExactly: 'Send exactly this amount to the address above.',
-      successTitle: 'Payment Successful!',
-      successBody: 'Your subscription has been applied to your account.',
-      expiredTitle: 'Payment Expired',
-      failedTitle: 'Payment Failed',
-      expiredBody: 'This payment has expired. Please create a new payment.',
-      failedBody: 'The payment could not be processed. Please try again.',
-      refundedTitle: 'Payment Refunded',
-      refundedBody: 'This payment was refunded. Contact support if you have any questions.',
-      receivedTitle: 'Payment Received',
-      receivedBody:
-        'Your payment is being confirmed on the network. No further payment is needed, and your subscription is applied automatically.',
-      partialTitle: 'Partial Payment Received',
-      partialBody:
-        'We are preparing a new address for the remaining balance. It will appear here and arrive by email. Do not send more to the previous address.',
-      created: 'Created:',
-      updated: 'Updated:',
-      addressCopied: 'Payment address copied to clipboard',
-      amountCopied: 'Amount copied to clipboard',
-      currencyCopied: 'Currency copied to clipboard',
-    },
-
-    /** Mirrors the backend's `PaymentStatus`; `default` covers a status this build does not know. */
-    statusLabels: {
-      waiting: 'Waiting',
-      confirming: 'Confirming',
-      confirmed: 'Confirmed',
-      sending: 'Sending',
-      partiallyPaid: 'Partially Paid',
-      finished: 'Finished',
-      failed: 'Failed',
-      refunded: 'Refunded',
-      expired: 'Expired',
     },
 
     errors: {
       getPlans: 'Failed to get plans',
-      getCurrencies: 'Failed to get currencies',
-      createPayment: 'Failed to create payment',
-      getStatus: 'Failed to get payment status',
-      getHistory: 'Failed to get payment history',
     },
   },
 
@@ -1243,7 +1145,7 @@ export const en = {
       `About ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of free time left`,
     lowBalanceHint: 'The session ends when your free time runs out.',
     tooLowHint:
-      'A session needs at least a minute. Subscribe for unlimited interviews on the SOTA model.',
+      'A session needs at least a minute. Subscribe for unlimited interviews on the Max model.',
     subscribe: 'See plans',
   },
 
@@ -1254,7 +1156,7 @@ export const en = {
     endingSoonHint:
       'Buy another pass to keep interviews unlimited. Its time is added after the current end date.',
     ended: 'Your subscription has ended',
-    endedHint: 'Interviews now use your free time on the free model.',
+    endedHint: 'Interviews now use your free time on the Lite model.',
   },
 
   trialNotice: {
@@ -1264,11 +1166,11 @@ export const en = {
      * English puts "free tier" before the noun it qualifies and Russian puts its equivalent
      * after it, so the tail is what absorbs the difference.
      */
-    freeTierLead: 'Free plan: 1 hour of interviews with the ',
-    freeTier: 'free tier',
+    freeTierLead: 'Free plan: 15 minutes of interviews, every feature, on the ',
+    freeTier: 'Lite',
     freeTierTail: ' model.',
     sotaLead: 'Subscribe for unlimited interviews on the ',
-    sota: 'SOTA',
+    sota: 'Max',
     sotaTail: ' model.',
   },
 };

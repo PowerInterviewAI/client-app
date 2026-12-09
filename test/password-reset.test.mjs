@@ -18,6 +18,14 @@ export async function run() {
 
   const { configStore } = await loadMain('store/config.store.js');
   const { authService } = await loadMain('services/auth.service.js');
+  const credentials = await loadMain('services/credential-store.js');
+
+  // Sets the remember-me store the way a sign-in would have left it.
+  const remember = (rememberMe, email, password) => {
+    configStore.updateConfig({ rememberMe, email });
+    if (password) credentials.savePassword(password);
+    else credentials.clearPassword();
+  };
 
   // Stand in for AuthApi. `private` is erased at runtime, so the singleton's client is swappable.
   let response = {};
@@ -47,41 +55,41 @@ export async function run() {
 
   response = {};
 
-  configStore.updateConfig({ rememberMe: false, email: '', password: '' });
+  remember(false, '', '');
   check(
     'resetPassword succeeds without rememberMe',
     (await authService.resetPassword('a@b.c', 'code', 'brand-new')).success === true
   );
   check(
     'no password is written when the user did not opt in',
-    configStore.getConfig().password === ''
+    credentials.getSavedPassword() === ''
   );
   check('no email is written when the user did not opt in', configStore.getConfig().email === '');
 
-  configStore.updateConfig({ rememberMe: true, email: 'a@b.c', password: 'stale' });
+  remember(true, 'a@b.c', 'stale');
   await authService.resetPassword('a@b.c', 'code', 'brand-new');
   check(
     'the stored password is replaced when rememberMe is on',
-    configStore.getConfig().password === 'brand-new'
+    credentials.getSavedPassword() === 'brand-new'
   );
   check('the stored email is left as it was', configStore.getConfig().email === 'a@b.c');
 
   // Case differences between what was typed at login and what was typed here are not a
   // different account.
-  configStore.updateConfig({ rememberMe: true, email: 'a@b.c', password: 'stale' });
+  remember(true, 'a@b.c', 'stale');
   await authService.resetPassword('A@B.C', 'code', 'brand-new');
   check(
     'the remembered account is matched case-insensitively',
-    configStore.getConfig().password === 'brand-new'
+    credentials.getSavedPassword() === 'brand-new'
   );
 
   // Reset is the only password flow that runs signed out, so it can be run for an account
   // other than the remembered one. That must not clobber the remembered one.
-  configStore.updateConfig({ rememberMe: true, email: 'mine@b.c', password: 'mine' });
+  remember(true, 'mine@b.c', 'mine');
   await authService.resetPassword('someone-else@b.c', 'code', 'their-new-password');
   check(
     'resetting another account leaves the remembered password alone',
-    configStore.getConfig().password === 'mine'
+    credentials.getSavedPassword() === 'mine'
   );
   check(
     'resetting another account leaves the remembered email alone',
@@ -89,29 +97,29 @@ export async function run() {
   );
 
   // A failed reset must not touch the store: the old password is still the live one.
-  configStore.updateConfig({ rememberMe: true, email: 'a@b.c', password: 'still-valid' });
+  remember(true, 'a@b.c', 'still-valid');
   response = { error: { code: 'UNAUTHORIZED', message: 'Invalid or expired verification code' } };
   const rejected = await authService.resetPassword('a@b.c', 'wrong-code', 'never-set');
   check('a rejected reset reports failure', rejected.success === false);
   check(
     'a rejected reset leaves the stored password alone',
-    configStore.getConfig().password === 'still-valid'
+    credentials.getSavedPassword() === 'still-valid'
   );
 
   // A store that cannot be written must not turn a completed reset into a reported failure.
   // By the time the write runs the password has changed and the code is spent, so "failed"
   // sends the user to retry with a code that can no longer work.
-  configStore.updateConfig({ rememberMe: true, email: 'a@b.c', password: 'stale' });
+  remember(true, 'a@b.c', 'stale');
   response = {};
-  const realUpdate = configStore.updateConfig.bind(configStore);
-  configStore.updateConfig = () => {
+  const realSet = configStore.setStoredRuntime.bind(configStore);
+  configStore.setStoredRuntime = () => {
     throw new Error('disk full');
   };
   let survived;
   try {
     survived = await authService.resetPassword('a@b.c', 'code', 'brand-new');
   } finally {
-    configStore.updateConfig = realUpdate;
+    configStore.setStoredRuntime = realSet;
   }
   check('a reset still succeeds when the store write throws', survived.success === true);
   check('and reports no error', survived.error === undefined);
@@ -130,7 +138,7 @@ export async function run() {
     (await authService.verifyPasswordResetCode('a@b.c', 'bad')).success === false
   );
 
-  configStore.updateConfig({ rememberMe: false, email: '', password: '' });
+  remember(false, '', '');
 
   return failures;
 }

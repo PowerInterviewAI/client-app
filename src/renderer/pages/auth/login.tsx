@@ -29,13 +29,11 @@ export default function LoginPage() {
     const loadSavedCredentials = async () => {
       if (window.electronAPI?.auth) {
         try {
-          const conf = await window.electronAPI.config.get();
-          if (conf) {
-            setRememberMe(conf.rememberMe ?? false);
-            if (conf.rememberMe) {
-              setEmail(conf.email || '');
-              setPassword(conf.password || '');
-            }
+          const saved = await window.electronAPI.auth.getSavedCredentials();
+          setRememberMe(saved.rememberMe);
+          if (saved.rememberMe) {
+            setEmail(saved.email || '');
+            setPassword(saved.password || '');
           }
         } catch (error) {
           console.error('Failed to load saved credentials:', error);
@@ -49,36 +47,35 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
 
-    // Persisting the remember-me choice must never block the sign-in attempt.
+    // Persisting the remember-me choice must never block the sign-in attempt. The credentials
+    // themselves are stored by a successful sign-in only: writing them first would make a typo look
+    // like a remembered password the server no longer accepts.
     try {
-      await updateConfig({
-        rememberMe,
-        email: rememberMe ? email.trim() : '',
-        password: rememberMe ? password : '',
-      });
+      await updateConfig(rememberMe ? { rememberMe } : { rememberMe, email: '' });
     } catch (err) {
       console.error('Failed to save remember-me preference:', err);
     }
 
     try {
       await login(email.trim(), password);
-    } catch {
-      // useAuth already set `error`, which is rendered below; nothing else to do here.
+    } catch (err) {
+      // useAuth already set `error`, which is rendered below. A refused saved password is gone from
+      // disk; the field drops it too, or the next press sends it again.
+      if ((err as { savedPasswordCleared?: boolean }).savedPasswordCleared) setPassword('');
     }
   };
 
   useEffect(() => {
-    // Pre-fill email from config (fallback if Electron API not available)
+    // Pre-fill from the cached store only when there is no Electron API to read fresh config from.
+    // The cached config never carries the password; that comes from main over getSavedCredentials.
+    if (window.electronAPI?.auth) return;
     if (config?.rememberMe) {
       setRememberMe(config.rememberMe);
       if (config?.email) {
         setEmail(config.email);
       }
-      if (config?.password) {
-        setPassword(config.password);
-      }
     }
-  }, [config?.email, config?.password, config?.rememberMe]);
+  }, [config?.email, config?.rememberMe]);
 
   return (
     <Card className="max-w-md mx-auto">

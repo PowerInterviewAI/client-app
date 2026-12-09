@@ -1,63 +1,33 @@
-import {
-  Camera,
-  Captions,
-  CaptionsOff,
-  EyeOff,
-  FileText,
-  Hash,
-  ImageOff,
-  Loader,
-  Save,
-  Sparkles,
-  Trash2,
-} from 'lucide-react';
+import { Camera, Captions, CaptionsOff, EyeOff, ImageOff, Loader, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { showExportSuccessToast } from '@/components/custom/export-success-toast';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAppState } from '@/hooks/use-app-state';
-import { useSaveHistoryGuard } from '@/hooks/use-save-history-guard';
-import useTools from '@/hooks/use-tools';
 import { useTranscriptPanel } from '@/hooks/use-transcript-panel';
 import { useT } from '@/i18n';
 import { Hotkey, HOTKEYS } from '@/lib/hotkeys';
 import { cn, getElectron } from '@/lib/utils';
 import { RunningState } from '@/types/app-state';
-import type { ExportFormat } from '@/types/export';
 
 import { BAR_ACTIVE, BAR_GHOST, BAR_ICON_BUTTON } from './bar';
 import { OpacityControl } from './opacity-control';
 
-interface ToolsGroupProps {
-  getDisabled: (state: RunningState, disableOnRunning?: boolean) => boolean;
-}
-
-export function ToolsGroup({ getDisabled }: ToolsGroupProps) {
+// No Clear and no Export here: both were disabled whenever the assistant runs, and this bar
+// only exists while it runs, so neither could ever be used. Saving the interview is offered by
+// the prompt Stop raises (save-history-dialog.tsx), and Start clears the previous one.
+export function ToolsGroup() {
   const t = useT();
-  const { runningState, appState } = useAppState();
-  const { exporting, exportTranscript, exportMockReport, clearAll, setPlaceholderData } =
-    useTools();
+  const { runningState } = useAppState();
   const { visible: transcriptVisible, toggle: onToggleTranscript } = useTranscriptPanel();
-  const { confirmDiscard } = useSaveHistoryGuard();
-  const [clearing, setClearing] = useState(false);
   // One flag rather than three: capture/clear-images/trigger all reach the same main-process
   // action-suggestion service serially, so overlapping calls would race each other for no benefit.
   const [actionBusy, setActionBusy] = useState(false);
 
-  // The three action-suggestion buttons are the exact inverse of every other control on this bar,
-  // and cannot use `getDisabled`: that disables on `Running`, which is the *only* state these
-  // three work in. `captureScreenshot`, `clearImages` and `startGenerateSuggestion` each refuse
-  // outright unless the assistant is running (suggestion-action.service.ts), so gating them the
-  // usual way left them clickable only while idle - where all three answer with a "not running"
-  // warning - and greyed out for the whole interview they exist to be used during.
+  // The three action-suggestion buttons work only while the assistant runs:
+  // `captureScreenshot`, `clearImages` and `startGenerateSuggestion` each refuse outright
+  // otherwise (suggestion-action.service.ts), answering with a "not running" warning.
   const actionDisabled = runningState !== RunningState.Running || actionBusy;
 
   // Same reasoning, same state, and deliberately not folded into `actionDisabled`: that one also
@@ -76,64 +46,6 @@ export function ToolsGroup({ getDisabled }: ToolsGroupProps) {
       toast.error(failureMessage);
     } finally {
       setActionBusy(false);
-    }
-  };
-
-  const onClear = async () => {
-    // Asked before the spinner goes up, and a no-op when there is nothing but placeholder copy
-    // to lose. The transcript and the suggestions exist only in main-process memory.
-    if (!(await confirmDiscard('clear'))) return;
-
-    setClearing(true);
-    try {
-      // Placeholder state only rewrites what the renderer sees. The service buffers keep the
-      // real transcripts and suggestions until clearAll drops them, so Clear has to do both.
-      await clearAll();
-      await setPlaceholderData();
-    } catch (error) {
-      console.error(error);
-      toast.error(t.toolsGroup.clearFailed);
-    } finally {
-      setClearing(false);
-    }
-  };
-
-  // Nothing recorded yet. Checked here as well as in the service, and this is the copy the user
-  // actually reads: an error thrown out of an ipcMain handler reaches the renderer wrapped in
-  // Electron's "Error invoking remote method 'tools:export-transcript'" prefix, which is not a
-  // sentence to put in front of someone. The service keeps its own guard because it is what
-  // stops the billed summarize call, and this state can be stale by a broadcast.
-  //
-  // On `hasHistory` rather than on the array lengths, which are never zero: the panels carry
-  // placeholder copy on launch and again after every Clear, so the old check let a summarize
-  // request be billed for a document about "Transcripts will be here".
-  //
-  // Subject dispatch mirrors save-history-dialog.tsx: a finished mock session's report can still
-  // be sitting unexported when the candidate is back on this bar (nothing forces a return to
-  // `/main` through Clear), and this button calling `exportTranscript` unconditionally in that
-  // state said "nothing to export" over real, unsaved mock content instead of exporting it.
-  const isMockSubject = appState?.hasMockContent === true && appState?.hasHistory !== true;
-  const nothingToExport = !appState?.hasHistory && !appState?.hasMockContent;
-
-  const onExportTranscript = async (format: ExportFormat) => {
-    if (nothingToExport) {
-      toast.error(t.toolsGroup.nothingToExport, {
-        description: t.toolsGroup.nothingToExportDescription,
-      });
-      return;
-    }
-
-    try {
-      const filePath = isMockSubject
-        ? await exportMockReport(format)
-        : await exportTranscript(format);
-      if (!filePath) return;
-      showExportSuccessToast(filePath, format);
-    } catch (error) {
-      console.error(error);
-      // The message when there is nothing to export names the reason, and a generic "failed"
-      // over it would send the user looking for a fault that is not there.
-      toast.error(error instanceof Error ? error.message : t.toolsGroup.exportFailed);
     }
   };
 
@@ -303,71 +215,6 @@ export function ToolsGroup({ getDisabled }: ToolsGroupProps) {
           </p>
         </TooltipContent>
       </Tooltip>
-
-      <div className="h-5 w-px bg-border" aria-hidden="true" />
-
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            onClick={onClear}
-            size="sm"
-            className={cn(BAR_ICON_BUTTON, BAR_GHOST)}
-            disabled={getDisabled(runningState) || exporting || clearing}
-            aria-label={t.toolsGroup.clearInterview}
-            aria-busy={clearing}
-          >
-            {clearing ? (
-              <Loader className="h-4 w-4 animate-spin" />
-            ) : (
-              <Trash2 className="h-4 w-4" />
-            )}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>{t.toolsGroup.clear}</p>
-        </TooltipContent>
-      </Tooltip>
-      {/* Non-modal for the same reason as the titlebar menu: a modal menu locks body pointer
-          events, and picking a format unmounts the menu before it releases the lock. */}
-      <DropdownMenu modal={false}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className={cn(BAR_ICON_BUTTON, BAR_GHOST)}
-                disabled={getDisabled(runningState) || exporting}
-                aria-label={t.toolsGroup.exportTheInterview}
-                aria-busy={exporting}
-              >
-                {exporting ? (
-                  <Loader className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Save className="h-4 w-4" />
-                )}
-              </Button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>{t.toolsGroup.exportInterview}</p>
-          </TooltipContent>
-        </Tooltip>
-        {/* Opens upward, and not just for looks: the menu is portalled into the overflow-hidden
-            <main> from main-frame, and the control panel is the bottom-most thing in it, so a
-            downward menu would open past that edge and get clipped rather than merely flipped. */}
-        <DropdownMenuContent align="end" side="top">
-          <DropdownMenuItem onClick={() => void onExportTranscript('docx')}>
-            <FileText className="mr-2 h-4 w-4" />
-            {t.toolsGroup.exportDocx}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => void onExportTranscript('md')}>
-            <Hash className="mr-2 h-4 w-4" />
-            {t.toolsGroup.exportMarkdown}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
     </div>
   );
 }

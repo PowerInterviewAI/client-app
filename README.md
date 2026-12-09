@@ -17,7 +17,7 @@ then get live, personalised suggestions during the real call.
 &nbsp;
 [![Download for macOS](https://img.shields.io/badge/Download_for_macOS-111111?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/PowerInterviewAI/client-app/releases/latest)
 
-<sub>Free hour included, no card needed · Windows 10/11 · macOS 14.4+ (Apple Silicon and Intel)</sub>
+<sub>15 free minutes included, no card needed · Windows 10/11 · macOS 14.4+ (Apple Silicon and Intel)</sub>
 
 <br />
 
@@ -90,7 +90,7 @@ During the real call, Power Interview listens to both sides and puts a short, pe
 
 <img src="docs/images/coding-help.webp" alt="A coding suggestion: approach, syntax-highlighted solution, complexity and what to say out loud" width="820" />
 
-Screenshot a problem (up to four images) and get the approach, clean code, its complexity, and how to explain it out loud. Ideal for practising, and for interviews that allow AI tools.
+Screenshot a problem (up to six images per question, with earlier screenshots from the session carried along, up to twelve) and get the approach, clean code, its complexity, and how to explain it out loud. Ideal for practising, and for interviews that allow AI tools.
 
 ## Interview in your language
 
@@ -145,8 +145,8 @@ Start free. Upgrade only when you are ready.
 | --- | :---: | :---: | :---: | :---: |
 | **Price** | $0 | $25 | $60 | $180 |
 | **Per month** | | $25 | $20 | **$15** |
-| **Interview time** | 1 hour | Unlimited | Unlimited | Unlimited |
-| **AI model** | Free model | SOTA model | SOTA model | SOTA model |
+| **Interview time** | 15 minutes | Unlimited | Unlimited | Unlimited |
+| **AI model** | Lite model | Max model | Max model | Max model |
 | **Mock + live + coding** | ✓ | ✓ | ✓ | ✓ |
 
 Every pass is prepaid and **never auto-renews**. See [powerinterviewai.com/pricing](https://www.powerinterviewai.com/pricing) for details.
@@ -157,7 +157,7 @@ Every pass is prepaid and **never auto-renews**. See [powerinterviewai.com/prici
 <summary><b>Is there a free trial?</b></summary>
 <br />
 
-Yes. Every new account gets a free hour with every feature: mock interviews, live hints and coding help. That covers a couple of full mock interviews.
+Yes. Every new account gets 15 free minutes with every feature: mock interviews, live hints and coding help, on the Lite model. That covers one full 5-question mock interview.
 </details>
 
 <details>
@@ -185,7 +185,7 @@ Yes. Transcripts are never stored on our servers. They exist only for your sessi
 <summary><b>How do I pay?</b></summary>
 <br />
 
-Passes are paid in cryptocurrency inside the app. No credit card or bank details are needed. Refunds are available within 14 days of purchase: email <a href="mailto:team@vectorleappulse.xyz">team@vectorleappulse.xyz</a> with your order ID.
+Passes are paid in cryptocurrency, at checkout in your account on the website, which the app opens already signed in. No credit card or bank details are needed. Refunds are available within 14 days of purchase: email <a href="mailto:team@vectorleappulse.xyz">team@vectorleappulse.xyz</a> with your order ID.
 </details>
 
 <details>

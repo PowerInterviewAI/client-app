@@ -151,7 +151,7 @@ export const pt: Translation = {
       sending: 'Enviando…',
       haveAccount: 'Já tem conta? Entre',
       codeNotice: (email: string) =>
-        `Se ${email} ainda não tem conta, enviamos um código de verificação para ele. Cole o código abaixo. Se já tem, enviamos uma mensagem explicando como entrar.`,
+        `Se ${email} ainda não tem conta, enviamos um código de verificação para ele. Cole o código abaixo. Se já tem, enviamos uma mensagem explicando como entrar. Nada depois de um minuto? Confira a pasta de spam ou lixo eletrônico.`,
       verify: 'Verificar',
       verifying: 'Verificando…',
       changeEmail: 'Trocar e-mail',
@@ -173,7 +173,7 @@ export const pt: Translation = {
       sending: 'Enviando…',
       backToSignIn: 'Voltar para o login',
       codeNotice: (email: string) =>
-        `Se existe uma conta para ${email}, enviamos um código de redefinição para ele. Cole o código abaixo. Ele só pode ser usado uma vez, e o e-mail diz quando expira.`,
+        `Se existe uma conta para ${email}, enviamos um código de redefinição para ele. Cole o código abaixo. Ele só pode ser usado uma vez, e o e-mail diz quando expira. Nada depois de um minuto? Confira a pasta de spam ou lixo eletrônico.`,
       verify: 'Verificar',
       verifying: 'Verificando…',
       changeEmail: 'Trocar e-mail',
@@ -192,6 +192,11 @@ export const pt: Translation = {
     },
 
     passwordsDoNotMatch: 'As senhas não coincidem',
+    nameRequired: 'Digite seu nome.',
+
+    passwordHint: 'Pelo menos 8 caracteres.',
+
+    passwordTooLong: 'Essa senha é longa demais. Use menos caracteres.',
 
     errors: {
       sendCodeFailed: 'Não foi possível enviar o código de verificação',
@@ -199,7 +204,6 @@ export const pt: Translation = {
       loginFailed: 'Não foi possível entrar',
       signupFailed: 'Não foi possível concluir o cadastro',
       logoutFailed: 'Não foi possível sair',
-      changePasswordFailed: 'Não foi possível alterar a senha',
       sendResetCodeFailed: 'Não foi possível enviar o código de redefinição',
       invalidResetCode: 'Código de redefinição inválido ou expirado',
       resetFailed: 'Não foi possível redefinir a senha',
@@ -238,11 +242,11 @@ export const pt: Translation = {
   account: {
     title: 'Conta',
     signedInAs: 'Conectado como',
-    password: {
-      title: 'Senha',
-      description: 'Altere a senha da sua conta',
-      action: 'Alterar senha',
-      codeSent: (email: string) => `Enviamos um código para ${email}. Cole-o abaixo.`,
+    web: {
+      title: 'Senha e pagamentos',
+      body: 'Troque sua senha e veja seus pagamentos na sua conta no site. Ele abre no navegador, onde você confirma sua conta para continuar.',
+      changePassword: 'Alterar senha',
+      manage: 'Abrir conta',
     },
     loadFailed: 'Não foi possível carregar seus dados salvos. Reconecte antes de editar.',
     save: 'Salvar alterações',
@@ -347,21 +351,6 @@ export const pt: Translation = {
     description: 'O que é transcrito e o idioma em que suas sugestões chegam.',
     noVoiceNotice:
       'O entrevistador vai escrever as perguntas em vez de falar. Você continua respondendo em voz alta, e a nota é a mesma.',
-  },
-
-  changePassword: {
-    title: 'Alterar senha',
-    description: 'Digite sua senha atual e escolha uma nova.',
-    current: 'Senha atual',
-    currentPlaceholder: 'Digite a senha atual',
-    next: 'Nova senha',
-    nextPlaceholder: 'Digite a nova senha',
-    confirm: 'Confirmar nova senha',
-    confirmPlaceholder: 'Confirme a nova senha',
-    submit: 'Alterar senha',
-    submitting: 'Alterando…',
-    mismatch: 'As novas senhas não coincidem.',
-    succeeded: 'Senha alterada com sucesso',
   },
 
   hotkeys: {
@@ -618,8 +607,8 @@ export const pt: Translation = {
   creditsDisplay: {
     freePlan: 'Grátis',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: 'Modelo grátis',
-    sotaModel: 'Modelo SOTA',
+    freeModel: 'Modelo Lite',
+    sotaModel: 'Modelo Max',
     planNames: {
       monthly: 'Mensal',
       quarterly: 'Trimestral',
@@ -706,6 +695,11 @@ export const pt: Translation = {
         body: 'A transcrição e as sugestões serão perdidas.',
         discard: 'Sair sem salvar',
       },
+      'web-account': {
+        title: 'Salvar esta entrevista antes de abrir sua conta?',
+        body: 'Trocar sua senha no site desconecta este app, e a transcrição e as sugestões seriam perdidas.',
+        discard: 'Abrir sem salvar',
+      },
       stop: {
         title: 'Salvar esta entrevista?',
         body: 'A entrevista terminou. A transcrição e as sugestões ainda não foram salvas em lugar nenhum.',
@@ -748,6 +742,11 @@ export const pt: Translation = {
         title: 'Salvar o relatório da entrevista simulada antes de sair?',
         body: 'Este relatório e suas respostas serão perdidos.',
         discard: 'Sair sem salvar',
+      },
+      'web-account': {
+        title: 'Salvar o relatório da sua entrevista simulada antes de abrir sua conta?',
+        body: 'Trocar sua senha no site desconecta este app, e este relatório e suas respostas seriam perdidos.',
+        discard: 'Abrir sem salvar',
       },
       stop: {
         title: 'Salvar o relatório da entrevista simulada?',
@@ -846,14 +845,17 @@ export const pt: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `Atualização disponível: v${version}`,
-    availableDescription: 'O download começa automaticamente em segundo plano.',
+    available: (version: string) => `Atualização obrigatória: v${version}`,
+    availableDescription:
+      'Esta atualização é obrigatória. Ela é baixada em segundo plano e, até ser instalada, alguns recursos podem não funcionar.',
     downloading: (percent: string) => `Baixando atualização… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `Atualização baixada: v${version}`,
-    downloadedDescriptionMac: 'Clique para abrir o instalador e arraste-o para Aplicativos.',
-    downloadedDescription: 'Clique para reiniciar e instalar a atualização.',
+    downloaded: (version: string) => `Atualização obrigatória pronta: v${version}`,
+    downloadedDescriptionMac:
+      'Instale agora: abra o instalador e arraste o app para Aplicativos. Até lá, alguns recursos podem não funcionar.',
+    downloadedDescription:
+      'Reinicie agora para instalar. Até lá, alguns recursos podem não funcionar.',
     openInstaller: 'Abrir instalador',
     restartNow: 'Reiniciar agora',
   },
@@ -1007,7 +1009,7 @@ export const pt: Translation = {
       title: 'Onde ficam suas configurações',
       accountLabel: 'Conta',
       accountBody:
-        ' guarda quem você é: o nome que você usa, o perfil ou currículo de onde saem as sugestões, o contexto da vaga e a sua senha.',
+        ' guarda quem você é: o nome que você usa, o perfil ou currículo de onde saem as sugestões e o contexto da vaga. Sua senha, seu plano e seus pagamentos ficam na sua conta no site, que se abre por aqui.',
       configurationLabel: 'Configurações',
       configurationBody:
         ' guarda como a entrevista funciona: o idioma do app, seu microfone (com teste), o idioma da entrevista, o estilo das sugestões e se o painel de transcrição fica fixo. Nada precisa ser salvo; cada mudança vale na hora.',
@@ -1019,13 +1021,13 @@ export const pt: Translation = {
 
   payment: {
     title: 'Assinatura',
-    tabs: {
-      buy: 'Planos',
-      history: 'Histórico',
-      status: 'Situação',
-    },
+    historyLink: 'Histórico de pagamentos',
 
     buy: {
+      extend: 'Estender',
+      opening: 'Abrindo…',
+      checkoutOnWeb: 'O pagamento abre no navegador, onde você confirma sua conta para continuar.',
+      openFailed: 'Não foi possível abrir o navegador.',
       features: {
         unlimited: 'Entrevistas ao vivo e de prática ilimitadas',
         model: 'Nosso modelo de IA mais avançado',
@@ -1035,7 +1037,7 @@ export const pt: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, até ${date}`,
       daysLeft: (days: number) => `${n(days, 'Resta', 'Restam')} ${days} ${n(days, 'dia', 'dias')}`,
       freePlan: 'Plano grátis',
-      freeLeft: (duration: string) => `${duration} de entrevistas restantes no modelo grátis.`,
+      freeLeft: (duration: string) => `${duration} de entrevistas restantes no modelo Lite.`,
       freeUsedUp: 'Seu tempo grátis acabou. Assine para continuar suas entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1046,9 +1048,9 @@ export const pt: Translation = {
       loadingPlans: 'Carregando planos…',
       mostPopular: 'Mais popular',
       planDescriptions: {
-        monthly: 'Entrevistas ilimitadas no modelo SOTA por um mês',
-        quarterly: 'Entrevistas ilimitadas no modelo SOTA por três meses',
-        yearly: 'Entrevistas ilimitadas no modelo SOTA por um ano',
+        monthly: 'Entrevistas ilimitadas no modelo Max por um mês',
+        quarterly: 'Entrevistas ilimitadas no modelo Max por três meses',
+        yearly: 'Entrevistas ilimitadas no modelo Max por um ano',
       },
       perMonth: ' / mês',
       billedAs: (price: number, months: number) =>
@@ -1059,109 +1061,11 @@ export const pt: Translation = {
       refundContact: 'Fale com o suporte',
       extends:
         'Sua assinatura está ativa: um novo passe soma o tempo dele depois da data de término atual.',
-      selected: 'Selecionado',
       buy: 'Escolher',
-      detailsTitle: 'Detalhes do pagamento',
-      detailsLead: 'Conclua a compra do plano ',
-      detailsFor: ' por ',
-      currencyLabel: 'Moeda de pagamento',
-      currencyPlaceholder: 'Selecione uma moeda',
-      currencySearchPlaceholder: 'Buscar moeda…',
-      noCurrency: 'Nenhuma moeda encontrada',
-      createPayment: 'Criar pagamento',
-      creatingPayment: 'Criando pagamento…',
-    },
-
-    history: {
-      loading: 'Carregando o histórico de pagamentos…',
-      loadFailed: 'Não foi possível carregar o histórico de pagamentos',
-      emptyTitle: 'Nenhum pagamento',
-      emptyBody: 'Você ainda não fez nenhum pagamento. Assine para começar.',
-      subscribe: 'Ver planos',
-      refreshing: 'Atualizando…',
-      remainder: 'Saldo restante',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} ${n(months, 'mês', 'meses')}`
-          : days > 0
-            ? `${days.toLocaleString('pt-BR')} ${n(days, 'dia', 'dias')}`
-            : credits > 0
-              ? `${credits.toLocaleString('pt-BR')} créditos`
-              : '-',
-      columns: {
-        created: 'Data',
-        paymentId: 'ID do pagamento',
-        purchase: 'Compra',
-        amount: 'Valor',
-        status: 'Situação',
-        action: 'Ação',
-      },
-      notAvailable: 'N/D',
-      view: 'Ver',
-    },
-
-    status: {
-      title: 'Consultar pagamento',
-      description: 'Digite um ID de pagamento para ver a situação atual',
-      idPlaceholder: 'Digite o ID do pagamento',
-      check: 'Consultar',
-      checking: 'Consultando…',
-      notFound: 'Pagamento não encontrado',
-      fetchFailed: 'Não foi possível obter a situação do pagamento',
-      order: (orderId: string) => `Pedido nº ${orderId}`,
-      refreshing: 'Atualizando…',
-      amountToPay: 'Valor a pagar',
-      priceUsd: 'Preço (USD)',
-      actuallyPaid: 'Valor pago',
-      paymentMethods: 'Formas de pagamento',
-      qrTab: 'QR code',
-      addressTab: 'Endereço',
-      downloadQr: 'Baixar QR code',
-      qrSaved: 'QR code salvo',
-      scanWithWallet: 'Escaneie com o app da sua carteira',
-      qrIncludes: (amount: string) => `O QR code inclui o endereço e o valor (${amount})`,
-      paymentAddress: 'Endereço de pagamento',
-      amountToSend: 'Valor a enviar',
-      sendExactly: 'Envie exatamente este valor para o endereço acima.',
-      successTitle: 'Pagamento concluído!',
-      successBody: 'Sua assinatura foi aplicada à sua conta.',
-      expiredTitle: 'Pagamento expirado',
-      failedTitle: 'Pagamento recusado',
-      expiredBody: 'Este pagamento expirou. Crie um novo pagamento.',
-      failedBody: 'Não foi possível processar o pagamento. Tente de novo.',
-      refundedTitle: 'Pagamento reembolsado',
-      refundedBody: 'Este pagamento foi reembolsado. Fale com o suporte se tiver dúvidas.',
-      receivedTitle: 'Pagamento recebido',
-      receivedBody:
-        'Seu pagamento está sendo confirmado na rede. Não é preciso pagar mais nada, e sua assinatura é aplicada automaticamente.',
-      partialTitle: 'Pagamento parcial recebido',
-      partialBody:
-        'Estamos preparando um novo endereço para o saldo restante. Ele vai aparecer aqui e chegar por e-mail. Não envie mais nada para o endereço anterior.',
-      created: 'Criado:',
-      updated: 'Atualizado:',
-      addressCopied: 'Endereço de pagamento copiado',
-      amountCopied: 'Valor copiado',
-      currencyCopied: 'Moeda copiada',
-    },
-
-    statusLabels: {
-      waiting: 'Aguardando',
-      confirming: 'Confirmando',
-      confirmed: 'Confirmado',
-      sending: 'Enviando',
-      partiallyPaid: 'Pago em parte',
-      finished: 'Concluído',
-      failed: 'Recusado',
-      refunded: 'Reembolsado',
-      expired: 'Expirado',
     },
 
     errors: {
       getPlans: 'Não foi possível obter os planos',
-      getCurrencies: 'Não foi possível obter as moedas',
-      createPayment: 'Não foi possível criar o pagamento',
-      getStatus: 'Não foi possível obter a situação do pagamento',
-      getHistory: 'Não foi possível obter o histórico de pagamentos',
     },
   },
 
@@ -1209,7 +1113,7 @@ export const pt: Translation = {
       `${n(minutes, 'Resta', 'Restam')} cerca de ${minutes} ${n(minutes, 'minuto', 'minutos')} de tempo grátis`,
     lowBalanceHint: 'A sessão termina quando seu tempo grátis acaba.',
     tooLowHint:
-      'Uma sessão precisa de pelo menos um minuto. Assine para ter entrevistas ilimitadas no modelo SOTA.',
+      'Uma sessão precisa de pelo menos um minuto. Assine para ter entrevistas ilimitadas no modelo Max.',
     subscribe: 'Ver planos',
   },
 
@@ -1218,15 +1122,15 @@ export const pt: Translation = {
     endingSoonHint:
       'Compre outro passe para manter as entrevistas ilimitadas. O tempo dele é somado depois da data de término atual.',
     ended: 'Sua assinatura terminou',
-    endedHint: 'Agora as entrevistas usam seu tempo grátis no modelo grátis.',
+    endedHint: 'Agora as entrevistas usam seu tempo grátis no modelo Lite.',
   },
 
   trialNotice: {
-    freeTierLead: 'Plano grátis: 1 hora de entrevistas com o modelo ',
-    freeTier: 'gratuito',
+    freeTierLead: 'Plano grátis: 15 minutos de entrevistas com todos os recursos no modelo ',
+    freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Assine para ter entrevistas ilimitadas com o modelo ',
-    sota: 'mais avançado',
+    sota: 'Max',
     sotaTail: '.',
   },
 };

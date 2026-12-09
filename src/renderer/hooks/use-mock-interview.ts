@@ -80,7 +80,7 @@ export function useMockInterview() {
 
   // The backend closed the socket because the balance ran out. Ended the same way the End button
   // ends it, so the answer being spoken is kept and the session goes on to its report - which is
-  // still delivered at zero, on the free model. Ignored once scoring has begun: the socket is not
+  // still delivered at zero, on the Lite (free-tier) model. Ignored once scoring has begun: the socket is not
   // needed any more, and ending here would discard the report already being written.
   //
   // The socket opens before main is asked to start, so a refusal can land while the session is
@@ -155,10 +155,13 @@ export function useMockInterview() {
 
     outOfCreditsPending.current = false;
     mainStarted.current = false;
+    // Read from main, not the renderer's copy: that is only reloaded when some screens mount, so
+    // after signing out and back in it can still hold the old token, and the socket is refused.
+    const current = await electron.config.get();
     await mockTranscriptionService.start(
-      config?.audioInputDeviceName ?? '',
-      config?.sessionToken ?? '',
-      config?.language ?? DEFAULT_LANGUAGE
+      current?.audioInputDeviceName ?? config?.audioInputDeviceName ?? '',
+      current?.sessionToken ?? '',
+      current?.language ?? config?.language ?? DEFAULT_LANGUAGE
     );
     captureRunningRef.current = true;
     mockTtsService.setMicTrack(mockTranscriptionService.getStream()?.getAudioTracks()[0] ?? null);

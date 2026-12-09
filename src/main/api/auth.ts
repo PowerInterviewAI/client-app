@@ -5,8 +5,8 @@
 
 import {
   AuthToken,
-  ChangePasswordRequest,
   ForgotPasswordRequest,
+  HandoffCode,
   LoginRequest,
   ResetPasswordRequest,
   SendVerificationCodeRequest,
@@ -39,6 +39,13 @@ export class AuthApi extends ApiClient {
   }
 
   /**
+   * A single-use code that signs the website in as this account (backend #89)
+   */
+  async createHandoff(timeoutMs?: number): Promise<ApiResponse<HandoffCode>> {
+    return this.post('/api/auth/handoff', {}, timeoutMs);
+  }
+
+  /**
    * Logout current session
    */
   async logout(): Promise<ApiResponse<void>> {
@@ -50,13 +57,6 @@ export class AuthApi extends ApiClient {
    */
   async signup(data: SignupRequest): Promise<ApiResponse<AuthToken>> {
     return this.post('/api/auth/signup', data);
-  }
-
-  /**
-   * Change user password
-   */
-  async changePassword(data: ChangePasswordRequest): Promise<ApiResponse<void>> {
-    return this.post<void>('/api/auth/change-password', data);
   }
 
   /**

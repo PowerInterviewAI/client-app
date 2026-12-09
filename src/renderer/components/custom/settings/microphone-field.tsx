@@ -45,17 +45,22 @@ export function MicrophoneField() {
   const [testError, setTestError] = useState<string | null>(null);
 
   // The control bar applies the same filter: a virtual device is a loopback or a mixer, never the
-  // physical microphone the candidate is speaking into.
-  const usableDevices = devices.filter((d) => !d.name.toLowerCase().includes('virtual'));
-  const firstUsableDeviceName = usableDevices[0]?.name;
+  // physical microphone the candidate is speaking into, so it is never picked by default. The one
+  // already chosen stays listed, though: someone who routes their microphone through a virtual
+  // cable picked it on purpose, the control bar and the live session accept it, and filtering it
+  // here reported a connected device as "not connected any more" over an empty picker.
+  const usableDevices = devices.filter(
+    (d) => !d.name.toLowerCase().includes('virtual') || d.name === deviceName
+  );
+  const firstUsableDeviceName = devices.find(
+    (d) => !d.name.toLowerCase().includes('virtual')
+  )?.name;
 
   const running = runningState !== RunningState.Idle;
   const noDevices = ready && usableDevices.length === 0;
+  // Against every device, as the control bar decides it: whether the chosen one is plugged in.
   const deviceNotFound =
-    ready &&
-    usableDevices.length > 0 &&
-    deviceName !== '' &&
-    !usableDevices.some((d) => d.name === deviceName);
+    ready && devices.length > 0 && deviceName !== '' && !devices.some((d) => d.name === deviceName);
 
   // Same shape, and the same reasons, as the control bar's `AudioGroup`: picked once, in an
   // effect rather than during render, and not re-picked after the user clears the selection.

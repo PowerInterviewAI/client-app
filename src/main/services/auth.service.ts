@@ -4,14 +4,28 @@ import { CLEARED_BALANCE } from '../utils/balance.js';
 import { uiStrings } from '../utils/ui-strings.js';
 import { accountService } from './account.service.js';
 import { appStateService } from './app-state.service.js';
+import { clearPassword, getSavedPassword, savePassword } from './credential-store.js';
 import { toolsService } from './tools.service.js';
 import { disableStealth } from './window-control.service.js';
+
+/**
+ * The backend's message for a failed auth call, or `fallback` when it sent none. A 429 is the
+ * exception: the sign-in and recovery forms are rate limited, and the backend words that one in
+ * English, so the app says it in the interface language instead.
+ */
+function authErrorText(
+  response: { status: number; error?: { message?: string } },
+  fallback: string
+): string {
+  if (response.status === 429) return uiStrings().authErrors.tooManyAttempts;
+  return response.error?.message || fallback;
+}
 
 /**
  * AuthService
  * Wrapper around the low-level `AuthApi` client that provides
  * higher-level methods used by the application (login, signup,
- * logout, changePassword). Each method returns a simple result
+ * logout, password reset). Each method returns a simple result
  * object with `success` and optional `error` message to keep
  * caller-side handling straightforward.
  */
@@ -34,7 +48,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.sendCodeFailed,
+          error: authErrorText(response, uiStrings().authErrors.sendCodeFailed),
         };
       }
       return { success: true };
@@ -55,7 +69,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.invalidCode,
+          error: authErrorText(response, uiStrings().authErrors.invalidCode),
         };
       }
       return { success: true };
@@ -84,7 +98,7 @@ export class AuthService {
         if (response.error) {
           return {
             success: false,
-            error: response.error.message || uiStrings().authErrors.signupFailed,
+            error: authErrorText(response, uiStrings().authErrors.signupFailed),
           };
         }
         return { success: true };
@@ -101,23 +115,51 @@ export class AuthService {
    * On success, updates `configStore` with credentials and session token
    * if rememberMe is enabled.
    */
-  async login(email: string, password: string): Promise<{ success: boolean; error?: string }> {
+  async login(
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; error?: string; savedPasswordCleared?: boolean }> {
     if (email && password) {
       try {
         const response = await this.client.login({ email, password });
         if (response.error) {
+          // A remembered password the backend refuses was most likely changed on the website.
+          // Drop it and say so, rather than refill the form with it and fail the same way again.
+          const saved = configStore.getConfig();
+          if (
+            response.status === 401 &&
+            // Only a refused password: an inactive account answers 401 too, with its own message.
+            response.error?.code === 'INVALID_CREDENTIALS' &&
+            saved.rememberMe &&
+            saved.email.trim().toLowerCase() === email.trim().toLowerCase() &&
+            getSavedPassword() === password
+          ) {
+            try {
+              clearPassword();
+              return {
+                success: false,
+                error: uiStrings().authErrors.savedPasswordRejected,
+                savedPasswordCleared: true,
+              };
+            } catch (err) {
+              // Still on disk: saying it was dropped would be untrue, and it would fill in again.
+              console.error('[AuthService] Could not clear the refused saved password:', err);
+            }
+          }
           return {
             success: false,
-            error: response.error.message || uiStrings().authErrors.loginFailed,
+            error: authErrorText(response, uiStrings().authErrors.loginFailed),
           };
         }
 
         // persist credentials in the config store only if rememberMe is enabled
         const config = configStore.getConfig();
         if (config.rememberMe) {
-          configStore.updateConfig({ email, password });
+          configStore.updateConfig({ email });
+          savePassword(password);
         } else {
-          configStore.updateConfig({ email: '', password: '' });
+          configStore.updateConfig({ email: '' });
+          clearPassword();
         }
         configStore.updateConfig({ sessionToken: response.data?.session_token });
 
@@ -146,6 +188,16 @@ export class AuthService {
   }
 
   /**
+   * What the login form pre-fills. The password is decrypted here in main and handed over only
+   * for the prefill; it is never part of `config:get`.
+   */
+  getSavedCredentials(): { rememberMe: boolean; email: string; password: string } {
+    const config = configStore.getConfig();
+    if (!config.rememberMe) return { rememberMe: false, email: '', password: '' };
+    return { rememberMe: true, email: config.email, password: getSavedPassword() };
+  }
+
+  /**
    * Log the current user out.
    */
   async logout(): Promise<{ success: boolean; error?: string }> {
@@ -154,7 +206,8 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.logoutFailed,
+          // Not `authErrorText`: its 429 text is about sign-in attempts, which a sign-out is not.
+          error: response.error?.message || uiStrings().authErrors.logoutFailed,
         };
       }
       return { success: true };
@@ -183,50 +236,9 @@ export class AuthService {
       // clear credentials if remember me is not checked
       const config = configStore.getConfig();
       if (!config.rememberMe) {
-        configStore.updateConfig({ email: '', password: '' });
+        configStore.updateConfig({ email: '' });
+        clearPassword();
       }
-    }
-  }
-
-  /**
-   * Change the authenticated user's password.
-   * The API expects `current_password` and `new_password` keys.
-   */
-  async changePassword(
-    currentPassword: string,
-    newPassword: string
-  ): Promise<{ success: boolean; error?: string }> {
-    try {
-      const response = await this.client.changePassword({
-        current_password: currentPassword,
-        new_password: newPassword,
-      });
-      if (response.error) {
-        return {
-          success: false,
-          error: response.error.message || uiStrings().authErrors.changePasswordFailed,
-        };
-      }
-
-      // Only persist when the user opted in - login/logout leave the store empty otherwise,
-      // and writing here would put credentials back behind their back.
-      //
-      // Guarded separately from the request, because by this line the password has already
-      // changed on the server. Letting a disk write decide the return value reports a failure
-      // for a change that happened, and the dialog then asks the user to try again with a
-      // current password that is no longer current, so the retry cannot work either. Same
-      // line `resetPassword` draws, and `login.tsx` before it.
-      try {
-        if (configStore.getConfig().rememberMe) {
-          configStore.updateConfig({ password: newPassword });
-        }
-      } catch (err) {
-        console.error('Failed to store the new password after change:', err);
-      }
-
-      return { success: true };
-    } catch {
-      return { success: false, error: uiStrings().authErrors.changePasswordFailed };
     }
   }
 
@@ -244,7 +256,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.sendResetCodeFailed,
+          error: authErrorText(response, uiStrings().authErrors.sendResetCodeFailed),
         };
       }
       return { success: true };
@@ -265,7 +277,7 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.invalidResetCode,
+          error: authErrorText(response, uiStrings().authErrors.invalidResetCode),
         };
       }
       return { success: true };
@@ -291,14 +303,14 @@ export class AuthService {
       if (response.error) {
         return {
           success: false,
-          error: response.error.message || uiStrings().authErrors.resetFailed,
+          error: authErrorText(response, uiStrings().authErrors.resetFailed),
         };
       }
 
       // The login form pre-fills from the store when rememberMe is on, and if what it holds
       // is this account then the password in it is the one that just stopped working.
       //
-      // Two guards, not one. `rememberMe` is the same check changePassword makes: login and
+      // Two guards, not one. `rememberMe` first: login and
       // logout leave the store empty when the user did not opt in, and writing here would put
       // credentials back on disk behind their back. The address check is specific to reset,
       // which is the only password flow that runs while signed out and can therefore be run
@@ -314,7 +326,7 @@ export class AuthService {
         const isRememberedAccount =
           (config.email ?? '').trim().toLowerCase() === email.trim().toLowerCase();
         if (config.rememberMe && isRememberedAccount) {
-          configStore.updateConfig({ password: newPassword });
+          savePassword(newPassword);
         }
       } catch (err) {
         console.error('Failed to store the new password after reset:', err);

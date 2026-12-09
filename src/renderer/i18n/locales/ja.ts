@@ -147,7 +147,7 @@ export const ja: Translation = {
       sending: '送信中…',
       haveAccount: 'すでにアカウントをお持ちの方はログイン',
       codeNotice: (email: string) =>
-        `${email} にまだアカウントがない場合は、確認コードを送信しました。下に貼り付けてください。すでにアカウントがある場合は、ログイン方法を説明するメールを送信しました。`,
+        `${email} にまだアカウントがない場合は、確認コードを送信しました。下に貼り付けてください。すでにアカウントがある場合は、ログイン方法を説明するメールを送信しました。1 分たっても届かない場合は、迷惑メールフォルダーを確認してください。`,
       verify: '確認',
       verifying: '確認中…',
       changeEmail: 'メールアドレスを変更',
@@ -169,7 +169,7 @@ export const ja: Translation = {
       sending: '送信中…',
       backToSignIn: 'ログインに戻る',
       codeNotice: (email: string) =>
-        `${email} のアカウントが存在する場合は、リセットコードを送信しました。下に貼り付けてください。コードは 1 回のみ使用でき、有効期限はメールに記載されています。`,
+        `${email} のアカウントが存在する場合は、リセットコードを送信しました。下に貼り付けてください。コードは 1 回のみ使用でき、有効期限はメールに記載されています。1 分たっても届かない場合は、迷惑メールフォルダーを確認してください。`,
       verify: '確認',
       verifying: '確認中…',
       changeEmail: 'メールアドレスを変更',
@@ -189,6 +189,11 @@ export const ja: Translation = {
     },
 
     passwordsDoNotMatch: 'パスワードが一致しません',
+    nameRequired: '名前を入力してください。',
+
+    passwordHint: '8 文字以上。',
+
+    passwordTooLong: 'パスワードが長すぎます。文字数を減らしてください。',
 
     errors: {
       sendCodeFailed: '確認コードを送信できませんでした',
@@ -196,7 +201,6 @@ export const ja: Translation = {
       loginFailed: 'ログインに失敗しました',
       signupFailed: '登録に失敗しました',
       logoutFailed: 'ログアウトに失敗しました',
-      changePasswordFailed: 'パスワードを変更できませんでした',
       sendResetCodeFailed: 'リセットコードを送信できませんでした',
       invalidResetCode: 'リセットコードが無効か、有効期限が切れています',
       resetFailed: 'パスワードの再設定に失敗しました',
@@ -237,12 +241,11 @@ export const ja: Translation = {
   account: {
     title: 'アカウント',
     signedInAs: 'ログイン中のアカウント',
-    password: {
-      title: 'パスワード',
-      description: 'アカウントのパスワードを変更します',
-      action: 'パスワードを変更',
-      codeSent: (email: string) =>
-        `${email} にリセットコードを送信しました。下に貼り付けてください。`,
+    web: {
+      title: 'パスワードとお支払い',
+      body: 'パスワードの変更や支払いの確認は、ウェブサイトのアカウントで行います。ブラウザで開き、そこでアカウントを確認して続けます。',
+      changePassword: 'パスワードを変更',
+      manage: 'アカウントを開く',
     },
     loadFailed: '保存済みの情報を読み込めませんでした。編集する前に再接続してください。',
     save: '変更を保存',
@@ -344,21 +347,6 @@ export const ja: Translation = {
     description: '文字起こしの言語と、提案が返ってくる言語です。',
     noVoiceNotice:
       '面接官は質問を読み上げずに文字で表示します。回答は引き続き声に出して行い、採点方法は変わりません。',
-  },
-
-  changePassword: {
-    title: 'パスワードの変更',
-    description: '現在のパスワードを入力し、新しいパスワードを設定してください。',
-    current: '現在のパスワード',
-    currentPlaceholder: '現在のパスワードを入力',
-    next: '新しいパスワード',
-    nextPlaceholder: '新しいパスワードを入力',
-    confirm: '新しいパスワード（確認）',
-    confirmPlaceholder: '新しいパスワードをもう一度入力',
-    submit: 'パスワードを変更',
-    submitting: '変更中…',
-    mismatch: '新しいパスワードが一致しません。',
-    succeeded: 'パスワードを変更しました',
   },
 
   hotkeys: {
@@ -618,8 +606,8 @@ export const ja: Translation = {
   creditsDisplay: {
     freePlan: '無料',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: '無料モデル',
-    sotaModel: '最先端モデル',
+    freeModel: 'Lite モデル',
+    sotaModel: 'Max モデル',
     planNames: {
       monthly: '月額',
       quarterly: '3 か月',
@@ -705,6 +693,11 @@ export const ja: Translation = {
         body: '文字起こしと提案は失われます。',
         discard: '保存せずにログアウト',
       },
+      'web-account': {
+        title: 'アカウントを開く前に、この面接を保存しますか？',
+        body: 'ウェブサイトでパスワードを変更するとこのアプリはサインアウトされ、文字起こしと提案は失われます。',
+        discard: '保存せずに開く',
+      },
       stop: {
         title: 'この面接を保存しますか？',
         body: '面接は終了しました。文字起こしと提案はまだどこにも保存されていません。',
@@ -747,6 +740,11 @@ export const ja: Translation = {
         title: 'ログアウトする前に模擬面接のレポートを保存しますか？',
         body: 'このレポートと回答は失われます。',
         discard: '保存せずにログアウト',
+      },
+      'web-account': {
+        title: 'アカウントを開く前に、模擬面接のレポートを保存しますか？',
+        body: 'ウェブサイトでパスワードを変更するとこのアプリはサインアウトされ、このレポートと回答は失われます。',
+        discard: '保存せずに開く',
       },
       stop: {
         title: '模擬面接のレポートを保存しますか？',
@@ -844,15 +842,17 @@ export const ja: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `アップデートがあります：v${version}`,
-    availableDescription: 'ダウンロードはバックグラウンドで自動的に始まります。',
+    available: (version: string) => `必須のアップデート：v${version}`,
+    availableDescription:
+      'このアップデートは必須です。バックグラウンドでダウンロードされ、インストールが完了するまで一部の機能が動作しない場合があります。',
     downloading: (percent: string) => `アップデートをダウンロード中… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `アップデートをダウンロードしました：v${version}`,
+    downloaded: (version: string) => `必須のアップデートの準備ができました：v${version}`,
     downloadedDescriptionMac:
-      'クリックしてインストーラを開き、「アプリケーション」にドラッグしてください。',
-    downloadedDescription: 'クリックすると再起動してアップデートをインストールします。',
+      '今すぐインストールしてください。インストーラを開き、アプリを「アプリケーション」にドラッグします。それまでは一部の機能が動作しない場合があります。',
+    downloadedDescription:
+      '今すぐ再起動してインストールしてください。それまでは一部の機能が動作しない場合があります。',
     openInstaller: 'インストーラを開く',
     restartNow: '今すぐ再起動',
   },
@@ -1001,7 +1001,7 @@ export const ja: Translation = {
       title: '設定の場所',
       accountLabel: 'アカウント',
       accountBody:
-        ' にはあなた自身に関する情報があります - 名乗る名前、提案のもとになるプロフィールや履歴書、面接するポジションの背景情報、パスワードです。',
+        ' にはあなた自身に関する情報があります - 名乗る名前、提案のもとになるプロフィールや履歴書、面接するポジションの背景情報です。パスワード、プラン、支払いはウェブサイトのアカウントにあり、ここから開けます。',
       configurationLabel: '設定',
       configurationBody:
         ' には面接の進め方があります - アプリの言語、マイク（テスト付き）、面接の言語、提案のスタイル、文字起こしパネルのドッキングです。保存は不要で、変更はすぐに反映されます。',
@@ -1013,13 +1013,13 @@ export const ja: Translation = {
 
   payment: {
     title: 'サブスクリプション',
-    tabs: {
-      buy: 'プラン',
-      history: '履歴',
-      status: 'ステータス',
-    },
+    historyLink: '支払い履歴',
 
     buy: {
+      extend: '延長する',
+      opening: '開いています…',
+      checkoutOnWeb: '購入はブラウザで開き、そこでアカウントを確認して続けます。',
+      openFailed: 'ブラウザを開けませんでした。',
       features: {
         unlimited: 'ライブ面接と模擬面接が無制限',
         model: '最も高性能なAIモデル',
@@ -1029,7 +1029,7 @@ export const ja: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}（${date} まで）`,
       daysLeft: (days: number) => `残り ${days} 日`,
       freePlan: '無料プラン',
-      freeLeft: (duration: string) => `無料モデルでの面接は残り ${duration} です。`,
+      freeLeft: (duration: string) => `Lite モデルでの面接は残り ${duration} です。`,
       freeUsedUp:
         '無料時間を使い切りました。面接を続けるにはサブスクリプションに登録してください。',
       duration: (hours: number, minutes: number) => {
@@ -1041,9 +1041,9 @@ export const ja: Translation = {
       loadingPlans: 'プランを読み込んでいます…',
       mostPopular: '一番人気',
       planDescriptions: {
-        monthly: '最先端モデルで 1 か月間面接し放題',
-        quarterly: '最先端モデルで 3 か月間面接し放題',
-        yearly: '最先端モデルで 1 年間面接し放題',
+        monthly: 'Max モデルで 1 か月間面接し放題',
+        quarterly: 'Max モデルで 3 か月間面接し放題',
+        yearly: 'Max モデルで 1 年間面接し放題',
       },
       perMonth: ' / 月',
       billedAs: (price: number, months: number) => `$${price} の一括払いで ${months} か月`,
@@ -1052,109 +1052,11 @@ export const ja: Translation = {
       refundPrompt: '返金をご希望ですか？',
       refundContact: 'サポートに連絡',
       extends: 'サブスクリプションは有効です：新しいパスの期間は現在の終了日のあとに追加されます。',
-      selected: '選択中',
       buy: '選択',
-      detailsTitle: 'お支払いの詳細',
-      detailsLead: '',
-      detailsFor: ' プランの購入を完了します。金額：',
-      currencyLabel: '支払い通貨',
-      currencyPlaceholder: '通貨を選択',
-      currencySearchPlaceholder: '通貨を検索…',
-      noCurrency: '通貨が見つかりません',
-      createPayment: '支払いを作成',
-      creatingPayment: '支払いを作成しています…',
-    },
-
-    history: {
-      loading: '支払い履歴を読み込んでいます…',
-      loadFailed: '支払い履歴を読み込めませんでした',
-      emptyTitle: '支払い履歴はありません',
-      emptyBody: 'まだ支払いはありません。サブスクリプションに登録して始めましょう。',
-      subscribe: 'プランを見る',
-      refreshing: '更新しています…',
-      remainder: '残額',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} か月`
-          : days > 0
-            ? `${days.toLocaleString('ja-JP')} 日`
-            : credits > 0
-              ? `${credits.toLocaleString('ja-JP')} クレジット`
-              : '-',
-      columns: {
-        created: '作成日時',
-        paymentId: '支払い ID',
-        purchase: '購入内容',
-        amount: '金額',
-        status: 'ステータス',
-        action: '操作',
-      },
-      notAvailable: 'なし',
-      view: '表示',
-    },
-
-    status: {
-      title: '支払いステータスの確認',
-      description: '支払い ID を入力して、現在のステータスを確認します',
-      idPlaceholder: '支払い ID を入力',
-      check: 'ステータスを確認',
-      checking: '確認中…',
-      notFound: '支払いが見つかりません',
-      fetchFailed: '支払いステータスを取得できませんでした',
-      order: (orderId: string) => `注文番号 ${orderId}`,
-      refreshing: '更新しています…',
-      amountToPay: '支払い金額',
-      priceUsd: '価格（米ドル）',
-      actuallyPaid: '実際の支払額',
-      paymentMethods: '支払い方法',
-      qrTab: 'QR コード',
-      addressTab: 'アドレス',
-      downloadQr: 'QR コードをダウンロード',
-      qrSaved: 'QR コードを保存しました',
-      scanWithWallet: 'ウォレットアプリで読み取ってください',
-      qrIncludes: (amount: string) => `QR コードにはアドレスと金額（${amount}）が含まれます`,
-      paymentAddress: '支払いアドレス',
-      amountToSend: '送金額',
-      sendExactly: '上のアドレスにこの金額をそのまま送金してください。',
-      successTitle: 'お支払いが完了しました！',
-      successBody: 'サブスクリプションがアカウントに反映されました。',
-      expiredTitle: '支払いの期限切れ',
-      failedTitle: '支払いの失敗',
-      expiredBody: 'この支払いは期限切れです。新しい支払いを作成してください。',
-      failedBody: '支払いを処理できませんでした。もう一度お試しください。',
-      refundedTitle: '返金済み',
-      refundedBody: 'この支払いは返金されました。ご不明な点はサポートまでお問い合わせください。',
-      receivedTitle: '入金を確認しました',
-      receivedBody:
-        'ネットワーク上で入金を確認中です。追加の支払いは不要で、サブスクリプションは自動で反映されます。',
-      partialTitle: '一部の入金を確認しました',
-      partialBody:
-        '残額用の新しいアドレスを準備しています。ここに表示され、メールでもお送りします。以前のアドレスには送金しないでください。',
-      created: '作成日時：',
-      updated: '更新日時：',
-      addressCopied: '支払いアドレスをコピーしました',
-      amountCopied: '金額をコピーしました',
-      currencyCopied: '通貨をコピーしました',
-    },
-
-    statusLabels: {
-      waiting: '待機中',
-      confirming: '確認中',
-      confirmed: '確認済み',
-      sending: '送金中',
-      partiallyPaid: '一部入金',
-      finished: '完了',
-      failed: '失敗',
-      refunded: '返金済み',
-      expired: '期限切れ',
     },
 
     errors: {
       getPlans: 'プランを取得できませんでした',
-      getCurrencies: '通貨を取得できませんでした',
-      createPayment: '支払いを作成できませんでした',
-      getStatus: '支払いステータスを取得できませんでした',
-      getHistory: '支払い履歴を取得できませんでした',
     },
   },
 
@@ -1200,7 +1102,7 @@ export const ja: Translation = {
     lowBalance: (minutes: number) => `無料時間は残り約 ${minutes} 分です`,
     lowBalanceHint: '無料時間がなくなるとセッションは終了します。',
     tooLowHint:
-      'セッションには 1 分以上必要です。サブスクリプションに登録すると最先端モデルで面接し放題です。',
+      'セッションには 1 分以上必要です。サブスクリプションに登録すると Max モデルで面接し放題です。',
     subscribe: 'プランを見る',
   },
 
@@ -1209,15 +1111,15 @@ export const ja: Translation = {
     endingSoonHint:
       '面接し放題を続けるには、別のパスを購入してください。期間は現在の終了日のあとに追加されます。',
     ended: 'サブスクリプションが終了しました',
-    endedHint: '今後の面接は、無料モデルで無料時間を使用します。',
+    endedHint: '今後の面接は、Lite モデルで無料時間を使用します。',
   },
 
   trialNotice: {
     freeTierLead: '無料プラン：',
-    freeTier: '無料版',
-    freeTierTail: 'モデルで 1 時間の面接。',
+    freeTier: 'Lite',
+    freeTierTail: ' モデルで 15 分の面接（全機能付き）。',
     sotaLead: 'サブスクリプションに登録すると、',
-    sota: '最先端',
-    sotaTail: 'モデルで面接し放題。',
+    sota: 'Max',
+    sotaTail: ' モデルで面接し放題。',
   },
 };

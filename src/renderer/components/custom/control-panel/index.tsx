@@ -357,7 +357,7 @@ export default function ControlPanel() {
         {/* What the interview produces: how suggestions read, and what to do with the session */}
         <div className="flex items-center gap-1">
           <SuggestionModeGroup />
-          <ToolsGroup getDisabled={getDisabled} />
+          <ToolsGroup />
         </div>
 
         {/* Status, then view: whether the session can hear sits beside zoom at the right edge,

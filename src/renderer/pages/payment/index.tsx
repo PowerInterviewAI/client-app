@@ -1,98 +1,50 @@
 /**
- * Payment Page
- * Unified page for payment management with tabs for plans, history, and status
+ * Subscription page: the plan the account has and the passes on sale.
+ *
+ * Buying one, payment history and status are the website's account area, opened in the browser
+ * signed in (`account.openWeb`). The app used to carry its own checkout, history and status tabs,
+ * which drifted from the website's and turned every checkout change into a client release.
  */
 
-import { CreditCard, History, Receipt } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ExternalLink as ExternalLinkIcon, History } from 'lucide-react';
 
 import PageHeader from '@/components/custom/page-header';
-import PaymentHistoryTab from '@/components/custom/payment/payment-history-tab';
-import PaymentStatusTab from '@/components/custom/payment/payment-status-tab';
 import SubscriptionTab from '@/components/custom/payment/subscription-tab';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
 import { useAppState } from '@/hooks/use-app-state';
-import { usePayment } from '@/hooks/use-payment';
+import { useOpenWeb } from '@/hooks/use-open-web';
 import { useT } from '@/i18n';
 import { subscriptionOf } from '@/lib/subscription';
 
-type PaymentTab = 'buy' | 'history' | 'status';
-
 export default function PaymentPage() {
   const t = useT();
-  const [activeTab, setActiveTab] = useState<PaymentTab>('buy');
-  const [statusPaymentId, setStatusPaymentId] = useState('');
   const { appState } = useAppState();
-  const { getCurrencies } = usePayment();
 
-  useEffect(() => {
-    getCurrencies();
-  }, [getCurrencies]);
-
-  const handlePaymentCreated = (paymentId: string) => {
-    setStatusPaymentId(paymentId);
-    setActiveTab('status');
-  };
-
-  const handleViewPayment = (paymentId: string) => {
-    setStatusPaymentId(paymentId);
-    setActiveTab('status');
-  };
-
-  const handleSwitchToBuy = () => {
-    setActiveTab('buy');
-  };
-
-  const freeCredits = appState?.credits ?? 0;
+  const { open, opening } = useOpenWeb();
 
   return (
-    <Tabs
-      value={activeTab}
-      onValueChange={(value) => setActiveTab(value as PaymentTab)}
-      className="w-full flex flex-col bg-background"
-    >
-      {/* Header. Falls back to home: the interview lock keeps this page from being opened
-          mid-session, so with no history `/main` would be an idle console with nothing to use. */}
+    <div className="w-full flex flex-col bg-background">
       <PageHeader title={t.payment.title}>
-        <TabsList className="ml-auto">
-          <TabsTrigger value="buy" className="flex items-center gap-1.5">
-            <CreditCard className="h-4 w-4" />
-            <span>{t.payment.tabs.buy}</span>
-          </TabsTrigger>
-          <TabsTrigger value="history" className="flex items-center gap-1.5">
-            <History className="h-4 w-4" />
-            <span>{t.payment.tabs.history}</span>
-          </TabsTrigger>
-          <TabsTrigger value="status" className="flex items-center gap-1.5">
-            <Receipt className="h-4 w-4" />
-            <span>{t.payment.tabs.status}</span>
-          </TabsTrigger>
-        </TabsList>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ml-auto gap-1.5"
+          disabled={opening !== null}
+          onClick={() => void open('billing')}
+        >
+          <History className="h-4 w-4" />
+          {t.payment.historyLink}
+          <ExternalLinkIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+        </Button>
       </PageHeader>
 
-      {/* Content */}
-      <div className="flex-1 overflow-hidden px-6 py-5 w-full max-w-3xl mx-auto">
-        <TabsContent value="buy" className="flex-1 mt-0">
-          <SubscriptionTab
-            credits={freeCredits}
-            subscription={subscriptionOf(appState)}
-            creditsPerMinute={appState?.creditsPerMinute}
-            onPaymentCreated={handlePaymentCreated}
-          />
-        </TabsContent>
-
-        <TabsContent value="history" className="flex-1 mt-0">
-          <PaymentHistoryTab
-            isActive={activeTab === 'history'}
-            onViewPayment={handleViewPayment}
-            onSwitchToBuy={handleSwitchToBuy}
-          />
-        </TabsContent>
-
-        <TabsContent value="status" className="flex-1 mt-0">
-          <PaymentStatusTab key={statusPaymentId} initialPaymentId={statusPaymentId} />
-        </TabsContent>
+      <div className="flex-1 px-6 py-5 w-full max-w-3xl mx-auto">
+        <SubscriptionTab
+          credits={appState?.credits ?? 0}
+          subscription={subscriptionOf(appState)}
+          creditsPerMinute={appState?.creditsPerMinute}
+        />
       </div>
-    </Tabs>
+    </div>
   );
 }

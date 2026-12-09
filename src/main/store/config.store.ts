@@ -25,7 +25,6 @@ export interface RuntimeConfig {
   sessionToken: string;
   rememberMe: boolean;
   email: string;
-  password: string;
   audioInputDeviceName: string;
 
   // panel auto-scroll preferences
@@ -74,7 +73,6 @@ const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {
   sessionToken: '',
   rememberMe: true,
   email: '',
-  password: '',
   audioInputDeviceName: '',
 
   // default autoscroll preferences are enabled
@@ -112,7 +110,13 @@ export interface LegacyInterviewConf {
   jobDescription?: string;
 }
 
-type StoredRuntime = Partial<RuntimeConfig> & { interviewConf?: LegacyInterviewConf };
+type StoredRuntime = Partial<RuntimeConfig> & {
+  interviewConf?: LegacyInterviewConf;
+  /** The remembered password, safeStorage-encrypted and base64. Only credential-store touches it. */
+  passwordEnc?: string;
+  /** Plaintext password written by builds before encryption; migrated away after `ready`. */
+  password?: string;
+};
 
 interface StoredConfig {
   window?: {
@@ -146,11 +150,14 @@ class ConfigStore {
    *
    * `interviewConf` is stripped: it is a pre-sync leftover awaiting migration, and this object
    * is handed to the renderer over `config:get`. The CV reaches the renderer only through
-   * `account:get`.
+   * `account:get`. The password keys are stripped for the same reason; the login form gets the
+   * decrypted password over `auth:get-saved-credentials`.
    */
   getConfig(): RuntimeConfig {
     const stored: StoredRuntime = { ...this.store.get('runtime', DEFAULT_RUNTIME_CONFIG) };
     delete stored.interviewConf;
+    delete stored.passwordEnc;
+    delete stored.password;
     const config = { ...DEFAULT_RUNTIME_CONFIG, ...stored } as RuntimeConfig;
 
     // Resolved on the way out, not on the way in. The disk holds whatever some build wrote -
@@ -174,11 +181,17 @@ class ConfigStore {
    * Update runtime configuration in local store.
    *
    * Merges onto the raw stored object rather than `getConfig()`, so a leftover `interviewConf`
-   * survives the write instead of being dropped before AccountService can migrate it.
+   * survives the write instead of being dropped before AccountService can migrate it. The same
+   * goes for a legacy plaintext `password`, which is migrated after `ready`. The password keys
+   * are never taken from `updates`: `config:update` is renderer-reachable, and only
+   * credential-store writes them.
    */
   updateConfig(updates: Partial<RuntimeConfig>): RuntimeConfig {
     const stored = this.getStoredRuntime() ?? {};
-    this.store.set('runtime', { ...DEFAULT_RUNTIME_CONFIG, ...stored, ...updates });
+    const safeUpdates: StoredRuntime = { ...updates };
+    delete safeUpdates.password;
+    delete safeUpdates.passwordEnc;
+    this.store.set('runtime', { ...DEFAULT_RUNTIME_CONFIG, ...stored, ...safeUpdates });
     return this.getConfig();
   }
 

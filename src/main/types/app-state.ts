@@ -97,7 +97,7 @@ export interface AppState {
   transcripts: Transcript[];
   liveSuggestions: LiveSuggestion[];
   actionSuggestions: ActionSuggestion[];
-  /** The free-tier balance: the free hour, in credits. Only spent while not subscribed. */
+  /** The free-tier balance: the free trial, in credits. Only spent while not subscribed. */
   credits?: number;
   /**
    * Whether the account has an active subscription: unlimited interviews on the paid model. False
@@ -204,7 +204,7 @@ export interface AppState {
 }
 
 /** The app state as sent to the renderer, with the interview config reduced to a summary. */
-// `providedLLMModel` stays in main: the app shows a generic "free model" / "SOTA model" label, and
+// `providedLLMModel` stays in main: the app shows a generic "Lite model" / "Max model" label, and
 // the exact backend model name is not something to put on screen.
 export type RendererAppState = Omit<AppState, 'interviewConfig' | 'providedLLMModel'> & {
   interviewConfig: InterviewConfigSummary;

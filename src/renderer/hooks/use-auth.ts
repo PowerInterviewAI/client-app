@@ -76,7 +76,10 @@ export default function useAuth() {
       if (!result?.success) {
         const errMsg = result?.error || t.auth.errors.loginFailed;
         setError(errMsg);
-        throw new Error(errMsg);
+        // Says whether main dropped a refused saved password, so the form can empty its field too.
+        throw Object.assign(new Error(errMsg), {
+          savedPasswordCleared: !!result?.savedPasswordCleared,
+        });
       }
     } finally {
       setLoading(false);
@@ -127,27 +130,6 @@ export default function useAuth() {
         setError(errMsg);
         throw new Error(errMsg);
       }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Change the authenticated user's password via the bridge API.
-  const changePassword = async (currentPassword: string, newPassword: string): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await window.electronAPI?.auth.changePassword(currentPassword, newPassword);
-      if (!result?.success) {
-        const errMsg = result?.error || t.auth.errors.changePasswordFailed;
-        setError(errMsg);
-        return false;
-      }
-      return true;
-    } catch (err) {
-      console.error('changePassword error:', err);
-      setError(t.auth.errors.changePasswordFailed);
-      return false;
     } finally {
       setLoading(false);
     }
@@ -232,7 +214,6 @@ export default function useAuth() {
     login,
     signup,
     logout,
-    changePassword,
     forgotPassword,
     verifyPasswordResetCode,
     resetPassword,

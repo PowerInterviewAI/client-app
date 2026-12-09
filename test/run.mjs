@@ -66,6 +66,7 @@ for (const module of [
   // and then retries it, so it sits with the other session-driving files.
   './mock-report-retry.test.mjs',
   './mock-action-suggestion-block.test.mjs',
+  './action-image-history.test.mjs',
   './mock-interview-gate.test.mjs',
   // Swaps globalThis.fetch for the length of its own run and restores it in a finally, so it is
   // independent of the session-driving tests above and only needs to sit beside them.
@@ -79,11 +80,13 @@ for (const module of [
   // Source-level and independent of the session-driving files above: it reads the client's
   // billing parameters off disk rather than running anything.
   './mock-billing-contract.test.mjs',
+  './session-token-fresh.test.mjs',
   './credit-gate.test.mjs',
   './out-of-credits.test.mjs',
   './mock-session-scroll.test.mjs',
   './speech-chunks.test.mjs',
   './audio-device-switch.test.mjs',
+  './virtual-microphone.test.mjs',
   './language-switch.test.mjs',
   './capture-stall.test.mjs',
   './rtl-rendering.test.mjs',
@@ -103,8 +106,13 @@ for (const module of [
   // the signed-out redirect off disk.
   './signed-out-redirect.test.mjs',
   './mac-update-util.test.mjs',
-  './change-password.test.mjs',
   './password-reset.test.mjs',
+  // After password-reset: both drive the remember-me store, and this one also signs in through
+  // authService with a stubbed client, restoring the store and the client in a finally.
+  './credential-store.test.mjs',
+  './auth-rate-limit.test.mjs',
+  './web-account.test.mjs',
+  './user-agent.test.mjs',
 ]) {
   const { run } = await import(module);
   failures.push(...(await run(userDataDir)));

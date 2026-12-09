@@ -143,7 +143,7 @@ export const zh: Translation = {
       sending: '发送中…',
       haveAccount: '已有账户？直接登录',
       codeNotice: (email: string) =>
-        `如果 ${email} 还没有账户，我们已向该邮箱发送验证码，请粘贴到下方。如果已有账户，我们发送的是说明如何登录的邮件。`,
+        `如果 ${email} 还没有账户，我们已向该邮箱发送验证码，请粘贴到下方。如果已有账户，我们发送的是说明如何登录的邮件。一分钟后仍未收到？请检查垃圾邮件文件夹。`,
       verify: '验证',
       verifying: '验证中…',
       changeEmail: '更换邮箱',
@@ -165,7 +165,7 @@ export const zh: Translation = {
       sending: '发送中…',
       backToSignIn: '返回登录',
       codeNotice: (email: string) =>
-        `如果 ${email} 存在账户，我们已向该邮箱发送重置码，请粘贴到下方。重置码只能使用一次，邮件中注明了有效期。`,
+        `如果 ${email} 存在账户，我们已向该邮箱发送重置码，请粘贴到下方。重置码只能使用一次，邮件中注明了有效期。一分钟后仍未收到？请检查垃圾邮件文件夹。`,
       verify: '验证',
       verifying: '验证中…',
       changeEmail: '更换邮箱',
@@ -184,6 +184,11 @@ export const zh: Translation = {
     },
 
     passwordsDoNotMatch: '两次输入的密码不一致',
+    nameRequired: '请输入你的名字。',
+
+    passwordHint: '至少 8 个字符。',
+
+    passwordTooLong: '密码过长，请减少字符数。',
 
     errors: {
       sendCodeFailed: '验证码发送失败',
@@ -191,7 +196,6 @@ export const zh: Translation = {
       loginFailed: '登录失败',
       signupFailed: '注册失败',
       logoutFailed: '退出登录失败',
-      changePasswordFailed: '修改密码失败',
       sendResetCodeFailed: '重置码发送失败',
       invalidResetCode: '重置码无效或已过期',
       resetFailed: '密码重置失败',
@@ -230,11 +234,11 @@ export const zh: Translation = {
   account: {
     title: '账户',
     signedInAs: '当前登录',
-    password: {
-      title: '密码',
-      description: '修改你的账户密码',
-      action: '修改密码',
-      codeSent: (email: string) => `我们已向 ${email} 发送了重置码，请粘贴到下方。`,
+    web: {
+      title: '密码与付款',
+      body: '在网站的账户中修改密码和查看付款记录。它会在浏览器中打开，确认账户后即可继续。',
+      changePassword: '修改密码',
+      manage: '打开账户',
     },
     loadFailed: '无法加载已保存的资料。请重新连接后再编辑。',
     save: '保存更改',
@@ -328,21 +332,6 @@ export const zh: Translation = {
     reconnectFailed: '建议已切换语言，但转录仍在重新连接。如果一直未恢复，请停止并重新启动助手。',
     description: '转录的语言，以及建议使用的语言。',
     noVoiceNotice: '面试官会以文字形式提问，而不是朗读。你仍需口头作答，评分方式不变。',
-  },
-
-  changePassword: {
-    title: '修改密码',
-    description: '输入当前密码并设置新密码。',
-    current: '当前密码',
-    currentPlaceholder: '输入当前密码',
-    next: '新密码',
-    nextPlaceholder: '输入新密码',
-    confirm: '确认新密码',
-    confirmPlaceholder: '再次输入新密码',
-    submit: '修改密码',
-    submitting: '修改中…',
-    mismatch: '两次输入的新密码不一致。',
-    succeeded: '密码修改成功',
   },
 
   hotkeys: {
@@ -586,8 +575,8 @@ export const zh: Translation = {
   creditsDisplay: {
     freePlan: '免费',
     /** The model tier, shown instead of the backend's exact model name. */
-    freeModel: '免费模型',
-    sotaModel: '最先进模型',
+    freeModel: 'Lite 模型',
+    sotaModel: 'Max 模型',
     planNames: {
       monthly: '月度',
       quarterly: '季度',
@@ -673,6 +662,11 @@ export const zh: Translation = {
         body: '转录和建议将会丢失。',
         discard: '不保存，直接退出',
       },
+      'web-account': {
+        title: '打开账户前要保存这次面试吗？',
+        body: '在网站上修改密码会让此应用退出登录，转录内容和建议将会丢失。',
+        discard: '不保存直接打开',
+      },
       stop: {
         title: '保存本次面试？',
         body: '面试已结束。转录和建议尚未保存到任何地方。',
@@ -715,6 +709,11 @@ export const zh: Translation = {
         title: '退出登录前保存模拟面试报告？',
         body: '这份报告和你的回答将会丢失。',
         discard: '不保存，直接退出',
+      },
+      'web-account': {
+        title: '打开账户前要保存模拟面试报告吗？',
+        body: '在网站上修改密码会让此应用退出登录，此报告和你的回答将会丢失。',
+        discard: '不保存直接打开',
       },
       stop: {
         title: '保存模拟面试报告？',
@@ -808,14 +807,17 @@ export const zh: Translation = {
   },
 
   updateNotification: {
-    available: (version: string) => `有可用更新：v${version}`,
-    availableDescription: '将在后台自动开始下载。',
+    available: (version: string) => `必需更新：v${version}`,
+    availableDescription:
+      '此更新为必需更新。它会在后台下载，安装完成前部分功能可能无法使用。',
     downloading: (percent: string) => `正在下载更新… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
-    downloaded: (version: string) => `更新已下载：v${version}`,
-    downloadedDescriptionMac: '点击打开安装程序，然后将其拖到“应用程序”文件夹。',
-    downloadedDescription: '点击重启并安装更新。',
+    downloaded: (version: string) => `必需更新已就绪：v${version}`,
+    downloadedDescriptionMac:
+      '请立即安装：打开安装程序，将应用拖到“应用程序”文件夹。在此之前，部分功能可能无法使用。',
+    downloadedDescription:
+      '请立即重启以完成安装。在此之前，部分功能可能无法使用。',
     openInstaller: '打开安装程序',
     restartNow: '立即重启',
   },
@@ -962,7 +964,7 @@ export const zh: Translation = {
       title: '设置在哪里',
       accountLabel: '账户',
       accountBody:
-        '中保存的是你是谁 - 你使用的名字、生成建议所依据的个人资料或简历、你面试的职位背景，以及你的密码。',
+        '中保存的是你是谁 - 你使用的名字、生成建议所依据的个人资料或简历、以及你面试的职位背景。密码、套餐和付款记录在网站上的账户中，可从这里打开。',
       configurationLabel: '设置',
       configurationBody:
         '中保存的是面试如何进行 - 应用语言、麦克风（含测试）、面试语言、建议样式，以及转录面板是否停靠。无需保存，每项修改即时生效。',
@@ -974,13 +976,13 @@ export const zh: Translation = {
 
   payment: {
     title: '订阅',
-    tabs: {
-      buy: '套餐',
-      history: '记录',
-      status: '状态',
-    },
+    historyLink: '付款记录',
 
     buy: {
+      extend: '续期',
+      opening: '正在打开…',
+      checkoutOnWeb: '结账会在浏览器中打开，确认账户后即可继续。',
+      openFailed: '无法打开浏览器。',
       features: {
         unlimited: '无限次实时面试和模拟面试',
         model: '我们最强大的 AI 模型',
@@ -990,7 +992,7 @@ export const zh: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}，至 ${date}`,
       daysLeft: (days: number) => `剩余 ${days} 天`,
       freePlan: '免费套餐',
-      freeLeft: (duration: string) => `免费模型还可面试 ${duration}。`,
+      freeLeft: (duration: string) => `Lite 模型还可面试 ${duration}。`,
       freeUsedUp: '免费时长已用完。订阅后可继续面试。',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1001,9 +1003,9 @@ export const zh: Translation = {
       loadingPlans: '正在加载套餐…',
       mostPopular: '最受欢迎',
       planDescriptions: {
-        monthly: '一个月内使用最先进模型不限次面试',
-        quarterly: '三个月内使用最先进模型不限次面试',
-        yearly: '一年内使用最先进模型不限次面试',
+        monthly: '一个月内使用 Max 模型不限次面试',
+        quarterly: '三个月内使用 Max 模型不限次面试',
+        yearly: '一年内使用 Max 模型不限次面试',
       },
       perMonth: ' / 月',
       billedAs: (price: number, months: number) => `一次性支付 $${price}，可用 ${months} 个月`,
@@ -1012,108 +1014,11 @@ export const zh: Translation = {
       refundPrompt: '需要退款？',
       refundContact: '联系客服',
       extends: '你的订阅正在生效：新通行证的时长会在当前到期日之后累加。',
-      selected: '已选择',
       buy: '选择',
-      detailsTitle: '支付详情',
-      detailsLead: '完成购买 ',
-      detailsFor: ' 套餐，价格 ',
-      currencyLabel: '支付币种',
-      currencyPlaceholder: '选择币种',
-      currencySearchPlaceholder: '搜索币种…',
-      noCurrency: '未找到币种',
-      createPayment: '创建支付',
-      creatingPayment: '正在创建支付…',
-    },
-
-    history: {
-      loading: '正在加载支付记录…',
-      loadFailed: '加载支付记录失败',
-      emptyTitle: '暂无支付记录',
-      emptyBody: '你还没有任何支付。订阅即可开始。',
-      subscribe: '查看套餐',
-      refreshing: '刷新中…',
-      remainder: '剩余待付金额',
-      grant: (months: number, days: number, credits: number) =>
-        months > 0
-          ? `${months} 个月`
-          : days > 0
-            ? `${days.toLocaleString('zh-CN')} 天`
-            : credits > 0
-              ? `${credits.toLocaleString('zh-CN')} 积分`
-              : '-',
-      columns: {
-        created: '创建时间',
-        paymentId: '支付编号',
-        purchase: '购买内容',
-        amount: '金额',
-        status: '状态',
-        action: '操作',
-      },
-      notAvailable: '无',
-      view: '查看',
-    },
-
-    status: {
-      title: '查询支付状态',
-      description: '输入支付编号以查看当前状态',
-      idPlaceholder: '输入支付编号',
-      check: '查询状态',
-      checking: '查询中…',
-      notFound: '未找到该支付',
-      fetchFailed: '获取支付状态失败',
-      order: (orderId: string) => `订单 #${orderId}`,
-      refreshing: '刷新中…',
-      amountToPay: '应付金额',
-      priceUsd: '价格（美元）',
-      actuallyPaid: '实付金额',
-      paymentMethods: '支付方式',
-      qrTab: '二维码',
-      addressTab: '地址',
-      downloadQr: '下载二维码',
-      qrSaved: '二维码已保存',
-      scanWithWallet: '用你的钱包应用扫码',
-      qrIncludes: (amount: string) => `二维码包含地址和金额（${amount}）`,
-      paymentAddress: '支付地址',
-      amountToSend: '发送金额',
-      sendExactly: '请向上方地址发送确切的金额。',
-      successTitle: '支付成功！',
-      successBody: '你的订阅已应用到账户。',
-      expiredTitle: '支付已过期',
-      failedTitle: '支付失败',
-      expiredBody: '此支付已过期，请重新创建支付。',
-      failedBody: '支付无法处理，请重试。',
-      refundedTitle: '已退款',
-      refundedBody: '此支付已退款。如有疑问请联系客服。',
-      receivedTitle: '已收到付款',
-      receivedBody: '你的付款正在网络上确认。无需再次支付，订阅将自动生效。',
-      partialTitle: '已收到部分付款',
-      partialBody:
-        '我们正在为剩余金额准备新的地址，它会显示在这里并通过邮件发送给你。请勿再向之前的地址付款。',
-      created: '创建时间：',
-      updated: '更新时间：',
-      addressCopied: '支付地址已复制到剪贴板',
-      amountCopied: '金额已复制到剪贴板',
-      currencyCopied: '币种已复制到剪贴板',
-    },
-
-    statusLabels: {
-      waiting: '等待中',
-      confirming: '确认中',
-      confirmed: '已确认',
-      sending: '发送中',
-      partiallyPaid: '部分支付',
-      finished: '已完成',
-      failed: '失败',
-      refunded: '已退款',
-      expired: '已过期',
     },
 
     errors: {
       getPlans: '获取套餐失败',
-      getCurrencies: '获取币种失败',
-      createPayment: '创建支付失败',
-      getStatus: '获取支付状态失败',
-      getHistory: '获取支付记录失败',
     },
   },
 
@@ -1155,7 +1060,7 @@ export const zh: Translation = {
     replacedHint: '一个账户同一时间只能进行一场面试。',
     lowBalance: (minutes: number) => `免费时长约剩 ${minutes} 分钟`,
     lowBalanceHint: '免费时长用完时会话即结束。',
-    tooLowHint: '一次会话至少需要一分钟。订阅即可使用最先进模型不限次面试。',
+    tooLowHint: '一次会话至少需要一分钟。订阅即可使用 Max 模型不限次面试。',
     subscribe: '查看套餐',
   },
 
@@ -1163,15 +1068,15 @@ export const zh: Translation = {
     endingSoon: (days: number) => `你的订阅将在 ${days} 天后到期`,
     endingSoonHint: '再购买一张通行证即可继续不限次面试，其时长会在当前到期日之后累加。',
     ended: '你的订阅已到期',
-    endedHint: '面试现在会在免费模型上消耗你的免费时长。',
+    endedHint: '面试现在会在 Lite 模型上消耗你的免费时长。',
   },
 
   trialNotice: {
-    freeTierLead: '免费套餐：使用',
-    freeTier: '免费版',
-    freeTierTail: '模型面试 1 小时。',
-    sotaLead: '订阅即可使用',
-    sota: '最先进',
-    sotaTail: '的模型不限次面试。',
+    freeTierLead: '免费套餐：使用 ',
+    freeTier: 'Lite',
+    freeTierTail: ' 模型面试 15 分钟，功能齐全。',
+    sotaLead: '订阅即可使用 ',
+    sota: 'Max',
+    sotaTail: ' 模型不限次面试。',
   },
 };
