@@ -26,6 +26,8 @@ export function registerAuthHandlers(): void {
     return authService.login(email, password);
   });
 
+  ipcMain.handle('auth:get-saved-credentials', () => authService.getSavedCredentials());
+
   // Logout
   ipcMain.handle('auth:logout', async () => {
     return authService.logout();

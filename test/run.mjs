@@ -107,6 +107,9 @@ for (const module of [
   './signed-out-redirect.test.mjs',
   './mac-update-util.test.mjs',
   './password-reset.test.mjs',
+  // After password-reset: both drive the remember-me store, and this one also signs in through
+  // authService with a stubbed client, restoring the store and the client in a finally.
+  './credential-store.test.mjs',
   './auth-rate-limit.test.mjs',
   './web-account.test.mjs',
   './user-agent.test.mjs',

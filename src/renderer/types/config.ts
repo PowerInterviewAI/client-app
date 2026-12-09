@@ -14,7 +14,6 @@ export interface Config {
   // Authentication
   sessionToken: string;
   email: string;
-  password: string;
   rememberMe: boolean;
 
   // Transcription options

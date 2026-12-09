@@ -25,6 +25,7 @@ import { initializeAudioLoopback, registerTranscriptHandlers } from './ipc/trans
 import { registerWindowHandlers } from './ipc/window.js';
 import { installNavigationGuard } from './navigation-guard.js';
 import { autoUpdaterService } from './services/auto-updater.service.js';
+import { migratePlaintextPassword } from './services/credential-store.js';
 import { healthCheckService } from './services/health-check.service.js';
 import { transcriptService } from './services/transcript.service.js';
 import { restoreWindow, setWindowReference } from './services/window-control.service.js';
@@ -207,6 +208,14 @@ async function createWindow() {
 // APP LIFECYCLE
 // -------------------------------------------------------------
 app.whenReady().then(async () => {
+  // Not in the config store's migration block: that runs at import, before `ready`, when
+  // safeStorage reports encryption unavailable and the password would be deleted instead.
+  try {
+    migratePlaintextPassword();
+  } catch (error) {
+    console.error('[Main] Failed to migrate the saved password:', error);
+  }
+
   // Register all IPC handlers
   registerConfigHandlers();
   registerAppStateHandlers();

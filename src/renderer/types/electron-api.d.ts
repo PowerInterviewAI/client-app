@@ -45,6 +45,7 @@ declare global {
         email: string,
         password: string
       ) => Promise<{ success: boolean; error?: string; savedPasswordCleared?: boolean }>;
+      getSavedCredentials: () => Promise<{ rememberMe: boolean; email: string; password: string }>;
       logout: () => Promise<{ success: boolean; error?: string }>;
       // Succeeds whether or not the address has an account: the backend answers identically
       // either way so it cannot be used to test who is registered.

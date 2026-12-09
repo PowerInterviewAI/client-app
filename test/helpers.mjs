@@ -70,8 +70,25 @@ const shell = {
   openExternalCalls,
   showItemInFolder: () => {},
 };
-export { app, BrowserWindow, desktopCapturer, dialog, ipcMain, screen, shell };
-export default { app, BrowserWindow, desktopCapturer, dialog, ipcMain, screen, shell };`,
+// Reversible but not plaintext, so a test can assert the password never reaches disk as written.
+// \`available\` and \`backend\` are switchable per test; see test/credential-store.test.mjs.
+const MARK = 'STUBENC:';
+const safeStorage = {
+  available: true,
+  backend: 'gnome_libsecret',
+  isEncryptionAvailable() { return this.available; },
+  getSelectedStorageBackend() { return this.backend; },
+  encryptString(text) {
+    if (!this.available) throw new Error('encryption unavailable');
+    return Buffer.concat([Buffer.from(MARK), Buffer.from(text, 'utf8').map((b) => b ^ 0x5a)]);
+  },
+  decryptString(buf) {
+    if (!buf.subarray(0, MARK.length).equals(Buffer.from(MARK))) throw new Error('bad ciphertext');
+    return Buffer.from(buf.subarray(MARK.length).map((b) => b ^ 0x5a)).toString('utf8');
+  },
+};
+export { app, BrowserWindow, desktopCapturer, dialog, ipcMain, safeStorage, screen, shell };
+export default { app, BrowserWindow, desktopCapturer, dialog, ipcMain, safeStorage, screen, shell };`,
       };
     },
   });

@@ -10,6 +10,7 @@ export async function run() {
 
   const { configStore } = await loadMain('store/config.store.js');
   const { authService } = await loadMain('services/auth.service.js');
+  const credentials = await loadMain('services/credential-store.js');
 
   const tooMany = {
     status: 429,
@@ -31,9 +32,11 @@ export async function run() {
   };
 
   const previous = configStore.getConfig();
+  const previousPassword = credentials.getSavedPassword();
   try {
     // No remembered login, so a refused password takes the ordinary path whatever earlier tests left.
-    configStore.updateConfig({ uiLanguage: 'ru', rememberMe: false, email: '', password: '' });
+    configStore.updateConfig({ uiLanguage: 'ru', rememberMe: false, email: '' });
+    credentials.clearPassword();
     const login = await authService.login('a@b.c', 'pw');
     check('a 429 on sign-in fails', login.success === false);
     check('a 429 on sign-in is said in the interface language', /попыток/.test(login.error ?? ''));
@@ -50,8 +53,9 @@ export async function run() {
       uiLanguage: previous.uiLanguage,
       rememberMe: previous.rememberMe,
       email: previous.email,
-      password: previous.password,
     });
+    if (previousPassword) credentials.savePassword(previousPassword);
+    else credentials.clearPassword();
     authService.client = realClient;
   }
 

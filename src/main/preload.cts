@@ -63,6 +63,7 @@ const electronApi = {
     signup: (username: string, email: string, password: string, verificationCode: string) =>
       ipcRenderer.invoke('auth:signup', username, email, password, verificationCode),
     login: (email: string, password: string) => ipcRenderer.invoke('auth:login', email, password),
+    getSavedCredentials: () => ipcRenderer.invoke('auth:get-saved-credentials'),
     logout: () => ipcRenderer.invoke('auth:logout'),
     forgotPassword: (email: string) => ipcRenderer.invoke('auth:forgot-password', email),
     verifyPasswordResetCode: (email: string, code: string) =>

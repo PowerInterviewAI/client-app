@@ -4,6 +4,7 @@ import { CLEARED_BALANCE } from '../utils/balance.js';
 import { uiStrings } from '../utils/ui-strings.js';
 import { accountService } from './account.service.js';
 import { appStateService } from './app-state.service.js';
+import { clearPassword, getSavedPassword, savePassword } from './credential-store.js';
 import { toolsService } from './tools.service.js';
 import { disableStealth } from './window-control.service.js';
 
@@ -130,12 +131,11 @@ export class AuthService {
             // Only a refused password: an inactive account answers 401 too, with its own message.
             response.error?.code === 'INVALID_CREDENTIALS' &&
             saved.rememberMe &&
-            saved.password &&
-            saved.password === password &&
-            saved.email.trim().toLowerCase() === email.trim().toLowerCase()
+            saved.email.trim().toLowerCase() === email.trim().toLowerCase() &&
+            getSavedPassword() === password
           ) {
             try {
-              configStore.updateConfig({ password: '' });
+              clearPassword();
               return {
                 success: false,
                 error: uiStrings().authErrors.savedPasswordRejected,
@@ -155,9 +155,11 @@ export class AuthService {
         // persist credentials in the config store only if rememberMe is enabled
         const config = configStore.getConfig();
         if (config.rememberMe) {
-          configStore.updateConfig({ email, password });
+          configStore.updateConfig({ email });
+          savePassword(password);
         } else {
-          configStore.updateConfig({ email: '', password: '' });
+          configStore.updateConfig({ email: '' });
+          clearPassword();
         }
         configStore.updateConfig({ sessionToken: response.data?.session_token });
 
@@ -183,6 +185,16 @@ export class AuthService {
     } else {
       return { success: false, error: uiStrings().authErrors.invalidCredentials };
     }
+  }
+
+  /**
+   * What the login form pre-fills. The password is decrypted here in main and handed over only
+   * for the prefill; it is never part of `config:get`.
+   */
+  getSavedCredentials(): { rememberMe: boolean; email: string; password: string } {
+    const config = configStore.getConfig();
+    if (!config.rememberMe) return { rememberMe: false, email: '', password: '' };
+    return { rememberMe: true, email: config.email, password: getSavedPassword() };
   }
 
   /**
@@ -224,7 +236,8 @@ export class AuthService {
       // clear credentials if remember me is not checked
       const config = configStore.getConfig();
       if (!config.rememberMe) {
-        configStore.updateConfig({ email: '', password: '' });
+        configStore.updateConfig({ email: '' });
+        clearPassword();
       }
     }
   }
@@ -313,7 +326,7 @@ export class AuthService {
         const isRememberedAccount =
           (config.email ?? '').trim().toLowerCase() === email.trim().toLowerCase();
         if (config.rememberMe && isRememberedAccount) {
-          configStore.updateConfig({ password: newPassword });
+          savePassword(newPassword);
         }
       } catch (err) {
         console.error('Failed to store the new password after reset:', err);

@@ -29,13 +29,11 @@ export default function LoginPage() {
     const loadSavedCredentials = async () => {
       if (window.electronAPI?.auth) {
         try {
-          const conf = await window.electronAPI.config.get();
-          if (conf) {
-            setRememberMe(conf.rememberMe ?? false);
-            if (conf.rememberMe) {
-              setEmail(conf.email || '');
-              setPassword(conf.password || '');
-            }
+          const saved = await window.electronAPI.auth.getSavedCredentials();
+          setRememberMe(saved.rememberMe);
+          if (saved.rememberMe) {
+            setEmail(saved.email || '');
+            setPassword(saved.password || '');
           }
         } catch (error) {
           console.error('Failed to load saved credentials:', error);
@@ -53,7 +51,7 @@ export default function LoginPage() {
     // themselves are stored by a successful sign-in only: writing them first would make a typo look
     // like a remembered password the server no longer accepts.
     try {
-      await updateConfig(rememberMe ? { rememberMe } : { rememberMe, email: '', password: '' });
+      await updateConfig(rememberMe ? { rememberMe } : { rememberMe, email: '' });
     } catch (err) {
       console.error('Failed to save remember-me preference:', err);
     }
@@ -69,20 +67,15 @@ export default function LoginPage() {
 
   useEffect(() => {
     // Pre-fill from the cached store only when there is no Electron API to read fresh config from.
-    // With one, this cache can still hold a password that main has just cleared on disk (a saved
-    // password the backend refused, or a reset for another account), and filling it would fail
-    // as invalid credentials with nothing saying why.
+    // The cached config never carries the password; that comes from main over getSavedCredentials.
     if (window.electronAPI?.auth) return;
     if (config?.rememberMe) {
       setRememberMe(config.rememberMe);
       if (config?.email) {
         setEmail(config.email);
       }
-      if (config?.password) {
-        setPassword(config.password);
-      }
     }
-  }, [config?.email, config?.password, config?.rememberMe]);
+  }, [config?.email, config?.rememberMe]);
 
   return (
     <Card className="max-w-md mx-auto">
