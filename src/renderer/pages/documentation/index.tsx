@@ -14,6 +14,8 @@ import { APP_NAME } from '@/lib/consts';
 import { Hotkey, HOTKEYS } from '@/lib/hotkeys';
 import { LANGUAGES } from '@/types/language';
 
+import { APP_DOMAIN, WEBSITE_DOCS_URL } from '../../../main/domain';
+
 export default function DocumentationPage() {
   const t = useT();
   const [version, setVersion] = useState<string | null>(null);
@@ -41,11 +43,8 @@ export default function DocumentationPage() {
         <p className="text-sm text-muted-foreground">{t.documentation.intro(APP_NAME)}</p>
         <p className="mt-2 mb-4 text-sm text-muted-foreground">
           {t.documentation.docsLead}
-          <ExternalLink
-            href="https://www.powerinterviewai.com/docs"
-            className="text-primary underline"
-          >
-            {t.documentation.docsLinkText}
+          <ExternalLink href={WEBSITE_DOCS_URL} className="text-primary underline">
+            {t.documentation.docsLinkText(APP_DOMAIN)}
           </ExternalLink>
           {t.documentation.docsTrailing}
         </p>

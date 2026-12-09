@@ -960,7 +960,7 @@ export const ja: Translation = {
     intro: (appName: string) =>
       `${appName} は、リアルタイムの提案と画面内容にもとづくコードの提案で面接をサポートする AI アシスタントです。`,
     docsLead: '詳しいドキュメントは ',
-    docsLinkText: 'powerinterviewai.com/docs',
+    docsLinkText: (domain: string) => `${domain}/docs`,
     docsTrailing: ' をご覧ください。アプリ内のどこでも Cmd/Ctrl+K を押すと操作を検索できます。',
 
     lostWindow: {

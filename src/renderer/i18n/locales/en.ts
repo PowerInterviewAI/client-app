@@ -999,7 +999,7 @@ export const en = {
     intro: (appName: string) =>
       `${appName} is an AI-powered assistant that enhances your interview experience with real-time suggestions, on-screen code recommendations.`,
     docsLead: 'For full documentation, visit ',
-    docsLinkText: 'powerinterviewai.com/docs',
+    docsLinkText: (domain: string) => `${domain}/docs`,
     docsTrailing: '. Press Cmd/Ctrl+K anywhere in the app to search for an action.',
 
     lostWindow: {

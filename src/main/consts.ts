@@ -1,14 +1,11 @@
+import { BACKEND_URL, WEBSITE_URL } from './domain.js';
 import { EnvUtil } from './utils/env.js';
 
-export const BACKEND_BASE_URL = EnvUtil.isDev()
-  ? 'http://localhost:8080'
-  : 'https://api.powerinterviewai.com';
+export const BACKEND_BASE_URL = EnvUtil.isDev() ? 'http://localhost:8080' : BACKEND_URL;
 
 // The website, whose account area is where billing, payment history and the password are managed.
 // The app links there rather than keeping its own copy (see web-account.service.ts).
-export const WEBSITE_BASE_URL = EnvUtil.isDev()
-  ? 'http://localhost:3000'
-  : 'https://www.powerinterviewai.com';
+export const WEBSITE_BASE_URL = EnvUtil.isDev() ? 'http://localhost:3000' : WEBSITE_URL;
 
 /**
  * How long to wait for a sign-in code before opening the page without one. The button that asked

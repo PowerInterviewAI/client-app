@@ -923,7 +923,7 @@ export const zh: Translation = {
     intro: (appName: string) =>
       `${appName} 是一款 AI 助手，通过实时建议和基于屏幕内容的代码推荐，提升你的面试表现。`,
     docsLead: '完整文档请访问 ',
-    docsLinkText: 'powerinterviewai.com/docs',
+    docsLinkText: (domain: string) => `${domain}/docs`,
     docsTrailing: '。在应用任意位置按 Cmd/Ctrl+K 即可搜索操作。',
 
     lostWindow: {
