@@ -818,7 +818,7 @@ Background throttling is disabled globally (via `app.commandLine` switches and `
 
 ### Backend and Constants
 
-Backend URL: `localhost:8080` in dev, `BACKEND_URL` (`api.` on the domain) in prod - switched by `EnvUtil.isDev()` in [src/main/consts.ts](src/main/consts.ts). [src/main/domain.ts](src/main/domain.ts) is the only place code names the domain: the backend, website, docs and support addresses are built from its `APP_DOMAIN`, and it imports nothing so the renderer can import it too. All feature constants (zoom steps, suggestion gaps, transcript merge window) live in the same file.
+Backend URL: `localhost:8080` in dev, `BACKEND_URL` (`api.` on the domain) in prod - switched by `EnvUtil.isDev()` in [src/main/consts.ts](src/main/consts.ts). [src/main/domain.ts](src/main/domain.ts) is the only place code names the domain: the backend, website, docs and support addresses are built from its `APP_DOMAIN`, and it imports nothing so the renderer can import it too. All feature constants (zoom steps, suggestion gaps, transcript merge window) live in `consts.ts` too.
 
 [src/main/api/client.ts](src/main/api/client.ts) reads `sessionToken` from the config store before every request and sets it as the Bearer token. Streaming responses return a raw `ReadableStream<Uint8Array>`.
 
