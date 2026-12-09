@@ -221,7 +221,7 @@ export default function SubscriptionTab({
           <p className="text-center text-xs text-muted-foreground">
             {t.payment.buy.checkoutOnWeb} {t.payment.buy.prepaid} {t.payment.buy.refundPrompt}{' '}
             <ExternalLink
-              href="mailto:team@vectorleappulse.xyz"
+              href="mailto:support@powerinterviewai.com"
               className="underline underline-offset-2"
             >
               {t.payment.buy.refundContact}

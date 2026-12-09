@@ -185,7 +185,7 @@ Yes. Transcripts are never stored on our servers. They exist only for your sessi
 <summary><b>How do I pay?</b></summary>
 <br />
 
-Passes are paid in cryptocurrency, at checkout in your account on the website, which the app opens already signed in. No credit card or bank details are needed. Refunds are available within 14 days of purchase: email <a href="mailto:team@vectorleappulse.xyz">team@vectorleappulse.xyz</a> with your order ID.
+Passes are paid in cryptocurrency, at checkout in your account on the website, which the app opens already signed in. No credit card or bank details are needed. Refunds are available within 14 days of purchase: email <a href="mailto:support@powerinterviewai.com">support@powerinterviewai.com</a> with your order ID.
 </details>
 
 <details>
@@ -272,7 +272,7 @@ Bug reports, feature requests and pull requests are welcome.
 
 ## Support
 
-- **Email**: [team@vectorleappulse.xyz](mailto:team@vectorleappulse.xyz)
+- **Email**: [support@powerinterviewai.com](mailto:support@powerinterviewai.com)
 - **Community**: [Discord](https://discord.gg/TJJp5azK7Z) · [Telegram](https://t.me/power_interview_ai) · [X](https://x.com/power_interview)
 - **Help center**: [Troubleshooting guide](https://www.powerinterviewai.com/docs/troubleshooting)
 
