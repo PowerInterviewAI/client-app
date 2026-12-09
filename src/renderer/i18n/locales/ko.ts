@@ -949,7 +949,7 @@ export const ko: Translation = {
     intro: (appName: string) =>
       `${appName}은(는) 실시간 제안과 화면 내용을 바탕으로 한 코드 추천으로 면접을 돕는 AI 어시스턴트입니다.`,
     docsLead: '전체 문서는 ',
-    docsLinkText: 'powerinterviewai.com/docs',
+    docsLinkText: (domain: string) => `${domain}/docs`,
     docsTrailing: '에서 볼 수 있습니다. 앱 어디서든 Cmd/Ctrl+K를 누르면 작업을 검색할 수 있습니다.',
 
     lostWindow: {

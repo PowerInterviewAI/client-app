@@ -987,7 +987,7 @@ export const fr: Translation = {
     intro: (appName: string) =>
       `${appName} est un assistant IA qui améliore vos entretiens grâce à des suggestions en temps réel et à des recommandations de code à partir de l’écran.`,
     docsLead: 'Pour la documentation complète, rendez-vous sur ',
-    docsLinkText: 'powerinterviewai.com/docs',
+    docsLinkText: (domain: string) => `${domain}/docs`,
     docsTrailing:
       '. Appuyez sur Cmd/Ctrl+K n’importe où dans l’application pour rechercher une action.',
 

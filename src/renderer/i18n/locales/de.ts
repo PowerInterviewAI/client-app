@@ -982,7 +982,7 @@ export const de: Translation = {
     intro: (appName: string) =>
       `${appName} ist ein KI-Assistent, der deine Interviews mit Vorschlägen in Echtzeit und Code-Empfehlungen zum Bildschirminhalt unterstützt.`,
     docsLead: 'Die vollständige Dokumentation findest du unter ',
-    docsLinkText: 'powerinterviewai.com/docs',
+    docsLinkText: (domain: string) => `${domain}/docs`,
     docsTrailing: '. Drücke überall in der App Cmd/Strg+K, um nach einer Aktion zu suchen.',
 
     lostWindow: {

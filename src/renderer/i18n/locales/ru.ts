@@ -1008,7 +1008,7 @@ export const ru: Translation = {
     intro: (appName: string) =>
       `${appName} - это ИИ-ассистент, который помогает на собеседовании: подсказывает ответы в реальном времени и предлагает решения прямо на экране.`,
     docsLead: 'Полная документация: ',
-    docsLinkText: 'powerinterviewai.com/docs',
+    docsLinkText: (domain: string) => `${domain}/docs`,
     docsTrailing: '. Нажмите Cmd/Ctrl+K в любом месте приложения, чтобы найти нужное действие.',
 
     lostWindow: {

@@ -49,8 +49,8 @@ const LATIN_BY_DESIGN = new Set([
   // Unit symbols around two interpolated numbers, the same in every Latin-script locale and
   // written in Latin by convention in the CJK ones.
   ' MB /  MB',
-  // A domain.
-  'powerinterviewai.com/docs',
+  // A path on the site, after the interpolated domain (`APP_DOMAIN`).
+  '/docs',
   // Purchasable SKUs. `Pro` in particular is a plan a user has bought by that name, so the
   // three stay as the brand's own words - only their descriptions are prose.
   'Starter',

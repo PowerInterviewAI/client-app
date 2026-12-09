@@ -18,6 +18,8 @@ import {
 import { cn } from '@/lib/utils';
 import type { SubscriptionPlanInfo } from '@/types/payment';
 
+import { SUPPORT_EMAIL } from '../../../../main/domain';
+
 interface SubscriptionTabProps {
   /** The free-tier balance, in credits. */
   credits: number;
@@ -220,10 +222,7 @@ export default function SubscriptionTab({
 
           <p className="text-center text-xs text-muted-foreground">
             {t.payment.buy.checkoutOnWeb} {t.payment.buy.prepaid} {t.payment.buy.refundPrompt}{' '}
-            <ExternalLink
-              href="mailto:team@vectorleappulse.xyz"
-              className="underline underline-offset-2"
-            >
+            <ExternalLink href={`mailto:${SUPPORT_EMAIL}`} className="underline underline-offset-2">
               {t.payment.buy.refundContact}
             </ExternalLink>
           </p>
