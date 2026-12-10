@@ -26,13 +26,13 @@ then get live, personalised suggestions during the real call.
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 [![Discord](https://img.shields.io/badge/chat-Discord-5865f2?logo=discord&logoColor=white)](https://discord.gg/TJJp5azK7Z)
 
-[Website](https://www.powerinterviewai.com) · [Documentation](https://www.powerinterviewai.com/docs) · [Pricing](#pricing) · [FAQ](#faq)
+[Website](https://www.powerinterviewai.com) · [Video tutorials](#watch-and-learn) · [Documentation](https://www.powerinterviewai.com/docs) · [Pricing](#pricing) · [FAQ](#faq)
 
 <br />
 
 <a href="https://www.powerinterviewai.com/media/demos/tour.mp4" title="Watch the 90-second tour"><img src="docs/images/tour-cover.webp" alt="Watch the 90-second tour of Power Interview AI" width="820" /></a>
 
-<sub>Real app with sample data. The people in the video are fictional.</sub>
+<sub>The 90-second tour: real app with sample data. The people in the video are fictional. Step-by-step walkthroughs are in <a href="#watch-and-learn">Watch and learn</a>.</sub>
 
 </div>
 
@@ -54,6 +54,52 @@ then get live, personalised suggestions during the real call.
     </td>
   </tr>
 </table>
+
+## Watch and learn
+
+New to the app? Start with these three, each a few minutes long and recorded on the real app with a sample account.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://www.powerinterviewai.com/media/tutorials/02-setup-and-home.mp4"><img src="https://www.powerinterviewai.com/media/tutorials/02-setup-and-home.webp" alt="Video tutorial: Set up the app" width="100%" /></a>
+      <b><a href="https://www.powerinterviewai.com/media/tutorials/02-setup-and-home.mp4">Set up the app</a></b><br />
+      <sub>Add your CV and job, then the home screen · 2 min</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://www.powerinterviewai.com/media/tutorials/03-live-interview.mp4"><img src="https://www.powerinterviewai.com/media/tutorials/03-live-interview.webp" alt="Video tutorial: Your first live interview" width="100%" /></a>
+      <b><a href="https://www.powerinterviewai.com/media/tutorials/03-live-interview.mp4">Your first live interview</a></b><br />
+      <sub>Every control, in a real session · 3 min</sub>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://www.powerinterviewai.com/media/tutorials/07-mock-interview.mp4"><img src="https://www.powerinterviewai.com/media/tutorials/07-mock-interview.webp" alt="Video tutorial: Rehearse with a mock interview" width="100%" /></a>
+      <b><a href="https://www.powerinterviewai.com/media/tutorials/07-mock-interview.mp4">Rehearse with a mock interview</a></b><br />
+      <sub>From setup to the scored report · 4 min</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><b>All 12 video tutorials</b></summary>
+<br />
+
+| # | Tutorial | What it covers | Length |
+| --- | --- | --- | --- |
+| 1 | [Your account](https://www.powerinterviewai.com/media/tutorials/01-your-account.mp4) | Create an account, sign in, reset a password, sign out | 3 min |
+| 2 | [First-run setup and the home screen](https://www.powerinterviewai.com/media/tutorials/02-setup-and-home.mp4) | The setup wizard, the home screen and where your CV lives | 2 min |
+| 3 | [The live interview](https://www.powerinterviewai.com/media/tutorials/03-live-interview.mp4) | Start a session and use every control on the bar | 3 min |
+| 4 | [Saving an interview](https://www.powerinterviewai.com/media/tutorials/04-saving-an-interview.mp4) | Export to Word or Markdown, with summary and transcript | 2 min |
+| 5 | [A coding round in stealth mode](https://www.powerinterviewai.com/media/tutorials/05-coding-round-stealth.mp4) | Screenshot a problem, ask, scroll and type the answer | 5 min |
+| 6 | [Describing a diagram](https://www.powerinterviewai.com/media/tutorials/06-diagram-triggered-suggestion.mp4) | Turn a system design diagram into a structured answer | 2 min |
+| 7 | [The mock interview](https://www.powerinterviewai.com/media/tutorials/07-mock-interview.mp4) | Answer spoken questions and read the scored report | 4 min |
+| 8 | [Languages and settings](https://www.powerinterviewai.com/media/tutorials/08-languages-and-settings.mp4) | Interview language, app language and every setting | 3 min |
+| 9 | [Window control and stealth mode](https://www.powerinterviewai.com/media/tutorials/09-window-and-stealth.mp4) | Every window shortcut and stealth hotkey | 3 min |
+| 10 | [Plans, the website and notices](https://www.powerinterviewai.com/media/tutorials/10-plans-website-notices.mp4) | Passes, checkout, password and in-app notices | 3 min |
+| 11 | [La entrevista en directo](https://www.powerinterviewai.com/media/tutorials/11-live-interview-es.mp4) | The live interview, narrated and subtitled in Spanish | 4 min |
+| 12 | [ライブ面接](https://www.powerinterviewai.com/media/tutorials/12-live-interview-ja.mp4) | The live interview, narrated and subtitled in Japanese | 4 min |
+
+Every tutorial, with subtitles, is also on the [video tutorials page](https://www.powerinterviewai.com/docs/video-tutorials).
+</details>
 
 ## Rehearse until it feels easy
 
@@ -112,7 +158,7 @@ Screenshot a problem (up to six images per question, with earlier screenshots fr
 | **Windows** | Windows 10 or 11, x64 | [Download installer (.exe)](https://github.com/PowerInterviewAI/client-app/releases/latest) |
 | **macOS** | macOS 14.4 or later | [Download disk image (.dmg)](https://github.com/PowerInterviewAI/client-app/releases/latest): `arm64` for Apple Silicon, `x64` for Intel |
 
-The app updates itself. New here? Follow the [installation guide](https://www.powerinterviewai.com/docs/installation).
+The app updates itself. New here? Follow the [installation guide](https://www.powerinterviewai.com/docs/installation), then [watch the tutorials](#watch-and-learn) to learn the app in a few minutes.
 
 <details>
 <summary><b>Windows: "Windows protected your PC"</b></summary>
