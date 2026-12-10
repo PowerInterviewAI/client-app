@@ -30,9 +30,8 @@ export default function SignupPage() {
   const submitEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    // Checked before the request: a malformed address can only come back as a 422, and the
-    // endpoint is rate limited per caller.
-    // The address as it is sent.
+    // The address as it is sent, checked before the request: a malformed one can only come back as
+    // a 422, and the endpoint is rate limited per caller.
     if (isMalformedEmail(email.trim())) {
       setError(t.auth.invalidEmail);
       return;

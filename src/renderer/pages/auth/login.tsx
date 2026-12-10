@@ -47,8 +47,7 @@ export default function LoginPage() {
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-    // Said here rather than by a 422 from a rate-limited endpoint.
-    // The address as it is sent.
+    // The address as it is sent, refused here rather than by a 422 from a rate-limited endpoint.
     if (isMalformedEmail(email.trim())) {
       setError(t.auth.invalidEmail);
       return;
