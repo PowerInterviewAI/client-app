@@ -198,6 +198,8 @@ export const pt: Translation = {
 
     passwordTooLong: 'Essa senha é longa demais. Use menos caracteres.',
 
+    invalidEmail: 'Digite um e-mail válido.',
+
     errors: {
       sendCodeFailed: 'Não foi possível enviar o código de verificação',
       invalidCode: 'Código de verificação inválido ou expirado',

@@ -195,6 +195,8 @@ export const ko: Translation = {
 
     passwordTooLong: '비밀번호가 너무 깁니다. 더 짧게 입력해 주세요.',
 
+    invalidEmail: '올바른 이메일 주소를 입력해 주세요.',
+
     errors: {
       sendCodeFailed: '인증 코드를 보내지 못했습니다',
       invalidCode: '인증 코드가 올바르지 않거나 만료되었습니다',
@@ -1088,8 +1090,7 @@ export const ko: Translation = {
     replacedHint: '한 계정에서는 한 번에 하나의 면접만 진행할 수 있습니다.',
     lowBalance: (minutes: number) => `무료 시간이 약 ${minutes}분 남았습니다`,
     lowBalanceHint: '무료 시간이 다 되면 세션이 끝납니다.',
-    tooLowHint:
-      '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
+    tooLowHint: '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
     subscribe: '요금제 보기',
   },
 

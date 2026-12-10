@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import useAuth from '@/hooks/use-auth';
 import { useT } from '@/i18n';
 import { APP_NAME } from '@/lib/consts';
+import { isMalformedEmail } from '@/lib/email';
 import { MIN_PASSWORD_LENGTH, passwordTooLong, passwordTooShort } from '@/lib/password';
 
 type Step = 'email' | 'code' | 'details';
@@ -29,6 +30,12 @@ export default function SignupPage() {
   const submitEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    // Checked before the request: a malformed address can only come back as a 422, and the
+    // endpoint is rate limited per caller.
+    if (isMalformedEmail(email)) {
+      setError(t.auth.invalidEmail);
+      return;
+    }
     if (await sendVerificationCode(email.trim())) {
       setStep('code');
     } else {

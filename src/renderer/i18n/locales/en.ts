@@ -212,6 +212,9 @@ export const en = {
 
     passwordTooLong: 'That password is too long. Use fewer characters.',
 
+    /** A shape the backend can never accept, caught before the request (`isMalformedEmail`). */
+    invalidEmail: 'Enter a valid email address.',
+
     /**
      * Fallbacks for a failure the backend did not describe. Anything it does send is passed
      * through untranslated - the client cannot translate a string it did not write.
@@ -882,8 +885,7 @@ export const en = {
     downloaded: (version: string) => `Required update ready: v${version}`,
     downloadedDescriptionMac:
       'Install it now: open the installer and drag the app into Applications. Until you do, some features may not work.',
-    downloadedDescription:
-      'Restart now to install it. Until you do, some features may not work.',
+    downloadedDescription: 'Restart now to install it. Until you do, some features may not work.',
     openInstaller: 'Open Installer',
     restartNow: 'Restart Now',
   },

@@ -199,6 +199,8 @@ export const es: Translation = {
 
     passwordTooLong: 'La contraseña es demasiado larga. Usa menos caracteres.',
 
+    invalidEmail: 'Escribe un correo electrónico válido.',
+
     errors: {
       sendCodeFailed: 'No se pudo enviar el código de verificación',
       invalidCode: 'Código de verificación no válido o caducado',
@@ -1047,8 +1049,7 @@ export const es: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, hasta el ${date}`,
       daysLeft: (days: number) => `${n(days, 'Queda', 'Quedan')} ${days} ${n(days, 'día', 'días')}`,
       freePlan: 'Plan gratuito',
-      freeLeft: (duration: string) =>
-        `Te quedan ${duration} de entrevistas con el modelo Lite.`,
+      freeLeft: (duration: string) => `Te quedan ${duration} de entrevistas con el modelo Lite.`,
       freeUsedUp: 'No te queda tiempo gratis. Suscríbete para seguir con tus entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];

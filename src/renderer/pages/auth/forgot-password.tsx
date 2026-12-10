@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import useAuth from '@/hooks/use-auth';
 import { useT } from '@/i18n';
 import { APP_NAME } from '@/lib/consts';
+import { isMalformedEmail } from '@/lib/email';
 import { MIN_PASSWORD_LENGTH, passwordTooLong, passwordTooShort } from '@/lib/password';
 
 type Step = 'email' | 'code' | 'password';
@@ -42,6 +43,12 @@ export default function ForgotPasswordPage() {
   const submitEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    // Checked before the request: a malformed address can only come back as a 422, and the
+    // endpoint is rate limited per caller.
+    if (isMalformedEmail(email)) {
+      setError(t.auth.invalidEmail);
+      return;
+    }
     if (await forgotPassword(email.trim())) {
       // Advances on success alone, and the copy on the next step is conditional ("if an
       // account exists"). The backend answers the same for a registered and an unregistered

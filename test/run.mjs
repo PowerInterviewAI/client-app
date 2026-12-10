@@ -111,6 +111,8 @@ for (const module of [
   // authService with a stubbed client, restoring the store and the client in a finally.
   './credential-store.test.mjs',
   './auth-rate-limit.test.mjs',
+  // Transpiles the renderer's address check and reads the auth pages off disk; independent.
+  './malformed-email.test.mjs',
   './web-account.test.mjs',
   './user-agent.test.mjs',
 ]) {
