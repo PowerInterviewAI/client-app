@@ -265,9 +265,6 @@ export const ja: Translation = {
     contextKinds: '求人票、これまでのやり取り、カバーレターなど',
     contextPlaceholder:
       '求人票、ポジションの要件など、準備中の面接に関する情報を貼り付けてください。',
-    savedOverLimit: (max: number) =>
-      `上限（${max.toLocaleString('ja-JP')} 文字）の導入前に保存された内容で、そのまま残しています。面接では冒頭と末尾が使われます。短くすることはできますが、追加はできません。`,
-    contextSummaryHint: '過去の面接は全文の文字起こしではなく、要約を貼り付けてください。',
     limitReached: (max: number) =>
       `文字数の上限（${max.toLocaleString('ja-JP')} 文字）に達しました。超えた分は追加されていません。`,
     charactersLeft: (remaining: number) => `残り ${remaining.toLocaleString('ja-JP')} 文字`,

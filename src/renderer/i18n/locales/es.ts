@@ -274,9 +274,6 @@ export const es: Translation = {
       'descripción del puesto, historial de conversaciones, carta de presentación, etc.',
     contextPlaceholder:
       'Pega la descripción del puesto, los requisitos del rol o cualquier otra cosa sobre la entrevista que preparas.',
-    savedOverLimit: (max: number) =>
-      `Guardado antes del límite de ${max.toLocaleString('es-ES')} y conservado. Las entrevistas usan su inicio y su final. Puedes acortarlo, pero no ampliarlo.`,
-    contextSummaryHint: 'Pega resúmenes de las rondas anteriores, no transcripciones completas.',
     limitReached: (max: number) =>
       `Límite de caracteres alcanzado (${max.toLocaleString('es-ES')}). El texto sobrante no se añadió.`,
     charactersLeft: (remaining: number) =>
@@ -1050,7 +1047,8 @@ export const es: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, hasta el ${date}`,
       daysLeft: (days: number) => `${n(days, 'Queda', 'Quedan')} ${days} ${n(days, 'día', 'días')}`,
       freePlan: 'Plan gratuito',
-      freeLeft: (duration: string) => `Te quedan ${duration} de entrevistas con el modelo Lite.`,
+      freeLeft: (duration: string) =>
+        `Te quedan ${duration} de entrevistas con el modelo Lite.`,
       freeUsedUp: 'No te queda tiempo gratis. Suscríbete para seguir con tus entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];

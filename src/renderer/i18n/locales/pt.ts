@@ -266,9 +266,6 @@ export const pt: Translation = {
     contextKinds: 'descrição da vaga, histórico de conversas, carta de apresentação etc.',
     contextPlaceholder:
       'Cole a descrição da vaga, os requisitos do cargo ou qualquer outra coisa sobre a entrevista que você está preparando.',
-    savedOverLimit: (max: number) =>
-      `Salvo antes do limite de ${max.toLocaleString('pt-BR')} e mantido. As entrevistas usam o início e o fim. Você pode encurtá-lo, mas não aumentá-lo.`,
-    contextSummaryHint: 'Cole resumos das rodadas anteriores, não transcrições completas.',
     limitReached: (max: number) =>
       `Limite de caracteres atingido (${max.toLocaleString('pt-BR')}). O texto excedente não foi adicionado.`,
     charactersLeft: (remaining: number) =>

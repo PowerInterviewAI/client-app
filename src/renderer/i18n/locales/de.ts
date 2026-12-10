@@ -272,10 +272,6 @@ export const de: Translation = {
     contextKinds: 'Stellenbeschreibung, Gesprächsverlauf, Anschreiben usw.',
     contextPlaceholder:
       'Füge die Stellenbeschreibung, die Anforderungen der Rolle oder alles andere zum Interview ein, auf das du dich vorbereitest.',
-    savedOverLimit: (max: number) =>
-      `Vor dem Limit von ${max.toLocaleString('de-DE')} gespeichert und beibehalten. Interviews nutzen Anfang und Ende. Kürzen ist möglich, Ergänzen nicht.`,
-    contextSummaryHint:
-      'Fügen Sie Zusammenfassungen früherer Runden ein, keine vollständigen Transkripte.',
     limitReached: (max: number) =>
       `Zeichenlimit erreicht (${max.toLocaleString('de-DE')}). Weiterer Text wurde nicht übernommen.`,
     charactersLeft: (remaining: number) => `Noch ${remaining.toLocaleString('de-DE')} Zeichen`,

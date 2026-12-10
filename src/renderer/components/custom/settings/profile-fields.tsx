@@ -4,11 +4,8 @@ import { Textarea } from '@/components/ui/textarea';
 import type { AccountForm } from '@/hooks/use-account-form';
 import { useT } from '@/i18n';
 
-// Kept in sync with the backend's MAX_PROFILE_DATA_LENGTH / MAX_CONTEXT_LENGTH (app/cfg/llm.py).
-// Both ride on every live turn and mock question, so these bound what each request costs. A real
-// CV is 3-15k characters; the context also holds notes and summaries of earlier rounds.
-const MAX_PROFILE_LENGTH = 24_000;
-const MAX_CONTEXT_LENGTH = 48_000;
+// Kept in sync with the backend's MAX_PROFILE_DATA_LENGTH / MAX_CONTEXT_LENGTH (app/cfg/llm.py)
+const MAX_FIELD_LENGTH = 128_000;
 // Kept in sync with the backend's MAX_USERNAME_LENGTH (app/cfg/llm.py)
 const MAX_NAME_LENGTH = 1_000;
 
@@ -22,28 +19,9 @@ const MAX_NAME_LENGTH = 1_000;
  */
 const LIMIT_NOTICE_RATIO = 0.9;
 
-/**
- * The `maxLength` for a field holding `value`: the limit, or the text's own length when it was
- * saved before the limit came down. Such text is kept (the backend stores it as is and an
- * interview uses its start and end); it can be shortened but not added to, which is the same rule
- * the backend applies on save (`fit_saved_field`). Cutting it here would shorten the user's text
- * the moment the page loaded.
- */
-function allowedLength(value: string, max: number) {
-  return Math.max(max, value.length);
-}
-
 function FieldLimitNotice({ value, max }: { value: string; max: number }) {
   const t = useT();
   if (value.length < max * LIMIT_NOTICE_RATIO) return null;
-
-  if (value.length > max) {
-    return (
-      <p className="text-[11px] text-muted-foreground" role="status">
-        {t.profileFields.savedOverLimit(max)}
-      </p>
-    );
-  }
 
   const atLimit = value.length >= max;
   return (
@@ -119,7 +97,7 @@ export function ProfileField({ form }: { form: AccountForm }) {
           <FieldKinds text={t.profileFields.profileKinds} />
           <RequiredMark />
         </Label>
-        <FieldLimitNotice value={form.profileData} max={MAX_PROFILE_LENGTH} />
+        <FieldLimitNotice value={form.profileData} max={MAX_FIELD_LENGTH} />
       </div>
       <Textarea
         id="account-profile"
@@ -129,7 +107,7 @@ export function ProfileField({ form }: { form: AccountForm }) {
         disabled={form.loading}
         placeholder={t.profileFields.profilePlaceholder}
         className="min-h-16 max-h-40 overflow-auto text-sm"
-        maxLength={allowedLength(form.profileData, MAX_PROFILE_LENGTH)}
+        maxLength={MAX_FIELD_LENGTH}
       />
     </div>
   );
@@ -145,7 +123,7 @@ export function ContextField({ form }: { form: AccountForm }) {
           {t.profileFields.context}
           <FieldKinds text={t.profileFields.contextKinds} />
         </Label>
-        <FieldLimitNotice value={form.context} max={MAX_CONTEXT_LENGTH} />
+        <FieldLimitNotice value={form.context} max={MAX_FIELD_LENGTH} />
       </div>
       <Textarea
         id="account-context"
@@ -154,13 +132,8 @@ export function ContextField({ form }: { form: AccountForm }) {
         disabled={form.loading}
         placeholder={t.profileFields.contextPlaceholder}
         className="min-h-16 max-h-40 overflow-auto text-sm"
-        maxLength={allowedLength(form.context, MAX_CONTEXT_LENGTH)}
+        maxLength={MAX_FIELD_LENGTH}
       />
-      {/* Once the context is filling up, say what keeps it useful: a raw transcript of one earlier
-          round is ~38k characters, a summary of it a tenth of that, and the model reads both. */}
-      {form.context.length >= MAX_CONTEXT_LENGTH * LIMIT_NOTICE_RATIO && (
-        <p className="text-[11px] text-muted-foreground">{t.profileFields.contextSummaryHint}</p>
-      )}
     </div>
   );
 }

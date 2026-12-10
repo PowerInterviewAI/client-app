@@ -284,9 +284,6 @@ export const en = {
     contextKinds: 'job description, conversation history, cover letter, etc.',
     contextPlaceholder:
       'Paste the job description, the role requirements, or anything else about the interview you are preparing for.',
-    savedOverLimit: (max: number) =>
-      `Saved before the ${max.toLocaleString()} limit, and kept. Interviews use its start and end. You can shorten it, not add to it.`,
-    contextSummaryHint: 'Paste summaries of earlier rounds, not full transcripts.',
     limitReached: (max: number) =>
       `Character limit reached (${max.toLocaleString()}). Extra text was not added.`,
     charactersLeft: (remaining: number) => `${remaining.toLocaleString()} characters left`,
@@ -885,7 +882,8 @@ export const en = {
     downloaded: (version: string) => `Required update ready: v${version}`,
     downloadedDescriptionMac:
       'Install it now: open the installer and drag the app into Applications. Until you do, some features may not work.',
-    downloadedDescription: 'Restart now to install it. Until you do, some features may not work.',
+    downloadedDescription:
+      'Restart now to install it. Until you do, some features may not work.',
     openInstaller: 'Open Installer',
     restartNow: 'Restart Now',
   },
