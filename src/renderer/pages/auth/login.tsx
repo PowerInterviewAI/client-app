@@ -48,7 +48,8 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     // Said here rather than by a 422 from a rate-limited endpoint.
-    if (isMalformedEmail(email)) {
+    // The address as it is sent.
+    if (isMalformedEmail(email.trim())) {
       setError(t.auth.invalidEmail);
       return;
     }

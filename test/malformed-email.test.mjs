@@ -76,7 +76,7 @@ export async function run(userDataDir) {
     ['login.tsx', 'login(email.trim(), password)'],
   ]) {
     const source = readSource(new URL(`../src/renderer/pages/auth/${page}`, import.meta.url));
-    const guard = source.indexOf('isMalformedEmail(email)');
+    const guard = source.indexOf('isMalformedEmail(email.trim())');
     const request = source.indexOf(call);
     check(`${page} checks the address before ${call.split('(')[0]}`, guard > 0 && guard < request);
     check(

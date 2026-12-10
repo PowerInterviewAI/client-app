@@ -32,7 +32,8 @@ export default function SignupPage() {
     setError(null);
     // Checked before the request: a malformed address can only come back as a 422, and the
     // endpoint is rate limited per caller.
-    if (isMalformedEmail(email)) {
+    // The address as it is sent.
+    if (isMalformedEmail(email.trim())) {
       setError(t.auth.invalidEmail);
       return;
     }
