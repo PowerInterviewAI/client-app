@@ -40,8 +40,8 @@ class ToolsService {
    *
    * The summary is a billed model call over the whole transcript, and it used to be made again on
    * every export: Word and then Markdown, or a save dialog dismissed and reopened, paid for the
-   * same summary twice. Reused only while the transcript, the name and the language are unchanged,
-   * so an export never carries a summary of an interview other than the one it records.
+   * same summary twice. Reused only while the transcript, the name, the language and the plan are
+   * unchanged, so an export never carries a summary of an interview other than the one it records.
    */
   private lastSummary: { key: string; text: string } | null = null;
 
@@ -66,9 +66,12 @@ class ToolsService {
 
     // Call the API to generate the summary text, unless this exact transcript was just summarised
     const conf = configStore.getConfig();
-    // The whole transcript, hashed: any edit, not only a new line, makes a new summary.
+    // The whole transcript, hashed: any edit, not only a new line, makes a new summary. With the
+    // plan too, since it decides the model: a summary written on the free trial is not reused
+    // after subscribing.
+    const subscribed = appStateService.getState().subscribed ?? false;
     const summaryKey = createHash('sha256')
-      .update(JSON.stringify([conf.language, username, transcripts]))
+      .update(JSON.stringify([conf.language, username, subscribed, transcripts]))
       .digest('hex');
     let summary = this.lastSummary?.key === summaryKey ? this.lastSummary.text : null;
     if (summary === null) {
@@ -173,6 +176,7 @@ class ToolsService {
 
   async clearAll(options: { includeActiveMockSession?: boolean } = {}): Promise<void> {
     // Clear in-memory state
+    this.lastSummary = null;
     transcriptService.clear();
     liveSuggestionService.clear();
     actionSuggestionService.clear();
