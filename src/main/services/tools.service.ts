@@ -1,4 +1,5 @@
 import { convertMarkdownToDocx } from '@mohtasham/md-to-docx';
+import { createHash } from 'crypto';
 import fs from 'fs/promises';
 
 import { LLMApi } from '../api/llm.js';
@@ -65,14 +66,10 @@ class ToolsService {
 
     // Call the API to generate the summary text, unless this exact transcript was just summarised
     const conf = configStore.getConfig();
-    const last = transcripts[transcripts.length - 1];
-    const summaryKey = JSON.stringify([
-      conf.language,
-      username,
-      transcripts.length,
-      last?.timestamp,
-      last?.text.length,
-    ]);
+    // The whole transcript, hashed: any edit, not only a new line, makes a new summary.
+    const summaryKey = createHash('sha256')
+      .update(JSON.stringify([conf.language, username, transcripts]))
+      .digest('hex');
     let summary = this.lastSummary?.key === summaryKey ? this.lastSummary.text : null;
     if (summary === null) {
       const response = await this.llmApi.generateSummary({
@@ -86,7 +83,8 @@ class ToolsService {
         throw new Error(response.error.message);
       }
       summary = response.data ?? '';
-      this.lastSummary = { key: summaryKey, text: summary };
+      // An empty summary is a failed one: the next export asks again rather than repeating it.
+      this.lastSummary = summary ? { key: summaryKey, text: summary } : null;
     }
 
     const fullMarkdown = buildExportMarkdown({
