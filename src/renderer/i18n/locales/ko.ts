@@ -1090,7 +1090,8 @@ export const ko: Translation = {
     replacedHint: '한 계정에서는 한 번에 하나의 면접만 진행할 수 있습니다.',
     lowBalance: (minutes: number) => `무료 시간이 약 ${minutes}분 남았습니다`,
     lowBalanceHint: '무료 시간이 다 되면 세션이 끝납니다.',
-    tooLowHint: '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
+    tooLowHint:
+      '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
     subscribe: '요금제 보기',
   },
 

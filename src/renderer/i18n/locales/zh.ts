@@ -810,14 +810,16 @@ export const zh: Translation = {
 
   updateNotification: {
     available: (version: string) => `必需更新：v${version}`,
-    availableDescription: '此更新为必需更新。它会在后台下载，安装完成前部分功能可能无法使用。',
+    availableDescription:
+      '此更新为必需更新。它会在后台下载，安装完成前部分功能可能无法使用。',
     downloading: (percent: string) => `正在下载更新… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
     downloaded: (version: string) => `必需更新已就绪：v${version}`,
     downloadedDescriptionMac:
       '请立即安装：打开安装程序，将应用拖到“应用程序”文件夹。在此之前，部分功能可能无法使用。',
-    downloadedDescription: '请立即重启以完成安装。在此之前，部分功能可能无法使用。',
+    downloadedDescription:
+      '请立即重启以完成安装。在此之前，部分功能可能无法使用。',
     openInstaller: '打开安装程序',
     restartNow: '立即重启',
   },

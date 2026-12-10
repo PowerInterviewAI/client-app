@@ -885,7 +885,8 @@ export const en = {
     downloaded: (version: string) => `Required update ready: v${version}`,
     downloadedDescriptionMac:
       'Install it now: open the installer and drag the app into Applications. Until you do, some features may not work.',
-    downloadedDescription: 'Restart now to install it. Until you do, some features may not work.',
+    downloadedDescription:
+      'Restart now to install it. Until you do, some features may not work.',
     openInstaller: 'Open Installer',
     restartNow: 'Restart Now',
   },
