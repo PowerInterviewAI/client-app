@@ -34,6 +34,16 @@ const MOCK_DOCX_OPTIONS = {
 class ToolsService {
   private llmApi: LLMApi = new LLMApi();
 
+  /**
+   * The last export's summary, and what it summarised.
+   *
+   * The summary is a billed model call over the whole transcript, and it used to be made again on
+   * every export: Word and then Markdown, or a save dialog dismissed and reopened, paid for the
+   * same summary twice. Reused only while the transcript, the name and the language are unchanged,
+   * so an export never carries a summary of an interview other than the one it records.
+   */
+  private lastSummary: { key: string; text: string } | null = null;
+
   async exportTranscript(format: ExportFormat = 'docx'): Promise<string | null> {
     // Prepare request data
     const username = appStateService.getState().interviewConfig.fullName;
@@ -53,22 +63,35 @@ class ToolsService {
       throw new Error('There is nothing to export yet. Run an interview first.');
     }
 
-    // Call the API to generate the summary text
+    // Call the API to generate the summary text, unless this exact transcript was just summarised
     const conf = configStore.getConfig();
-    const response = await this.llmApi.generateSummary({
+    const last = transcripts[transcripts.length - 1];
+    const summaryKey = JSON.stringify([
+      conf.language,
       username,
-      transcripts,
-      // The exported report is written in the interview's language too. A Spanish interview
-      // summarised in English is a document the candidate cannot hand to anyone involved in it.
-      language: conf.language,
-    } as GenerateSummarizeRequest);
-    if (response.error) {
-      throw new Error(response.error.message);
+      transcripts.length,
+      last?.timestamp,
+      last?.text.length,
+    ]);
+    let summary = this.lastSummary?.key === summaryKey ? this.lastSummary.text : null;
+    if (summary === null) {
+      const response = await this.llmApi.generateSummary({
+        username,
+        transcripts,
+        // The exported report is written in the interview's language too. A Spanish interview
+        // summarised in English is a document the candidate cannot hand to anyone involved in it.
+        language: conf.language,
+      } as GenerateSummarizeRequest);
+      if (response.error) {
+        throw new Error(response.error.message);
+      }
+      summary = response.data ?? '';
+      this.lastSummary = { key: summaryKey, text: summary };
     }
 
     const fullMarkdown = buildExportMarkdown({
       username,
-      summary: response.data ?? '',
+      summary,
       transcripts,
       suggestions,
       // Same setting the summary was requested in, so the words this file adds around it are in
