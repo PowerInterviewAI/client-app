@@ -1,4 +1,5 @@
 import { convertMarkdownToDocx } from '@mohtasham/md-to-docx';
+import { createHash } from 'crypto';
 import fs from 'fs/promises';
 
 import { LLMApi } from '../api/llm.js';
@@ -34,6 +35,18 @@ const MOCK_DOCX_OPTIONS = {
 class ToolsService {
   private llmApi: LLMApi = new LLMApi();
 
+  /**
+   * The last export's summary, and what it summarised.
+   *
+   * The summary is a billed model call over the whole transcript, and it used to be made again on
+   * every export: Word and then Markdown, or a save dialog dismissed and reopened, paid for the
+   * same summary twice. Reused only while the transcript, the name, the language and the plan are
+   * unchanged, so an export never carries a summary of an interview other than the one it records.
+   */
+  private lastSummary: { key: string; text: string } | null = null;
+  /** Bumped by `clearAll`, so a summary still in flight is not kept for a cleared interview. */
+  private clearCount = 0;
+
   async exportTranscript(format: ExportFormat = 'docx'): Promise<string | null> {
     // Prepare request data
     const username = appStateService.getState().interviewConfig.fullName;
@@ -53,22 +66,38 @@ class ToolsService {
       throw new Error('There is nothing to export yet. Run an interview first.');
     }
 
-    // Call the API to generate the summary text
+    // Call the API to generate the summary text, unless this exact transcript was just summarised
     const conf = configStore.getConfig();
-    const response = await this.llmApi.generateSummary({
-      username,
-      transcripts,
-      // The exported report is written in the interview's language too. A Spanish interview
-      // summarised in English is a document the candidate cannot hand to anyone involved in it.
-      language: conf.language,
-    } as GenerateSummarizeRequest);
-    if (response.error) {
-      throw new Error(response.error.message);
+    // The whole transcript, hashed: any edit, not only a new line, makes a new summary. With the
+    // plan too, since it decides the model: a summary written on the free trial is not reused
+    // after subscribing.
+    const subscribed = appStateService.getState().subscribed ?? false;
+    const summaryKey = createHash('sha256')
+      .update(JSON.stringify([conf.language, username, subscribed, transcripts]))
+      .digest('hex');
+    let summary = this.lastSummary?.key === summaryKey ? this.lastSummary.text : null;
+    if (summary === null) {
+      const clearCountAtStart = this.clearCount;
+      const response = await this.llmApi.generateSummary({
+        username,
+        transcripts,
+        // The exported report is written in the interview's language too. A Spanish interview
+        // summarised in English is a document the candidate cannot hand to anyone involved in it.
+        language: conf.language,
+      } as GenerateSummarizeRequest);
+      if (response.error) {
+        throw new Error(response.error.message);
+      }
+      summary = response.data ?? '';
+      // An empty summary is a failed one: the next export asks again rather than repeating it.
+      if (this.clearCount === clearCountAtStart) {
+        this.lastSummary = summary.trim() ? { key: summaryKey, text: summary } : null;
+      }
     }
 
     const fullMarkdown = buildExportMarkdown({
       username,
-      summary: response.data ?? '',
+      summary,
       transcripts,
       suggestions,
       // Same setting the summary was requested in, so the words this file adds around it are in
@@ -152,6 +181,8 @@ class ToolsService {
 
   async clearAll(options: { includeActiveMockSession?: boolean } = {}): Promise<void> {
     // Clear in-memory state
+    this.lastSummary = null;
+    this.clearCount += 1;
     transcriptService.clear();
     liveSuggestionService.clear();
     actionSuggestionService.clear();
