@@ -44,6 +44,8 @@ class ToolsService {
    * unchanged, so an export never carries a summary of an interview other than the one it records.
    */
   private lastSummary: { key: string; text: string } | null = null;
+  /** Bumped by `clearAll`, so a summary still in flight is not kept for a cleared interview. */
+  private clearCount = 0;
 
   async exportTranscript(format: ExportFormat = 'docx'): Promise<string | null> {
     // Prepare request data
@@ -75,6 +77,7 @@ class ToolsService {
       .digest('hex');
     let summary = this.lastSummary?.key === summaryKey ? this.lastSummary.text : null;
     if (summary === null) {
+      const clearCountAtStart = this.clearCount;
       const response = await this.llmApi.generateSummary({
         username,
         transcripts,
@@ -87,7 +90,9 @@ class ToolsService {
       }
       summary = response.data ?? '';
       // An empty summary is a failed one: the next export asks again rather than repeating it.
-      this.lastSummary = summary ? { key: summaryKey, text: summary } : null;
+      if (this.clearCount === clearCountAtStart) {
+        this.lastSummary = summary.trim() ? { key: summaryKey, text: summary } : null;
+      }
     }
 
     const fullMarkdown = buildExportMarkdown({
@@ -177,6 +182,7 @@ class ToolsService {
   async clearAll(options: { includeActiveMockSession?: boolean } = {}): Promise<void> {
     // Clear in-memory state
     this.lastSummary = null;
+    this.clearCount += 1;
     transcriptService.clear();
     liveSuggestionService.clear();
     actionSuggestionService.clear();
