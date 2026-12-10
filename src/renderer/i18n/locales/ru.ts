@@ -217,6 +217,8 @@ export const ru: Translation = {
 
     passwordTooLong: 'Пароль слишком длинный. Используйте меньше символов.',
 
+    invalidEmail: 'Введите корректный адрес электронной почты.',
+
     errors: {
       sendCodeFailed: 'Не удалось отправить код подтверждения',
       invalidCode: 'Код подтверждения неверен или истёк',

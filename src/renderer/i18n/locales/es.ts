@@ -199,6 +199,8 @@ export const es: Translation = {
 
     passwordTooLong: 'La contraseña es demasiado larga. Usa menos caracteres.',
 
+    invalidEmail: 'Escribe un correo electrónico válido.',
+
     errors: {
       sendCodeFailed: 'No se pudo enviar el código de verificación',
       invalidCode: 'Código de verificación no válido o caducado',

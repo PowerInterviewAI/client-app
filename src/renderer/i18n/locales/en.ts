@@ -212,6 +212,9 @@ export const en = {
 
     passwordTooLong: 'That password is too long. Use fewer characters.',
 
+    /** A shape the backend can never accept, caught before the request (`isMalformedEmail`). */
+    invalidEmail: 'Enter a valid email address.',
+
     /**
      * Fallbacks for a failure the backend did not describe. Anything it does send is passed
      * through untranslated - the client cannot translate a string it did not write.

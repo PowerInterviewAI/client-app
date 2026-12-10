@@ -200,6 +200,8 @@ export const de: Translation = {
 
     passwordTooLong: 'Dieses Passwort ist zu lang. Verwende weniger Zeichen.',
 
+    invalidEmail: 'Gib eine gültige E-Mail-Adresse ein.',
+
     errors: {
       sendCodeFailed: 'Bestätigungscode konnte nicht gesendet werden',
       invalidCode: 'Ungültiger oder abgelaufener Bestätigungscode',

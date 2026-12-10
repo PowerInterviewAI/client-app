@@ -202,6 +202,8 @@ export const fr: Translation = {
 
     passwordTooLong: 'Ce mot de passe est trop long. Utilisez moins de caractères.',
 
+    invalidEmail: 'Saisissez une adresse e-mail valide.',
+
     errors: {
       sendCodeFailed: 'Impossible d’envoyer le code de vérification',
       invalidCode: 'Code de vérification invalide ou expiré',

@@ -190,6 +190,8 @@ export const zh: Translation = {
 
     passwordTooLong: '密码过长，请减少字符数。',
 
+    invalidEmail: '请输入有效的电子邮箱地址。',
+
     errors: {
       sendCodeFailed: '验证码发送失败',
       invalidCode: '验证码无效或已过期',

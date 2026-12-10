@@ -10,6 +10,7 @@ import useAuth from '@/hooks/use-auth';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { useT } from '@/i18n';
 import { APP_NAME } from '@/lib/consts';
+import { isMalformedEmail } from '@/lib/email';
 
 export default function LoginPage() {
   const t = useT();
@@ -46,6 +47,11 @@ export default function LoginPage() {
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+    // The address as it is sent, refused here rather than by a 422 from a rate-limited endpoint.
+    if (isMalformedEmail(email.trim())) {
+      setError(t.auth.invalidEmail);
+      return;
+    }
 
     // Persisting the remember-me choice must never block the sign-in attempt. The credentials
     // themselves are stored by a successful sign-in only: writing them first would make a typo look

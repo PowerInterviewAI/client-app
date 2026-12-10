@@ -195,6 +195,8 @@ export const ja: Translation = {
 
     passwordTooLong: 'パスワードが長すぎます。文字数を減らしてください。',
 
+    invalidEmail: '有効なメールアドレスを入力してください。',
+
     errors: {
       sendCodeFailed: '確認コードを送信できませんでした',
       invalidCode: '確認コードが無効か、有効期限が切れています',
