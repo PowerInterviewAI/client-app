@@ -263,6 +263,9 @@ export const ko: Translation = {
     context: '배경 정보',
     contextKinds: '채용 공고, 대화 기록, 자기소개서 등',
     contextPlaceholder: '채용 공고, 직무 요건 등 준비 중인 면접에 관한 내용을 붙여 넣으세요.',
+    savedOverLimit: (max: number) =>
+      `제한(${max.toLocaleString('ko-KR')}자) 도입 전에 저장된 내용으로, 그대로 유지됩니다. 면접에는 앞부분과 뒷부분이 사용됩니다. 줄일 수는 있지만 늘릴 수는 없습니다.`,
+    contextSummaryHint: '이전 면접은 전체 녹취록 대신 요약을 붙여 넣으세요.',
     limitReached: (max: number) =>
       `글자 수 제한(${max.toLocaleString('ko-KR')}자)에 도달했습니다. 초과한 내용은 추가되지 않았습니다.`,
     charactersLeft: (remaining: number) => `${remaining.toLocaleString('ko-KR')}자 남음`,
@@ -1088,8 +1091,7 @@ export const ko: Translation = {
     replacedHint: '한 계정에서는 한 번에 하나의 면접만 진행할 수 있습니다.',
     lowBalance: (minutes: number) => `무료 시간이 약 ${minutes}분 남았습니다`,
     lowBalanceHint: '무료 시간이 다 되면 세션이 끝납니다.',
-    tooLowHint:
-      '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
+    tooLowHint: '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
     subscribe: '요금제 보기',
   },
 

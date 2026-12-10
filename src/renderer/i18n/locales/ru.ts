@@ -291,6 +291,9 @@ export const ru: Translation = {
     contextKinds: 'описание вакансии, история переписки, сопроводительное письмо и т. п.',
     contextPlaceholder:
       'Вставьте описание вакансии, требования к роли или что-то ещё о собеседовании, к которому вы готовитесь.',
+    savedOverLimit: (max: number) =>
+      `Сохранено до введения предела в ${max.toLocaleString('ru-RU')} символов и оставлено как есть. В интервью используются начало и конец. Текст можно сократить, но не дополнить.`,
+    contextSummaryHint: 'Вставляйте краткое содержание прошлых раундов, а не полные расшифровки.',
     limitReached: (max: number) =>
       `Достигнут предел символов (${max.toLocaleString('ru-RU')}). Лишний текст не добавлен.`,
     // Three plural forms, which is the whole reason these strings are functions and not

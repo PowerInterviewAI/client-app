@@ -278,6 +278,10 @@ export const fr: Translation = {
     contextKinds: 'offre d’emploi, historique des échanges, lettre de motivation, etc.',
     contextPlaceholder:
       'Collez l’offre d’emploi, les exigences du poste ou toute autre information sur l’entretien que vous préparez.',
+    savedOverLimit: (max: number) =>
+      `Enregistré avant la limite de ${max.toLocaleString('fr-FR')} et conservé. Les entretiens utilisent son début et sa fin. Vous pouvez le raccourcir, pas l’allonger.`,
+    contextSummaryHint:
+      'Collez des résumés des entretiens précédents, pas des transcriptions complètes.',
     limitReached: (max: number) =>
       `Limite de caractères atteinte (${max.toLocaleString('fr-FR')}). Le texte en trop n’a pas été ajouté.`,
     charactersLeft: (remaining: number) =>
@@ -762,7 +766,8 @@ export const fr: Translation = {
         discard: 'Se déconnecter sans enregistrer',
       },
       'web-account': {
-        title: 'Enregistrer le rapport de votre entretien d’entraînement avant d’ouvrir votre compte ?',
+        title:
+          'Enregistrer le rapport de votre entretien d’entraînement avant d’ouvrir votre compte ?',
         body: 'Changer votre mot de passe sur le site déconnecte cette application, et ce rapport et vos réponses seraient perdus.',
         discard: 'Ouvrir sans enregistrer',
       },
@@ -1057,8 +1062,7 @@ export const fr: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, jusqu’au ${date}`,
       daysLeft: (days: number) => `${days} ${n(days, 'jour restant', 'jours restants')}`,
       freePlan: 'Formule gratuite',
-      freeLeft: (duration: string) =>
-        `Il vous reste ${duration} d’entretiens avec le modèle Lite.`,
+      freeLeft: (duration: string) => `Il vous reste ${duration} d’entretiens avec le modèle Lite.`,
       freeUsedUp: 'Plus de temps gratuit. Abonnez-vous pour continuer vos entretiens.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1150,7 +1154,8 @@ export const fr: Translation = {
   },
 
   trialNotice: {
-    freeTierLead: 'Formule gratuite : 15 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
+    freeTierLead:
+      'Formule gratuite : 15 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
     freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Abonnez-vous pour des entretiens illimités avec le modèle ',
