@@ -17,7 +17,7 @@ import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useNow } from '@/hooks/use-now';
 import { useT } from '@/i18n';
 import { formatCombo } from '@/lib/hotkeys';
-import { visibleLiveSuggestions } from '@/lib/live-turns';
+import { groupLiveTurns } from '@/lib/live-turns';
 import { stripDanglingEmphasis, withHardBreaks } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
 import { type LiveInterviewerTurn } from '@/types/app-state';
@@ -107,7 +107,7 @@ function QuestionBubble({
       <div
         dir="auto"
         className={cn(
-          'min-w-0 rounded-2xl rounded-tl-sm bg-muted px-3 py-1.5 text-xs wrap-break-word',
+          'min-w-0 rounded-2xl rounded-tl-sm bg-muted px-3 py-1.5 text-xs whitespace-pre-line wrap-break-word',
           latest ? 'font-medium text-foreground/85' : 'text-foreground/80'
         )}
       >
@@ -200,7 +200,7 @@ function AnswerBubble({
 
 interface LiveSuggestionsPanelProps {
   suggestions?: LiveSuggestion[];
-  /** What the interviewer is saying that no suggestion has been requested for yet. */
+  /** The interviewer's turn while it has words no card shows yet. */
   liveTurn?: LiveInterviewerTurn | null;
   style?: React.CSSProperties;
   isRunning?: boolean;
@@ -213,23 +213,25 @@ interface LiveSuggestionsPanelProps {
 }
 
 function LiveSuggestionsPanel({
-  suggestions: allSuggestions = [],
+  suggestions = [],
   liveTurn = null,
   style,
   isRunning = false,
   showQuestions = true,
 }: LiveSuggestionsPanelProps) {
   const t = useT();
-  const suggestions = useMemo(() => visibleLiveSuggestions(allSuggestions), [allSuggestions]);
-  const hasItems = suggestions.length > 0 || !!liveTurn;
+  const turns = useMemo(() => groupLiveTurns(suggestions, liveTurn), [suggestions, liveTurn]);
+  const hasItems = turns.length > 0;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const activeTurnRef = useRef<HTMLDivElement | null>(null);
 
-  const latest = suggestions[suggestions.length - 1];
-  // Which turn following is anchored on; the read-past flag belongs to one turn and lapses with it.
-  const anchorKey = latest?.timestamp ?? (liveTurn ? 'live' : null);
+  const latest = turns.filter((turn) => turn.cards.length > 0).pop();
+  const anchorTurn = latest ?? turns[turns.length - 1];
+  // Which answer following is anchored on; the read-past flag belongs to one answer and lapses with
+  // it. The one being read, not an attempt still waiting under it.
+  const anchorKey = latest?.cards[0].timestamp ?? anchorTurn?.key ?? null;
   const anchorKeyRef = useRef(anchorKey);
   // A layout effect, so it is current before the resize observer that follows the new turn runs.
   useLayoutEffect(() => {
@@ -261,12 +263,15 @@ function LiveSuggestionsPanel({
   const autoScrollRef = useRef(autoScroll);
   const lastScrollTopRef = useRef(0);
   const lastScrollHeightRef = useRef(0);
+  // A shorter answer taking a longer one's place clamps the scroll position upward. The resize is
+  // seen before the scroll event it causes, so it is noted here until that event reads it.
+  const shrankRef = useRef(false);
   const [atBottom, setAtBottom] = useState(true);
 
   // Set when the reader scrolls on past a long answer's held start to keep up with it. From then
   // the end of the list is followed instead, for that answer only: they have said where they are
   // reading, and holding the start would leave new text arriving below the fold.
-  const readPastStartRef = useRef<number | null>(null);
+  const readPastStartRef = useRef<number | string | null>(null);
 
   // Where following holds a long answer: its first line, just under the top. The anchor is the
   // newest answer, never the live bubble - an interviewer's "mm-hmm" while the candidate reads an
@@ -300,7 +305,11 @@ function LiveSuggestionsPanel({
   // makes a panel drift, and moving up would undo whatever the reader scrolled to.
   const follow = () => {
     const container = containerRef.current;
-    if (container) updateAtBottom(container);
+    if (container) {
+      updateAtBottom(container);
+      if (container.scrollHeight < lastScrollHeightRef.current) shrankRef.current = true;
+      lastScrollHeightRef.current = container.scrollHeight;
+    }
     if (!container || !autoScrollRef.current || !followingRef.current) return;
     const target = followTarget(container);
     if (target > container.scrollTop + 1) container.scrollTo({ top: target, behavior: 'auto' });
@@ -325,19 +334,21 @@ function LiveSuggestionsPanel({
   };
 
   // Programmatic scrolls only ever move down, so a scroll up is the reader's. A shrinking list
-  // (a stopped turn leaving) also moves scrollTop up, and is not.
+  // (a stopped turn leaving, an answer replaced by a shorter one) also moves scrollTop up, and is
+  // not.
   const onScroll = () => {
     const container = containerRef.current;
     if (!container) return;
     const top = container.scrollTop;
     const distance = container.scrollHeight - container.clientHeight - top;
-    const shrank = container.scrollHeight < lastScrollHeightRef.current;
+    const shrank = shrankRef.current || container.scrollHeight < lastScrollHeightRef.current;
+    shrankRef.current = false;
     if (distance <= NEAR_BOTTOM_PX) followingRef.current = true;
     else if (top < lastScrollTopRef.current - 1 && !shrank) followingRef.current = false;
     // Following only ever stops at the held start or the end, so a position below the held start
     // with room still under it is somewhere the reader scrolled to themselves.
     const held = heldTop(container);
-    if (held !== null && top > held + 1 && followingRef.current) {
+    if (held !== null && top > held + 1 && followingRef.current && !shrank) {
       readPastStartRef.current = anchorKeyRef.current;
     }
     setAtBottom(distance <= NEAR_BOTTOM_PX);
@@ -447,7 +458,14 @@ function LiveSuggestionsPanel({
       </div>
 
       {/* Scrollable Content */}
-      <div ref={containerRef} onScroll={onScroll} className="flex-1 overflow-y-auto">
+      {/* The browser's scroll anchoring is off while following: after a replaced answer it carried
+          the view along with the stream, past the first line following holds. A reader who has
+          scrolled away keeps it, so a question growing above does not move what they are reading. */}
+      <div
+        ref={containerRef}
+        onScroll={onScroll}
+        className={cn('flex-1 overflow-y-auto', !detached && '[overflow-anchor:none]')}
+      >
         {!hasItems && <PanelEmpty icon={Sparkles} text={t.panels.noSuggestions} />}
 
         {hasItems && (
@@ -456,17 +474,21 @@ function LiveSuggestionsPanel({
           // question and its answer to opposite edges of the screen. The scroller stays full
           // width, so the scrollbar keeps to the panel's edge.
           <div ref={listRef} className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-3">
-            {suggestions.map((s) => {
-              const isActive = s === latest;
+            {turns.map((turn) => {
+              const isActive = turn === latest;
+              const answered = turn.cards.length > 0;
               return (
                 // Skip style, layout and paint for turns scrolled out of view. The active turn is
                 // always on screen, so containment never applies to it.
                 <div
-                  key={s.timestamp}
-                  ref={isActive ? activeTurnRef : undefined}
+                  key={turn.key}
+                  ref={turn === anchorTurn ? activeTurnRef : undefined}
                   className={cn(
-                    'flex flex-col gap-1.5 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_6rem]',
-                    !isActive && 'opacity-85 hover:opacity-100 focus-within:opacity-100'
+                    'flex flex-col gap-1.5',
+                    answered
+                      ? 'transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_6rem]'
+                      : 'turn-enter',
+                    answered && !isActive && 'opacity-85 hover:opacity-100 focus-within:opacity-100'
                   )}
                 >
                   {/* Shown whole and not pinned. A question is the context the answer is read
@@ -474,26 +496,24 @@ function LiveSuggestionsPanel({
                       a long one cover the answer it belongs to. Following stops at a long turn's
                       start, so the question is on screen when its answer begins. */}
                   {showQuestions && (
-                    <QuestionBubble question={s.last_question} latest={isActive} />
+                    <QuestionBubble
+                      question={turn.question}
+                      latest={isActive || !answered}
+                      speakingSince={turn.speakingSince}
+                    />
                   )}
 
-                  <AnswerBubble suggestion={s} latest={isActive} alone={!showQuestions} />
+                  {turn.cards.map((s) => (
+                    <AnswerBubble
+                      key={s.timestamp}
+                      suggestion={s}
+                      latest={isActive}
+                      alone={!showQuestions}
+                    />
+                  ))}
                 </div>
               );
             })}
-
-            {liveTurn && (
-              <div
-                ref={latest ? undefined : activeTurnRef}
-                className="turn-enter flex flex-col gap-1.5"
-              >
-                <QuestionBubble
-                  question={liveTurn.text}
-                  latest
-                  speakingSince={liveTurn.endTimestamp}
-                />
-              </div>
-            )}
           </div>
         )}
       </div>

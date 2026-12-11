@@ -1,3 +1,4 @@
+import { TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS } from '../consts.js';
 import { Transcript } from '../types/app-state.js';
 import { classifyInterviewerTurn, TurnVerdict } from './interviewer-turn.js';
 import { transcriptSeparator } from './transcript-join.js';
@@ -5,14 +6,14 @@ import { transcriptSeparator } from './transcript-join.js';
 /**
  * Which interviewer words a question - or the live bubble - consists of.
  *
- * The panel shows each question once, under the answer it belongs to. Reading that off the merged
- * transcript blocks could not do it: blocks merge across a 5-second window, so a follow-up asked
- * right after an answer arrived glued to the question above it, and a question split by a longer
- * pause showed only its last fragment. The renderer then cut the previous question off the front
- * by string matching, which failed whenever the ASR revised a word between partial and final.
+ * Interviewer speech is grouped into turns the way the transcript panel groups it: pieces within
+ * the merge window run together, and a longer pause starts a new line under the same speaker. Each
+ * turn is shown once, with the answer to all of it.
  *
- * So the span is kept here, as positions in the raw interviewer finals (append-only for a
- * session), and bounded on the other side by the last time the candidate actually took the floor.
+ * It is worked out from positions in the raw interviewer finals (append-only for a session) rather
+ * than read off the merged blocks. Those are cut in two by any candidate "mm-hmm", and only a
+ * position can say which card a turn's words belong to: matching the text fails whenever the ASR
+ * revises a word between partial and final.
  */
 
 /**
@@ -29,15 +30,61 @@ export function selfBoundary(selfFinals: Transcript[]): number {
   return 0;
 }
 
-/** Joined the way `mergeAdjacentTranscripts` joins: each piece under its own language. */
+function isLongPause(before: Transcript, after: Transcript): boolean {
+  return after.timestamp - before.endTimestamp > TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS;
+}
+
+/**
+ * Joined the way `mergeAdjacentTranscripts` joins, each piece under its own language, with a line
+ * break where it would have started a new block.
+ */
 export function joinTranscriptText(pieces: Transcript[]): string {
   let text = '';
+  let previous: Transcript | null = null;
   for (const t of pieces) {
     const piece = t.text.trim();
     if (!piece) continue;
-    text = text ? text + transcriptSeparator(t.language) + piece : piece;
+    if (!previous) text = piece;
+    else text += (isLongPause(previous, t) ? '\n' : transcriptSeparator(t.language)) + piece;
+    previous = t;
   }
   return text;
+}
+
+/** Whether the words are only backchannel. Nothing at all is not a filler. */
+export function isFiller(text: string): boolean {
+  return text !== '' && classifyInterviewerTurn(text) === TurnVerdict.Skip;
+}
+
+/**
+ * Where the interviewer's current turn starts, as a position in their finals. Doubles as the
+ * turn's id: with only a partial in flight it is the position that partial will take, so the id
+ * holds when its final lands.
+ *
+ * A turn runs from the candidate's last real reply. It also ends at a pause longer than the merge
+ * window once everything before that pause has been answered - without that, a candidate whose
+ * microphone is muted would have one endless turn, each answer replacing the last. `answeredEnds`
+ * is every position an answer ended at and not just the furthest, because a pause inside a
+ * question that was then answered as a whole must not split it afterwards.
+ */
+export function turnStart(
+  otherFinals: Transcript[],
+  boundary: number,
+  answeredEnds: ReadonlySet<number>,
+  partial: Transcript | null = null
+): number {
+  const pieces = partial ? [...otherFinals, partial] : otherFinals;
+  let start = pieces.findIndex((t) => t.endTimestamp > boundary);
+  if (start < 0) return otherFinals.length;
+
+  let answered = -1;
+  for (let i = start + 1; i < pieces.length; i++) {
+    if (answeredEnds.has(i)) answered = i;
+    if (answered <= start || !isLongPause(pieces[i - 1], pieces[i])) continue;
+    // An "okay" after the answer is owed nothing, so it does not keep the turn open.
+    if (answered === i || isFiller(joinTranscriptText(pieces.slice(answered, i)))) start = i;
+  }
+  return start;
 }
 
 export interface InterviewerSpan {

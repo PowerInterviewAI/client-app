@@ -51,10 +51,14 @@ export function buildExportMarkdown({
   // Build Suggestions section. Finished answers only: a stopped one is half a sentence the
   // candidate never saw (the panel hides it), and a failed or cancelled one has no text at all,
   // which printed a question over an empty suggestion. The questions themselves are still in the
-  // transcript section.
-  const finished = suggestions.filter(
-    (s) => s.state === SuggestionState.Success && s.answer.trim().length > 0
-  );
+  // transcript section. One answer per turn, the newest, which is the one the panel ended on: a
+  // question that grew was answered again in full.
+  const finished = suggestions
+    .filter((s) => s.state === SuggestionState.Success && s.answer.trim().length > 0)
+    .filter(
+      (s, i, all) =>
+        s.turn === undefined || !all.slice(i + 1).some((later) => later.turn === s.turn)
+    );
   const suggestionLines: string[] = [];
   for (const s of finished) {
     const timeStr = new Date(s.timestamp).toLocaleString();

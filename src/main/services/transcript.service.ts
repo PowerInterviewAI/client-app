@@ -8,30 +8,16 @@ import { configStore } from '../store/config.store.js';
 import { LiveInterviewerTurn, Speaker, Transcript } from '../types/app-state.js';
 import { RequestTurnVerdict } from '../types/llm.js';
 import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
-import { interviewerSpan, selfBoundary } from '../utils/question-span.js';
+import {
+  type InterviewerSpan,
+  interviewerSpan,
+  isFiller,
+  selfBoundary,
+  turnStart,
+} from '../utils/question-span.js';
 import { transcriptSeparator } from '../utils/transcript-join.js';
 import { appStateService } from './app-state.service.js';
 import { liveSuggestionService } from './suggestion-live.service.js';
-
-/**
- * Every trailing `Other` entry in `cleaned` since the candidate last spoke, oldest first.
- *
- * A pause longer than TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS keeps two interviewer blocks separate in
- * `cleaned` even though the candidate never took the floor between them
- * ("Tell me about your Kafka work." <pause> "Okay?"). Classifying only the last block would read
- * that as pure backchannel and silently drop the question in the block before it, so "the turn" is
- * every trailing `Other` block, not just the most recent one.
- *
- * Exported standalone so the concatenation itself is unit-testable against a plain `cleaned`
- * array, without driving real wall-clock gaps through `ingest()`.
- */
-export function selectTrailingOtherTurn(cleaned: Transcript[]): Transcript[] {
-  const trailing: Transcript[] = [];
-  for (let i = cleaned.length - 1; i >= 0 && cleaned[i].speaker === Speaker.Other; i--) {
-    trailing.unshift(cleaned[i]);
-  }
-  return trailing;
-}
 
 /**
  * Collapse runs of same-speaker transcripts that arrived close together into one block each.
@@ -47,8 +33,7 @@ export function selectTrailingOtherTurn(cleaned: Transcript[]): Transcript[] {
  * suggestion request carries. The separator sits in front of the text being appended, so it is
  * that text's language that decides it.
  *
- * Exported standalone for the same reason `selectTrailingOtherTurn` is: the merge is testable on
- * a plain array, without driving real wall-clock gaps through `ingest()`.
+ * Exported standalone so the merge is testable on a plain array, without driving real wall-clock gaps through `ingest()`.
  */
 export function mergeAdjacentTranscripts(allTranscripts: Transcript[]): Transcript[] {
   const cleaned: Transcript[] = [];
@@ -85,18 +70,23 @@ class TranscriptService {
   private latestCleaned: Transcript[] = [];
 
   // Positions in `otherTranscripts`, each an exclusive end - see `utils/question-span.ts`.
-  // `answeredThrough` is where the next request's question starts: words a request was
-  // superseded on are carried into the one that replaced it. The live bubble starts after all
-  // three, so it never repeats words a card shows, and a filler that will get no answer (`Skip`,
-  // or a gated turn) is dropped rather than left on screen reading as an unanswered question.
+  // A question is always the whole turn, so these only decide whether the turn has words no card
+  // shows yet: answered, on screen in a card, or a filler that will get no answer.
   private answeredThrough = 0;
   private renderedThrough = 0;
   private dismissedThrough = 0;
+  // Every position an answer ended at; `turnStart` says why the furthest alone is not enough.
+  private answeredEnds = new Set<number>();
+  // Where the last request's question ended, whatever became of that request.
+  private requestedThrough = 0;
 
   constructor() {
     liveSuggestionService.setQuestionTracker({
       covered: (through, answered, visible) => {
-        if (answered) this.answeredThrough = Math.max(this.answeredThrough, through);
+        if (answered) {
+          this.answeredThrough = Math.max(this.answeredThrough, through);
+          this.answeredEnds.add(through);
+        }
         // Only the card that put a span on screen can take it off: a superseded request that
         // never rendered must not pull back words a still-visible card above it shows.
         if (visible) this.renderedThrough = Math.max(this.renderedThrough, through);
@@ -108,13 +98,35 @@ class TranscriptService {
 
   private liveTurn(): LiveInterviewerTurn | null {
     if (!this.isActive) return null;
-    const span = interviewerSpan(
+    const partial = this.otherPartialTranscript;
+    const start = this.currentTurnStart(partial);
+    const seen = Math.max(this.answeredThrough, this.renderedThrough, this.dismissedThrough);
+    const unseen = this.spanFrom(Math.max(start, seen), partial);
+    if (!unseen) return null;
+    // An "okay" under an answer would grow its question and shrink it again, moving the answer
+    // the candidate is reading twice for nothing.
+    if (seen > start && this.requestedThrough > start && isFiller(unseen.text)) return null;
+
+    const turn = this.spanFrom(start, partial);
+    return turn ? { turn: start, text: turn.text, endTimestamp: turn.endTimestamp } : null;
+  }
+
+  private currentTurnStart(partial: Transcript | null = null): number {
+    return turnStart(
       this.otherTranscripts,
-      Math.max(this.answeredThrough, this.renderedThrough, this.dismissedThrough),
       selfBoundary(this.selfTranscripts),
-      this.otherPartialTranscript
+      this.answeredEnds,
+      partial
     );
-    return span ? { text: span.text, endTimestamp: span.endTimestamp } : null;
+  }
+
+  private spanFrom(index: number, partial: Transcript | null = null): InterviewerSpan | null {
+    return interviewerSpan(
+      this.otherTranscripts,
+      index,
+      selfBoundary(this.selfTranscripts),
+      partial
+    );
   }
 
   private dismissLiveTurn(): void {
@@ -181,7 +193,7 @@ class TranscriptService {
     this.latestCleaned = cleaned;
 
     if (transcript.speaker === Speaker.Other && transcript.isFinal) {
-      this.scheduleSuggestion(cleaned);
+      this.scheduleSuggestion();
     }
 
     appStateService.updateState({ transcripts: cleaned, liveInterviewer: this.liveTurn() });
@@ -190,17 +202,32 @@ class TranscriptService {
   /**
    * Decide what to do with the interviewer turn that just ended.
    *
-   * Runs on the *merged* turn rather than the single final, so a question the ASR split across two
-   * finals is classified whole. Re-arming on every final is what makes that work: a fragment parks
-   * on the settle timer, and its continuation replaces the pending decision with one taken on the
-   * complete sentence. See `selectTrailingOtherTurn` for why "the turn" can span more than one
-   * merged block.
+   * Runs on the whole turn, as `turnStart` draws it, rather than the single final, so a question
+   * the ASR split across two finals is classified whole. Re-arming on every final is what makes
+   * that work: a fragment parks on the settle timer, and its continuation replaces the pending
+   * decision with one taken on the complete sentence.
+   *
+   * Not read off the merged blocks. A question followed by a long pause and an "Okay?" is two of
+   * them, the last pure backchannel; and a candidate "mm-hmm" inside a question sorts *after* it,
+   * since the question's timestamp is its first partial's, which left no interviewer turn at the
+   * end at all. Either one dropped a real question with no request, no card and no error.
    */
-  private scheduleSuggestion(cleaned: Transcript[]): void {
+  private scheduleSuggestion(): void {
+    // A filler after a question that has already been sent changes nothing about it. Classified
+    // together with that question it read as a question again, and its new answer replaced the one
+    // the candidate was reading.
+    const start = this.currentTurnStart();
+    if (this.requestedThrough > start) {
+      const added = this.spanFrom(this.requestedThrough);
+      if (added && isFiller(added.text)) {
+        console.info('[TranscriptService] filler after a requested question, ignored');
+        return;
+      }
+    }
+
     this.clearTurnSettleTimer();
 
-    const trailingOther = selectTrailingOtherTurn(cleaned);
-    const verdict = classifyInterviewerTurn(trailingOther.map((t) => t.text).join(' '));
+    const verdict = classifyInterviewerTurn(this.spanFrom(start)?.text ?? '');
 
     console.info(`[TranscriptService] turn verdict=${verdict}`);
 
@@ -254,15 +281,13 @@ class TranscriptService {
     // candidate takes the floor.
     if (blockedByPartial || skipDueToRecentSelf) return;
 
-    const span = interviewerSpan(
-      this.otherTranscripts,
-      this.answeredThrough,
-      selfBoundary(this.selfTranscripts)
-    );
+    const turn = this.currentTurnStart();
+    const span = this.spanFrom(turn);
+    if (span) this.requestedThrough = span.through;
     await liveSuggestionService.startGenerateSuggestion(
       cleaned,
       verdict,
-      span ? { text: span.text, through: span.through } : null
+      span ? { turn, text: span.text, through: span.through } : null
     );
   }
 
@@ -326,6 +351,8 @@ class TranscriptService {
     this.answeredThrough = 0;
     this.renderedThrough = 0;
     this.dismissedThrough = 0;
+    this.answeredEnds.clear();
+    this.requestedThrough = 0;
     appStateService.updateState({ transcripts: [], liveInterviewer: null });
   }
 }

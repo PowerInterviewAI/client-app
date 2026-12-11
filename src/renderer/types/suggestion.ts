@@ -12,6 +12,12 @@ export enum SuggestionState {
 
 export interface LiveSuggestion {
   timestamp: number;
+  /**
+   * The interviewer turn this answers. Cards sharing one are successive answers to a question that
+   * grew, and the newest with something to read replaces the others. Every card is kept, so a
+   * replacement that fails leaves the earlier answer standing. Absent on mock hints.
+   */
+  turn?: number;
   last_question: string;
   answer: string;
   state: SuggestionState;

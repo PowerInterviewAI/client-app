@@ -75,7 +75,7 @@ export async function run() {
     check(
       `the ${panel} panel's question line resolves its own direction`,
       /dir="auto"/.test(source) &&
-        /title=\{s\.last_question\}|question=\{s\.last_question\}/.test(source)
+        /title=\{s\.last_question\}|question=\{turn\.question\}/.test(source)
     );
   }
 

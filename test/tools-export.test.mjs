@@ -77,6 +77,24 @@ export async function run() {
     'drops stopped, failed, in-flight and empty suggestions',
     unfinished.every((s) => !mixed.includes(s.last_question)) && !mixed.includes('I first')
   );
+  const turnAnswer = (timestamp, turn, answer) => ({ ...suggestions[0], timestamp, turn, answer });
+  const grown = buildExportMarkdown({
+    username: 'Ada Lovelace',
+    summary: '',
+    transcripts,
+    suggestions: [
+      turnAnswer(1, 0, 'Replaced.'),
+      turnAnswer(2, 0, 'Covers both.'),
+      turnAnswer(3, 1, 'Next turn.'),
+      { ...turnAnswer(4, 1, 'Half'), state: 'stopped' },
+    ],
+    language: Language.English,
+  });
+  check(
+    'a question that grew is exported once, with its newest finished answer',
+    !grown.includes('Replaced.') && grown.includes('Covers both.') && grown.includes('Next turn.')
+  );
+
   const onlyUnfinished = buildExportMarkdown({
     username: 'Ada Lovelace',
     summary: '# **Report**',

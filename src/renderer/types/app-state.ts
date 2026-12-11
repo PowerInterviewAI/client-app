@@ -33,6 +33,9 @@ export interface InterviewConfigSummary {
 }
 
 export interface LiveInterviewerTurn {
+  /** Matches `LiveSuggestion.turn` when the turn already has a card. */
+  turn: number;
+  /** The whole turn, including words a card already shows. */
   text: string;
   /** When its latest words arrived, so the panel can tell speaking from finished. */
   endTimestamp: number;

@@ -28,6 +28,8 @@ import { appStateService } from './app-state.service.js';
 
 /** The interviewer words a request answers, from `utils/question-span.ts`. */
 export interface QuestionSpan {
+  /** The turn these words are the whole of, so far. See `turnStart`. */
+  turn: number;
   text: string;
   /** Exclusive end, as a position in the transcript service's interviewer finals. */
   through: number;
@@ -126,9 +128,9 @@ class LiveSuggestionService {
 
     const suggestion: LiveSuggestion = {
       timestamp,
-      // The words this request answers, not the last merged block: that block can carry the
-      // previous question (a follow-up inside the merge window) or miss half of this one (a
-      // question split by a longer pause).
+      turn: question?.turn,
+      // The whole turn this request answers, not the last merged block, which misses half of a
+      // question split by a longer pause or by a candidate "mm-hmm".
       last_question: question?.text || transcripts[transcripts.length - 1].text,
       answer: '',
       state: SuggestionState.Pending,
