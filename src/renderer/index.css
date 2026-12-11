@@ -236,7 +236,7 @@
   background: rgba(0, 0, 0, 0.03);
 }
 
-/* newest suggestion tints briefly as it expands, so the eye lands on the turn that just arrived */
+/* newest suggestion tints briefly as it expands, so the eye lands on the top of the list */
 @keyframes suggestion-flash {
   from {
     background-color: color-mix(in oklch, var(--primary) 14%, transparent);
@@ -252,6 +252,28 @@
 
 @media (prefers-reduced-motion: reduce) {
   .suggestion-flash {
+    animation: none;
+  }
+}
+
+/* A live-panel turn arriving. Fades in place rather than growing: the room below the active turn
+   is already reserved, so nothing needs pushing aside. */
+@keyframes turn-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.turn-enter {
+  animation: turn-enter 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-enter {
     animation: none;
   }
 }

@@ -29,9 +29,9 @@ import {
   TRANSCRIPT_DOCK_MIN_HEIGHT,
   TRANSCRIPT_DOCK_RATIO,
 } from '@/lib/consts';
+import { liveInterviewerText, visibleLiveSuggestions } from '@/lib/live-turns';
 import { subscriptionOf } from '@/lib/subscription';
 import { getElectron } from '@/lib/utils';
-import { visibleLiveSuggestions } from '@/lib/visible-live-suggestions';
 import { RunningState, UserRole } from '@/types/app-state';
 import { type ActionSuggestion, type LiveSuggestion } from '@/types/suggestion';
 import { type Transcript } from '@/types/transcript';
@@ -135,7 +135,11 @@ export default function MainPage() {
     [updateConfig]
   );
 
-  const hasLiveSuggestions = visibleLiveSuggestions(liveSuggestions).length > 0;
+  const isRunning = appState?.runningState === RunningState.Running;
+  // The interviewer's words appear in the suggestion panel as they are spoken, ahead of the answer.
+  const liveQuestion = isRunning ? liveInterviewerText(transcripts, liveSuggestions) : null;
+  const hasLiveSuggestions =
+    visibleLiveSuggestions(liveSuggestions).length > 0 || liveQuestion !== null;
   const hasActionSuggestions = actionSuggestions.length > 0;
   const hasTranscripts = transcripts.length > 0;
   // An empty transcript dock is not worth the vertical space while screenshots need it.
@@ -344,6 +348,7 @@ export default function MainPage() {
               <div className="flex-1 min-w-0">
                 <LiveSuggestionsPanel
                   suggestions={liveSuggestions}
+                  liveQuestion={liveQuestion}
                   style={suggestionStyle}
                   isRunning={appState?.runningState === RunningState.Running}
                 />

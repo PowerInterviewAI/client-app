@@ -12,9 +12,9 @@ const LIST_PADDING_BOTTOM = 12;
 import { Card } from '@/components/ui/card';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useT } from '@/i18n';
-import { newestTimestamp, stripDanglingEmphasis, withHardBreaks } from '@/lib/suggestions';
+import { visibleLiveSuggestions } from '@/lib/live-turns';
+import { stripDanglingEmphasis, withHardBreaks } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
-import { visibleLiveSuggestions } from '@/lib/visible-live-suggestions';
 import { SuggestionMode } from '@/types/llm';
 import { type LiveSuggestion, SuggestionState } from '@/types/suggestion';
 
@@ -22,7 +22,6 @@ import { Button } from '../../ui/button';
 import { Switch } from '../../ui/switch';
 import { SafeMarkdown } from '../safe-markdown';
 import { PanelEmpty } from './panel-empty';
-import SuggestionReveal, { SUGGESTION_REVEAL_MS } from './suggestion-reveal';
 
 /**
  * Render one answer in the format it was generated in.
@@ -64,12 +63,27 @@ function SuggestionAnswer({ suggestion }: { suggestion: LiveSuggestion }) {
   );
 }
 
-function QuestionBubble({ question, latest }: { question: string; latest: boolean }) {
+function QuestionBubble({
+  question,
+  latest,
+  live = false,
+}: {
+  question: string;
+  latest: boolean;
+  /** Still being spoken: updates word by word, as the transcript panel does. */
+  live?: boolean;
+}) {
   const t = useT();
   return (
     <div className="flex max-w-[88%] flex-col items-start gap-0.5">
-      <span className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <span className="flex items-center gap-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {t.panels.interviewer}
+        {live && (
+          <span
+            className="size-1.5 rounded-full bg-primary animate-pulse motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+        )}
       </span>
       {/* min-w-0 and wrap-break-word: one long unbroken token would otherwise widen the bubble
           past the panel instead of wrapping */}
@@ -111,7 +125,7 @@ function AnswerBubble({ suggestion: s, latest }: { suggestion: LiveSuggestion; l
   const isError = s.state === SuggestionState.Error;
 
   return (
-    <div className="flex max-w-[94%] flex-col items-end gap-0.5 self-end">
+    <div className="turn-enter flex max-w-[94%] flex-col items-end gap-0.5 self-end">
       <span className="flex items-center gap-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {latest && inFlight ? (
           <Loader className="size-3 text-primary animate-spin" />
@@ -148,25 +162,30 @@ function AnswerBubble({ suggestion: s, latest }: { suggestion: LiveSuggestion; l
 
 interface LiveSuggestionsPanelProps {
   suggestions?: LiveSuggestion[];
+  /** What the interviewer is saying that no suggestion has been requested for yet. */
+  liveQuestion?: string | null;
   style?: React.CSSProperties;
   isRunning?: boolean;
 }
 
 function LiveSuggestionsPanel({
   suggestions: allSuggestions = [],
+  liveQuestion = null,
   style,
   isRunning = false,
 }: LiveSuggestionsPanelProps) {
   const t = useT();
   const suggestions = useMemo(() => visibleLiveSuggestions(allSuggestions), [allSuggestions]);
-  const hasItems = suggestions.length > 0;
+  const hasItems = suggestions.length > 0 || !!liveQuestion;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const latestTurnRef = useRef<HTMLDivElement | null>(null);
+  const activeTurnRef = useRef<HTMLDivElement | null>(null);
 
-  // The newest turn is held at least one viewport tall so it can always be scrolled to the top of
-  // the panel. Without the room, a short answer can only scroll as far as the list's end and sits
-  // at the bottom with the previous turns above it.
+  // The active turn - the interviewer still speaking, else the newest answered one - is held at
+  // least one viewport tall, so it can always be brought to the top of the panel. Without the
+  // room a short answer could only scroll as far as the list's end and sat at the bottom under
+  // the older turns. The space is reserved before the turn has content, which is what lets it
+  // arrive and grow without pushing anything or asking the scroll to chase it.
   const [viewportHeight, setViewportHeight] = useState(0);
   useEffect(() => {
     const container = containerRef.current;
@@ -175,23 +194,15 @@ function LiveSuggestionsPanel({
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
-  const latestTurnMinHeight = Math.max(
+  const activeTurnMinHeight = Math.max(
     0,
     viewportHeight - TURN_SCROLL_MARGIN - LIST_PADDING_BOTTOM
   );
-  // Held outside the auto-scroll effect: that effect re-runs on every streamed chunk, and as its
-  // cleanup the timer would be cancelled by the first chunk to land inside the reveal.
-  const revealScrollTimerRef = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(revealScrollTimerRef.current), []);
 
-  // anything newer than this reveals itself on arrival; whatever was already on screen when the
-  // panel mounted does not. Bumped after commit so the entering item gets one render as "new".
-  const [lastRevealedAt, setLastRevealedAt] = useState(() => newestTimestamp(suggestions));
-
-  useEffect(() => {
-    const newest = newestTimestamp(suggestions);
-    setLastRevealedAt((prev) => (newest > prev ? newest : prev));
-  }, [suggestions]);
+  const latest = suggestions[suggestions.length - 1];
+  // Changes once per turn and never while one streams. The live question and the suggestion that
+  // answers it sit at the same place, so handing over from one to the other scrolls nowhere.
+  const activeKey = liveQuestion ? 'live' : (latest?.timestamp ?? null);
 
   const { config, updateConfig } = useConfigStore();
 
@@ -209,76 +220,32 @@ function LiveSuggestionsPanel({
     }
   }, [config?.autoScrollLiveSuggestions]);
 
-  // Track previous length, state, and content to detect actual changes
-  const prevLengthRef = useRef<number>(suggestions.length);
-  const prevLastStateRef = useRef<SuggestionState | null>(
-    suggestions.length > 0 ? suggestions[suggestions.length - 1].state : null
-  );
-  const prevLastContentRef = useRef<string>(
-    suggestions.length > 0 ? suggestions[suggestions.length - 1].answer : ''
-  );
-
-  // Brings the newest turn's start to the top of the panel and holds it there while the answer
-  // streams in below: a candidate reading a long answer aloud reads it from the top, and following
-  // the stream down would scroll the first lines away mid-sentence.
+  // Brings the active turn's start to the top of the panel. Reads refs only, so the hotkey
+  // listener, which subscribes once, always scrolls to the current turn.
   const scrollToLatest = (behavior: ScrollBehavior = 'smooth') => {
     const container = containerRef.current;
-    if (!container) return;
+    const turn = activeTurnRef.current;
+    if (!container || !turn) return;
+    const turnTop =
+      turn.getBoundingClientRect().top -
+      container.getBoundingClientRect().top +
+      container.scrollTop;
     const bottom = container.scrollHeight - container.clientHeight;
-    const turn = latestTurnRef.current;
-    const turnTop = turn
-      ? turn.getBoundingClientRect().top -
-        container.getBoundingClientRect().top +
-        container.scrollTop
-      : bottom;
     container.scrollTo({
       top: Math.max(0, Math.min(bottom, turnTop - TURN_SCROLL_MARGIN)),
       behavior,
     });
   };
 
-  // auto-scroll when suggestions change
+  // One scroll per turn, when it starts, and none while it streams: the turn is already at the top
+  // with its room reserved, so the answer grows downward under a still question. Scrolling on
+  // every chunk is what made the panel drift and restart. A resize re-anchors too, since the
+  // reserved room changes with it.
   useEffect(() => {
-    if (!autoScroll) return;
-
-    const currentLength = suggestions.length;
-    const lastSuggestion = suggestions[currentLength - 1];
-    const currentLastState = lastSuggestion?.state ?? null;
-    const currentLastContent = lastSuggestion?.answer ?? '';
-
-    // Only scroll when:
-    // 1. A new item is added (length increased)
-    // 2. The last item transitioned to SUCCESS (generation completed)
-    // 3. The last item's content changed while LOADING (generation in progress)
-    const lengthChanged = currentLength !== prevLengthRef.current;
-    const becameSuccess =
-      lastSuggestion &&
-      prevLastStateRef.current !== SuggestionState.Success &&
-      currentLastState === SuggestionState.Success;
-    const contentChangedWhileLoading =
-      lastSuggestion &&
-      currentLastState === SuggestionState.Loading &&
-      currentLastContent !== prevLastContentRef.current;
-
-    if (lengthChanged || becameSuccess || contentChangedWhileLoading) {
-      scrollToLatest('smooth');
-    }
-
-    // Update refs for next comparison
-    prevLengthRef.current = currentLength;
-    prevLastStateRef.current = currentLastState;
-    prevLastContentRef.current = currentLastContent;
-
-    // A new turn enters at zero height and expands, so the scroll above ran against the collapsed
-    // list and the turn grows below the fold. Once more after the reveal lands.
-    if (lengthChanged) {
-      window.clearTimeout(revealScrollTimerRef.current);
-      revealScrollTimerRef.current = window.setTimeout(
-        () => scrollToLatest('smooth'),
-        SUGGESTION_REVEAL_MS
-      );
-    }
-  }, [suggestions, autoScroll]);
+    if (!autoScroll || activeKey === null) return;
+    scrollToLatest('smooth');
+     
+  }, [activeKey, autoScroll, viewportHeight]);
 
   // Listen for hotkey scroll events from Electron main process
   useEffect(() => {
@@ -365,33 +332,40 @@ function LiveSuggestionsPanel({
           // question and its answer to opposite edges of the screen. The scroller stays full
           // width, so the scrollbar keeps to the panel's edge.
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-3">
-            {suggestions.map((s, idx) => {
-              const isLatest = idx === suggestions.length - 1;
+            {suggestions.map((s) => {
+              const isActive = !liveQuestion && s === latest;
               return (
-                <SuggestionReveal key={s.timestamp} animate={s.timestamp > lastRevealedAt}>
-                  {/* Skip style, layout and paint for turns scrolled out of view. Applied here
-                      rather than on SuggestionReveal's wrapper, which is an animating grid that
-                      size containment would fight. The newest turn - the streaming one - is
-                      always on screen, so containment never applies to it. */}
-                  <div
-                    ref={isLatest ? latestTurnRef : undefined}
-                    style={isLatest ? { minHeight: latestTurnMinHeight } : undefined}
-                    className={cn(
-                      'flex flex-col gap-1.5 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_6rem]',
-                      !isLatest && 'opacity-60 hover:opacity-100 focus-within:opacity-100'
-                    )}
-                  >
-                    {/* Shown whole and not pinned. A question is the context the answer is read
-                        against, so it is never clamped or truncated; pinning it unclamped would let
-                        a long one cover the answer it belongs to. Auto-scroll puts the turn's
-                        start at the top, so the question is on screen when its answer begins. */}
-                    <QuestionBubble question={s.last_question} latest={isLatest} />
+                // Skip style, layout and paint for turns scrolled out of view. The active turn is
+                // always on screen, so containment never applies to it.
+                <div
+                  key={s.timestamp}
+                  ref={isActive ? activeTurnRef : undefined}
+                  style={isActive ? { minHeight: activeTurnMinHeight } : undefined}
+                  className={cn(
+                    'flex flex-col gap-1.5 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_6rem]',
+                    !isActive && 'opacity-60 hover:opacity-100 focus-within:opacity-100'
+                  )}
+                >
+                  {/* Shown whole and not pinned. A question is the context the answer is read
+                      against, so it is never clamped or truncated; pinning it unclamped would let
+                      a long one cover the answer it belongs to. Auto-scroll puts the turn's start
+                      at the top, so the question is on screen when its answer begins. */}
+                  <QuestionBubble question={s.last_question} latest={isActive} />
 
-                    <AnswerBubble suggestion={s} latest={isLatest} />
-                  </div>
-                </SuggestionReveal>
+                  <AnswerBubble suggestion={s} latest={isActive} />
+                </div>
               );
             })}
+
+            {liveQuestion && (
+              <div
+                ref={activeTurnRef}
+                style={{ minHeight: activeTurnMinHeight }}
+                className="turn-enter flex flex-col gap-1.5"
+              >
+                <QuestionBubble question={liveQuestion} latest live />
+              </div>
+            )}
           </div>
         )}
       </div>

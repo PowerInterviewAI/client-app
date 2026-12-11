@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 // how long a freshly generated suggestion takes to expand and push the older ones down
-export const SUGGESTION_REVEAL_MS = 450;
+const SUGGESTION_REVEAL_MS = 450;
 
 // how long the newest suggestion stays tinted after it lands
 const SUGGESTION_FLASH_MS = 1400;
