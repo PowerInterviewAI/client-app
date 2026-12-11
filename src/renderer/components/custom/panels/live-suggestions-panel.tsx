@@ -1,4 +1,4 @@
-import { ArrowDown, Loader, Sparkles, Zap } from 'lucide-react';
+import { ArrowDown, CircleAlert, Loader, Sparkles, Zap } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useConfigStore } from '@/hooks/use-config-store';
@@ -16,9 +16,10 @@ import { Card } from '@/components/ui/card';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useNow } from '@/hooks/use-now';
 import { useT } from '@/i18n';
-import { type LiveInterviewerTurn, visibleLiveSuggestions } from '@/lib/live-turns';
+import { visibleLiveSuggestions } from '@/lib/live-turns';
 import { stripDanglingEmphasis, withHardBreaks } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
+import { type LiveInterviewerTurn } from '@/types/app-state';
 import { SuggestionMode } from '@/types/llm';
 import { type LiveSuggestion, SuggestionState } from '@/types/suggestion';
 
@@ -106,7 +107,7 @@ function QuestionBubble({
         dir="auto"
         className={cn(
           'min-w-0 rounded-2xl rounded-tl-sm bg-muted px-3 py-1.5 text-xs wrap-break-word',
-          latest ? 'font-medium text-foreground/85' : 'text-muted-foreground'
+          latest ? 'font-medium text-foreground/85' : 'text-foreground/80'
         )}
       >
         {question}
@@ -165,7 +166,14 @@ function AnswerBubble({ suggestion: s, latest }: { suggestion: LiveSuggestion; l
           s.state === SuggestionState.Stopped ||
           (inFlight && s.answer)) && <SuggestionAnswer suggestion={s} />}
 
-        {isError && <p className="text-xs text-destructive">{s.error}</p>}
+        {/* The red is carried by the icon and the bubble; the message itself is body text, since
+            destructive red on its own tint is below 4.5:1 in the dark theme. */}
+        {isError && (
+          <p className="flex items-start gap-1.5 text-xs text-foreground">
+            <CircleAlert className="size-3.5 mt-px shrink-0 text-destructive" aria-hidden="true" />
+            <span>{s.error}</span>
+          </p>
+        )}
 
         {s.state === SuggestionState.Idle && (
           <div className="text-xs text-muted-foreground">{t.panels.idleNoGeneration}</div>
@@ -276,12 +284,22 @@ function LiveSuggestionsPanel({
     if (target > container.scrollTop + 1) container.scrollTo({ top: target, behavior: 'auto' });
   };
 
+  // Never moves up. A reader above the newest answer is taken to its first line; one already at or
+  // past that line is asking for what is further down, so they go to the end and that answer is
+  // followed there. Aiming at the held start from below would scroll up, read as the reader's own
+  // scroll, and switch following straight back off.
   const jumpToLatest = () => {
     const container = containerRef.current;
     if (!container) return;
     followingRef.current = true;
     setDetached(false);
-    container.scrollTo({ top: followTarget(container), behavior: 'smooth' });
+    const bottom = container.scrollHeight - container.clientHeight;
+    let target = followTarget(container);
+    if (container.scrollTop >= target - 1) {
+      readPastStartRef.current = anchorKeyRef.current;
+      target = bottom;
+    }
+    container.scrollTo({ top: target, behavior: 'smooth' });
   };
 
   // Programmatic scrolls only ever move down, so a scroll up is the reader's. A shrinking list
@@ -426,7 +444,7 @@ function LiveSuggestionsPanel({
                   ref={isActive ? activeTurnRef : undefined}
                   className={cn(
                     'flex flex-col gap-1.5 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_6rem]',
-                    !isActive && 'opacity-60 hover:opacity-100 focus-within:opacity-100'
+                    !isActive && 'opacity-85 hover:opacity-100 focus-within:opacity-100'
                   )}
                 >
                   {/* Shown whole and not pinned. A question is the context the answer is read

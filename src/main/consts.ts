@@ -143,7 +143,7 @@ export const RAISE_INTERVAL_MS = 2000;
 export const STEALTH_OPACITY_LEVELS = [0.2, 0.5, 0.73, 0.9] as const;
 export const STEALTH_OPACITY_DEFAULT = STEALTH_OPACITY_LEVELS[STEALTH_OPACITY_LEVELS.length - 2];
 
-// Window opacity while a live interview runs out of stealth, a setting in 0.1 steps. Mirrored in
+// Window opacity while a live interview runs out of stealth, a setting in 0.05 steps. Mirrored in
 // src/renderer/lib/opacity.ts for the controls.
 export const LIVE_OPACITY_MIN = 0.1;
 export const LIVE_OPACITY_MAX = 1;

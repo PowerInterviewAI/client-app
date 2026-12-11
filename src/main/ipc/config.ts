@@ -42,7 +42,7 @@ export function registerConfigHandlers(): void {
         setAllowScreenCapture(config.allowScreenCapture);
       }
 
-      // The resolved value, not the one sent: `getConfig` puts it on the 0.1 grid within range.
+      // The resolved value, not the one sent: `getConfig` puts it on the 0.05 grid within range.
       if (updates.liveOpacity !== undefined) setLiveOpacity(config.liveOpacity);
 
       return config;

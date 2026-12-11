@@ -256,8 +256,8 @@
   }
 }
 
-/* A live-panel turn arriving. Fades in place rather than growing: the room below the active turn
-   is already reserved, so nothing needs pushing aside. */
+/* A live-panel turn arriving. A short fade and lift, not a height animation: a turn that grew
+   from zero would move the scroll position under the reader on every frame of it. */
 @keyframes turn-enter {
   from {
     opacity: 0;

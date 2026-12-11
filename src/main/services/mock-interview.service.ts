@@ -1098,8 +1098,8 @@ class MockInterviewService {
 
       if (aborted && !stalled) {
         // Superseded by the next question before this one finished streaming. Kept in the session
-        // as Stopped rather than removed; the panel does not render unfinished turns
-        // (`visibleLiveSuggestions`), so this only decides what the session record holds.
+        // as Stopped rather than removed; the panel drops a stopped turn once anything newer
+        // renders (`visibleLiveSuggestions`), so this mostly decides what the session record holds.
         hint.state = SuggestionState.Stopped;
       } else {
         hint.state = SuggestionState.Error;
