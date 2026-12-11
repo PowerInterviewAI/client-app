@@ -3,11 +3,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useConfigStore } from '@/hooks/use-config-store';
 
-// breathing room kept above the newest turn when auto-scroll brings it to the top
+// breathing room kept above a long answer's first line when following stops at it
 const TURN_SCROLL_MARGIN = 8;
 
-// the list's bottom padding (`py-3`), which also counts toward the room below the newest turn
-const LIST_PADDING_BOTTOM = 12;
+// within this distance of the end the reader counts as at the bottom, so following resumes
+const NEAR_BOTTOM_PX = 32;
 
 import { Card } from '@/components/ui/card';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
@@ -179,30 +179,10 @@ function LiveSuggestionsPanel({
   const hasItems = suggestions.length > 0 || !!liveQuestion;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
   const activeTurnRef = useRef<HTMLDivElement | null>(null);
 
-  // The active turn - the interviewer still speaking, else the newest answered one - is held at
-  // least one viewport tall, so it can always be brought to the top of the panel. Without the
-  // room a short answer could only scroll as far as the list's end and sat at the bottom under
-  // the older turns. The space is reserved before the turn has content, which is what lets it
-  // arrive and grow without pushing anything or asking the scroll to chase it.
-  const [viewportHeight, setViewportHeight] = useState(0);
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    const observer = new ResizeObserver(() => setViewportHeight(container.clientHeight));
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, []);
-  const activeTurnMinHeight = Math.max(
-    0,
-    viewportHeight - TURN_SCROLL_MARGIN - LIST_PADDING_BOTTOM
-  );
-
   const latest = suggestions[suggestions.length - 1];
-  // Changes once per turn and never while one streams. The live question and the suggestion that
-  // answers it sit at the same place, so handing over from one to the other scrolls nowhere.
-  const activeKey = liveQuestion ? 'live' : (latest?.timestamp ?? null);
 
   const { config, updateConfig } = useConfigStore();
 
@@ -220,32 +200,85 @@ function LiveSuggestionsPanel({
     }
   }, [config?.autoScrollLiveSuggestions]);
 
-  // Brings the active turn's start to the top of the panel. Reads refs only, so the hotkey
-  // listener, which subscribes once, always scrolls to the current turn.
-  const scrollToLatest = (behavior: ScrollBehavior = 'smooth') => {
-    const container = containerRef.current;
+  // Stick-to-bottom, the way a chat does it. While the reader is at the end, new turns and
+  // streamed text are followed; scrolling up to re-read something stops that until they come back
+  // down or press the jump button, so nothing yanks them away mid-sentence. Kept in refs because
+  // the observers and the hotkey listener subscribe once.
+  const followingRef = useRef(true);
+  const [detached, setDetached] = useState(false);
+  const autoScrollRef = useRef(autoScroll);
+  const lastScrollTopRef = useRef(0);
+  const lastScrollHeightRef = useRef(0);
+
+  // The end of the list, except that a long answer is never followed past its own start: the
+  // candidate reads it aloud from the first line, so that line stays on screen and the rest grows
+  // below it.
+  const followTarget = (container: HTMLDivElement) => {
+    const bottom = container.scrollHeight - container.clientHeight;
     const turn = activeTurnRef.current;
-    if (!container || !turn) return;
+    if (!turn) return bottom;
     const turnTop =
       turn.getBoundingClientRect().top -
       container.getBoundingClientRect().top +
       container.scrollTop;
-    const bottom = container.scrollHeight - container.clientHeight;
-    container.scrollTo({
-      top: Math.max(0, Math.min(bottom, turnTop - TURN_SCROLL_MARGIN)),
-      behavior,
-    });
+    return Math.max(0, Math.min(bottom, turnTop - TURN_SCROLL_MARGIN));
   };
 
-  // One scroll per turn, when it starts, and none while it streams: the turn is already at the top
-  // with its room reserved, so the answer grows downward under a still question. Scrolling on
-  // every chunk is what made the panel drift and restart. A resize re-anchors too, since the
-  // reserved room changes with it.
+  // Only ever moves down, and instantly: a smooth scroll restarted on every streamed chunk is what
+  // makes a panel drift, and moving up would undo whatever the reader scrolled to.
+  const follow = () => {
+    const container = containerRef.current;
+    if (!container || !autoScrollRef.current || !followingRef.current) return;
+    const target = followTarget(container);
+    if (target > container.scrollTop + 1) container.scrollTo({ top: target, behavior: 'auto' });
+  };
+
+  const jumpToLatest = () => {
+    const container = containerRef.current;
+    if (!container) return;
+    followingRef.current = true;
+    setDetached(false);
+    container.scrollTo({ top: followTarget(container), behavior: 'smooth' });
+  };
+
+  // Programmatic scrolls only ever move down, so a scroll up is the reader's. A shrinking list
+  // (a stopped turn leaving) also moves scrollTop up, and is not.
+  const onScroll = () => {
+    const container = containerRef.current;
+    if (!container) return;
+    const top = container.scrollTop;
+    const distance = container.scrollHeight - container.clientHeight - top;
+    const shrank = container.scrollHeight < lastScrollHeightRef.current;
+    if (distance <= NEAR_BOTTOM_PX) followingRef.current = true;
+    else if (top < lastScrollTopRef.current - 1 && !shrank) followingRef.current = false;
+    lastScrollTopRef.current = top;
+    lastScrollHeightRef.current = container.scrollHeight;
+    setDetached(!followingRef.current);
+  };
+
+  // Follows whatever changes the list's height - a new turn, a streamed chunk, a reflow - and the
+  // panel's own size, rather than guessing from the data which of them moved.
   useEffect(() => {
-    if (!autoScroll || activeKey === null) return;
-    scrollToLatest('smooth');
-     
-  }, [activeKey, autoScroll, viewportHeight]);
+    const container = containerRef.current;
+    const list = listRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver(() => follow());
+    observer.observe(container);
+    if (list) observer.observe(list);
+    follow();
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follow reads refs only
+  }, [hasItems]);
+
+  // Turning the setting back on is a request to catch up.
+  useEffect(() => {
+    autoScrollRef.current = autoScroll;
+    if (!autoScroll) return;
+    followingRef.current = true;
+    setDetached(false);
+    follow();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- follow reads refs only
+  }, [autoScroll]);
 
   // Listen for hotkey scroll events from Electron main process
   useEffect(() => {
@@ -259,7 +292,7 @@ function LiveSuggestionsPanel({
         if (!container) return;
 
         if (direction === 'end') {
-          scrollToLatest('smooth');
+          jumpToLatest();
           return;
         }
 
@@ -282,6 +315,7 @@ function LiveSuggestionsPanel({
         console.error('Failed to unsubscribe from hotkey scroll events', e);
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- subscribes once; jumpToLatest reads refs
   }, [containerRef]);
 
   return (
@@ -323,7 +357,7 @@ function LiveSuggestionsPanel({
       </div>
 
       {/* Scrollable Content */}
-      <div ref={containerRef} className="flex-1 overflow-y-auto">
+      <div ref={containerRef} onScroll={onScroll} className="flex-1 overflow-y-auto">
         {!hasItems && <PanelEmpty icon={Sparkles} text={t.panels.noSuggestions} />}
 
         {hasItems && (
@@ -331,7 +365,7 @@ function LiveSuggestionsPanel({
           // column stretches the bubbles into lines too long to read at a glance, and pushes the
           // question and its answer to opposite edges of the screen. The scroller stays full
           // width, so the scrollbar keeps to the panel's edge.
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-3">
+          <div ref={listRef} className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-3">
             {suggestions.map((s) => {
               const isActive = !liveQuestion && s === latest;
               return (
@@ -340,7 +374,6 @@ function LiveSuggestionsPanel({
                 <div
                   key={s.timestamp}
                   ref={isActive ? activeTurnRef : undefined}
-                  style={isActive ? { minHeight: activeTurnMinHeight } : undefined}
                   className={cn(
                     'flex flex-col gap-1.5 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_6rem]',
                     !isActive && 'opacity-60 hover:opacity-100 focus-within:opacity-100'
@@ -348,8 +381,8 @@ function LiveSuggestionsPanel({
                 >
                   {/* Shown whole and not pinned. A question is the context the answer is read
                       against, so it is never clamped or truncated; pinning it unclamped would let
-                      a long one cover the answer it belongs to. Auto-scroll puts the turn's start
-                      at the top, so the question is on screen when its answer begins. */}
+                      a long one cover the answer it belongs to. Following stops at a long turn's
+                      start, so the question is on screen when its answer begins. */}
                   <QuestionBubble question={s.last_question} latest={isActive} />
 
                   <AnswerBubble suggestion={s} latest={isActive} />
@@ -358,11 +391,7 @@ function LiveSuggestionsPanel({
             })}
 
             {liveQuestion && (
-              <div
-                ref={activeTurnRef}
-                style={{ minHeight: activeTurnMinHeight }}
-                className="turn-enter flex flex-col gap-1.5"
-              >
+              <div ref={activeTurnRef} className="turn-enter flex flex-col gap-1.5">
                 <QuestionBubble question={liveQuestion} latest live />
               </div>
             )}
@@ -370,11 +399,13 @@ function LiveSuggestionsPanel({
         )}
       </div>
 
-      {!autoScroll && hasItems && (
+      {/* Shown whenever the panel is not following: the setting is off, or the reader scrolled
+          up. Either way it is the one-click way back to the conversation as it happens. */}
+      {(!autoScroll || detached) && hasItems && (
         <Button
           size="icon-sm"
           className="absolute bottom-3 right-3 rounded-full shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
-          onClick={() => scrollToLatest('smooth')}
+          onClick={jumpToLatest}
           aria-label={t.panels.scrollToBottom}
         >
           <ArrowDown className="size-4" />
