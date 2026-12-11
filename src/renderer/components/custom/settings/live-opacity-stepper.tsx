@@ -7,7 +7,7 @@ import { useT } from '@/i18n';
 import { formatOpacity, LIVE_OPACITY_MAX, LIVE_OPACITY_MIN, stepLiveOpacity } from '@/lib/opacity';
 
 /**
- * − / value / + for the live opacity, in 10% steps. Shared by the configuration page and the
+ * − / value / + for the live opacity, in 5% steps. Shared by the configuration page and the
  * control bar's popover, which is what keeps the two controls identical.
  */
 export function LiveOpacityStepper({ labelledBy }: { labelledBy: string }) {

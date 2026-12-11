@@ -3,20 +3,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useConfigStore } from '@/hooks/use-config-store';
 
-const MAX_QUESTION_LENGTH = 256;
-
 // breathing room kept above the newest turn when auto-scroll stops at its start
 const TURN_SCROLL_MARGIN = 8;
 
 import { Card } from '@/components/ui/card';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useT } from '@/i18n';
-import {
-  newestTimestamp,
-  stripDanglingEmphasis,
-  truncateMiddle,
-  withHardBreaks,
-} from '@/lib/suggestions';
+import { newestTimestamp, stripDanglingEmphasis, withHardBreaks } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
 import { visibleLiveSuggestions } from '@/lib/visible-live-suggestions';
 import { SuggestionMode } from '@/types/llm';
@@ -80,12 +73,11 @@ function QuestionBubble({ question, latest }: { question: string; latest: boolea
       <div
         dir="auto"
         className={cn(
-          'min-w-0 rounded-2xl rounded-tl-sm bg-muted px-3 py-1.5 text-xs wrap-break-word line-clamp-2',
+          'min-w-0 rounded-2xl rounded-tl-sm bg-muted px-3 py-1.5 text-xs wrap-break-word',
           latest ? 'font-medium text-foreground/85' : 'text-muted-foreground'
         )}
-        title={question}
       >
-        {truncateMiddle(question, MAX_QUESTION_LENGTH)}
+        {question}
       </div>
     </div>
   );
@@ -361,8 +353,7 @@ function LiveSuggestionsPanel({
                   {/* Skip style, layout and paint for turns scrolled out of view. Applied here
                       rather than on SuggestionReveal's wrapper, which is an animating grid that
                       size containment would fight. The newest turn - the streaming one - is
-                      always on screen, so containment never applies to it. The paint containment
-                      it implies is also what stops the pinned question at its turn's last line. */}
+                      always on screen, so containment never applies to it. */}
                   <div
                     ref={isLatest ? latestTurnRef : undefined}
                     className={cn(
@@ -370,15 +361,11 @@ function LiveSuggestionsPanel({
                       !isLatest && 'opacity-60 hover:opacity-100 focus-within:opacity-100'
                     )}
                   >
-                    {/* The question is what says which turn this answer belongs to, and on an
-                        answer taller than the panel it would scroll away and leave the reader
-                        holding an answer with no question. Pinned for as long as its own turn is
-                        in view. The bubble's tint is translucent, so the sticky strip carries an
-                        opaque bg-card for the answer scrolling underneath, and line-clamp-2 keeps a
-                        256-character question from pinning a third of the panel open. */}
-                    <div className="sticky top-0 z-10 bg-card pt-0.5 pb-1">
-                      <QuestionBubble question={s.last_question} latest={isLatest} />
-                    </div>
+                    {/* Shown whole and not pinned. A question is the context the answer is read
+                        against, so it is never clamped or truncated; pinning it unclamped would let
+                        a long one cover the answer it belongs to. Auto-scroll stops with the turn's
+                        start at the top, so the question is on screen when its answer begins. */}
+                    <QuestionBubble question={s.last_question} latest={isLatest} />
 
                     <AnswerBubble suggestion={s} latest={isLatest} />
                   </div>

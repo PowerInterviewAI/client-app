@@ -147,7 +147,7 @@ export const STEALTH_OPACITY_DEFAULT = STEALTH_OPACITY_LEVELS[STEALTH_OPACITY_LE
 // src/renderer/lib/opacity.ts for the controls.
 export const LIVE_OPACITY_MIN = 0.1;
 export const LIVE_OPACITY_MAX = 1;
-export const LIVE_OPACITY_STEP = 0.1;
+export const LIVE_OPACITY_STEP = 0.05;
 export const LIVE_OPACITY_DEFAULT = 0.9;
 
 // Zoom feature constants

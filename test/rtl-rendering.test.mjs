@@ -74,7 +74,8 @@ export async function run() {
     const source = read(`../src/renderer/components/custom/panels/${panel}-suggestions-panel.tsx`);
     check(
       `the ${panel} panel's question line resolves its own direction`,
-      /dir="auto"/.test(source) && /title=\{(s\.last_question|question)\}/.test(source)
+      /dir="auto"/.test(source) &&
+        /title=\{s\.last_question\}|question=\{s\.last_question\}/.test(source)
     );
   }
 

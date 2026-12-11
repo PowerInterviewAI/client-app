@@ -23,10 +23,12 @@ export async function run() {
   // The value guard.
   check('default is 0.9', LIVE_OPACITY_DEFAULT === 0.9 && resolveLiveOpacity(undefined) === 0.9);
   check(
-    'snaps to the 0.1 grid',
-    resolveLiveOpacity(0.34) === 0.3 && resolveLiveOpacity(0.66) === 0.7
+    'snaps to the 0.05 grid',
+    resolveLiveOpacity(0.34) === 0.35 &&
+      resolveLiveOpacity(0.66) === 0.65 &&
+      resolveLiveOpacity(0.71) === 0.7
   );
-  check('no float drift', resolveLiveOpacity(0.1 * 7) === 0.7);
+  check('no float drift', resolveLiveOpacity(0.05 * 13) === 0.65);
   check('never below 0.1', resolveLiveOpacity(0) === 0.1 && resolveLiveOpacity(-3) === 0.1);
   check('never above 1', resolveLiveOpacity(5) === 1);
   check(
