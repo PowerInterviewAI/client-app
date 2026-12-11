@@ -118,6 +118,13 @@ export async function run() {
       )
   );
 
+  // A mock hint starts as soon as its question is installed, while the voice is still reading it;
+  // a question bubble in the hints panel showed the whole question before it had been spoken.
+  const mock = readSource(
+    new URL('../src/renderer/pages/mock-interview/session.tsx', import.meta.url)
+  );
+  check('the mock hints panel shows no question bubbles', /showQuestions=\{false\}/.test(mock));
+
   // visibleLiveSuggestions: transpiled from source with its one runtime import stubbed.
   const source = readSource(new URL('../src/renderer/lib/live-turns.ts', import.meta.url)).replace(
     /^import .*'@\/types\/suggestion';$/m,

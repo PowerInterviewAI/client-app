@@ -172,6 +172,7 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
               <LiveSuggestionsPanel
                 suggestions={session.liveHints}
                 isRunning={state === MockInterviewState.Listening}
+                showQuestions={false}
               />
             </div>
           )}

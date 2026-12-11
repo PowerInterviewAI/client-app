@@ -135,13 +135,27 @@ function TypingDots() {
  * about to say. Only the newest turn carries the brand tint, so a glance lands on the current
  * answer without reading which bubble is last.
  */
-function AnswerBubble({ suggestion: s, latest }: { suggestion: LiveSuggestion; latest: boolean }) {
+function AnswerBubble({
+  suggestion: s,
+  latest,
+  alone,
+}: {
+  suggestion: LiveSuggestion;
+  latest: boolean;
+  /** No question bubble beside it, so there is nothing to indent away from. */
+  alone: boolean;
+}) {
   const t = useT();
   const inFlight = s.state === SuggestionState.Pending || s.state === SuggestionState.Loading;
   const isError = s.state === SuggestionState.Error;
 
   return (
-    <div className="turn-enter flex max-w-[94%] flex-col items-end gap-0.5 self-end">
+    <div
+      className={cn(
+        'turn-enter flex flex-col items-end gap-0.5 self-end',
+        alone ? 'w-full' : 'max-w-[94%]'
+      )}
+    >
       <span className="flex items-center gap-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {latest && inFlight ? (
           <Loader className="size-3 text-primary animate-spin" />
@@ -189,6 +203,12 @@ interface LiveSuggestionsPanelProps {
   liveTurn?: LiveInterviewerTurn | null;
   style?: React.CSSProperties;
   isRunning?: boolean;
+  /**
+   * Off in the mock interview, whose transcript panel already shows each question, revealed in
+   * step with the voice. A hint starts as soon as its question is installed, so a question bubble
+   * here put the whole question on screen before it had been spoken - beside the panel pacing it.
+   */
+  showQuestions?: boolean;
 }
 
 function LiveSuggestionsPanel({
@@ -196,6 +216,7 @@ function LiveSuggestionsPanel({
   liveTurn = null,
   style,
   isRunning = false,
+  showQuestions = true,
 }: LiveSuggestionsPanelProps) {
   const t = useT();
   const suggestions = useMemo(() => visibleLiveSuggestions(allSuggestions), [allSuggestions]);
@@ -451,9 +472,11 @@ function LiveSuggestionsPanel({
                       against, so it is never clamped or truncated; pinning it unclamped would let
                       a long one cover the answer it belongs to. Following stops at a long turn's
                       start, so the question is on screen when its answer begins. */}
-                  <QuestionBubble question={s.last_question} latest={isActive} />
+                  {showQuestions && (
+                    <QuestionBubble question={s.last_question} latest={isActive} />
+                  )}
 
-                  <AnswerBubble suggestion={s} latest={isActive} />
+                  <AnswerBubble suggestion={s} latest={isActive} alone={!showQuestions} />
                 </div>
               );
             })}
