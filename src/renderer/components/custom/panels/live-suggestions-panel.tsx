@@ -3,8 +3,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useConfigStore } from '@/hooks/use-config-store';
 
-// breathing room kept above the newest turn when auto-scroll stops at its start
+// breathing room kept above the newest turn when auto-scroll brings it to the top
 const TURN_SCROLL_MARGIN = 8;
+
+// the list's bottom padding (`py-3`), which also counts toward the room below the newest turn
+const LIST_PADDING_BOTTOM = 12;
 
 import { Card } from '@/components/ui/card';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
@@ -160,6 +163,22 @@ function LiveSuggestionsPanel({
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const latestTurnRef = useRef<HTMLDivElement | null>(null);
+
+  // The newest turn is held at least one viewport tall so it can always be scrolled to the top of
+  // the panel. Without the room, a short answer can only scroll as far as the list's end and sits
+  // at the bottom with the previous turns above it.
+  const [viewportHeight, setViewportHeight] = useState(0);
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver(() => setViewportHeight(container.clientHeight));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+  const latestTurnMinHeight = Math.max(
+    0,
+    viewportHeight - TURN_SCROLL_MARGIN - LIST_PADDING_BOTTOM
+  );
   // Held outside the auto-scroll effect: that effect re-runs on every streamed chunk, and as its
   // cleanup the timer would be cancelled by the first chunk to land inside the reveal.
   const revealScrollTimerRef = useRef<number | undefined>(undefined);
@@ -199,9 +218,9 @@ function LiveSuggestionsPanel({
     suggestions.length > 0 ? suggestions[suggestions.length - 1].answer : ''
   );
 
-  // Follows the streamed answer down, but never past the point where the newest turn's own start
-  // leaves the viewport: a candidate reading a long answer aloud reads it from the top, and
-  // pinning to the bottom would scroll the first lines away mid-sentence.
+  // Brings the newest turn's start to the top of the panel and holds it there while the answer
+  // streams in below: a candidate reading a long answer aloud reads it from the top, and following
+  // the stream down would scroll the first lines away mid-sentence.
   const scrollToLatest = (behavior: ScrollBehavior = 'smooth') => {
     const container = containerRef.current;
     if (!container) return;
@@ -356,6 +375,7 @@ function LiveSuggestionsPanel({
                       always on screen, so containment never applies to it. */}
                   <div
                     ref={isLatest ? latestTurnRef : undefined}
+                    style={isLatest ? { minHeight: latestTurnMinHeight } : undefined}
                     className={cn(
                       'flex flex-col gap-1.5 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_6rem]',
                       !isLatest && 'opacity-60 hover:opacity-100 focus-within:opacity-100'
@@ -363,7 +383,7 @@ function LiveSuggestionsPanel({
                   >
                     {/* Shown whole and not pinned. A question is the context the answer is read
                         against, so it is never clamped or truncated; pinning it unclamped would let
-                        a long one cover the answer it belongs to. Auto-scroll stops with the turn's
+                        a long one cover the answer it belongs to. Auto-scroll puts the turn's
                         start at the top, so the question is on screen when its answer begins. */}
                     <QuestionBubble question={s.last_question} latest={isLatest} />
 
