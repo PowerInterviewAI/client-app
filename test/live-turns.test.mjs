@@ -90,6 +90,25 @@ export async function run() {
     interviewerSpan(finals, 0, reply)?.text === 'And why Kafka?'
   );
 
+  // The candidate's final lands after their speech ends, so an interviewer who starts the next
+  // question as they finish has a start before the boundary. Testing the start dropped it.
+  const overlap = [other('Why not Redis?', 2300)];
+  check(
+    'a question started as the candidate finished is kept',
+    interviewerSpan(overlap, 0, reply)?.text === 'Why not Redis?'
+  );
+
+  // Only the card that put a span on screen takes it off again.
+  const svc = readSource(new URL('../src/main/services/transcript.service.ts', import.meta.url));
+  check(
+    "an unrendered superseded request does not pull back a visible card's words",
+    /else if \(through === this\.renderedThrough\)/.test(svc)
+  );
+  check(
+    'a gated question stays in the bubble rather than being dismissed',
+    /if \(blockedByPartial \|\| skipDueToRecentSelf\) return;/.test(svc)
+  );
+
   // Joined the way the transcript blocks are: per piece, under its own language.
   check(
     'unspaced languages join without a space',

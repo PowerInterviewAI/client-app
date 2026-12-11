@@ -97,8 +97,10 @@ class TranscriptService {
     liveSuggestionService.setQuestionTracker({
       covered: (through, answered, visible) => {
         if (answered) this.answeredThrough = Math.max(this.answeredThrough, through);
+        // Only the card that put a span on screen can take it off: a superseded request that
+        // never rendered must not pull back words a still-visible card above it shows.
         if (visible) this.renderedThrough = Math.max(this.renderedThrough, through);
-        else if (through >= this.renderedThrough) this.renderedThrough = this.answeredThrough;
+        else if (through === this.renderedThrough) this.renderedThrough = this.answeredThrough;
         return this.liveTurn();
       },
     });
@@ -247,10 +249,10 @@ class TranscriptService {
         ` lastSelfAgeMs=${selfAgeMs ?? 'none'}`
     );
 
-    if (blockedByPartial || skipDueToRecentSelf) {
-      this.dismissLiveTurn();
-      return;
-    }
+    // Not dismissed from the bubble: unlike a Skip this is not a verdict on the words, and the
+    // bubble is the one visible trace of a question this gate suppressed. It goes when the
+    // candidate takes the floor.
+    if (blockedByPartial || skipDueToRecentSelf) return;
 
     const span = interviewerSpan(
       this.otherTranscripts,

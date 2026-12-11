@@ -17,8 +17,9 @@ import { transcriptSeparator } from './transcript-join.js';
 
 /**
  * When the candidate last took the floor: the end of their latest final that is more than a
- * backchannel. A candidate "mm-hmm" mid-question, or the speaker echo that lands on the
- * microphone channel, is not a reply and must not cut the interviewer's turn in two.
+ * backchannel. A candidate "mm-hmm" mid-question is not a reply and must not cut the interviewer's
+ * turn in two. Speaker echo of a whole question is not caught here - it reads as a real reply,
+ * which is the headphones problem (#111), not one a lexicon can solve.
  */
 export function selfBoundary(selfFinals: Transcript[]): number {
   for (let i = selfFinals.length - 1; i >= 0; i--) {
@@ -48,8 +49,13 @@ export interface InterviewerSpan {
 }
 
 /**
- * The interviewer's words from final `fromIndex` on, said after `boundary`, plus the in-flight
- * partial when there is one. Null when there are none.
+ * The interviewer's words from final `fromIndex` on that were still being said after `boundary`,
+ * plus the in-flight partial when there is one. Null when there are none.
+ *
+ * Tested on each final's end, not its start. A final's start is when its first partial arrived and
+ * the candidate's end is when their final arrived, which lags speech by the ASR's endpointing
+ * delay - so an interviewer who starts the next question as the candidate finishes has a start
+ * before the boundary, and testing that would drop the question outright.
  */
 export function interviewerSpan(
   otherFinals: Transcript[],
@@ -57,8 +63,8 @@ export function interviewerSpan(
   boundary: number,
   partial: Transcript | null = null
 ): InterviewerSpan | null {
-  const pieces = otherFinals.slice(fromIndex).filter((t) => t.timestamp >= boundary);
-  if (partial && partial.timestamp >= boundary) pieces.push(partial);
+  const pieces = otherFinals.slice(fromIndex).filter((t) => t.endTimestamp > boundary);
+  if (partial && partial.endTimestamp > boundary) pieces.push(partial);
   const text = joinTranscriptText(pieces);
   if (!text) return null;
   return {
