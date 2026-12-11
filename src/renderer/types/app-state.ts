@@ -32,12 +32,24 @@ export interface InterviewConfigSummary {
   hasContextData: boolean;
 }
 
+export interface LiveInterviewerTurn {
+  text: string;
+  /** When its latest words arrived, so the panel can tell speaking from finished. */
+  endTimestamp: number;
+}
+
 export interface AppState {
   isLoggedIn: boolean | null;
   isBackendLive: boolean | null;
   runningState: RunningState;
   transcripts: Transcript[];
   liveSuggestions: LiveSuggestion[];
+  /**
+   * What the interviewer is saying that no answer on screen covers yet, or null. Kept by the
+   * transcript service from positions in the raw finals, not derived from the merged blocks -
+   * see `utils/question-span.ts`.
+   */
+  liveInterviewer?: LiveInterviewerTurn | null;
   actionSuggestions: ActionSuggestion[];
   /** The free-tier balance: the free trial, in credits. Only spent while not subscribed. */
   credits?: number;

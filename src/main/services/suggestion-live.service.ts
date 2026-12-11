@@ -7,7 +7,13 @@ import {
   TRANSCRIPT_UPLOAD_LIMIT,
 } from '../consts.js';
 import { configStore } from '../store/config.store.js';
-import { LiveSuggestion, Speaker, SuggestionState, Transcript } from '../types/app-state.js';
+import {
+  LiveInterviewerTurn,
+  LiveSuggestion,
+  Speaker,
+  SuggestionState,
+  Transcript,
+} from '../types/app-state.js';
 import { GenerateLiveSuggestionRequest, RequestTurnVerdict, SuggestionMode } from '../types/llm.js';
 import { DateTimeUtil } from '../utils/datetime.js';
 import {
@@ -20,10 +26,39 @@ import { uiStrings } from '../utils/ui-strings.js';
 import { UuidUtil } from '../utils/uuid.js';
 import { appStateService } from './app-state.service.js';
 
+/** The interviewer words a request answers, from `utils/question-span.ts`. */
+export interface QuestionSpan {
+  text: string;
+  /** Exclusive end, as a position in the transcript service's interviewer finals. */
+  through: number;
+}
+
+/**
+ * Told when a request's question reaches the screen and when it has been answered, so the live
+ * interviewer bubble can drop the words a card now shows. Returns the live turn as it stands
+ * after that, which is written in the same state update as the card: two separate writes would
+ * show the question twice, or not at all, for a frame.
+ */
+export interface QuestionTracker {
+  covered(through: number, answered: boolean, visible: boolean): LiveInterviewerTurn | null;
+}
+
+// Mirrors the renderer's `visibleLiveSuggestions`: a stopped card with nothing in it is not drawn,
+// so its question is not on screen either and belongs back in the live bubble.
+function hiddenWhenStopped(s: LiveSuggestion): boolean {
+  return s.state === SuggestionState.Stopped && s.answer.trim() === '';
+}
+
 class LiveSuggestionService {
   private llmApi: LLMApi = new LLMApi();
   private suggestions: Map<number, LiveSuggestion> = new Map();
   private abortMap: Map<string, AbortController> = new Map();
+  private throughByTimestamp: Map<number, number> = new Map();
+  private tracker: QuestionTracker | null = null;
+
+  setQuestionTracker(tracker: QuestionTracker): void {
+    this.tracker = tracker;
+  }
 
   // Bumped by clear(). An aborted task's rejection lands a microtask after clear() has emptied
   // the map, and without this its terminal write would re-insert a dead session's suggestion
@@ -34,6 +69,7 @@ class LiveSuggestionService {
     this.epoch += 1;
     this.stopRunningTasks();
     this.suggestions.clear();
+    this.throughByTimestamp.clear();
     // Update app state
     appStateService.updateState({ liveSuggestions: [] });
   }
@@ -43,13 +79,29 @@ class LiveSuggestionService {
       return;
     }
 
-    if (isNoSuggestionSentinel(suggestion.answer)) {
+    const sentinel = isNoSuggestionSentinel(suggestion.answer);
+    if (sentinel) {
       this.suggestions.delete(timestamp);
     } else {
       this.suggestions.set(timestamp, suggestion);
     }
+
+    // A stopped request was superseded, and its words belong to the question that replaced it; a
+    // sentinel is the backend deciding those words needed no answer. Either way nothing more is
+    // owed to them once this lands, except that a stopped card leaves them unanswered.
+    const through = this.throughByTimestamp.get(timestamp);
+    const answered =
+      sentinel ||
+      suggestion.state === SuggestionState.Success ||
+      suggestion.state === SuggestionState.Error;
+    const liveInterviewer =
+      through !== undefined && this.tracker
+        ? this.tracker.covered(through, answered, !sentinel && !hiddenWhenStopped(suggestion))
+        : undefined;
+
     appStateService.updateState({
       liveSuggestions: Array.from(this.suggestions.values()),
+      ...(liveInterviewer !== undefined ? { liveInterviewer } : {}),
     });
   }
 
@@ -57,13 +109,15 @@ class LiveSuggestionService {
     taskId: string,
     controller: AbortController,
     transcripts: Transcript[],
-    turnVerdict: RequestTurnVerdict
+    turnVerdict: RequestTurnVerdict,
+    question: QuestionSpan | null
   ): Promise<void> {
     // No empty-transcript guard here on purpose. startGenerateSuggestion already returns
     // before registering a task, and a second check would return ahead of the finally that
     // clears the abort map entry, leaking it.
     const epoch = this.epoch;
     const timestamp = DateTimeUtil.now();
+    if (question) this.throughByTimestamp.set(timestamp, question.through);
 
     // Read once, up front. The card and the request must agree on the mode even if the user
     // toggles while this stream is in flight, or the panel would render prose as Markdown.
@@ -72,7 +126,10 @@ class LiveSuggestionService {
 
     const suggestion: LiveSuggestion = {
       timestamp,
-      last_question: transcripts[transcripts.length - 1].text,
+      // The words this request answers, not the last merged block: that block can carry the
+      // previous question (a follow-up inside the merge window) or miss half of this one (a
+      // question split by a longer pause).
+      last_question: question?.text || transcripts[transcripts.length - 1].text,
       answer: '',
       state: SuggestionState.Pending,
       error: '',
@@ -231,7 +288,8 @@ class LiveSuggestionService {
 
   async startGenerateSuggestion(
     transcripts: Transcript[],
-    turnVerdict: RequestTurnVerdict = RequestTurnVerdict.Uncertain
+    turnVerdict: RequestTurnVerdict = RequestTurnVerdict.Uncertain,
+    question: QuestionSpan | null = null
   ): Promise<void> {
     // Remove trailing SELF transcripts (same logic as Python)
     const filteredTranscripts = [...transcripts];
@@ -257,7 +315,13 @@ class LiveSuggestionService {
     // generateSuggestion owns the abort-map cleanup in its own finally, but it can throw before
     // reaching the try that guards it - the config and state reads sit above it. Deleting the
     // entry here on a synchronous rejection keeps a dead controller from being aborted forever.
-    this.generateSuggestion(taskId, controller, filteredTranscripts, turnVerdict).catch((error) => {
+    this.generateSuggestion(
+      taskId,
+      controller,
+      filteredTranscripts,
+      turnVerdict,
+      question
+    ).catch((error) => {
       console.error('[LiveSuggestionService] generateSuggestion rejected:', error);
       this.abortMap.delete(taskId);
     });

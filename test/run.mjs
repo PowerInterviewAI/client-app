@@ -93,6 +93,7 @@ for (const module of [
   './interviewer-turn.test.mjs',
   './transcript-merge.test.mjs',
   './transcript-turn-selection.test.mjs',
+  './live-turns.test.mjs',
   './suggestion-sentinel.test.mjs',
   './suggestion-emphasis.test.mjs',
   './suggestion-truncate.test.mjs',

@@ -5,9 +5,10 @@ import {
   TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS,
 } from '../consts.js';
 import { configStore } from '../store/config.store.js';
-import { Speaker, Transcript } from '../types/app-state.js';
+import { LiveInterviewerTurn, Speaker, Transcript } from '../types/app-state.js';
 import { RequestTurnVerdict } from '../types/llm.js';
 import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
+import { interviewerSpan, selfBoundary } from '../utils/question-span.js';
 import { transcriptSeparator } from '../utils/transcript-join.js';
 import { appStateService } from './app-state.service.js';
 import { liveSuggestionService } from './suggestion-live.service.js';
@@ -83,6 +84,42 @@ class TranscriptService {
   private turnSettleTimer: NodeJS.Timeout | null = null;
   private latestCleaned: Transcript[] = [];
 
+  // Positions in `otherTranscripts`, each an exclusive end - see `utils/question-span.ts`.
+  // `answeredThrough` is where the next request's question starts: words a request was
+  // superseded on are carried into the one that replaced it. The live bubble starts after all
+  // three, so it never repeats words a card shows, and a filler that will get no answer (`Skip`,
+  // or a gated turn) is dropped rather than left on screen reading as an unanswered question.
+  private answeredThrough = 0;
+  private renderedThrough = 0;
+  private dismissedThrough = 0;
+
+  constructor() {
+    liveSuggestionService.setQuestionTracker({
+      covered: (through, answered, visible) => {
+        if (answered) this.answeredThrough = Math.max(this.answeredThrough, through);
+        if (visible) this.renderedThrough = Math.max(this.renderedThrough, through);
+        else if (through >= this.renderedThrough) this.renderedThrough = this.answeredThrough;
+        return this.liveTurn();
+      },
+    });
+  }
+
+  private liveTurn(): LiveInterviewerTurn | null {
+    if (!this.isActive) return null;
+    const span = interviewerSpan(
+      this.otherTranscripts,
+      Math.max(this.answeredThrough, this.renderedThrough, this.dismissedThrough),
+      selfBoundary(this.selfTranscripts),
+      this.otherPartialTranscript
+    );
+    return span ? { text: span.text, endTimestamp: span.endTimestamp } : null;
+  }
+
+  private dismissLiveTurn(): void {
+    this.dismissedThrough = this.otherTranscripts.length;
+    appStateService.updateState({ liveInterviewer: this.liveTurn() });
+  }
+
   async ingest(channelRaw: string, typeRaw: string, textRaw: string): Promise<void> {
     if (!this.isActive) return;
 
@@ -145,7 +182,7 @@ class TranscriptService {
       this.scheduleSuggestion(cleaned);
     }
 
-    appStateService.updateState({ transcripts: cleaned });
+    appStateService.updateState({ transcripts: cleaned, liveInterviewer: this.liveTurn() });
   }
 
   /**
@@ -168,7 +205,8 @@ class TranscriptService {
     if (verdict === TurnVerdict.Skip) {
       // No request and no card. The NO_SUGGESTION_NEEDED sentinel still backs this up for turns
       // the lexicon cannot settle, but a turn caught here never reaches the panel at all, so
-      // nothing flashes on screen and nothing is billed.
+      // nothing flashes on screen and nothing is billed. Its words leave the live bubble too.
+      this.dismissLiveTurn();
       return;
     }
 
@@ -209,9 +247,21 @@ class TranscriptService {
         ` lastSelfAgeMs=${selfAgeMs ?? 'none'}`
     );
 
-    if (!blockedByPartial && !skipDueToRecentSelf) {
-      await liveSuggestionService.startGenerateSuggestion(cleaned, verdict);
+    if (blockedByPartial || skipDueToRecentSelf) {
+      this.dismissLiveTurn();
+      return;
     }
+
+    const span = interviewerSpan(
+      this.otherTranscripts,
+      this.answeredThrough,
+      selfBoundary(this.selfTranscripts)
+    );
+    await liveSuggestionService.startGenerateSuggestion(
+      cleaned,
+      verdict,
+      span ? { text: span.text, through: span.through } : null
+    );
   }
 
   private clearTurnSettleTimer(): void {
@@ -258,6 +308,7 @@ class TranscriptService {
 
   async stop(): Promise<void> {
     this.isActive = false;
+    appStateService.updateState({ liveInterviewer: null });
     // A timer left armed here would fire a request against a stopped session. `fireSuggestion`
     // re-checks `isActive` as well, so this is belt and braces on the cheaper of the two paths.
     this.clearTurnSettleTimer();
@@ -270,7 +321,10 @@ class TranscriptService {
     this.otherTranscripts = [];
     this.otherPartialTranscript = null;
     this.latestCleaned = [];
-    appStateService.updateState({ transcripts: [] });
+    this.answeredThrough = 0;
+    this.renderedThrough = 0;
+    this.dismissedThrough = 0;
+    appStateService.updateState({ transcripts: [], liveInterviewer: null });
   }
 }
 
