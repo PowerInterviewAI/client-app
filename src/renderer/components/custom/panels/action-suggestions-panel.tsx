@@ -9,11 +9,11 @@ import { newestTimestamp, truncateMiddle } from '@/lib/suggestions';
 import { type ActionSuggestion, SuggestionState } from '@/types/suggestion';
 
 import { PanelEmpty } from './panel-empty';
+import { ScrollJumpButton } from './scroll-jump-button';
 
 // when a question is too long we truncate it in the middle to keep the UI compact
 const MAX_QUESTION_LENGTH = 256;
 
-import { Button } from '../../ui/button';
 import { Switch } from '../../ui/switch';
 import { SafeMarkdown } from '../safe-markdown';
 import SuggestionReveal from './suggestion-reveal';
@@ -294,14 +294,12 @@ function ActionSuggestionsPanel({
       </div>
 
       {!autoScroll && hasItems && (
-        <Button
-          size="icon-sm"
-          className="absolute bottom-3 right-3 rounded-full shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
+        <ScrollJumpButton
+          label={t.panels.scrollToTop}
+          icon={ArrowUp}
           onClick={() => scrollToLatest('smooth')}
-          aria-label={t.panels.scrollToTop}
-        >
-          <ArrowUp className="size-4" />
-        </Button>
+          combo={formatCombo('O')}
+        />
       )}
     </Card>
   );

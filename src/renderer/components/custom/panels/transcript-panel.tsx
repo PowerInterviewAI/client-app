@@ -8,9 +8,9 @@ import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useT } from '@/i18n';
 import { Speaker, type Transcript } from '@/types/transcript';
 
-import { Button } from '../../ui/button';
 import { Switch } from '../../ui/switch';
 import { PanelEmpty } from './panel-empty';
+import { ScrollJumpButton } from './scroll-jump-button';
 
 // Every entry is from the same session, so the date carries no information and its width is
 // what would push the speaker onto a line of its own.
@@ -183,14 +183,11 @@ function TranscriptPanel({ transcripts, isRunning = false }: TranscriptPanelProp
       </div>
 
       {!autoScroll && (
-        <Button
-          size="icon-sm"
-          className="absolute bottom-3 right-3 rounded-full shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
+        <ScrollJumpButton
+          label={t.panels.scrollToBottom}
+          icon={ArrowDown}
           onClick={() => endRef.current?.scrollIntoView({ behavior: 'smooth' })}
-          aria-label={t.panels.scrollToBottom}
-        >
-          <ArrowDown className="size-4" />
-        </Button>
+        />
       )}
     </Card>
   );

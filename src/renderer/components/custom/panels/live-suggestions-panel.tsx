@@ -16,6 +16,7 @@ import { Card } from '@/components/ui/card';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useNow } from '@/hooks/use-now';
 import { useT } from '@/i18n';
+import { formatCombo } from '@/lib/hotkeys';
 import { visibleLiveSuggestions } from '@/lib/live-turns';
 import { stripDanglingEmphasis, withHardBreaks } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
@@ -23,10 +24,10 @@ import { type LiveInterviewerTurn } from '@/types/app-state';
 import { SuggestionMode } from '@/types/llm';
 import { type LiveSuggestion, SuggestionState } from '@/types/suggestion';
 
-import { Button } from '../../ui/button';
 import { Switch } from '../../ui/switch';
 import { SafeMarkdown } from '../safe-markdown';
 import { PanelEmpty } from './panel-empty';
+import { ScrollJumpButton } from './scroll-jump-button';
 
 /**
  * Render one answer in the format it was generated in.
@@ -500,14 +501,12 @@ function LiveSuggestionsPanel({
       {/* Shown whenever there is somewhere to jump to: the reader scrolled up, or the setting is
           off and the conversation has moved on below. Never at the bottom, where it does nothing. */}
       {hasItems && (detached || (!autoScroll && !atBottom)) && (
-        <Button
-          size="icon-sm"
-          className="absolute bottom-3 right-3 rounded-full shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
+        <ScrollJumpButton
+          label={t.panels.scrollToBottom}
+          icon={ArrowDown}
           onClick={jumpToLatest}
-          aria-label={t.panels.scrollToBottom}
-        >
-          <ArrowDown className="size-4" />
-        </Button>
+          combo={formatCombo('L')}
+        />
       )}
     </Card>
   );

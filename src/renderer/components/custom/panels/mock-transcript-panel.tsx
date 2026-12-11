@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { StreamingQuestion } from '@/components/custom/panels/streaming-question';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
@@ -16,6 +15,8 @@ import {
   type MockInterviewSessionState,
   MockInterviewState,
 } from '@/types/mock-interview';
+
+import { ScrollJumpButton } from './scroll-jump-button';
 
 interface Turn {
   key: string;
@@ -299,14 +300,11 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
       </div>
 
       {!autoScroll && (
-        <Button
-          size="icon-sm"
-          className="absolute bottom-3 right-3 rounded-full shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
+        <ScrollJumpButton
+          label={t.panels.scrollToBottom}
+          icon={ArrowDown}
           onClick={() => scrollToEnd()}
-          aria-label={t.panels.scrollToBottom}
-        >
-          <ArrowDown className="size-4" />
-        </Button>
+        />
       )}
     </Card>
   );
