@@ -610,6 +610,7 @@ export const zh: Translation = {
     transcription: '转录',
     noTranscripts: '暂无转录',
     interviewer: '面试官',
+    suggestedAnswer: '建议回答',
 
     liveSuggestions: '实时建议',
     noSuggestions: '暂无建议',

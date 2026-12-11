@@ -642,6 +642,7 @@ export const pt: Translation = {
     transcription: 'Transcrição',
     noTranscripts: 'Ainda não há transcrições',
     interviewer: 'Entrevistador',
+    suggestedAnswer: 'Resposta sugerida',
 
     liveSuggestions: 'Sugestões ao vivo',
     noSuggestions: 'Ainda não há sugestões',

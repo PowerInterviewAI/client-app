@@ -641,6 +641,7 @@ export const ja: Translation = {
     transcription: '文字起こし',
     noTranscripts: '文字起こしはまだありません',
     interviewer: '面接官',
+    suggestedAnswer: '回答案',
 
     liveSuggestions: 'ライブ提案',
     noSuggestions: '提案はまだありません',

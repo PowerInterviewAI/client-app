@@ -653,6 +653,7 @@ export const es: Translation = {
     transcription: 'Transcripción',
     noTranscripts: 'Aún no hay transcripciones',
     interviewer: 'Entrevistador',
+    suggestedAnswer: 'Respuesta sugerida',
 
     liveSuggestions: 'Sugerencias en directo',
     noSuggestions: 'Aún no hay sugerencias',

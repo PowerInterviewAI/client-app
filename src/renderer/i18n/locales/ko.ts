@@ -632,6 +632,7 @@ export const ko: Translation = {
     transcription: '전사',
     noTranscripts: '아직 전사가 없습니다',
     interviewer: '면접관',
+    suggestedAnswer: '추천 답변',
 
     liveSuggestions: '실시간 제안',
     noSuggestions: '아직 제안이 없습니다',

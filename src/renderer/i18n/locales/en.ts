@@ -665,6 +665,7 @@ export const en = {
     transcription: 'Transcription',
     noTranscripts: 'No transcripts yet',
     interviewer: 'Interviewer',
+    suggestedAnswer: 'Suggested answer',
 
     liveSuggestions: 'Live Suggestions',
     noSuggestions: 'No suggestions yet',

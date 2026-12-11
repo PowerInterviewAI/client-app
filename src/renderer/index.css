@@ -236,7 +236,7 @@
   background: rgba(0, 0, 0, 0.03);
 }
 
-/* newest suggestion tints briefly as it expands, so the eye lands on the top of the list */
+/* newest suggestion tints briefly as it expands, so the eye lands on the turn that just arrived */
 @keyframes suggestion-flash {
   from {
     background-color: color-mix(in oklch, var(--primary) 14%, transparent);

@@ -1,9 +1,12 @@
-import { ArrowUp, Loader, PauseCircle, Sparkles, Zap } from 'lucide-react';
+import { ArrowDown, Loader, Sparkles, Zap } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useConfigStore } from '@/hooks/use-config-store';
 
 const MAX_QUESTION_LENGTH = 256;
+
+// breathing room kept above the newest turn when auto-scroll stops at its start
+const TURN_SCROLL_MARGIN = 8;
 
 import { Card } from '@/components/ui/card';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
@@ -22,7 +25,7 @@ import { Button } from '../../ui/button';
 import { Switch } from '../../ui/switch';
 import { SafeMarkdown } from '../safe-markdown';
 import { PanelEmpty } from './panel-empty';
-import SuggestionReveal from './suggestion-reveal';
+import SuggestionReveal, { SUGGESTION_REVEAL_MS } from './suggestion-reveal';
 
 /**
  * Render one answer in the format it was generated in.
@@ -32,18 +35,8 @@ import SuggestionReveal from './suggestion-reveal';
  * Keyed off the suggestion's own mode rather than the current setting, so toggling mid-interview
  * leaves cards already on screen alone - what the mode still decides is the presentation around
  * the Markdown, not whether it is parsed.
- *
- * `trailing` marks a stopped stream as unfinished. Appended to the content rather than rendered
- * beside it, so it lands inline at the end of the last line instead of on a block of its own.
  */
-function SuggestionAnswer({
-  suggestion,
-  trailing,
-}: {
-  suggestion: LiveSuggestion;
-  trailing?: boolean;
-}) {
-  const suffix = trailing ? ' ...' : '';
+function SuggestionAnswer({ suggestion }: { suggestion: LiveSuggestion }) {
   const answer = stripDanglingEmphasis(suggestion.answer);
 
   if (suggestion.mode === SuggestionMode.HintOnly) {
@@ -55,7 +48,7 @@ function SuggestionAnswer({
       // Applied here, not in SafeMarkdown, because the action panel renders
       // whole documents through the same component and has no headline line to promote.
       <div className="text-sm text-foreground leading-relaxed [&>p:first-child]:text-[0.95rem] [&_ul]:mt-1 [&_li]:my-0.5">
-        <SafeMarkdown content={answer + suffix} />
+        <SafeMarkdown content={answer} />
       </div>
     );
   }
@@ -68,7 +61,90 @@ function SuggestionAnswer({
         🪄
       </span>
       <div className="min-w-0 flex-1">
-        <SafeMarkdown content={withHardBreaks(answer) + suffix} />
+        <SafeMarkdown content={withHardBreaks(answer)} />
+      </div>
+    </div>
+  );
+}
+
+function QuestionBubble({ question, latest }: { question: string; latest: boolean }) {
+  const t = useT();
+  return (
+    <div className="flex max-w-[88%] flex-col items-start gap-0.5">
+      <span className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {t.panels.interviewer}
+      </span>
+      {/* min-w-0 and wrap-break-word: one long unbroken token would otherwise widen the bubble
+          past the panel instead of wrapping */}
+      <div
+        dir="auto"
+        className={cn(
+          'min-w-0 rounded-2xl rounded-tl-sm bg-muted px-3 py-1.5 text-xs wrap-break-word line-clamp-2',
+          latest ? 'font-medium text-foreground/85' : 'text-muted-foreground'
+        )}
+        title={question}
+      >
+        {truncateMiddle(question, MAX_QUESTION_LENGTH)}
+      </div>
+    </div>
+  );
+}
+
+function TypingDots() {
+  return (
+    <span className="flex items-center gap-1 py-1" aria-hidden="true">
+      {[0, 150, 300].map((delay) => (
+        <span
+          key={delay}
+          className="size-1.5 rounded-full bg-primary/70 animate-bounce motion-reduce:animate-none"
+          style={{ animationDelay: `${delay}ms` }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The answer sits on the right, the side a conversation puts "you" on: it is what the candidate is
+ * about to say. Only the newest turn carries the brand tint, so a glance lands on the current
+ * answer without reading which bubble is last.
+ */
+function AnswerBubble({ suggestion: s, latest }: { suggestion: LiveSuggestion; latest: boolean }) {
+  const t = useT();
+  const inFlight = s.state === SuggestionState.Pending || s.state === SuggestionState.Loading;
+  const isError = s.state === SuggestionState.Error;
+
+  return (
+    <div className="flex max-w-[94%] flex-col items-end gap-0.5 self-end">
+      <span className="flex items-center gap-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {latest && inFlight ? (
+          <Loader className="size-3 text-primary animate-spin" />
+        ) : (
+          <Zap className="size-3 text-primary" />
+        )}
+        {t.panels.suggestedAnswer}
+      </span>
+      <div
+        className={cn(
+          'w-full min-w-0 rounded-2xl rounded-tr-sm border px-3 py-2',
+          isError
+            ? 'border-destructive/20 bg-destructive/10'
+            : latest
+              ? 'border-primary/25 bg-primary/8'
+              : 'border-border/60 bg-muted/40'
+        )}
+      >
+        {inFlight && !s.answer && <TypingDots />}
+
+        {(s.state === SuggestionState.Success || (inFlight && s.answer)) && (
+          <SuggestionAnswer suggestion={s} />
+        )}
+
+        {isError && <p className="text-xs text-destructive">{s.error}</p>}
+
+        {s.state === SuggestionState.Idle && (
+          <div className="text-xs text-muted-foreground">{t.panels.idleNoGeneration}</div>
+        )}
       </div>
     </div>
   );
@@ -81,17 +157,21 @@ interface LiveSuggestionsPanelProps {
 }
 
 function LiveSuggestionsPanel({
-  suggestions = [],
+  suggestions: allSuggestions = [],
   style,
   isRunning = false,
 }: LiveSuggestionsPanelProps) {
   const t = useT();
+  // A stopped turn was superseded or cut off mid-stream: half an answer is not something to read
+  // out, and in a conversation it reads as a reply that trailed off.
+  const suggestions = useMemo(
+    () => allSuggestions.filter((s) => s.state !== SuggestionState.Stopped),
+    [allSuggestions]
+  );
   const hasItems = suggestions.length > 0;
 
-  // newest first: the incoming array is chronological, the panel renders it reversed
-  const orderedSuggestions = useMemo(() => [...suggestions].reverse(), [suggestions]);
-
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const latestTurnRef = useRef<HTMLDivElement | null>(null);
 
   // anything newer than this reveals itself on arrival; whatever was already on screen when the
   // panel mounted does not. Bumped after commit so the entering item gets one render as "new".
@@ -127,11 +207,23 @@ function LiveSuggestionsPanel({
     suggestions.length > 0 ? suggestions[suggestions.length - 1].answer : ''
   );
 
-  // the newest suggestion sits at the top of the list
+  // Follows the streamed answer down, but never past the point where the newest turn's own start
+  // leaves the viewport: a candidate reading a long answer aloud reads it from the top, and
+  // pinning to the bottom would scroll the first lines away mid-sentence.
   const scrollToLatest = (behavior: ScrollBehavior = 'smooth') => {
     const container = containerRef.current;
     if (!container) return;
-    container.scrollTo({ top: 0, behavior });
+    const bottom = container.scrollHeight - container.clientHeight;
+    const turn = latestTurnRef.current;
+    const turnTop = turn
+      ? turn.getBoundingClientRect().top -
+        container.getBoundingClientRect().top +
+        container.scrollTop
+      : bottom;
+    container.scrollTo({
+      top: Math.max(0, Math.min(bottom, turnTop - TURN_SCROLL_MARGIN)),
+      behavior,
+    });
   };
 
   // auto-scroll when suggestions change
@@ -165,6 +257,12 @@ function LiveSuggestionsPanel({
     prevLengthRef.current = currentLength;
     prevLastStateRef.current = currentLastState;
     prevLastContentRef.current = currentLastContent;
+
+    // A new turn enters at zero height and expands, so the scroll above ran against the collapsed
+    // list and the turn grows below the fold. Once more after the reveal lands.
+    if (!lengthChanged) return;
+    const timer = window.setTimeout(() => scrollToLatest('smooth'), SUGGESTION_REVEAL_MS);
+    return () => window.clearTimeout(timer);
   }, [suggestions, autoScroll]);
 
   // Listen for hotkey scroll events from Electron main process
@@ -179,7 +277,6 @@ function LiveSuggestionsPanel({
         if (!container) return;
 
         if (direction === 'end') {
-          // scroll to top where latest suggestion lives
           scrollToLatest('smooth');
           return;
         }
@@ -248,87 +345,38 @@ function LiveSuggestionsPanel({
         {!hasItems && <PanelEmpty icon={Sparkles} text={t.panels.noSuggestions} />}
 
         {hasItems && (
-          <div className="px-2 pb-2">
-            {orderedSuggestions.map((s, idx) => (
-              <SuggestionReveal
-                key={s.timestamp}
-                animate={s.timestamp > lastRevealedAt}
-                className="border-b border-border/40 last:border-0"
-              >
-                {/* Skip style, layout and paint for cards scrolled out of view. Applied here
-                    rather than on SuggestionReveal's wrapper, which is an animating grid that
-                    size containment would fight. The newest card - the streaming one - is
-                    always on screen, so containment never applies to it. */}
-                {/* The newest card is the one being read mid-answer, so it carries an accent edge
-                    and full contrast; older ones step back until hovered. A glance should land on
-                    the current answer without reading which card is on top. The edge sits inside
-                    the card's own box, never outdented with a negative margin: SuggestionReveal
-                    clips its wrapper while the newest card - the one carrying the edge - expands. */}
-                <div
-                  className={cn(
-                    'py-3 pl-2 border-l-2 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_6rem]',
-                    idx === 0
-                      ? 'border-primary'
-                      : 'border-transparent opacity-60 hover:opacity-100 focus-within:opacity-100'
-                  )}
-                >
-                  {/* The question is what says which turn this answer belongs to, and on an answer
-                      taller than the panel it used to scroll away and leave the reader holding an
-                      answer with no question. Pinned for as long as its own card is in view - the
-                      card's paint containment is what stops it at the card's last line.
-
-                      Unlike the transcript's speaker label this sits over the answer rather than
-                      beside it, so it needs bg-card to keep the text scrolling underneath from
-                      showing through, and line-clamp-2 so a 256-character question cannot pin a
-                      third of the panel open. The full text stays on the title. */}
-                  <div className="sticky top-0 z-10 flex gap-3 bg-card pb-2">
-                    {idx === 0 &&
-                    (s.state === SuggestionState.Pending || s.state === SuggestionState.Loading) ? (
-                      <Loader className="h-4 w-4 mt-px text-primary shrink-0 animate-spin" />
-                    ) : s.state === SuggestionState.Stopped ? (
-                      <PauseCircle className="h-4 w-4 mt-px text-muted-foreground shrink-0" />
-                    ) : (
-                      <Zap className="h-4 w-4 mt-px text-primary shrink-0" />
+          <div className="flex flex-col gap-4 px-3 py-3">
+            {suggestions.map((s, idx) => {
+              const isLatest = idx === suggestions.length - 1;
+              return (
+                <SuggestionReveal key={s.timestamp} animate={s.timestamp > lastRevealedAt}>
+                  {/* Skip style, layout and paint for turns scrolled out of view. Applied here
+                      rather than on SuggestionReveal's wrapper, which is an animating grid that
+                      size containment would fight. The newest turn - the streaming one - is
+                      always on screen, so containment never applies to it. The paint containment
+                      it implies is also what stops the pinned question at its turn's last line. */}
+                  <div
+                    ref={isLatest ? latestTurnRef : undefined}
+                    className={cn(
+                      'flex flex-col gap-1.5 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_6rem]',
+                      !isLatest && 'opacity-60 hover:opacity-100 focus-within:opacity-100'
                     )}
-                    {/* min-w-0: a flex item defaults to min-width:auto, so one long unbroken
-                        token would widen the card past the panel instead of wrapping */}
-                    <div
-                      dir="auto"
-                      className={cn(
-                        'min-w-0 flex-1 text-xs wrap-break-word line-clamp-2',
-                        idx === 0 ? 'font-medium text-foreground/85' : 'text-muted-foreground'
-                      )}
-                      title={s.last_question}
-                    >
-                      {truncateMiddle(s.last_question, MAX_QUESTION_LENGTH)}
+                  >
+                    {/* The question is what says which turn this answer belongs to, and on an
+                        answer taller than the panel it would scroll away and leave the reader
+                        holding an answer with no question. Pinned for as long as its own turn is
+                        in view. The bubble's tint is translucent, so the sticky strip carries an
+                        opaque bg-card for the answer scrolling underneath, and line-clamp-2 keeps a
+                        256-character question from pinning a third of the panel open. */}
+                    <div className="sticky top-0 z-10 bg-card pt-0.5 pb-1">
+                      <QuestionBubble question={s.last_question} latest={isLatest} />
                     </div>
+
+                    <AnswerBubble suggestion={s} latest={isLatest} />
                   </div>
-
-                  {/* icon column (w-4) plus its gap (gap-3), so the answer keeps the left edge it
-                      had when the icon was a flex sibling of the whole card body */}
-                  <div className="min-w-0 pl-7">
-                    {(s.state === SuggestionState.Loading ||
-                      s.state === SuggestionState.Success) && <SuggestionAnswer suggestion={s} />}
-
-                    {s.state === SuggestionState.Stopped && (
-                      <SuggestionAnswer suggestion={s} trailing />
-                    )}
-
-                    {s.state === SuggestionState.Error && (
-                      <div className="bg-destructive/10 border border-destructive/20 rounded-md p-2 mt-1">
-                        <p className="text-xs text-destructive">{s.error}</p>
-                      </div>
-                    )}
-
-                    {s.state === SuggestionState.Idle && (
-                      <div className="text-xs text-muted-foreground mt-1">
-                        {t.panels.idleNoGeneration}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </SuggestionReveal>
-            ))}
+                </SuggestionReveal>
+              );
+            })}
           </div>
         )}
       </div>
@@ -338,9 +386,9 @@ function LiveSuggestionsPanel({
           size="icon-sm"
           className="absolute bottom-3 right-3 rounded-full shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
           onClick={() => scrollToLatest('smooth')}
-          aria-label={t.panels.scrollToTop}
+          aria-label={t.panels.scrollToBottom}
         >
-          <ArrowUp className="size-4" />
+          <ArrowDown className="size-4" />
         </Button>
       )}
     </Card>

@@ -91,6 +91,8 @@ The backend prompts now ask for inline emphasis on the words an answer turns on,
 
 Each `LiveSuggestion` still carries the `mode` it was *generated* under, and the panel keys off that rather than the current setting, so toggling mid-interview leaves cards already on screen alone. What the mode selects is the presentation around the Markdown: hint-only promotes the headline line, full-sentence keeps the 🪄 marker in a column of its own - prepending it to the content instead would swallow whatever structure the answer opens with.
 
+The live panel is laid out as a conversation: chronological with the newest turn at the bottom, the interviewer's question as a pinned bubble on the left and the suggested answer on the right. Auto-scroll follows the streamed answer down but stops where the newest turn's start would leave the viewport, because the candidate reads an answer aloud from its first line. `Stopped` turns - superseded or cut off mid-stream - are not rendered at all: half an answer is not something to read out.
+
 ### Assistant lifecycle
 
 `RunningState` is what every control on the bar is gated on, and `Starting` and `Stopping` disable

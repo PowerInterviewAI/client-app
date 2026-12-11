@@ -660,6 +660,7 @@ export const fr: Translation = {
     transcription: 'Transcription',
     noTranscripts: 'Aucune transcription pour l’instant',
     interviewer: 'Recruteur',
+    suggestedAnswer: 'Réponse suggérée',
 
     liveSuggestions: 'Suggestions en direct',
     noSuggestions: 'Aucune suggestion pour l’instant',

@@ -681,6 +681,7 @@ export const ru: Translation = {
     transcription: 'Расшифровка',
     noTranscripts: 'Расшифровки пока нет',
     interviewer: 'Интервьюер',
+    suggestedAnswer: 'Предлагаемый ответ',
 
     liveSuggestions: 'Живые подсказки',
     noSuggestions: 'Подсказок пока нет',

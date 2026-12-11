@@ -657,6 +657,7 @@ export const de: Translation = {
     transcription: 'Transkription',
     noTranscripts: 'Noch keine Transkripte',
     interviewer: 'Interviewer:in',
+    suggestedAnswer: 'Antwortvorschlag',
 
     liveSuggestions: 'Live-Vorschläge',
     noSuggestions: 'Noch keine Vorschläge',
