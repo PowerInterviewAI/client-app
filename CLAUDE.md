@@ -16,9 +16,8 @@ Always use Context7 MCP (`mcp__context7__resolve-library-id` then `mcp__context7
 
 ```bash
 pnpm dev                       # Vite renderer dev server only (http://localhost:15173)
-pnpm electron:dev-hide         # Electron + renderer dev, hidden window
-pnpm electron:dev-show         # Electron + renderer dev, visible window
-pnpm start                     # Alias for electron:dev-hide
+pnpm electron:dev              # Electron + renderer dev, main process rebuilt and relaunched on change
+pnpm start                     # Alias for electron:dev
 
 pnpm build                     # tsc + vite build (renderer only)
 pnpm electron:build-main       # Build Electron main process to electron-dist/
