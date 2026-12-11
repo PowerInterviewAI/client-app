@@ -31,6 +31,7 @@ import {
 } from '@/lib/consts';
 import { subscriptionOf } from '@/lib/subscription';
 import { getElectron } from '@/lib/utils';
+import { visibleLiveSuggestions } from '@/lib/visible-live-suggestions';
 import { RunningState, UserRole } from '@/types/app-state';
 import { type ActionSuggestion, type LiveSuggestion } from '@/types/suggestion';
 import { type Transcript } from '@/types/transcript';
@@ -134,7 +135,7 @@ export default function MainPage() {
     [updateConfig]
   );
 
-  const hasLiveSuggestions = liveSuggestions.length > 0;
+  const hasLiveSuggestions = visibleLiveSuggestions(liveSuggestions).length > 0;
   const hasActionSuggestions = actionSuggestions.length > 0;
   const hasTranscripts = transcripts.length > 0;
   // An empty transcript dock is not worth the vertical space while screenshots need it.

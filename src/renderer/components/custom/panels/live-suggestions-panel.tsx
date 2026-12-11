@@ -18,6 +18,7 @@ import {
   withHardBreaks,
 } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
+import { visibleLiveSuggestions } from '@/lib/visible-live-suggestions';
 import { SuggestionMode } from '@/types/llm';
 import { type LiveSuggestion, SuggestionState } from '@/types/suggestion';
 
@@ -162,16 +163,15 @@ function LiveSuggestionsPanel({
   isRunning = false,
 }: LiveSuggestionsPanelProps) {
   const t = useT();
-  // A stopped turn was superseded or cut off mid-stream: half an answer is not something to read
-  // out, and in a conversation it reads as a reply that trailed off.
-  const suggestions = useMemo(
-    () => allSuggestions.filter((s) => s.state !== SuggestionState.Stopped),
-    [allSuggestions]
-  );
+  const suggestions = useMemo(() => visibleLiveSuggestions(allSuggestions), [allSuggestions]);
   const hasItems = suggestions.length > 0;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const latestTurnRef = useRef<HTMLDivElement | null>(null);
+  // Held outside the auto-scroll effect: that effect re-runs on every streamed chunk, and as its
+  // cleanup the timer would be cancelled by the first chunk to land inside the reveal.
+  const revealScrollTimerRef = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(revealScrollTimerRef.current), []);
 
   // anything newer than this reveals itself on arrival; whatever was already on screen when the
   // panel mounted does not. Bumped after commit so the entering item gets one render as "new".
@@ -260,9 +260,13 @@ function LiveSuggestionsPanel({
 
     // A new turn enters at zero height and expands, so the scroll above ran against the collapsed
     // list and the turn grows below the fold. Once more after the reveal lands.
-    if (!lengthChanged) return;
-    const timer = window.setTimeout(() => scrollToLatest('smooth'), SUGGESTION_REVEAL_MS);
-    return () => window.clearTimeout(timer);
+    if (lengthChanged) {
+      window.clearTimeout(revealScrollTimerRef.current);
+      revealScrollTimerRef.current = window.setTimeout(
+        () => scrollToLatest('smooth'),
+        SUGGESTION_REVEAL_MS
+      );
+    }
   }, [suggestions, autoScroll]);
 
   // Listen for hotkey scroll events from Electron main process
@@ -345,7 +349,11 @@ function LiveSuggestionsPanel({
         {!hasItems && <PanelEmpty icon={Sparkles} text={t.panels.noSuggestions} />}
 
         {hasItems && (
-          <div className="flex flex-col gap-4 px-3 py-3">
+          // Capped and centred, the transcript panel's measure: on a wide window an uncapped
+          // column stretches the bubbles into lines too long to read at a glance, and pushes the
+          // question and its answer to opposite edges of the screen. The scroller stays full
+          // width, so the scrollbar keeps to the panel's edge.
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-3">
             {suggestions.map((s, idx) => {
               const isLatest = idx === suggestions.length - 1;
               return (

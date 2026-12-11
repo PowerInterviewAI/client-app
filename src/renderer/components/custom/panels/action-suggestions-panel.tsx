@@ -202,7 +202,9 @@ function ActionSuggestionsPanel({
         {!hasItems && <PanelEmpty icon={ScanText} text={t.panels.noTriggeredSuggestions} />}
 
         {hasItems && (
-          <div className="px-2 pb-2">
+          // Capped and centred like the live panel, one step wider: these answers carry code
+          // blocks and screenshots, which want the room that prose does not.
+          <div className="mx-auto w-full max-w-4xl px-2 pb-2">
             {orderedSuggestions.map((s, idx) => (
               <SuggestionReveal
                 key={isPendingPrompt(s) ? PENDING_PROMPT_KEY : s.timestamp}

@@ -1097,9 +1097,9 @@ class MockInterviewService {
         controller.signal.reason.name === 'TimeoutError';
 
       if (aborted && !stalled) {
-        // Superseded by the next question before this one finished streaming. Left on screen as
-        // Stopped rather than removed - the panel already knows how to render an unfinished card,
-        // and a hint vanishing the moment the candidate moves on reads as a bug, not a feature.
+        // Superseded by the next question before this one finished streaming. Kept in the session
+        // as Stopped rather than removed; the panel does not render unfinished turns
+        // (`visibleLiveSuggestions`), so this only decides what the session record holds.
         hint.state = SuggestionState.Stopped;
       } else {
         hint.state = SuggestionState.Error;
