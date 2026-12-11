@@ -1,5 +1,5 @@
 import { ArrowDown, Loader, Sparkles, Zap } from 'lucide-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useConfigStore } from '@/hooks/use-config-store';
 
@@ -9,10 +9,14 @@ const TURN_SCROLL_MARGIN = 8;
 // within this distance of the end the reader counts as at the bottom, so following resumes
 const NEAR_BOTTOM_PX = 32;
 
+// how long after the interviewer's last word the live bubble still reads as "speaking"
+const SPEAKING_WINDOW_MS = 1500;
+
 import { Card } from '@/components/ui/card';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
+import { useNow } from '@/hooks/use-now';
 import { useT } from '@/i18n';
-import { visibleLiveSuggestions } from '@/lib/live-turns';
+import { type LiveInterviewerTurn, visibleLiveSuggestions } from '@/lib/live-turns';
 import { stripDanglingEmphasis, withHardBreaks } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
 import { SuggestionMode } from '@/types/llm';
@@ -63,27 +67,38 @@ function SuggestionAnswer({ suggestion }: { suggestion: LiveSuggestion }) {
   );
 }
 
+/**
+ * Pulses while the interviewer is still talking and goes quiet once they stop, so it never claims
+ * someone is speaking over a filler that will get no answer. Its own component so the clock only
+ * ticks while a live turn is on screen.
+ */
+function SpeakingDot({ endTimestamp }: { endTimestamp: number }) {
+  const now = useNow(500);
+  if (now - endTimestamp >= SPEAKING_WINDOW_MS) return null;
+  return (
+    <span
+      className="size-1.5 rounded-full bg-primary animate-pulse motion-reduce:animate-none"
+      aria-hidden="true"
+    />
+  );
+}
+
 function QuestionBubble({
   question,
   latest,
-  live = false,
+  speakingSince,
 }: {
   question: string;
   latest: boolean;
-  /** Still being spoken: updates word by word, as the transcript panel does. */
-  live?: boolean;
+  /** Set while the question is still being spoken: the time its latest words arrived. */
+  speakingSince?: number;
 }) {
   const t = useT();
   return (
     <div className="flex max-w-[88%] flex-col items-start gap-0.5">
       <span className="flex items-center gap-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {t.panels.interviewer}
-        {live && (
-          <span
-            className="size-1.5 rounded-full bg-primary animate-pulse motion-reduce:animate-none"
-            aria-hidden="true"
-          />
-        )}
+        {speakingSince !== undefined && <SpeakingDot endTimestamp={speakingSince} />}
       </span>
       {/* min-w-0 and wrap-break-word: one long unbroken token would otherwise widen the bubble
           past the panel instead of wrapping */}
@@ -146,9 +161,9 @@ function AnswerBubble({ suggestion: s, latest }: { suggestion: LiveSuggestion; l
       >
         {inFlight && !s.answer && <TypingDots />}
 
-        {(s.state === SuggestionState.Success || (inFlight && s.answer)) && (
-          <SuggestionAnswer suggestion={s} />
-        )}
+        {(s.state === SuggestionState.Success ||
+          s.state === SuggestionState.Stopped ||
+          (inFlight && s.answer)) && <SuggestionAnswer suggestion={s} />}
 
         {isError && <p className="text-xs text-destructive">{s.error}</p>}
 
@@ -163,26 +178,33 @@ function AnswerBubble({ suggestion: s, latest }: { suggestion: LiveSuggestion; l
 interface LiveSuggestionsPanelProps {
   suggestions?: LiveSuggestion[];
   /** What the interviewer is saying that no suggestion has been requested for yet. */
-  liveQuestion?: string | null;
+  liveTurn?: LiveInterviewerTurn | null;
   style?: React.CSSProperties;
   isRunning?: boolean;
 }
 
 function LiveSuggestionsPanel({
   suggestions: allSuggestions = [],
-  liveQuestion = null,
+  liveTurn = null,
   style,
   isRunning = false,
 }: LiveSuggestionsPanelProps) {
   const t = useT();
   const suggestions = useMemo(() => visibleLiveSuggestions(allSuggestions), [allSuggestions]);
-  const hasItems = suggestions.length > 0 || !!liveQuestion;
+  const hasItems = suggestions.length > 0 || !!liveTurn;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const activeTurnRef = useRef<HTMLDivElement | null>(null);
 
   const latest = suggestions[suggestions.length - 1];
+  // Which turn following is anchored on; the read-past flag belongs to one turn and lapses with it.
+  const anchorKey = latest?.timestamp ?? (liveTurn ? 'live' : null);
+  const anchorKeyRef = useRef(anchorKey);
+  // A layout effect, so it is current before the resize observer that follows the new turn runs.
+  useLayoutEffect(() => {
+    anchorKeyRef.current = anchorKey;
+  }, [anchorKey]);
 
   const { config, updateConfig } = useConfigStore();
 
@@ -209,25 +231,46 @@ function LiveSuggestionsPanel({
   const autoScrollRef = useRef(autoScroll);
   const lastScrollTopRef = useRef(0);
   const lastScrollHeightRef = useRef(0);
+  const [atBottom, setAtBottom] = useState(true);
+
+  // Set when the reader scrolls on past a long answer's held start to keep up with it. From then
+  // the end of the list is followed instead, for that answer only: they have said where they are
+  // reading, and holding the start would leave new text arriving below the fold.
+  const readPastStartRef = useRef<number | null>(null);
+
+  // Where following holds a long answer: its first line, just under the top. The anchor is the
+  // newest answer, never the live bubble - an interviewer's "mm-hmm" while the candidate reads an
+  // answer aloud must not pull the view off it.
+  const heldTop = (container: HTMLDivElement) => {
+    const turn = activeTurnRef.current;
+    if (!turn) return null;
+    const turnTop =
+      turn.getBoundingClientRect().top -
+      container.getBoundingClientRect().top +
+      container.scrollTop;
+    return Math.max(0, turnTop - TURN_SCROLL_MARGIN);
+  };
+
+  const updateAtBottom = (container: HTMLDivElement) => {
+    const distance = container.scrollHeight - container.clientHeight - container.scrollTop;
+    setAtBottom(distance <= NEAR_BOTTOM_PX);
+  };
 
   // The end of the list, except that a long answer is never followed past its own start: the
   // candidate reads it aloud from the first line, so that line stays on screen and the rest grows
   // below it.
   const followTarget = (container: HTMLDivElement) => {
     const bottom = container.scrollHeight - container.clientHeight;
-    const turn = activeTurnRef.current;
-    if (!turn) return bottom;
-    const turnTop =
-      turn.getBoundingClientRect().top -
-      container.getBoundingClientRect().top +
-      container.scrollTop;
-    return Math.max(0, Math.min(bottom, turnTop - TURN_SCROLL_MARGIN));
+    const held = heldTop(container);
+    if (held === null || readPastStartRef.current === anchorKeyRef.current) return bottom;
+    return Math.min(bottom, held);
   };
 
   // Only ever moves down, and instantly: a smooth scroll restarted on every streamed chunk is what
   // makes a panel drift, and moving up would undo whatever the reader scrolled to.
   const follow = () => {
     const container = containerRef.current;
+    if (container) updateAtBottom(container);
     if (!container || !autoScrollRef.current || !followingRef.current) return;
     const target = followTarget(container);
     if (target > container.scrollTop + 1) container.scrollTo({ top: target, behavior: 'auto' });
@@ -251,6 +294,13 @@ function LiveSuggestionsPanel({
     const shrank = container.scrollHeight < lastScrollHeightRef.current;
     if (distance <= NEAR_BOTTOM_PX) followingRef.current = true;
     else if (top < lastScrollTopRef.current - 1 && !shrank) followingRef.current = false;
+    // Following only ever stops at the held start or the end, so a position below the held start
+    // with room still under it is somewhere the reader scrolled to themselves.
+    const held = heldTop(container);
+    if (held !== null && top > held + 1 && followingRef.current) {
+      readPastStartRef.current = anchorKeyRef.current;
+    }
+    setAtBottom(distance <= NEAR_BOTTOM_PX);
     lastScrollTopRef.current = top;
     lastScrollHeightRef.current = container.scrollHeight;
     setDetached(!followingRef.current);
@@ -367,7 +417,7 @@ function LiveSuggestionsPanel({
           // width, so the scrollbar keeps to the panel's edge.
           <div ref={listRef} className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-3">
             {suggestions.map((s) => {
-              const isActive = !liveQuestion && s === latest;
+              const isActive = s === latest;
               return (
                 // Skip style, layout and paint for turns scrolled out of view. The active turn is
                 // always on screen, so containment never applies to it.
@@ -390,18 +440,25 @@ function LiveSuggestionsPanel({
               );
             })}
 
-            {liveQuestion && (
-              <div ref={activeTurnRef} className="turn-enter flex flex-col gap-1.5">
-                <QuestionBubble question={liveQuestion} latest live />
+            {liveTurn && (
+              <div
+                ref={latest ? undefined : activeTurnRef}
+                className="turn-enter flex flex-col gap-1.5"
+              >
+                <QuestionBubble
+                  question={liveTurn.text}
+                  latest
+                  speakingSince={liveTurn.endTimestamp}
+                />
               </div>
             )}
           </div>
         )}
       </div>
 
-      {/* Shown whenever the panel is not following: the setting is off, or the reader scrolled
-          up. Either way it is the one-click way back to the conversation as it happens. */}
-      {(!autoScroll || detached) && hasItems && (
+      {/* Shown whenever there is somewhere to jump to: the reader scrolled up, or the setting is
+          off and the conversation has moved on below. Never at the bottom, where it does nothing. */}
+      {hasItems && (detached || (!autoScroll && !atBottom)) && (
         <Button
           size="icon-sm"
           className="absolute bottom-3 right-3 rounded-full shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
