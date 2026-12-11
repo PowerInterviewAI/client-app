@@ -51,10 +51,10 @@ export async function run() {
   store.delete('window.stealthOpacity');
   store.set('window.opacityLevel', 0.55);
   check('the old stealth key is read forward', configStore.getStealthOpacity() === 0.55);
-  configStore.setStealthOpacity(0.85);
+  configStore.setStealthOpacity(0.35);
   check(
     'writing the new key retires the old one',
-    store.get('window.opacityLevel') === undefined && configStore.getStealthOpacity() === 0.85
+    store.get('window.opacityLevel') === undefined && configStore.getStealthOpacity() === 0.35
   );
   configStore.setStealthOpacity(0.73);
   check(
@@ -64,8 +64,8 @@ export async function run() {
   store.delete('window.stealthOpacity');
   check('no stored level reads the default', configStore.getStealthOpacity() === 0.95);
   check(
-    'the stealth levels step down 10% from 95% to 15%',
-    STEALTH_OPACITY_LEVELS.join() === '0.95,0.85,0.75,0.65,0.55,0.45,0.35,0.25,0.15'
+    'the stealth levels are 95, 75, 55 and 35%',
+    STEALTH_OPACITY_LEVELS.join() === '0.95,0.75,0.55,0.35'
   );
 
   // The window.
@@ -106,11 +106,11 @@ export async function run() {
   check('stealth takes the stealth level, not the live one', applied.at(-1) === 0.95);
   windowControl.cycleStealthOpacity();
   check(
-    'the hotkey steps down 10%',
-    applied.at(-1) === 0.85 && configStore.getStealthOpacity() === 0.85
+    'the hotkey steps down 20%',
+    applied.at(-1) === 0.75 && configStore.getStealthOpacity() === 0.75
   );
   for (let i = 2; i < STEALTH_OPACITY_LEVELS.length; i++) windowControl.cycleStealthOpacity();
-  check('down to the lowest', applied.at(-1) === 0.15);
+  check('down to the lowest', applied.at(-1) === 0.35);
   windowControl.cycleStealthOpacity();
   check('and wraps back to the top', applied.at(-1) === 0.95);
 

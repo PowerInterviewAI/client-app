@@ -139,11 +139,9 @@ export const ACTION_LOCK_MAX_HOLD_MS = 180_000;
 // How often a hidden-surface window is moved back to the top of the z-order.
 export const RAISE_INTERVAL_MS = 2000;
 
-// Window opacity in stealth mode, highest first: each press of the hotkey steps down 10% and wraps
+// Window opacity in stealth mode, highest first: each press of the hotkey steps down 20% and wraps
 // back to the top, and the choice is remembered. Starts at the top, since the window is still read.
-export const STEALTH_OPACITY_LEVELS = [
-  0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.25, 0.15,
-] as const;
+export const STEALTH_OPACITY_LEVELS = [0.95, 0.75, 0.55, 0.35] as const;
 export const STEALTH_OPACITY_DEFAULT = STEALTH_OPACITY_LEVELS[0];
 
 /** The stealth level nearest `value`, so a level saved by an older build lands on the current set. */
