@@ -22,7 +22,12 @@ export async function run() {
     { timestamp: Date.now(), text: 'Tell me about a hard bug.', speaker: 'other' },
   ];
   const suggestions = [
-    { timestamp: Date.now(), last_question: 'Why did you leave?', answer: 'Growth.' },
+    {
+      timestamp: Date.now(),
+      last_question: 'Why did you leave?',
+      answer: 'Growth.',
+      state: 'success',
+    },
   ];
 
   const md = buildExportMarkdown({
@@ -42,6 +47,46 @@ export async function run() {
   check(
     'carries the question and the suggested answer',
     md.includes('Why did you leave?') && md.includes('Growth.')
+  );
+
+  // Only finished answers reach the suggestions section; the questions stay in the transcript.
+  const unfinished = [
+    {
+      timestamp: 1,
+      last_question: 'Cut off?',
+      answer: 'At my last company I first',
+      state: 'stopped',
+    },
+    { timestamp: 2, last_question: 'Cancelled early?', answer: '', state: 'stopped' },
+    { timestamp: 3, last_question: 'Failed?', answer: '', state: 'error', error: 'network' },
+    { timestamp: 4, last_question: 'Still streaming?', answer: 'Part', state: 'loading' },
+    { timestamp: 5, last_question: 'Blank success?', answer: '  ', state: 'success' },
+  ];
+  const mixed = buildExportMarkdown({
+    username: 'Ada Lovelace',
+    summary: '# **Report**',
+    transcripts,
+    suggestions: [...unfinished, ...suggestions],
+    language: Language.English,
+  });
+  check(
+    'keeps finished suggestions',
+    mixed.includes('Why did you leave?') && mixed.includes('Growth.')
+  );
+  check(
+    'drops stopped, failed, in-flight and empty suggestions',
+    unfinished.every((s) => !mixed.includes(s.last_question)) && !mixed.includes('I first')
+  );
+  const onlyUnfinished = buildExportMarkdown({
+    username: 'Ada Lovelace',
+    summary: '# **Report**',
+    transcripts,
+    suggestions: unfinished,
+    language: Language.English,
+  });
+  check(
+    'omits the suggestions heading when none finished',
+    !onlyUnfinished.includes('# **Suggestions**') && onlyUnfinished.includes('# **Transcripts**')
   );
 
   const empty = buildExportMarkdown({

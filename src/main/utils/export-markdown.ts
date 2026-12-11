@@ -1,4 +1,4 @@
-import { LiveSuggestion, Speaker, Transcript } from '../types/app-state.js';
+import { LiveSuggestion, Speaker, SuggestionState, Transcript } from '../types/app-state.js';
 import { ExportFormat } from '../types/export.js';
 import { Language } from '../types/language.js';
 import { getExportLabels } from './export-labels.js';
@@ -48,9 +48,15 @@ export function buildExportMarkdown({
   }
   const transcriptsPart = `# **${labels.transcripts}**\n\n${transcriptLines.join('\n')}`;
 
-  // Build Suggestions section
+  // Build Suggestions section. Finished answers only: a stopped one is half a sentence the
+  // candidate never saw (the panel hides it), and a failed or cancelled one has no text at all,
+  // which printed a question over an empty suggestion. The questions themselves are still in the
+  // transcript section.
+  const finished = suggestions.filter(
+    (s) => s.state === SuggestionState.Success && s.answer.trim().length > 0
+  );
   const suggestionLines: string[] = [];
-  for (const s of suggestions) {
+  for (const s of finished) {
     const timeStr = new Date(s.timestamp).toLocaleString();
     suggestionLines.push(
       `#### ***${timeStr} | ${labels.interviewer}***\n${s.last_question}\n\n#### ***${labels.suggestion}***\n${s.answer}\n`
@@ -58,7 +64,7 @@ export function buildExportMarkdown({
   }
   const suggestionsPart = `# **${labels.suggestions}**\n\n${suggestionLines.join('\n')}`;
 
-  return `${summaryPart}\n\n${transcripts.length > 0 ? transcriptsPart : ''}\n\n${suggestions.length > 0 ? suggestionsPart : ''}`.trim();
+  return `${summaryPart}\n\n${transcripts.length > 0 ? transcriptsPart : ''}\n\n${finished.length > 0 ? suggestionsPart : ''}`.trim();
 }
 
 export function generateExportFilename(format: ExportFormat, prefix: string = 'report'): string {
