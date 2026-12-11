@@ -129,6 +129,13 @@ export async function run() {
   );
   const page = readSource(new URL('../src/renderer/pages/main/index.tsx', import.meta.url));
   check('the page reads the live turn off app state', /appState\?\.liveInterviewer/.test(page));
+  // The renderer's state reader copies a fixed list of fields; one it leaves out is undefined
+  // everywhere, and the bubble then never appears - the words only show once a card renders.
+  const reader = readSource(new URL('../src/renderer/hooks/use-app-state.tsx', import.meta.url));
+  check(
+    'the renderer state reader carries the live turn through',
+    /liveInterviewer: raw\.liveInterviewer/.test(reader)
+  );
   check(
     'and no longer derives it from the transcript',
     !/liveInterviewerTurn\(/.test(page) &&

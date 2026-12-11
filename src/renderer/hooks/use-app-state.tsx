@@ -37,6 +37,7 @@ class AppStateManager {
       runningState: raw.runningState,
       transcripts: raw.transcripts ?? [],
       liveSuggestions: raw.liveSuggestions ?? [],
+      liveInterviewer: raw.liveInterviewer ?? null,
       actionSuggestions: raw.actionSuggestions ?? [],
       credits: raw.credits,
       subscribed: raw.subscribed,
