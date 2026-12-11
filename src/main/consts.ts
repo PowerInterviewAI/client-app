@@ -148,7 +148,7 @@ export const STEALTH_OPACITY_DEFAULT = STEALTH_OPACITY_LEVELS[STEALTH_OPACITY_LE
 export const LIVE_OPACITY_MIN = 0.1;
 export const LIVE_OPACITY_MAX = 1;
 export const LIVE_OPACITY_STEP = 0.05;
-export const LIVE_OPACITY_DEFAULT = 0.9;
+export const LIVE_OPACITY_DEFAULT = 0.95;
 
 // Zoom feature constants
 export const ZOOM_STEP = 0.1; // factor increment/decrement
