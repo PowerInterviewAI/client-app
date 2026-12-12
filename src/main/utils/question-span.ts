@@ -37,7 +37,7 @@ export function replyEnds(selfFinals: Transcript[], otherFinals: Transcript[] = 
   let heard = 0;
   return selfFinals
     .filter(isReply)
-    .map((t) => {
+    .flatMap((t) => {
       while (heard < otherFinals.length && otherFinals[heard].endTimestamp < t.endTimestamp)
         heard++;
       let first = heard - 1;
@@ -47,7 +47,7 @@ export function replyEnds(selfFinals: Transcript[], otherFinals: Transcript[] = 
         last.timestamp <= t.timestamp ||
         t.endTimestamp - last.endTimestamp > REPLY_TAIL_MS
       ) {
-        return t.endTimestamp;
+        return [t.endTimestamp];
       }
       while (
         first > 0 &&
@@ -56,7 +56,17 @@ export function replyEnds(selfFinals: Transcript[], otherFinals: Transcript[] = 
       ) {
         first--;
       }
-      return otherFinals[first].timestamp;
+      const began = otherFinals[first].timestamp;
+      switch (classifyInterviewerTurn(joinTranscriptText(otherFinals.slice(first, heard)))) {
+        // A "Right." said over the reply is not how the next question begins.
+        case TurnVerdict.Skip:
+          return [t.endTimestamp];
+        // Already whole, so neither the question before it nor the one after is part of it.
+        case TurnVerdict.Answer:
+          return [began, t.endTimestamp];
+        default:
+          return [began];
+      }
     })
     .sort((a, b) => a - b);
 }

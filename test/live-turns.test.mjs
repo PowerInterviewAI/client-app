@@ -120,23 +120,35 @@ export async function run() {
     replyEnds([self('I used it for event sourcing.', 2000), self('Yeah.', 3000)]).join() === '2500'
   );
   // Their last words land after the interviewer has begun.
+  const halves = [
+    other('So tell me about a time when you', 1000),
+    other('disagreed with your manager.', 4000),
+  ];
   const tail = { ...self('and then we shipped it.', 500), endTimestamp: 1700 };
   check(
     'one finishing as the question starts does not cut it in two',
-    turnStarts(finals, replyEnds([tail], finals), ends()).join() === '0'
+    turnStarts(halves, replyEnds([tail], halves), ends()).join() === '0'
   );
   check(
     'and still ends what was asked before it',
     turnStarts(
-      [other('First?', 0), finals[0], finals[1]],
-      replyEnds([{ ...tail, timestamp: 600 }], [other('First?', 0), finals[0]]),
+      [other('First?', 0), halves[0], halves[1]],
+      replyEnds([{ ...tail, timestamp: 600 }], [other('First?', 0), halves[0]]),
       ends()
     ).join() === '0,1'
   );
   check(
     'one who talks on past it took the floor',
-    turnStarts(finals, replyEnds([{ ...tail, endTimestamp: 3500 }], finals), ends()).join() ===
+    turnStarts(halves, replyEnds([{ ...tail, endTimestamp: 3500 }], halves), ends()).join() ===
       '0,1'
+  );
+  check(
+    'nor does a remark said over their last words open the next one',
+    replyEnds([tail], [other('Right.', 1000)]).join() === '1700'
+  );
+  check(
+    'a whole question said over them stays one of its own',
+    replyEnds([tail], [other('With Postgres?', 1000)]).join() === '1000,1700'
   );
   const [reply] = replyEnds([self('I used it for event sourcing.', 2000)]);
   check('each reply starts a turn', turnStarts(finals, [2500], ends()).join() === '0,1');
