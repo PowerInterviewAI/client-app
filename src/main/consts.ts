@@ -16,15 +16,13 @@ export const HANDOFF_TIMEOUT_MS = 8000;
 
 // GitHub repo the release/publish workflow ships to. macOS reads releases from here directly
 // (see mac-update.util.ts) since Squirrel.Mac's silent update needs real Developer ID signing,
-// which this app does not have yet.
+// which installs from before v1.9.5 do not have.
 export const GITHUB_RELEASES_OWNER = 'PowerInterviewAI';
 export const GITHUB_RELEASES_REPO = 'client-app';
 
 // Minimum allowed dimensions for window bounds. The renderer degrades gracefully below its
-// preferred layout - computeAvailable() in pages/main/index.tsx shrinks the transcript dock and
-// suggestion panels down to their own floors (TRANSCRIPT_DOCK_MIN_HEIGHT / SUGGESTION_MIN_HEIGHT,
-// both in renderer/lib/consts) instead of clipping, so this only has to leave room for the window
-// chrome plus those floors, not the full preferred layout.
+// preferred layout - the suggestion panels flex and scroll - so this only has to leave room for the
+// window chrome and a readable panel, not the full preferred layout.
 export const MIN_WIDTH = 840;
 export const MIN_HEIGHT = 600;
 
@@ -35,12 +33,11 @@ export const DEFAULT_HEIGHT = 768;
 // Transcript constants
 export const TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS = 5000;
 
-// An in-flight mic partial gates live suggestions, and it is only cleared by a matching final.
-// An ASR websocket that drops mid-utterance never sends that final, so the partial is orphaned
-// and suppresses suggestions until the candidate next finishes speaking - which can span
-// several interviewer questions if they stay quiet. Generous on purpose: the gate exists to
-// stop suggestions firing over someone mid-answer, so a short value would regress that.
-export const SELF_PARTIAL_STALE_MS = 15_000;
+// How long a partial stands with nothing more arriving. The ASR sends one about every second while
+// someone speaks and a final soon after they stop, but not always: a dropped socket never sends it,
+// and neither does a cough heard as a word and then withdrawn. The candidate's would otherwise hold
+// back the next answer (it did, for 15 seconds), and lend its start time to whatever is said next.
+export const PARTIAL_STALE_MS = 4000;
 
 // Most recent transcript entries sent with a suggestion request. The backend already slices to
 // its own MAX_TRANSCRIPTS_NUM before building the prompt, so everything beyond this was upload
@@ -68,8 +65,23 @@ export const TRANSCRIPT_UPLOAD_LIMIT = 60;
 // where that is actually preventable.
 export const INTERVIEWER_TURN_SETTLE_MS = 700;
 
+// The ASR finalises on a pause as short as 300 ms, so a speaker can be well into the rest of the
+// sentence when that window closes. While their words are this recent it stays open. Bounded, so a
+// partial whose final never arrives cannot hold the question.
+export const INTERVIEWER_PARTIAL_FRESH_MS = 1500;
+
 // Suggestion constants
 export const LIVE_SUGGESTION_GAP_MS = 2000;
+
+// A question waits for the candidate to go quiet before it is sent. More speech than this since it
+// was asked means they are answering it themselves, and it is dropped. Measured in time rather than
+// words so it holds in languages written without spaces. Long enough for "That's a great question,
+// let me think about that for a second".
+export const SELF_STALL_MAX_MS = 4000;
+
+// How far into a session with the candidate heard and the interviewer not, the waiting screen says
+// so: the call is probably playing through another device.
+export const INTERVIEWER_UNHEARD_MS = 30_000;
 export const LIVE_SUGGESTION_NO_SUGGESTION = 'NO_SUGGESTION_NEEDED';
 
 // How long a live-suggestion card waits before it is allowed to render at all. The backend's
@@ -131,24 +143,29 @@ export const ACTION_SUGGESTION_TTFB_MS = 45_000;
 // long-but-healthy generation.
 export const SUGGESTION_STALL_MS = 15_000;
 
-// Backstop only. The action lock is released explicitly on every path; this exists so that a
-// bug in a future caller cannot brick Ctrl+Shift+F9/F11/F12 for the rest of a session. Well
-// above the longest legitimate action suggestion.
-export const ACTION_LOCK_MAX_HOLD_MS = 180_000;
-
 // How often a hidden-surface window is moved back to the top of the z-order.
 export const RAISE_INTERVAL_MS = 2000;
 
-// Window opacity in stealth mode: the hotkey cycles these, and the choice is remembered.
-export const STEALTH_OPACITY_LEVELS = [0.2, 0.5, 0.73, 0.9] as const;
-export const STEALTH_OPACITY_DEFAULT = STEALTH_OPACITY_LEVELS[STEALTH_OPACITY_LEVELS.length - 2];
+// Window opacity in stealth mode, highest first: each press of the hotkey steps down 20% and wraps
+// back to the top, and the choice is remembered. Starts at the top, since the window is still read.
+export const STEALTH_OPACITY_LEVELS = [0.95, 0.75, 0.55, 0.35] as const;
+export const STEALTH_OPACITY_DEFAULT = STEALTH_OPACITY_LEVELS[0];
 
-// Window opacity while a live interview runs out of stealth, a setting in 0.1 steps. Mirrored in
-// src/renderer/lib/opacity.ts for the controls.
-export const LIVE_OPACITY_MIN = 0.1;
+/** The stealth level nearest `value`, so a level saved by an older build lands on the current set. */
+export function nearestStealthOpacity(value: number): number {
+  return STEALTH_OPACITY_LEVELS.reduce((best, level) =>
+    Math.abs(level - value) < Math.abs(best - value) ? level : best
+  );
+}
+
+// Window opacity while a live interview runs out of stealth: 10% steps anchored on the 95% default,
+// plus fully opaque at the top. Mirrored in src/renderer/lib/opacity.ts for the controls.
+export const LIVE_OPACITY_LEVELS = [
+  0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1,
+] as const;
+export const LIVE_OPACITY_MIN = LIVE_OPACITY_LEVELS[0];
 export const LIVE_OPACITY_MAX = 1;
-export const LIVE_OPACITY_STEP = 0.1;
-export const LIVE_OPACITY_DEFAULT = 0.9;
+export const LIVE_OPACITY_DEFAULT = 0.95;
 
 // Zoom feature constants
 export const ZOOM_STEP = 0.1; // factor increment/decrement
@@ -162,10 +179,9 @@ export const ZOOM_MAX_FACTOR = 3.0;
 // (or fails) - this is the tail added on top, not the gate's own duration.
 export const MOCK_TTS_TAIL_MS = 600;
 
-// Backstop only, the same role ACTION_LOCK_MAX_HOLD_MS plays for the action-suggestion lock. The
-// gate is released explicitly on every path (ended, error, skip, end-interview); this exists so
-// an `HTMLAudioElement` that never fires either event cannot leave the mic muted for the rest of
-// the session. Well above the longest real question audio.
+// Backstop only. The gate is released explicitly on every path (ended, error, skip,
+// end-interview); this exists so an `HTMLAudioElement` that never fires either event cannot leave
+// the mic muted for the rest of the session. Well above the longest real question audio.
 export const MOCK_TTS_GATE_MAX_HOLD_MS = 120_000;
 
 // How long `installQuestion` waits for the question's first sentence to come back from /speak
@@ -205,5 +221,10 @@ export const MOCK_ANSWER_SILENCE_MS = 8_000;
 // trigger it: this only fires when nothing at all - not one partial transcript - arrives while
 // Listening. Without it, a mic that dies before the candidate says anything left the session
 // waiting forever with no automatic recovery, recoverable only by the candidate noticing and
-// clicking "Skip question" by hand.
+// ending the interview by hand.
 export const MOCK_LISTENING_SILENCE_MS = 60_000;
+
+// How long after a mock question has been asked in full its hint is requested. In a real interview
+// the answer cannot come before the question is over, and a candidate who is shown one at once reads
+// it instead of thinking.
+export const MOCK_HINT_DELAY_MS = 2_000;

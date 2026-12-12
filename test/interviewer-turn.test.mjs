@@ -29,7 +29,10 @@ export async function run() {
   check('praise plus thanks', skips('Great, thanks.'));
   check('hyphenated non-word', skips('Mm-hmm.'));
   check('the spelling the ASR uses most for it', skips('Mhmm. Okay.'));
-  check('other spellings of the same sound', skips('Mmhm.') && skips('Hmmm.') && skips('Mmm, okay.'));
+  check(
+    'other spellings of the same sound',
+    skips('Mmhm.') && skips('Hmmm.') && skips('Mmm, okay.')
+  );
   check('connective plus filler', skips('And yeah, okay.'));
   check('agreement', skips('Right, exactly.'));
   check('non-speech event only', skips('[laugh]'));
@@ -46,7 +49,7 @@ export async function run() {
   check('punctuated directive', answers('Tell me about your Kafka work.'));
   check('directive behind a connective', answers('So walk me through the migration.'));
   check('polite request', answers('Could you describe the architecture?'));
-  check('backchannel that is really a prompt', answers('Okay?'));
+  check('a statement put to the candidate', answers('We would start in May. Okay?'));
 
   // The critical half: a real question must never be read as filler, however it opens.
   check('question opening on praise is not skipped', !skips('Nice, and how did you test it?'));
@@ -56,6 +59,116 @@ export async function run() {
   check('statement with content is not skipped', !skips('Your role there.'));
   check('closing signal is not skipped', !skips('Thank you for your time today.'));
   check('one content word is not skipped', !skips('Kafka.'));
+
+  // Asked without a question mark.
+  for (const text of [
+    'How did you handle that.',
+    'In your own words, explain the CAP theorem.',
+    "I'd like you to describe a conflict.",
+    'Tell us about yourself.',
+    'Suppose we have a million users, how would you shard it.',
+    'How do you scale? Take your time.',
+    'Design a rate limiter.',
+    'Okay, what is your notice period.',
+    'What made you leave? Take your time.',
+    'Take me through your last project.',
+    "I'd love to hear about your team.",
+    'Why Kafka.',
+    'Implement an LRU cache.',
+    'That was a great explanation, tell me about the team.',
+    'When you are ready, describe the design.',
+    "Why don't you tell me about yourself.",
+    'Maybe you can walk me through it.',
+    'What happens when you type a URL in the browser.',
+  ])
+    check(`asks: ${text}`, answers(text));
+
+  // A statement with a question word in it. Read as certain questions, these were answered without
+  // the backend's own check and cancelled the request for the question before them.
+  for (const text of [
+    'It should take about forty five minutes.',
+    'The team owns the routing engine, which decides which driver takes which parcel.',
+    "I'll explain how the interview works.",
+    "Sure, I know what it's like.",
+    'Our platform does about a million requests a day.',
+    "When you join, you'll be working with Sarah.",
+    "That's what we do here.",
+    'Let me share my screen.',
+    'Which is why we moved to Kafka.',
+    'Give me a moment.',
+    'Give me two minutes.',
+    'Thanks for telling me about that.',
+    'Should you need a minute, just say so.',
+    'The approach you describe makes sense.',
+    "Let's discuss that later.",
+    'What is important to us is ownership.',
+    "Today we'll do introductions, talk about your background, and finish with a coding exercise.",
+    "You'll meet with clients, design the solution, and build the prototype.",
+    'Use any language you like, explain your thinking as you go.',
+    'What impressed us was your work at Stripe.',
+    'The role requires you to explain technical ideas to customers.',
+  ])
+    check(`may not ask: ${text}`, waits(text));
+
+  // Acknowledgements in the other languages the picker offers.
+  for (const text of [
+    'Ja, genau.',
+    'Sí, claro.',
+    'Oui, d’accord.',
+    'はい。',
+    '네, 네.',
+    '嗯，好的。',
+    'Да, понятно.',
+    'نعم.',
+    'OK, ja.',
+  ])
+    check(`only listening: ${text}`, skips(text));
+  for (const text of ['Warum.', 'なぜですか。', '是不是', 'Ja, und Sie.', 'Sí, cuéntame.'])
+    check(`more than listening: ${text}`, !skips(text));
+
+  for (const text of [
+    'شكرًا',
+    'そうなんですね。',
+    'De acuerdo.',
+    'Take your time.',
+    "That's great.",
+  ])
+    check(`also only listening: ${text}`, skips(text));
+  // Said over the candidate's answer. Read as a question, each replaced the answer being read.
+  for (const text of [
+    'Right?',
+    'Okay?',
+    'Really?',
+    'That was really interesting. Okay?',
+    'That was a good point, right?',
+    'そうなんですか？',
+    "That's a really good point.",
+    'Sounds interesting.',
+    "Yeah, no, that's fine.",
+    'Thanks for sharing that.',
+  ])
+    check(`asks for a nod at most: ${text}`, skips(text));
+  for (const text of [
+    'And then?',
+    'And then? Okay.',
+    'Great. Example?',
+    'So that was a good idea?',
+    'Okay, so?',
+    'Really? How?',
+    'なんですか？',
+    'Good, why Kafka?',
+  ])
+    check(`asks for more: ${text}`, classifyInterviewerTurn(text) === TurnVerdict.Answer);
+  for (const text of [
+    "That's a great team.",
+    "That's a good",
+    'Interesting problem, we had it too.',
+  ])
+    check(`opens like a remark and is not one: ${text}`, !skips(text));
+
+  const started = performance.now();
+  classifyInterviewerTurn('そうですね'.repeat(60) + '何');
+  check('an ASR stuck repeating itself costs no time', performance.now() - started < 50);
 
   // Fragments: an ASR final that lands mid-sentence has to wait for its continuation rather than
   // be answered as a whole question. Terminal punctuation is what separates the two.

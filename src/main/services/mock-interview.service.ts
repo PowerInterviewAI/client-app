@@ -4,6 +4,7 @@ import { MockInterviewApi } from '../api/mock-interview.js';
 import {
   LIVE_SUGGESTION_TTFB_MS,
   MOCK_ANSWER_SILENCE_MS,
+  MOCK_HINT_DELAY_MS,
   MOCK_LISTENING_SILENCE_MS,
   MOCK_MAX_FOLLOW_UPS_PER_QUESTION,
   MOCK_TTS_PRIME_MS,
@@ -27,6 +28,7 @@ import {
   isMockInterviewSessionActive,
   MockAnswer,
   MockCurrentQuestion,
+  MockHearing,
   MockInterviewSessionState,
   MockInterviewSetup,
   MockInterviewState,
@@ -37,6 +39,7 @@ import { splitIntoSpeechChunks } from '../utils/speech-chunks.js';
 import {
   getStallMessage,
   getSuggestionErrorMessage,
+  isTransientError,
   type SuggestionStallStage,
 } from '../utils/suggestion-error.js';
 import { transcriptSeparator } from '../utils/transcript-join.js';
@@ -73,6 +76,8 @@ function initialSession(): MockInterviewSessionState {
     questionNumber: 0,
     answers: [],
     currentAnswerText: '',
+    answerDeadline: null,
+    awaitingAnswerReady: false,
     liveHints: [],
     report: null,
     reportError: null,
@@ -152,7 +157,16 @@ class MockInterviewService {
    * been read out, at least in part, and a candidate who starts answering the moment the voice
    * cuts out is answering - dropping that would be the same defect pointed the other way.
    */
-  private awaitingAnswerReady = false;
+  private get awaitingAnswerReady(): boolean {
+    return this.session.awaitingAnswerReady;
+  }
+  private set awaitingAnswerReady(value: boolean) {
+    if (value !== this.session.awaitingAnswerReady) {
+      this.session = { ...this.session, awaitingAnswerReady: value };
+    }
+  }
+  /** Whether the microphone and its connection work, as the renderer last reported. */
+  private hearing: MockHearing = 'ok';
   /** Captured at `start()` and fixed for the session - see the docstring on `start`. */
   private language: Language = Language.English;
 
@@ -165,6 +179,7 @@ class MockInterviewService {
   private hintsByTimestamp: Map<number, LiveSuggestion> = new Map();
   /** The one hint that can be generating at a time - questions are asked one at a time. */
   private hintAbortController: AbortController | null = null;
+  private hintTimer: NodeJS.Timeout | null = null;
 
   isActive(): boolean {
     return isMockInterviewSessionActive(this.session);
@@ -228,6 +243,7 @@ class MockInterviewService {
     }
 
     const seq = ++this.sessionSeq;
+    this.hearing = 'ok';
     this.followUpCount = 0;
     this.finalAnswerText = '';
     this.awaitingAnswerReady = false;
@@ -353,7 +369,7 @@ class MockInterviewService {
    * Silence backstop, covering two different ways "Done answering" never gets pressed.
    *
    * Armed at two points, with two different delays and a shared decision at the deadline: if
-   * `finalAnswerText` holds anything, treat it as "Done answering" was pressed
+   * `spokenAnswer()` holds anything, treat it as "Done answering" was pressed
    * (`answerFinished()`); if it is still empty, there is nothing to submit, so treat it as
    * "Skip question" instead (`skipQuestion()`).
    *
@@ -364,21 +380,62 @@ class MockInterviewService {
    *   `speechFinished`/`speechFailed` for a voiced one), with the far longer
    *   `MOCK_LISTENING_SILENCE_MS` - a dead microphone that produces no transcript at all, not a
    *   candidate who is merely thinking. Without this half, a mic that failed before the candidate
-   *   said a word left the session waiting forever, recoverable only by noticing and clicking
-   *   "Skip question" by hand.
+   *   said a word left the session waiting forever, recoverable only by noticing and ending
+   *   the interview by hand.
    */
   private clearSilenceTimer(): void {
     if (this.silenceTimer !== null) {
       clearTimeout(this.silenceTimer);
       this.silenceTimer = null;
     }
+    if (this.session.answerDeadline !== null) {
+      this.session = { ...this.session, answerDeadline: null };
+    }
+  }
+
+  /**
+   * Everything heard of the answer in progress, the words still being recognised included.
+   *
+   * Reading the finals alone recorded less than the candidate could see: "Done answering" pressed
+   * on the last word lost the sentence it belonged to, and an answer given in one breath was
+   * recorded as no answer at all.
+   */
+  private spokenAnswer(): string {
+    return this.session.currentAnswerText.trim();
+  }
+
+  private clearSpokenAnswer(): void {
+    this.finalAnswerText = '';
+    if (this.session.currentAnswerText) {
+      this.session = { ...this.session, currentAnswerText: '' };
+    }
+  }
+
+  /**
+   * The connection or the microphone was lost, or is back. Lost, no deadline runs, or an answer
+   * nobody could hear is sent, or its question skipped. Without a connection nothing will finalise
+   * the words still being recognised and the next utterance would replace them, so they are kept.
+   * Back, the long one starts again: the candidate may have stopped to see what was wrong.
+   */
+  setHearing(hearing: MockHearing): void {
+    if (hearing === this.hearing) return;
+    this.hearing = hearing;
+    if (this.session.state !== MockInterviewState.Listening || this.awaitingAnswerReady) return;
+    // Not for the microphone alone: its connection is still up and may yet finalise them itself.
+    if (hearing === 'disconnected') this.finalAnswerText = this.spokenAnswer();
+    this.armSilenceTimer(MOCK_LISTENING_SILENCE_MS);
+    this.broadcast();
   }
 
   private armSilenceTimer(delayMs: number): void {
     this.clearSilenceTimer();
+    if (this.hearing !== 'ok') return;
+    // On the session so the screen can count down to it. Ending a turn on a pause with no warning
+    // reads as being cut off.
+    this.session = { ...this.session, answerDeadline: Date.now() + delayMs };
     this.silenceTimer = setTimeout(() => {
       this.silenceTimer = null;
-      if (this.finalAnswerText.trim()) {
+      if (this.spokenAnswer()) {
         void this.answerFinished();
       } else {
         void this.skipQuestion();
@@ -452,11 +509,8 @@ class MockInterviewService {
     // it for a question that does have audio.
     this.broadcast();
 
-    // The question text is already final the moment it is installed - unlike the live path,
-    // there is no ASR to wait for - so the hint can start generating immediately rather than
-    // waiting for Listening. Fire-and-forget: a hint is a bonus the candidate can read while they
-    // answer, never something the turn itself waits on.
-    void this.generateLiveHint(this.sessionSeq, text);
+    // Superseded by this question, whether or not it gets a hint of its own.
+    this.stopLiveHint();
   }
 
   /**
@@ -524,8 +578,8 @@ class MockInterviewService {
   /**
    * Playback failed - decode error, missing audio device, or a `synthesizeChunk` that itself
    * failed. Falls through to the text-only path for this question rather than stranding the
-   * session: `hasAudio` flips to false so the renderer's "I'm ready" control appears in place of
-   * the state it was waiting on the audio to reach.
+   * session: `hasAudio` flips to false so the question is shown whole, and the candidate may answer
+   * at once.
    */
   async speechFailed(): Promise<void> {
     if (this.session.state !== MockInterviewState.Speaking) return;
@@ -547,6 +601,7 @@ class MockInterviewService {
    */
   private enterListeningAfterSpeech(): void {
     this.setState(MockInterviewState.Listening);
+    this.scheduleLiveHint();
     this.armSilenceTimer(MOCK_LISTENING_SILENCE_MS);
     this.broadcast();
   }
@@ -593,13 +648,13 @@ class MockInterviewService {
     this.awaitingAnswerReady = false;
     const seq = this.sessionSeq;
     const question = this.session.currentQuestion;
-    const answerText = this.finalAnswerText.trim();
+    const answerText = this.spokenAnswer();
     // Consumed now, not left for `installQuestion` to clear later: `endSession`'s "resurrect a
     // pending answer" branch below reads this same field, and the round trip to `evaluateTurn`
     // and then to the next `installQuestion` can take long enough for End to land in between -
     // finding this text still here and `currentQuestion` still pointing at the question it was
     // just folded into `answers` for, and pushing the identical answer a second time.
-    this.finalAnswerText = '';
+    this.clearSpokenAnswer();
 
     this.appendAnswer({
       question: question.text,
@@ -665,8 +720,11 @@ class MockInterviewService {
     ) {
       return;
     }
+    // Not for a question whose voice failed: that one was scheduled when it did.
+    if (this.awaitingAnswerReady) this.scheduleLiveHint();
     this.awaitingAnswerReady = false;
     this.armSilenceTimer(MOCK_LISTENING_SILENCE_MS);
+    this.broadcast();
   }
 
   /**
@@ -695,7 +753,7 @@ class MockInterviewService {
     // same question) for the entire `advanceOrScore` round trip, which is exactly the window
     // `endSession`'s "resurrect a pending answer" branch reads from. See `answerFinished` for the
     // same fix on the submit path.
-    this.finalAnswerText = '';
+    this.clearSpokenAnswer();
     if (question) {
       this.appendAnswer({
         question: question.text,
@@ -856,10 +914,10 @@ class MockInterviewService {
     // below reset the whole session - no report, nothing to export, and the setup form back with
     // no explanation. The silence backstop already treats this same text as "Done answering",
     // which made the explicit End button the one path that threw it away.
-    const pending = this.finalAnswerText.trim();
+    const pending = this.spokenAnswer();
     if (pending && this.session.currentQuestion) {
       const question = this.session.currentQuestion;
-      this.finalAnswerText = '';
+      this.clearSpokenAnswer();
       this.appendAnswer({
         question: question.text,
         kind: question.kind,
@@ -937,7 +995,42 @@ class MockInterviewService {
     return this.language;
   }
 
+  /**
+   * Called when the candidate may start answering, which is when the question is over: the end of
+   * the voice, or "I'm ready" for one that was only written. The turn never waits on it.
+   */
+  private scheduleLiveHint(): void {
+    this.stopLiveHint();
+    const seq = this.sessionSeq;
+    const question = this.session.currentQuestion;
+    if (!question) return;
+    this.hintTimer = setTimeout(() => {
+      this.hintTimer = null;
+      // Already answered: it would arrive beside the next question.
+      if (seq !== this.sessionSeq || this.session.state !== MockInterviewState.Listening) return;
+      void this.generateLiveHint(seq, question.text);
+    }, MOCK_HINT_DELAY_MS);
+  }
+
+  /**
+   * Ask for the current question's hint unless there is one: hints turned on part-way through it,
+   * or another try at one that failed.
+   */
+  requestHint(): void {
+    const question = this.session.currentQuestion;
+    if (!question || this.session.state !== MockInterviewState.Listening) return;
+    if (this.awaitingAnswerReady || this.hintTimer) return;
+    const latest = this.session.liveHints.at(-1);
+    if (latest?.last_question === question.text) {
+      if (latest.state !== SuggestionState.Error) return;
+      this.hintsByTimestamp.delete(latest.timestamp);
+    }
+    void this.generateLiveHint(this.sessionSeq, question.text);
+  }
+
   private stopLiveHint(): void {
+    if (this.hintTimer) clearTimeout(this.hintTimer);
+    this.hintTimer = null;
     this.hintAbortController?.abort();
     this.hintAbortController = null;
   }
@@ -1002,13 +1095,11 @@ class MockInterviewService {
    * only to be retracted when the backend's speculative classifier suppresses the turn a moment
    * later - `Answer` skips that classifier entirely, so there is nothing here to be retracted.
    */
-  private async generateLiveHint(seq: number, question: string): Promise<void> {
-    // Before the toggle is read, not after. The previous question's hint is superseded by this
-    // question whether or not a new one is generated, and returning early on a toggle the
-    // candidate switched off mid-session used to leave that stream running - still streaming,
-    // still writing hints into the session state, for a panel that is no longer on screen.
-    this.stopLiveHint();
-
+  private async generateLiveHint(
+    seq: number,
+    question: string,
+    retryOf: number | null = null
+  ): Promise<void> {
     const conf = configStore.getConfig();
     if (!conf.mockLiveHintsEnabled) return;
 
@@ -1016,7 +1107,7 @@ class MockInterviewService {
     this.hintAbortController = controller;
 
     const mode = conf.hintOnlyMode ? SuggestionMode.HintOnly : SuggestionMode.FullSentence;
-    const timestamp = Date.now();
+    const timestamp = retryOf ?? Date.now();
     const hint: LiveSuggestion = {
       timestamp,
       last_question: question,
@@ -1028,6 +1119,10 @@ class MockInterviewService {
     this.hintsByTimestamp.set(timestamp, hint);
     this.publishHints(seq);
 
+    // Once, and only while nothing has streamed, as on the live path.
+    const canRetry = () =>
+      retryOf === null && !hint.answer.trim() && this.hintAbortController === controller;
+    let retry = false;
     let stallTimer: NodeJS.Timeout | null = null;
     // Which of the three deadlines is currently armed, so a stall can say what actually failed.
     // All three abort the same controller with the same `TimeoutError`, and reporting them with
@@ -1076,7 +1171,8 @@ class MockInterviewService {
             this.publishHints(seq);
           }
         }
-        if (hint.answer.length === 0) {
+        if (!hint.answer.trim()) {
+          retry = canRetry();
           hint.state = SuggestionState.Error;
           hint.error = uiStrings().suggestionErrors.emptyResponse;
         } else {
@@ -1097,11 +1193,12 @@ class MockInterviewService {
         controller.signal.reason.name === 'TimeoutError';
 
       if (aborted && !stalled) {
-        // Superseded by the next question before this one finished streaming. Left on screen as
-        // Stopped rather than removed - the panel already knows how to render an unfinished card,
-        // and a hint vanishing the moment the candidate moves on reads as a bug, not a feature.
+        // Superseded by the next question before this one finished streaming. Kept in the session
+        // as Stopped rather than removed; the panel drops a stopped turn once anything newer
+        // renders (`visibleLiveSuggestions`), so this mostly decides what the session record holds.
         hint.state = SuggestionState.Stopped;
       } else {
+        retry = canRetry() && (stalled ? stallStage !== 'connect' : isTransientError(error));
         hint.state = SuggestionState.Error;
         if (stalled) {
           console.warn(`[MockInterviewService] hint stalled at the ${stallStage} deadline`);
@@ -1112,6 +1209,7 @@ class MockInterviewService {
       if (stallTimer) clearTimeout(stallTimer);
       if (this.hintAbortController === controller) this.hintAbortController = null;
     }
+    if (retry) return this.generateLiveHint(seq, question, timestamp);
     this.publishHints(seq);
   }
 }

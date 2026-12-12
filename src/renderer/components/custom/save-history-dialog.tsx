@@ -1,4 +1,4 @@
-import { FileText, Hash, Loader } from 'lucide-react';
+import { FileCode, FileText, Loader } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -15,6 +15,7 @@ import { useAppState } from '@/hooks/use-app-state';
 import { type SaveHistoryReason, useSaveHistoryPrompt } from '@/hooks/use-save-history-guard';
 import useTools from '@/hooks/use-tools';
 import { useT } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 import type { ExportFormat } from '@/types/export';
 
@@ -72,7 +73,7 @@ export default function SaveHistoryDialog() {
       console.error(error);
       // The prompt stays open on a failure. Going ahead with the action here would destroy the
       // interview the user has just asked to keep, on the one path where saving did not work.
-      toast.error(error instanceof Error ? error.message : t.saveHistory.exportFailed);
+      toast.error(errorText(error, t.saveHistory.exportFailed));
     } finally {
       setSaving(null);
     }
@@ -86,7 +87,7 @@ export default function SaveHistoryDialog() {
   // would be asserting something false - `reason` really can be `mock-done`, which that object
   // really does not have - and it is the `??` below that handles it. The view says the lookup can
   // miss; the cast said it cannot and then relied on it doing so anyway.
-  const mockCopy: Partial<Record<SaveHistoryReason, (typeof t.saveHistory.live)['clear']>> =
+  const mockCopy: Partial<Record<SaveHistoryReason, (typeof t.saveHistory.live)['start']>> =
     t.saveHistory.mock;
   const copy = reason
     ? isMockSubject
@@ -136,9 +137,9 @@ export default function SaveHistoryDialog() {
               aria-busy={saving === 'docx'}
             >
               {saving === 'docx' ? (
-                <Loader className="mr-2 h-4 w-4 animate-spin" />
+                <Loader className="h-4 w-4 animate-spin" />
               ) : (
-                <FileText className="mr-2 h-4 w-4" />
+                <FileText className="h-4 w-4" />
               )}
               {t.saveHistory.saveAsWord}
             </Button>
@@ -151,9 +152,9 @@ export default function SaveHistoryDialog() {
               aria-busy={saving === 'md'}
             >
               {saving === 'md' ? (
-                <Loader className="mr-2 h-4 w-4 animate-spin" />
+                <Loader className="h-4 w-4 animate-spin" />
               ) : (
-                <Hash className="mr-2 h-4 w-4" />
+                <FileCode className="h-4 w-4" />
               )}
               {t.saveHistory.saveAsMarkdown}
             </Button>

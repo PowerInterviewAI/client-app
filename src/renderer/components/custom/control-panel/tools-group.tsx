@@ -1,17 +1,15 @@
-import { Camera, Captions, CaptionsOff, EyeOff, ImageOff, Loader, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { Camera, EyeOff, Sparkles, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAppState } from '@/hooks/use-app-state';
-import { useTranscriptPanel } from '@/hooks/use-transcript-panel';
 import { useT } from '@/i18n';
 import { Hotkey, HOTKEYS } from '@/lib/hotkeys';
 import { cn, getElectron } from '@/lib/utils';
 import { RunningState } from '@/types/app-state';
 
-import { BAR_ACTIVE, BAR_GHOST, BAR_ICON_BUTTON } from './bar';
+import { BAR_GHOST, BAR_ICON_BUTTON } from './bar';
 import { OpacityControl } from './opacity-control';
 
 // No Clear and no Export here: both were disabled whenever the assistant runs, and this bar
@@ -20,67 +18,24 @@ import { OpacityControl } from './opacity-control';
 export function ToolsGroup() {
   const t = useT();
   const { runningState } = useAppState();
-  const { visible: transcriptVisible, toggle: onToggleTranscript } = useTranscriptPanel();
-  // One flag rather than three: capture/clear-images/trigger all reach the same main-process
-  // action-suggestion service serially, so overlapping calls would race each other for no benefit.
-  const [actionBusy, setActionBusy] = useState(false);
-
-  // The three action-suggestion buttons work only while the assistant runs:
-  // `captureScreenshot`, `clearImages` and `startGenerateSuggestion` each refuse outright
-  // otherwise (suggestion-action.service.ts), answering with a "not running" warning.
-  const actionDisabled = runningState !== RunningState.Running || actionBusy;
-
-  // Same reasoning, same state, and deliberately not folded into `actionDisabled`: that one also
-  // carries `actionBusy`, which has nothing to do with whether hiding the window makes sense.
-  const stealthDisabled = runningState !== RunningState.Running;
+  // All of these refuse outright unless the assistant runs. Never disabled for one another: main
+  // sorts out a trigger pressed while a screenshot is still going up, the same as for the hotkeys.
+  const actionDisabled = runningState !== RunningState.Running;
 
   const runActionSuggestion = async (
     action: () => Promise<void> | undefined,
     failureMessage: string
   ) => {
-    setActionBusy(true);
     try {
       await action();
     } catch (error) {
       console.error(error);
       toast.error(failureMessage);
-    } finally {
-      setActionBusy(false);
     }
   };
 
   return (
     <div className="flex items-center gap-1">
-      {/* View-only preference, so it stays available while the assistant runs */}
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            onClick={onToggleTranscript}
-            size="sm"
-            className={cn(BAR_ICON_BUTTON, transcriptVisible ? BAR_ACTIVE : BAR_GHOST)}
-            aria-pressed={transcriptVisible}
-            aria-label={
-              transcriptVisible ? t.toolsGroup.hideTranscription : t.toolsGroup.showTranscription
-            }
-          >
-            {transcriptVisible ? (
-              <Captions className="h-4 w-4" />
-            ) : (
-              <CaptionsOff className="h-4 w-4" />
-            )}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>
-            {t.common.withCombo(
-              transcriptVisible ? t.toolsGroup.hideTranscription : t.toolsGroup.showTranscription,
-              HOTKEYS[Hotkey.ToggleTranscript].combo
-            )}
-          </p>
-        </TooltipContent>
-      </Tooltip>
-
       {/* Stealth mode lives here and nowhere else.
           It used to be in the titlebar menu and the command palette, both of which are reachable
           from every route - the account page, the payment page, the login screen - where hiding
@@ -109,7 +64,7 @@ export function ToolsGroup() {
               onClick={() => getElectron()?.toggleStealth()}
               size="sm"
               className={cn(BAR_ICON_BUTTON, BAR_GHOST)}
-              disabled={stealthDisabled}
+              disabled={actionDisabled}
               aria-label={t.toolsGroup.enterStealth}
             >
               <EyeOff className="h-4 w-4" />
@@ -119,7 +74,7 @@ export function ToolsGroup() {
         <TooltipContent>
           <p>{t.common.withCombo(t.toolsGroup.stealthMode, HOTKEYS[Hotkey.ToggleStealth].combo)}</p>
           <p className="text-xs text-muted-foreground">
-            {stealthDisabled ? t.toolsGroup.stealthUnavailable : t.toolsGroup.stealthAvailable}
+            {actionDisabled ? t.toolsGroup.stealthUnavailable : t.toolsGroup.stealthAvailable}
           </p>
         </TooltipContent>
       </Tooltip>
@@ -163,23 +118,23 @@ export function ToolsGroup() {
             variant="ghost"
             onClick={() =>
               void runActionSuggestion(
-                () => getElectron()?.actionSuggestion.clearImages(),
-                t.toolsGroup.clearCapturesFailed
+                () => getElectron()?.actionSuggestion.trigger(),
+                t.toolsGroup.generateSuggestionFailed
               )
             }
             size="sm"
             className={cn(BAR_ICON_BUTTON, BAR_GHOST)}
             disabled={actionDisabled}
-            aria-label={t.toolsGroup.clearCaptures}
+            aria-label={t.toolsGroup.generateSuggestion}
           >
-            <ImageOff className="h-4 w-4" />
+            <Sparkles className="h-4 w-4" />
           </Button>
         </TooltipTrigger>
         <TooltipContent>
           <p>
             {t.common.withCombo(
-              t.toolsGroup.clearCapturesTooltip,
-              HOTKEYS[Hotkey.ClearCaptures].combo
+              t.toolsGroup.generateSuggestionTooltip,
+              HOTKEYS[Hotkey.TriggerWithoutCaptures].combo
             )}
           </p>
         </TooltipContent>
@@ -190,27 +145,23 @@ export function ToolsGroup() {
             variant="ghost"
             onClick={() =>
               void runActionSuggestion(
-                () => getElectron()?.actionSuggestion.trigger(),
-                t.toolsGroup.generateSuggestionFailed
+                () => getElectron()?.actionSuggestion.clearImages(),
+                t.toolsGroup.clearCapturesFailed
               )
             }
             size="sm"
             className={cn(BAR_ICON_BUTTON, BAR_GHOST)}
             disabled={actionDisabled}
-            aria-label={t.toolsGroup.generateSuggestion}
+            aria-label={t.toolsGroup.clearCaptures}
           >
-            {actionBusy ? (
-              <Loader className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
+            <Trash2 className="h-4 w-4" />
           </Button>
         </TooltipTrigger>
         <TooltipContent>
           <p>
             {t.common.withCombo(
-              t.toolsGroup.generateSuggestionTooltip,
-              HOTKEYS[Hotkey.TriggerWithoutCaptures].combo
+              t.toolsGroup.clearCapturesTooltip,
+              HOTKEYS[Hotkey.ClearCaptures].combo
             )}
           </p>
         </TooltipContent>

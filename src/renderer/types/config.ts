@@ -24,12 +24,6 @@ export interface Config {
   autoScrollActionSuggestions: boolean;
   autoScrollTranscript: boolean;
 
-  // Transcription bottom dock visibility (persisted between sessions)
-  showTranscriptPanel: boolean;
-
-  // Height the user dragged the transcription dock to, in px. null means automatic sizing.
-  transcriptDockHeight: number | null;
-
   // Hint-only mode: suggestions come back as a headline plus keyword bullets rather than full
   // sentences. The default; full-sentence mode is the opt-out.
   hintOnlyMode: boolean;
@@ -44,6 +38,6 @@ export interface Config {
   // Let screen capture see the main window. The only input; stealth mode does not override it.
   allowScreenCapture: boolean;
 
-  // Window opacity while a live interview runs out of stealth, 0.1-1 in 0.1 steps.
+  // Window opacity while a live interview runs out of stealth, 15-95% in 10% steps plus 100%.
   liveOpacity: number;
 }

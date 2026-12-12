@@ -66,15 +66,11 @@ export const es: Translation = {
       },
       mockHints: {
         label: 'Entrevista de práctica',
-        title: '¿Pistas en una entrevista de práctica?',
+        title: '¿Sugerencias en directo en una entrevista de práctica?',
       },
       zoom: {
         label: 'Tamaño',
         title: '¿Se lee con comodidad?',
-      },
-      transcript: {
-        label: 'Transcripción',
-        title: '¿Mostrar una transcripción en directo?',
       },
     },
 
@@ -323,14 +319,8 @@ export const es: Translation = {
     description: (combo: string) => `Escala toda la aplicación. También con ${combo}.`,
   },
 
-  transcriptPanelField: {
-    label: 'Mostrar el panel de transcripción',
-    description: (combo: string) =>
-      `Transcripción en directo bajo tus sugerencias. Actívala o desactívala con ${combo}.`,
-  },
-
   hideTaskbarField: {
-    label: 'Ocultar el icono de la barra de tareas durante las entrevistas',
+    label: 'Ocultar el icono de la barra de tareas durante las entrevistas en directo',
     description:
       'Mantiene la ventana por encima de todo (en macOS también se oculta el icono del Dock). No se puede minimizar: si la pierdes, vuelve a abrir la aplicación.',
   },
@@ -348,7 +338,7 @@ export const es: Translation = {
     current: (value: string) => `Opacidad en la entrevista en directo: ${value}`,
   },
   mockHintsField: {
-    label: 'Mostrar pistas en las entrevistas de práctica',
+    label: 'Mostrar sugerencias en directo en las entrevistas de práctica',
     description:
       'Muestra la respuesta del asistente junto a cada pregunta, para compararla con la tuya.',
   },
@@ -377,7 +367,8 @@ export const es: Translation = {
     keys: {
       StopAll: {
         title: 'Detener todo',
-        description: 'Detiene el asistente y sale del modo sigiloso',
+        description:
+          'Detiene el asistente y sale del modo sigiloso. En una entrevista de práctica, pregunta antes de terminarla.',
       },
       ToggleStealth: {
         title: 'Modo sigiloso',
@@ -387,10 +378,6 @@ export const es: Translation = {
       StealthOpacity: {
         title: 'Opacidad en modo sigiloso',
         description: 'Cambia la opacidad de la ventana en modo sigiloso',
-      },
-      ToggleTranscript: {
-        title: 'Mostrar transcripción',
-        description: 'Muestra u oculta el panel de transcripción; también en modo sigiloso',
       },
       ToggleSuggestionMode: {
         title: 'Solo pistas / Frases completas',
@@ -424,8 +411,8 @@ export const es: Translation = {
       },
       ClearCaptures: { title: 'Borrar capturas', description: 'Borra las capturas de pantalla' },
       TriggerWithoutCaptures: {
-        title: 'Pedir sin capturas',
-        description: 'Genera una sugerencia sin capturas',
+        title: 'Pedir una sugerencia',
+        description: 'Responde a las capturas pendientes o, si no hay, a la conversación',
       },
       TriggerWithCaptures: {
         title: 'Pedir con capturas',
@@ -481,8 +468,6 @@ export const es: Translation = {
     startLive: 'Iniciar asistente en directo',
     switchToFullSentence: 'Cambiar a frases completas',
     switchToHintOnly: 'Cambiar a solo pistas',
-    hideTranscript: 'Ocultar transcripción',
-    showTranscript: 'Mostrar transcripción',
     documentation: 'Documentación',
     hotkeys: 'Atajos de teclado',
     switchToLight: 'Cambiar a modo claro',
@@ -566,8 +551,6 @@ export const es: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: 'Ocultar transcripción',
-    showTranscription: 'Mostrar transcripción',
     enterStealth: 'Entrar en modo sigiloso',
     stealthMode: 'Modo sigiloso',
     stealthUnavailable:
@@ -581,25 +564,11 @@ export const es: Translation = {
     clearCapturesTooltip: 'Borrar capturas',
     clearCapturesFailed: 'No se pudieron borrar las capturas',
     generateSuggestion: 'Generar sugerencia a petición',
-    generateSuggestionTooltip: 'Generar sugerencia',
+    generateSuggestionTooltip: 'Pedir una sugerencia',
     generateSuggestionFailed: 'No se pudo generar la sugerencia',
-    clear: 'Borrar',
-    clearInterview: 'Borrar la entrevista',
-    clearFailed: 'No se pudo borrar',
-    exportInterview: 'Exportar entrevista',
-    exportTheInterview: 'Exportar la entrevista',
-    nothingToExport: 'Todavía no hay nada que exportar',
-    nothingToExportDescription:
-      'Haz primero una entrevista y luego exporta la transcripción y las sugerencias.',
-    exportFailed: 'No se pudo exportar la entrevista',
-    exportDocx: 'Documento de Word (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
-    transcript: 'Transcripción',
-    transcriptionShown: (combo: string) => `Transcripción: visible (${combo})`,
-    transcriptionHidden: (combo: string) => `Transcripción: oculta (${combo})`,
     showHotkeys: 'Ver atajos',
     showHotkeysLabel: 'Ver los atajos de teclado',
   },
@@ -648,19 +617,22 @@ export const es: Translation = {
     autoScroll: 'Desplazamiento automático',
     enableAutoScroll: 'Activar el desplazamiento automático',
     scrollToBottom: 'Ir al final',
-    scrollToTop: 'Ir al principio',
+    goToNewest: 'Ir a la sugerencia más reciente',
 
-    transcription: 'Transcripción',
-    noTranscripts: 'Aún no hay transcripciones',
     interviewer: 'Entrevistador',
+    suggestedAnswer: 'Respuesta sugerida',
 
     liveSuggestions: 'Sugerencias en directo',
+    hintAfterQuestion: 'La sugerencia aparece después de la pregunta.',
     noSuggestions: 'Aún no hay sugerencias',
     idleNoGeneration: 'Inactivo: todavía no se ha generado nada',
 
     triggeredSuggestions: 'Sugerencias a petición',
     noTriggeredSuggestions: 'Aún no hay sugerencias a petición',
     suggestionCanceled: 'Sugerencia cancelada',
+    sendingCapture: 'Enviando captura…',
+    captureReady: (combo: string) => `Pulsa ${combo} para obtener una respuesta`,
+    askAgain: (combo: string) => `Pulsa ${combo} para volver a preguntar`,
 
     mockInterview: 'Entrevista de práctica',
     questionProgress: (current: number, total: number) => `Pregunta ${current} de ${total}`,
@@ -669,9 +641,6 @@ export const es: Translation = {
     followUp: 'Repregunta',
     skipped: 'Omitida',
     noAnswer: 'Sin respuesta',
-
-    resizeTranscript: 'Redimensionar el panel de transcripción',
-    resizeHint: 'Arrastra para redimensionar, doble clic para restablecer',
   },
 
   saveHistory: {
@@ -682,11 +651,6 @@ export const es: Translation = {
     exportFailed: 'No se pudo exportar la entrevista',
 
     live: {
-      clear: {
-        title: '¿Guardar esta entrevista antes de borrarla?',
-        body: 'Se perderán la transcripción y las sugerencias.',
-        discard: 'Borrar sin guardar',
-      },
       start: {
         title: '¿Guardar esta entrevista antes de empezar otra?',
         body: 'Se perderán la transcripción y las sugerencias.',
@@ -730,11 +694,6 @@ export const es: Translation = {
     },
 
     mock: {
-      clear: {
-        title: '¿Guardar primero el informe de la entrevista de práctica?',
-        body: 'Se perderán este informe y tus respuestas.',
-        discard: 'Borrar sin guardar',
-      },
       start: {
         title: '¿Guardar primero el informe de la entrevista de práctica?',
         body: 'Se perderán este informe y tus respuestas.',
@@ -812,7 +771,7 @@ export const es: Translation = {
     proceed: 'Empezar igualmente',
     setTitle: '¿Tu contexto está actualizado?',
     setDescription:
-      'Las sugerencias se adaptan al contexto guardado en tu cuenta. Si aún describe una entrevista anterior, las respuestas apuntarán al puesto equivocado.',
+      'Las sugerencias y las preguntas de práctica se adaptan al contexto guardado en tu cuenta. Si aún describe una entrevista anterior, apuntarán al puesto equivocado.',
     review: 'Revisar contexto',
     confirm: 'Está actualizado',
     notSet: 'Sin definir',
@@ -889,7 +848,7 @@ export const es: Translation = {
       },
       questions: 'Preguntas',
       questionOption: (count: number, minutes: number) =>
-        `${count} ${n(count, 'pregunta', 'preguntas')}, unos ${minutes} min`,
+        `${count} ${n(count, 'pregunta', 'preguntas')}, ~${minutes} min`,
       difficulty: 'Dificultad',
       difficultyOptions: {
         easy: {
@@ -932,8 +891,21 @@ export const es: Translation = {
       hintsOn: 'Sugerencias en directo: activadas',
       hintsOff: 'Sugerencias en directo: desactivadas',
       hintsOnHint: 'Muestra lo que respondería el asistente en directo',
-      hintsOffHint: 'Practica sin pistas',
+      hintsOffHint: 'Practica sin sugerencias',
       endInterview: 'Terminar entrevista',
+      howTo: (done: string) =>
+        `Responde en voz alta, como en una entrevista real. Pulsa «${done}» cuando termines. Una pausa larga también envía tu respuesta.`,
+      pausing: 'Sigue hablando o tu respuesta se enviará en',
+      nothingHeard: 'No se oye nada, revisa tu micrófono. Se omitirá en',
+      notHearing: 'Conexión perdida - reconectando. Puede que no se oiga lo que digas ahora.',
+      microphoneLost: 'Tu micrófono ha dejado de funcionar. Comprueba que esté conectado.',
+      endTitle: '¿Terminar la entrevista?',
+      endScored:
+        'Se puntuarán ahora las respuestas que has dado. No podrás volver a las preguntas restantes.',
+      endEmpty: 'Aún no has respondido nada, así que no habrá informe.',
+      endWhileScoring:
+        'Tu informe aún se está escribiendo. Si terminas ahora, conservas tus respuestas pero sin puntuación.',
+      keepGoing: 'Seguir',
       startFailed: 'No se pudo iniciar la entrevista de práctica',
       startingPage: 'Iniciando la entrevista de práctica…',
     },
@@ -968,11 +940,12 @@ export const es: Translation = {
   mainRoute: {
     redirectingToLogin: 'Redirigiendo al inicio de sesión…',
     authenticating: 'Autenticando…',
-    transcriptionHidden: 'La transcripción está oculta',
     awaitingFirstQuestion: {
       title: 'Esperando la primera pregunta…',
       description:
         'Las sugerencias aparecen aquí en cuanto el entrevistador pregunta algo. Atajos útiles durante la entrevista:',
+      interviewerUnheard:
+        'Te oímos a ti, pero todavía no al entrevistador. Comprueba que la llamada suena en este ordenador.',
     },
   },
 
@@ -986,7 +959,7 @@ export const es: Translation = {
     lostWindow: {
       title: '¿Has perdido la ventana?',
       body: (appName: string) =>
-        `En modo sigiloso ${appName} sale de la barra de tareas y del Dock de macOS para no verse al compartir pantalla, lo que también significa que una ventana minimizada no tiene botón en el que hacer clic. Abre ${appName} de nuevo: no se inicia una segunda copia, se recupera esta ventana. Fuera del modo sigiloso tienes el botón de la barra de tareas y el icono del Dock de siempre, salvo que hayas activado "Ocultar el icono de la barra de tareas durante las entrevistas".`,
+        `En modo sigiloso ${appName} sale de la barra de tareas y del Dock de macOS para no verse al compartir pantalla, lo que también significa que una ventana minimizada no tiene botón en el que hacer clic. Abre ${appName} de nuevo: no se inicia una segunda copia, se recupera esta ventana. Fuera del modo sigiloso tienes el botón de la barra de tareas y el icono del Dock de siempre, salvo que hayas activado "Ocultar el icono de la barra de tareas durante las entrevistas en directo".`,
     },
 
     language: {
@@ -1024,8 +997,8 @@ export const es: Translation = {
         ' guarda quién eres: el nombre que usas, el perfil o CV del que salen tus sugerencias y el contexto del puesto al que te presentas. Tu contraseña, tu plan y tus pagos están en tu cuenta del sitio web, que se abre desde aquí.',
       configurationLabel: 'Configuración',
       configurationBody:
-        ' guarda cómo funciona la entrevista: el idioma de la aplicación, tu micrófono (con prueba), el idioma de la entrevista, el estilo de las sugerencias y si el panel de transcripción está acoplado. No hay que guardar nada; cada cambio se aplica al momento.',
-      both: 'Ambas están en la pantalla de inicio, en el menú de la barra de título y en la paleta de Cmd/Ctrl+K. Una instalación nueva las recorre todas una vez en el primer inicio.',
+        ' guarda cómo funciona la entrevista: el idioma de la aplicación, tu micrófono (con prueba), el idioma de la entrevista y el estilo de las sugerencias. No hay que guardar nada; cada cambio se aplica al momento.',
+      both: 'Ambas están en la barra de navegación de la izquierda y en la paleta de Cmd/Ctrl+K. Una instalación nueva las recorre todas una vez en el primer inicio.',
     },
 
     hotkeys: 'Atajos',
@@ -1041,7 +1014,7 @@ export const es: Translation = {
       checkoutOnWeb: 'El pago se abre en tu navegador, donde confirmas tu cuenta para continuar.',
       openFailed: 'No se pudo abrir el navegador.',
       features: {
-        unlimited: 'Entrevistas en vivo y de práctica ilimitadas',
+        unlimited: 'Entrevistas en directo y de práctica ilimitadas',
         model: 'Nuestro modelo de IA más capaz',
         noRenewal: 'Prepago - sin renovación automática',
       },
@@ -1049,8 +1022,7 @@ export const es: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, hasta el ${date}`,
       daysLeft: (days: number) => `${n(days, 'Queda', 'Quedan')} ${days} ${n(days, 'día', 'días')}`,
       freePlan: 'Plan gratuito',
-      freeLeft: (duration: string) =>
-        `Te quedan ${duration} de entrevistas con el modelo Lite.`,
+      freeLeft: (duration: string) => `Te quedan ${duration} de entrevistas con el modelo Lite.`,
       freeUsedUp: 'No te queda tiempo gratis. Suscríbete para seguir con tus entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1092,7 +1064,6 @@ export const es: Translation = {
       'Las sugerencias cambiaron de idioma; la transcripción sigue reconectándose',
     languageHalfAppliedHint: 'Sigue reintentando. Detén e inicia el asistente si no vuelve.',
     saveSuggestionModeFailed: 'No se pudo guardar el modo de sugerencias',
-    saveTranscriptPanelFailed: 'No se pudo guardar el ajuste del panel de transcripción',
     saveMockHintsFailed: 'No se pudo guardar el ajuste de sugerencias en directo',
     saveHideTaskbarFailed:
       'No se pudo guardar el ajuste de la barra de tareas. Inténtalo de nuevo.',
@@ -1104,6 +1075,10 @@ export const es: Translation = {
   },
 
   assistant: {
+    cannotReachServer:
+      'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+    microphoneUnavailable:
+      'No se pudo abrir el micrófono. Comprueba que está conectado, permitido y que ninguna otra aplicación lo usa.',
     mockRunning: 'Detén la entrevista de práctica antes de iniciar una sesión en directo.',
     stoppedUncleanly: 'El asistente se detuvo, pero no todo se cerró correctamente',
     stoppedUncleanlyHint:
@@ -1115,7 +1090,7 @@ export const es: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `No se encuentra el dispositivo de entrada de audio "${deviceName}". Elige otro en los ajustes de audio de la pantalla principal.`,
+      `No se encuentra el dispositivo de entrada de audio "${deviceName}". Elige otro en Configuración.`,
   },
 
   creditGate: {

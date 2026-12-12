@@ -5,7 +5,10 @@ import { uiStrings } from '../utils/ui-strings.js';
 import { accountService } from './account.service.js';
 import { appStateService } from './app-state.service.js';
 import { clearPassword, getSavedPassword, savePassword } from './credential-store.js';
+import { actionSuggestionService } from './suggestion-action.service.js';
+import { liveSuggestionService } from './suggestion-live.service.js';
 import { toolsService } from './tools.service.js';
+import { transcriptService } from './transcript.service.js';
 import { disableStealth } from './window-control.service.js';
 
 /**
@@ -226,7 +229,16 @@ export class AuthService {
       // guard reads `hasHistory` / `hasMockContent` off exactly this state, and would offer to
       // export somebody else's interview to them. Never allowed to fail the sign-out itself -
       // the session is over either way, and a stuck signed-in app is the worse outcome.
+      //
+      // Stopped first: a token that expires mid-interview signs out with the session running, and
+      // what is still being said would fill the cleared state again. The renderer releases the
+      // microphone and the sockets when it sees the sign-out.
       try {
+        await Promise.allSettled([
+          transcriptService.stop(),
+          liveSuggestionService.stop(),
+          actionSuggestionService.stop(),
+        ]);
         await toolsService.clearAll({ includeActiveMockSession: true });
         await toolsService.setPlaceholderData();
       } catch (e) {

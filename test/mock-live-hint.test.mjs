@@ -49,7 +49,7 @@ function streamResponse(chunks, { hang = false, signal } = {}) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function waitFor(predicate, timeoutMs = 3000) {
+async function waitFor(predicate, timeoutMs = 5000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (predicate()) return true;
@@ -70,6 +70,7 @@ export async function run() {
   const hintRequests = [];
   let hintChunks = ['Talk about the migration you led.'];
   let hintHangs = false;
+  let hintFailures = [];
   let questionNumber = 0;
 
   globalThis.fetch = async (url, init = {}) => {
@@ -92,6 +93,8 @@ export async function run() {
     }
     if (path.includes('/api/llm/live-suggestion')) {
       hintRequests.push(JSON.parse(init.body));
+      const failure = hintFailures.shift();
+      if (failure) return jsonResponse({ detail: 'no' }, failure);
       return streamResponse(hintChunks, { hang: hintHangs, signal: init.signal });
     }
     return new Response(null, { status: 404 });
@@ -106,6 +109,11 @@ export async function run() {
 
     // --- a hint is generated for the question that was just asked -------------------------
     await mockInterviewService.start(setup);
+    await wait(50);
+    check('no hint while the question is still being asked', hintRequests.length === 0);
+    await toListening();
+    await wait(1000);
+    check('nor the moment it ends', hintRequests.length === 0 && hints().length === 0);
     const streamed = await waitFor(() => hints()[0]?.state === 'success');
 
     check('a hint is generated for the first question', hints().length === 1);
@@ -122,9 +130,9 @@ export async function run() {
     check('carrying the question text', lastTranscript?.text === 'Question 1');
 
     // --- prior turns travel with the next question ----------------------------------------
-    await toListening();
     mockInterviewService.ingestAnswer('final', 'I led the migration end to end.');
     await mockInterviewService.answerFinished();
+    await toListening();
     await waitFor(() => hintRequests.length === 2);
 
     const second = hintRequests[1];
@@ -147,16 +155,24 @@ export async function run() {
     hintChunks = ['Half an ans'];
 
     await mockInterviewService.start(setup);
+    await toListening();
     await waitFor(() => hints()[0]?.answer === 'Half an ans');
 
     hintHangs = false;
-    await toListening();
     mockInterviewService.ingestAnswer('final', 'An answer.');
     await mockInterviewService.answerFinished();
 
     const superseded = await waitFor(() => hints()[0]?.state === 'stopped');
     check('a hint superseded by the next question is stopped, not left loading', superseded);
     check('and keeps the text it had streamed so far', hints()[0]?.answer === 'Half an ans');
+
+    // --- a question answered before its hint was due gets none ----------------------------
+    hintRequests.length = 0;
+    await toListening();
+    mockInterviewService.ingestAnswer('final', 'A quick answer.');
+    await mockInterviewService.answerFinished();
+    await wait(2500);
+    check('a question answered before its hint was due gets none', hintRequests.length === 0);
 
     // --- the toggle stops the request being made at all -----------------------------------
     mockInterviewService.clear();
@@ -165,16 +181,52 @@ export async function run() {
     questionNumber = 0;
 
     await mockInterviewService.start(setup);
-    await wait(50);
+    await toListening();
+    await wait(2500);
 
     check('the toggle makes no live-suggestion request at all', hintRequests.length === 0);
     check('and leaves the session with no hints', hints().length === 0);
+
+    configStore.updateConfig({ mockLiveHintsEnabled: true });
+    mockInterviewService.requestHint();
+    check(
+      'turning it on part-way through a question asks for that one',
+      await waitFor(() => hints()[0]?.state === 'success' && hints().length === 1)
+    );
+    mockInterviewService.requestHint();
+    check('once', hints().length === 1);
+
+    // --- a failure ------------------------------------------------------------------------
+    const failing = async (statuses) => {
+      mockInterviewService.clear();
+      hintRequests.length = 0;
+      questionNumber = 0;
+      hintFailures = statuses;
+      await mockInterviewService.start(setup);
+      await toListening();
+      await waitFor(() => ['success', 'error'].includes(hints()[0]?.state));
+    };
+    await failing([503]);
+    check(
+      'a hint that fails is tried once more by itself',
+      hintRequests.length === 2 && hints().length === 1 && hints()[0].state === 'success'
+    );
+    await failing([503, 503]);
+    check('and only once', hintRequests.length === 2 && hints()[0].state === 'error');
+    mockInterviewService.requestHint();
+    check(
+      'the candidate can ask for a failed one again',
+      (await waitFor(() => hints()[0]?.state === 'success')) && hints().length === 1
+    );
+    await failing([429]);
+    check('a refusal is not retried', hintRequests.length === 1 && hints()[0].state === 'error');
 
     // --- clearing a session drops its hints ------------------------------------------------
     configStore.updateConfig({ mockLiveHintsEnabled: true });
     mockInterviewService.clear();
     questionNumber = 0;
     await mockInterviewService.start(setup);
+    await toListening();
     await waitFor(() => hints().length === 1);
     mockInterviewService.clear();
 

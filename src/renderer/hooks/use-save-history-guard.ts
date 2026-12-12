@@ -13,7 +13,6 @@ import { useAppState } from './use-app-state';
  * do; see `COPY` in save-history-dialog.tsx.
  */
 export type SaveHistoryReason =
-  | 'clear'
   | 'start'
   | 'close'
   | 'update'
@@ -38,7 +37,35 @@ export const useSaveHistoryPrompt = create<SaveHistoryPromptStore>((set, get) =>
   reason: null,
   resolve: null,
 
-  prompt: (reason) => {
+  prompt: async (reason) => {
+    // A stop has no "not now": abandoning it drops the interview unasked, and the second question
+    // would then be about nothing. Its answer settles the matter for whatever came after it too.
+    if (get().reason === 'stop') {
+      await new Promise<void>((resolve) => {
+        const unsubscribe = useSaveHistoryPrompt.subscribe((state) => {
+          if (state.reason === 'stop') return;
+          unsubscribe();
+          resolve();
+        });
+      });
+      return true;
+    }
+
+    // The same the other way round: a close asked for while the interview was still stopping goes
+    // ahead once the stop's own question is answered.
+    const waiting = get().resolve;
+    if (reason === 'stop' && waiting) {
+      return new Promise<boolean>((resolve) => {
+        set({
+          reason,
+          resolve: (proceed) => {
+            resolve(proceed);
+            waiting(true);
+          },
+        });
+      });
+    }
+
     // A second question arriving over the first abandons it rather than stacking. Leaving the
     // earlier promise unresolved would strand whichever caller is awaiting it - and for the
     // close prompt that caller is the one holding the window open.

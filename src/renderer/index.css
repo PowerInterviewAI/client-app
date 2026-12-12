@@ -150,6 +150,11 @@
   font-weight: 600;
 }
 
+/* The dark --destructive is a button colour: as text on a card it is under 4:1. */
+.dark .text-destructive {
+  color: oklch(0.72 0.17 24);
+}
+
 .dark {
   /* Raycast/Linear-style dark: a near-black base and three clear elevation steps (card,
      popover, hover) rather than borders doing all the separating. Borders are translucent so
@@ -236,22 +241,24 @@
   background: rgba(0, 0, 0, 0.03);
 }
 
-/* newest suggestion tints briefly as it expands, so the eye lands on the top of the list */
-@keyframes suggestion-flash {
+/* A turn or an answer arriving. A short fade and lift, not a height animation: a turn that grew
+   from zero would move the scroll position under the reader on every frame of it. */
+@keyframes turn-enter {
   from {
-    background-color: color-mix(in oklch, var(--primary) 14%, transparent);
+    opacity: 0;
+    transform: translateY(4px);
   }
   to {
-    background-color: transparent;
+    opacity: 1;
+    transform: none;
   }
 }
-.suggestion-flash {
-  animation: suggestion-flash 1.4s ease-out both;
-  border-radius: var(--radius-md);
+.turn-enter {
+  animation: turn-enter 220ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .suggestion-flash {
+  .turn-enter {
     animation: none;
   }
 }

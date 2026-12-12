@@ -1,8 +1,6 @@
 import { BrowserWindow, globalShortcut } from 'electron';
 
 import { ZOOM_STEP } from './consts.js';
-import { appStateService } from './services/app-state.service.js';
-import { mockInterviewService } from './services/mock-interview.service.js';
 import { actionSuggestionService } from './services/suggestion-action.service.js';
 import {
   cycleStealthOpacity,
@@ -13,7 +11,6 @@ import {
   WindowPosition,
 } from './services/window-control.service.js';
 import * as zoomService from './services/zoom.service.js';
-import { isMockInterviewSessionActive } from './types/mock-interview.js';
 
 const isMac = process.platform === 'darwin';
 
@@ -41,16 +38,9 @@ export function registerGlobalHotkeys(): void {
   // Unregister existing hotkeys first
   globalShortcut.unregisterAll();
 
-  // Stop assistant - or end the mock session, if one is running. There is deliberately no
-  // *start* hotkey for either, so this is the only routing decision this shortcut needs: without
-  // it, pressing it during a mock interview would run the live stop path against a session that
-  // was never started (close to a no-op, but it still walks `runningState` through `Stopping`)
-  // while doing nothing about the session actually on screen.
+  // Stop the session on screen. Which one, and what it asks first, is the screen's to decide: the
+  // live one ends the way its Stop button does, and a mock opens its End dialog.
   registerShortcut(`${BASE}+Q`, () => {
-    if (isMockInterviewSessionActive(appStateService.getState().mockInterview)) {
-      void mockInterviewService.endSession();
-      return;
-    }
     const w = BrowserWindow.getAllWindows()[0];
     if (w && !w.isDestroyed()) {
       w.webContents.send('hotkey:stop-assistant');
@@ -64,19 +54,10 @@ export function registerGlobalHotkeys(): void {
   // control; out of stealth the live opacity is set on the control bar.
   registerShortcut(`${BASE}+N`, () => cycleStealthOpacity());
 
-  // Toggle the transcription dock. F8 rather than T because these shortcuts are system-wide, and
-  // it keeps the dock reachable in stealth mode, where the control panel carrying the button is
-  // hidden.
-  registerShortcut(`${BASE}+F8`, () => {
-    const w = BrowserWindow.getAllWindows()[0];
-    if (w && !w.isDestroyed()) w.webContents.send('hotkey:toggle-transcript');
-  });
-
-  // Switch between hint-only and full-sentence suggestions. A function key for the same reason
-  // as F8: it stays reachable in stealth mode, where the control panel carrying the button is
-  // hidden. Deliberately not P - globalShortcut claims accelerators system-wide, and
-  // Ctrl+Shift+P would take the command palette away from every editor on the machine for as
-  // long as this app runs.
+  // Switch between hint-only and full-sentence suggestions. The hotkey keeps it reachable in stealth
+  // mode, where the control panel carrying the button is hidden. Deliberately not P - globalShortcut
+  // claims accelerators system-wide, and Ctrl+Shift+P would take the command palette away from every
+  // editor on the machine for as long as this app runs.
   registerShortcut(`${BASE}+F7`, () => {
     const w = BrowserWindow.getAllWindows()[0];
     if (w && !w.isDestroyed()) w.webContents.send('hotkey:toggle-suggestion-mode');
@@ -192,14 +173,7 @@ export function registerGlobalHotkeys(): void {
     await actionSuggestionService.startGenerateSuggestion();
   });
   registerShortcut(`${BASE}+F12`, async () => {
-    try {
-      if (!actionSuggestionService.hasUploadedImages()) {
-        await actionSuggestionService.captureScreenshot();
-      }
-    } catch (err) {
-      console.error('[Hotkeys] capture+submit: screenshot error', err);
-    }
-    await actionSuggestionService.startGenerateSuggestion();
+    await actionSuggestionService.captureAndTrigger();
   });
 
   const mod = isMac ? 'Ctrl+Opt' : 'Ctrl+Shift';
@@ -209,7 +183,6 @@ export function registerGlobalHotkeys(): void {
   console.log(`  ${mod}+M : Toggle stealth mode`);
   console.log(`  ${mod}+N : Cycle stealth opacity`);
   console.log(`  ${mod}+F7 : Switch hint-only / full-sentence suggestions`);
-  console.log(`  ${mod}+F8 : Toggle transcription dock`);
   console.log(`  ${mod}+1-9 : Place window (numpad layout)`);
   console.log('  Ctrl+Alt+Shift+Arrow : Move window');
   console.log(

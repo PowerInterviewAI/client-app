@@ -170,6 +170,7 @@ export default function ForgotPasswordPage() {
               <p className="text-sm text-muted-foreground mb-2">{t.auth.reset.codeNotice(email)}</p>
               <Textarea
                 id="reset-code"
+                autoFocus
                 name="code"
                 autoComplete="one-time-code"
                 value={code}
@@ -224,6 +225,7 @@ export default function ForgotPasswordPage() {
                 id="reset-password"
                 name="new-password"
                 autoComplete="new-password"
+                autoFocus
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={MIN_PASSWORD_LENGTH}

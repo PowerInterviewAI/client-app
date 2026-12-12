@@ -105,7 +105,7 @@ Every tutorial, with subtitles, is also on the [video tutorials page](https://ww
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/mock-session.png" alt="A mock interview in progress, with the interviewer's questions and the candidate's answers" /></td>
+    <td width="50%"><img src="docs/images/mock-session.png" alt="A mock interview in progress: the question and the candidate's answer, with a suggested answer beside them" /></td>
     <td width="50%"><img src="docs/images/mock-report.png" alt="The mock interview report: overall score, strengths and gaps" /></td>
   </tr>
   <tr>
@@ -123,18 +123,19 @@ Practise the conversation, not just the answers. Choose your seniority (junior t
 
 ## Never get stuck on a question
 
-<img src="docs/images/live-interview.jpg" alt="The live assistant: a hint-only suggestion above the two-speaker transcript" width="820" />
+<img src="docs/images/live-interview.jpg" alt="The live assistant over a video call: the interviewer's questions, each with a hint-only suggested answer" width="820" />
 
 During the real call, Power Interview listens to both sides and puts a short, personalised hint on screen as soon as the interviewer finishes asking.
 
 - **Hints, not scripts**: a headline and keywords you can say in your own words. Prefer full answers? Switch to full-sentence mode.
 - **Only real questions**: small talk and filler are skipped, so the screen stays calm
-- **A live transcript** of you and the interviewer, ready to export when you finish
+- **Everything the interviewer says** on screen as they say it, next to the suggested answer
+- **A full transcript** of both sides, ready to export when you finish
 - **Works with Zoom, Google Meet, Microsoft Teams** and any other app that plays the call through your computer
 
 ## Solve coding problems with confidence
 
-<img src="docs/images/coding-help.webp" alt="A coding suggestion: approach, syntax-highlighted solution, complexity and what to say out loud" width="820" />
+<img src="docs/images/coding-help.webp" alt="A coding suggestion over the exercise it answers: approach, syntax-highlighted solution, complexity and what to say out loud" width="820" />
 
 Screenshot a problem (up to six images per question, with earlier screenshots from the session carried along, up to twelve) and get the approach, clean code, its complexity, and how to explain it out loud. Ideal for practising, and for interviews that allow AI tools.
 
@@ -142,7 +143,7 @@ Screenshot a problem (up to six images per question, with earlier screenshots fr
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/language-menu.png" alt="The searchable interview language menu" /></td>
+    <td width="50%"><img src="docs/images/language-menu.png" alt="The searchable interview language menu, open during a live call" /></td>
     <td width="50%"><img src="docs/images/first-run-setup.png" alt="The first-run setup wizard" /></td>
   </tr>
   <tr>

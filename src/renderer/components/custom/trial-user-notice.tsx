@@ -12,7 +12,7 @@ export default function TrialUserNotice({ onClick }: TrialUserNoticeProps) {
   const t = useT();
 
   return (
-    <div className="fixed top-11 left-1/2 -translate-x-1/2 bg-primary/10 backdrop-blur-sm text-foreground text-xs font-medium pl-4 pr-2 py-1 rounded-full shadow-xl z-50 border border-primary flex items-center gap-2">
+    <div className="fixed top-11 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 bg-primary/10 backdrop-blur-sm text-foreground text-xs font-medium pl-4 pr-2 py-1 rounded-full shadow-xl z-50 border border-primary flex items-center gap-2">
       <span>
         {t.trialNotice.freeTierLead}
         <span className="font-bold">{t.trialNotice.freeTier}</span>

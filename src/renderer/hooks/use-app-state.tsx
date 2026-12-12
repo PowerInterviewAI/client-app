@@ -35,8 +35,9 @@ class AppStateManager {
       isLoggedIn: raw.isLoggedIn,
       isBackendLive: raw.isBackendLive,
       runningState: raw.runningState,
-      transcripts: raw.transcripts ?? [],
       liveSuggestions: raw.liveSuggestions ?? [],
+      interviewerTurns: raw.interviewerTurns ?? [],
+      onlyCandidateHeard: raw.onlyCandidateHeard ?? false,
       actionSuggestions: raw.actionSuggestions ?? [],
       credits: raw.credits,
       subscribed: raw.subscribed,
@@ -44,14 +45,18 @@ class AppStateManager {
       subscriptionPlan: raw.subscriptionPlan,
       userRole: raw.userRole,
       creditsPerMinute: raw.creditsPerMinute,
-      interviewConfig: raw.interviewConfig ?? { fullName: '', hasProfileData: false, hasContextData: false },
+      interviewConfig: raw.interviewConfig ?? {
+        fullName: '',
+        hasProfileData: false,
+        hasContextData: false,
+      },
       interviewConfigLoaded: raw.interviewConfigLoaded ?? false,
       // Defaults false, which is the safe direction: a main process that does not send it offers
       // the wizard rather than silently retiring it.
       onboardingCompleted: raw.onboardingCompleted ?? false,
       accountEmail: raw.accountEmail ?? '',
       // Defaults false, which is the safe direction: an older main that does not send it makes
-      // the save prompt silent rather than making it fire on every Clear with nothing to save.
+      // the save prompt silent rather than making it fire on every Start with nothing to save.
       hasHistory: raw.hasHistory ?? false,
       mockInterview: raw.mockInterview ?? null,
       hasMockContent: raw.hasMockContent ?? false,

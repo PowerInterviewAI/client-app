@@ -65,15 +65,11 @@ export const ko: Translation = {
       },
       mockHints: {
         label: '모의 면접',
-        title: '모의 면접에서 힌트를 볼까요?',
+        title: '모의 면접에서 실시간 제안을 볼까요?',
       },
       zoom: {
         label: '크기',
         title: '읽기 편한가요?',
-      },
-      transcript: {
-        label: '전사',
-        title: '실시간 전사를 표시할까요?',
       },
     },
 
@@ -309,11 +305,6 @@ export const ko: Translation = {
     description: (combo: string) => `앱 전체의 크기를 조절합니다. ${combo}로도 가능합니다.`,
   },
 
-  transcriptPanelField: {
-    label: '전사 패널 표시',
-    description: (combo: string) => `제안 아래에 실시간 전사를 표시합니다. ${combo}로 전환합니다.`,
-  },
-
   hideTaskbarField: {
     label: '실시간 면접 중 작업 표시줄 아이콘 숨기기',
     description:
@@ -332,7 +323,7 @@ export const ko: Translation = {
     current: (value: string) => `실시간 면접 불투명도: ${value}`,
   },
   mockHintsField: {
-    label: '모의 면접에서 힌트 표시',
+    label: '모의 면접에서 실시간 제안 표시',
     description: '각 질문 옆에 어시스턴트의 답변을 보여 주어 내 답변과 비교할 수 있습니다.',
   },
 
@@ -360,7 +351,8 @@ export const ko: Translation = {
     keys: {
       StopAll: {
         title: '모두 중지',
-        description: '어시스턴트를 중지하고 스텔스 모드를 종료합니다',
+        description:
+          '어시스턴트를 중지하고 스텔스 모드를 종료합니다. 모의 면접에서는 종료하기 전에 확인합니다.',
       },
       ToggleStealth: {
         title: '스텔스 전환',
@@ -368,12 +360,8 @@ export const ko: Translation = {
           '실시간 면접 중 창을 클릭이 통과하는 오버레이로 바꾸고 작업 표시줄에서 숨깁니다. 같은 키를 누르면 다시 나타납니다.',
       },
       StealthOpacity: {
-        title: '스텔스 모드 투명도',
-        description: '스텔스 모드에서 창 투명도를 전환합니다',
-      },
-      ToggleTranscript: {
-        title: '전사 전환',
-        description: '전사 패널을 표시하거나 숨깁니다 - 스텔스 모드에서도 작동합니다',
+        title: '스텔스 모드 불투명도',
+        description: '스텔스 모드에서 창 불투명도를 전환합니다',
       },
       ToggleSuggestionMode: {
         title: '힌트만 / 완전한 문장',
@@ -407,8 +395,8 @@ export const ko: Translation = {
       },
       ClearCaptures: { title: '캡처 지우기', description: '찍은 스크린샷을 지웁니다' },
       TriggerWithoutCaptures: {
-        title: '캡처 없이 생성',
-        description: '스크린샷 없이 제안을 생성합니다',
+        title: '제안 요청',
+        description: '대기 중인 캡처에 답하고, 없으면 대화에 답합니다',
       },
       TriggerWithCaptures: {
         title: '캡처와 함께 생성',
@@ -463,8 +451,6 @@ export const ko: Translation = {
     startLive: '실시간 어시스턴트 시작',
     switchToFullSentence: '완전한 문장으로 전환',
     switchToHintOnly: '힌트만으로 전환',
-    hideTranscript: '전사 숨기기',
-    showTranscript: '전사 표시',
     documentation: '도움말',
     hotkeys: '키보드 단축키',
     switchToLight: '라이트 모드로 전환',
@@ -547,8 +533,6 @@ export const ko: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: '전사 숨기기',
-    showTranscription: '전사 표시',
     enterStealth: '스텔스 모드 시작',
     stealthMode: '스텔스 모드',
     stealthUnavailable: '실시간 면접이 실행되면 사용할 수 있습니다 - 아직은 숨길 것이 없습니다.',
@@ -561,24 +545,11 @@ export const ko: Translation = {
     clearCapturesTooltip: '캡처 지우기',
     clearCapturesFailed: '캡처를 지우지 못했습니다',
     generateSuggestion: '요청형 제안 생성',
-    generateSuggestionTooltip: '제안 생성',
+    generateSuggestionTooltip: '제안 요청',
     generateSuggestionFailed: '제안을 생성하지 못했습니다',
-    clear: '지우기',
-    clearInterview: '면접 지우기',
-    clearFailed: '지우지 못했습니다',
-    exportInterview: '면접 내보내기',
-    exportTheInterview: '이 면접 내보내기',
-    nothingToExport: '아직 내보낼 내용이 없습니다',
-    nothingToExportDescription: '먼저 면접을 진행한 뒤 전사와 제안을 내보내세요.',
-    exportFailed: '면접을 내보내지 못했습니다',
-    exportDocx: 'Word 문서 (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
-    transcript: '전사',
-    transcriptionShown: (combo: string) => `전사: 표시 (${combo})`,
-    transcriptionHidden: (combo: string) => `전사: 숨김 (${combo})`,
     showHotkeys: '단축키 보기',
     showHotkeysLabel: '키보드 단축키 보기',
   },
@@ -627,19 +598,22 @@ export const ko: Translation = {
     autoScroll: '자동 스크롤',
     enableAutoScroll: '자동 스크롤 켜기',
     scrollToBottom: '맨 아래로 스크롤',
-    scrollToTop: '맨 위로 스크롤',
+    goToNewest: '최신 제안으로 이동',
 
-    transcription: '전사',
-    noTranscripts: '아직 전사가 없습니다',
     interviewer: '면접관',
+    suggestedAnswer: '추천 답변',
 
     liveSuggestions: '실시간 제안',
+    hintAfterQuestion: '제안은 질문이 끝난 뒤에 표시됩니다.',
     noSuggestions: '아직 제안이 없습니다',
     idleNoGeneration: '대기 중 - 아직 생성된 내용이 없습니다',
 
     triggeredSuggestions: '요청형 제안',
     noTriggeredSuggestions: '아직 요청형 제안이 없습니다',
     suggestionCanceled: '제안이 취소되었습니다',
+    sendingCapture: '스크린샷 전송 중…',
+    captureReady: (combo: string) => `${combo} 키를 누르면 답변을 받습니다`,
+    askAgain: (combo: string) => `${combo} 키를 누르면 다시 질문합니다`,
 
     mockInterview: '모의 면접',
     questionProgress: (current: number, total: number) => `질문 ${current}/${total}`,
@@ -648,9 +622,6 @@ export const ko: Translation = {
     followUp: '꼬리 질문',
     skipped: '건너뜀',
     noAnswer: '답변 없음',
-
-    resizeTranscript: '전사 패널 크기 조절',
-    resizeHint: '드래그해서 크기를 조절하고, 두 번 클릭하면 초기화됩니다',
   },
 
   saveHistory: {
@@ -661,11 +632,6 @@ export const ko: Translation = {
     exportFailed: '면접을 내보내지 못했습니다',
 
     live: {
-      clear: {
-        title: '지우기 전에 이 면접을 저장할까요?',
-        body: '전사와 제안이 사라집니다.',
-        discard: '저장하지 않고 지우기',
-      },
       start: {
         title: '새 면접을 시작하기 전에 이 면접을 저장할까요?',
         body: '전사와 제안이 사라집니다.',
@@ -688,7 +654,7 @@ export const ko: Translation = {
       },
       'web-account': {
         title: '계정을 열기 전에 이 면접을 저장할까요?',
-        body: '웹사이트에서 비밀번호를 변경하면 이 앱에서 로그아웃되어 녹취록과 제안이 사라집니다.',
+        body: '웹사이트에서 비밀번호를 변경하면 이 앱에서 로그아웃되어 전사 내용과 제안이 사라집니다.',
         discard: '저장하지 않고 열기',
       },
       stop: {
@@ -709,11 +675,6 @@ export const ko: Translation = {
     },
 
     mock: {
-      clear: {
-        title: '모의 면접 리포트를 먼저 저장할까요?',
-        body: '이 리포트와 답변이 사라집니다.',
-        discard: '저장하지 않고 지우기',
-      },
       start: {
         title: '모의 면접 리포트를 먼저 저장할까요?',
         body: '이 리포트와 답변이 사라집니다.',
@@ -735,8 +696,8 @@ export const ko: Translation = {
         discard: '저장하지 않고 로그아웃',
       },
       'web-account': {
-        title: '계정을 열기 전에 모의 면접 보고서를 저장할까요?',
-        body: '웹사이트에서 비밀번호를 변경하면 이 앱에서 로그아웃되어 이 보고서와 답변이 사라집니다.',
+        title: '계정을 열기 전에 모의 면접 리포트를 저장할까요?',
+        body: '웹사이트에서 비밀번호를 변경하면 이 앱에서 로그아웃되어 이 리포트와 답변이 사라집니다.',
         discard: '저장하지 않고 열기',
       },
       stop: {
@@ -781,15 +742,15 @@ export const ko: Translation = {
   },
 
   contextReminder: {
-    title: '면접 컨텍스트가 설정되지 않았습니다',
+    title: '면접 배경 정보가 설정되지 않았습니다',
     description: '지원하는 직무를 모른 채 프로필만으로 제안이 작성됩니다.',
     hint: '채용 공고, 이전 면접 메모, 자기소개서 등 이번 면접에 관한 정보를 추가하면 더 잘 맞는 답변을 받을 수 있습니다.',
-    edit: '컨텍스트 추가',
+    edit: '배경 정보 추가',
     proceed: '그냥 시작',
-    setTitle: '컨텍스트가 최신인가요?',
+    setTitle: '배경 정보가 최신인가요?',
     setDescription:
-      '제안은 계정에 저장된 컨텍스트에 맞춰 작성됩니다. 이전 면접 내용이 그대로라면 다른 직무에 맞는 답변이 나옵니다.',
-    review: '컨텍스트 확인',
+      '제안과 모의 면접 질문은 계정에 저장된 배경 정보에 맞춰 작성됩니다. 이전 면접 내용이 그대로라면 다른 직무에 맞춰집니다.',
+    review: '배경 정보 확인',
     confirm: '최신입니다',
     notSet: '설정 안 됨',
   },
@@ -904,8 +865,20 @@ export const ko: Translation = {
       hintsOn: '실시간 제안: 켜짐',
       hintsOff: '실시간 제안: 꺼짐',
       hintsOnHint: '실시간 어시스턴트라면 어떻게 답할지 보여 줍니다',
-      hintsOffHint: '힌트 없이 연습',
+      hintsOffHint: '제안 없이 연습',
       endInterview: '면접 끝내기',
+      howTo: (done: string) =>
+        `실제 면접처럼 소리 내어 답하세요. 다 말했으면 “${done}” 버튼을 누르세요. 오래 멈춰도 답변이 전송됩니다.`,
+      pausing: '계속 말하지 않으면 답변이 전송됩니다. 남은 시간(초):',
+      nothingHeard: '들리는 소리가 없습니다. 마이크를 확인하세요. 건너뛰기까지(초):',
+      notHearing: '연결이 끊겨 다시 연결하는 중입니다. 지금 하는 말은 들리지 않을 수 있습니다.',
+      microphoneLost: '마이크 입력이 끊겼습니다. 연결되어 있는지 확인하세요.',
+      endTitle: '면접을 끝낼까요?',
+      endScored: '지금까지의 답변이 바로 채점됩니다. 남은 질문으로 돌아갈 수 없습니다.',
+      endEmpty: '아직 답변한 내용이 없어 리포트가 만들어지지 않습니다.',
+      endWhileScoring:
+        '리포트를 아직 작성하는 중입니다. 지금 끝내면 답변은 남지만 점수는 없습니다.',
+      keepGoing: '계속하기',
       startFailed: '모의 면접을 시작하지 못했습니다',
       startingPage: '모의 면접을 시작하는 중…',
     },
@@ -940,10 +913,11 @@ export const ko: Translation = {
   mainRoute: {
     redirectingToLogin: '로그인 화면으로 이동하는 중…',
     authenticating: '인증하는 중…',
-    transcriptionHidden: '전사가 숨겨져 있습니다',
     awaitingFirstQuestion: {
       title: '첫 질문을 기다리는 중…',
       description: '면접관이 질문하면 바로 여기에 제안이 표시됩니다. 면접 중 유용한 단축키:',
+      interviewerUnheard:
+        '회원님의 목소리는 들리지만 면접관의 목소리는 아직 들리지 않습니다. 통화 소리가 이 컴퓨터에서 나오는지 확인하세요.',
     },
   },
 
@@ -995,8 +969,8 @@ export const ko: Translation = {
         '에는 회원님에 관한 정보가 있습니다 - 사용하는 이름, 제안의 바탕이 되는 프로필이나 이력서, 면접 보는 직무의 배경 정보. 비밀번호, 요금제, 결제 내역은 웹사이트의 계정에 있으며 여기에서 열 수 있습니다.',
       configurationLabel: '설정',
       configurationBody:
-        '에는 면접 진행 방식이 있습니다 - 앱 언어, 마이크(테스트 포함), 면접 언어, 제안 스타일, 전사 패널 고정 여부. 따로 저장할 필요 없이 바꾸는 즉시 적용됩니다.',
-      both: '두 화면 모두 홈 화면, 제목 표시줄 메뉴, Cmd/Ctrl+K 팔레트에서 열 수 있습니다. 새로 설치하면 처음 실행할 때 한 번 전체를 안내합니다.',
+        '에는 면접 진행 방식이 있습니다 - 앱 언어, 마이크(테스트 포함), 면접 언어, 제안 스타일. 따로 저장할 필요 없이 바꾸는 즉시 적용됩니다.',
+      both: '두 화면 모두 왼쪽 탐색 막대와 Cmd/Ctrl+K 팔레트에서 열 수 있습니다. 새로 설치하면 처음 실행할 때 한 번 전체를 안내합니다.',
     },
 
     hotkeys: '단축키',
@@ -1012,7 +986,7 @@ export const ko: Translation = {
       checkoutOnWeb: '결제는 브라우저에서 열리며, 그곳에서 계정을 확인한 뒤 계속합니다.',
       openFailed: '브라우저를 열 수 없습니다.',
       features: {
-        unlimited: '라이브 및 모의 면접 무제한',
+        unlimited: '실시간 및 모의 면접 무제한',
         model: '가장 뛰어난 AI 모델',
         noRenewal: '선불 - 자동 갱신 없음',
       },
@@ -1060,7 +1034,6 @@ export const ko: Translation = {
     languageHalfAppliedHint:
       '계속 재시도합니다. 돌아오지 않으면 어시스턴트를 중지했다가 다시 시작하세요.',
     saveSuggestionModeFailed: '제안 모드를 저장하지 못했습니다',
-    saveTranscriptPanelFailed: '전사 패널 설정을 저장하지 못했습니다',
     saveMockHintsFailed: '실시간 제안 설정을 저장하지 못했습니다',
     saveHideTaskbarFailed: '작업 표시줄 설정을 저장하지 못했습니다. 다시 시도하세요.',
     saveAllowScreenCaptureFailed: '화면 캡처 설정을 저장하지 못했습니다. 다시 시도하세요.',
@@ -1069,6 +1042,9 @@ export const ko: Translation = {
   },
 
   assistant: {
+    cannotReachServer: '서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.',
+    microphoneUnavailable:
+      '마이크를 열 수 없습니다. 연결되어 있고 허용되어 있는지, 다른 앱이 사용 중이 아닌지 확인하세요.',
     mockRunning: '실시간 세션을 시작하기 전에 모의 면접을 중지하세요.',
     stoppedUncleanly: '어시스턴트가 중지되었지만 일부가 정상적으로 종료되지 않았습니다',
     stoppedUncleanlyHint: '전사나 제안이 계속 들어오면 앱을 다시 시작하세요.',
@@ -1079,7 +1055,7 @@ export const ko: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `오디오 입력 장치 “${deviceName}”을(를) 찾을 수 없습니다. 메인 화면의 오디오 설정에서 다른 장치를 고르세요.`,
+      `오디오 입력 장치 “${deviceName}”을(를) 찾을 수 없습니다. 설정에서 다른 장치를 고르세요.`,
   },
 
   creditGate: {
@@ -1090,8 +1066,7 @@ export const ko: Translation = {
     replacedHint: '한 계정에서는 한 번에 하나의 면접만 진행할 수 있습니다.',
     lowBalance: (minutes: number) => `무료 시간이 약 ${minutes}분 남았습니다`,
     lowBalanceHint: '무료 시간이 다 되면 세션이 끝납니다.',
-    tooLowHint:
-      '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
+    tooLowHint: '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
     subscribe: '요금제 보기',
   },
 

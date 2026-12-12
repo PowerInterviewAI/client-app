@@ -7,7 +7,7 @@ import { UiLanguage } from '../types/ui-language.js';
  * Most of what a user reads is rendered in the renderer and translated there, through
  * `src/renderer/i18n`. These are the strings main writes itself, and there are two kinds:
  *
- * - the placeholder copy the panels show on launch and after every Clear, which main seeds
+ * - the placeholder copy the panels show on launch and after every Stop, which main seeds
  *   because it owns the state the panels render;
  * - the push notifications main raises, which arrive in the renderer as toasts with nothing but
  *   a message and a severity. Those come from paths the renderer cannot see - a global hotkey
@@ -24,7 +24,6 @@ import { UiLanguage } from '../types/ui-language.js';
  */
 export interface UiStrings {
   /** Panel placeholder copy, so an app that has never run an interview has something to show. */
-  placeholderTranscript: string;
   placeholderQuestion: string;
   placeholderLiveAnswer: string;
   placeholderActionAnswer: string;
@@ -138,11 +137,11 @@ export interface UiStrings {
   maxCaptures: (max: number) => string;
   captureFailed: string;
   cannotGenerateSuggestion: string;
+  nothingToAnswer: string;
 }
 
 const STRINGS: Record<UiLanguage, UiStrings> = {
   [UiLanguage.English]: {
-    placeholderTranscript: 'Transcripts will be here',
     placeholderQuestion: 'Interviewer questions will be here',
     placeholderLiveAnswer: 'Suggested answers will be here in real-time',
     placeholderActionAnswer:
@@ -203,7 +202,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     actionNames: {
       screenshotCapture: 'Screenshot capture',
-      captureSuggestion: 'Action suggestion generation',
+      captureSuggestion: 'Triggered suggestion generation',
     },
     actionBlocked: (runningAction: string) =>
       `${runningAction} is in progress. Try again a bit later.`,
@@ -222,17 +221,18 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     wordFilter: 'Word Document',
     pngFilter: 'PNG Image',
 
-    actionDuringMock: 'Action suggestions are unavailable during a mock interview.',
-    cannotClearImages: 'Cannot clear images when assistant is not running',
+    actionDuringMock: 'Triggered suggestions are unavailable during a mock interview.',
+    cannotClearImages: 'Cannot clear captures when assistant is not running',
     cannotCaptureScreenshot: 'Cannot capture screenshot when assistant is not running',
     maxCaptures: (max: number) =>
-      `Maximum of ${max} screenshots reached. Please clear images and try again.`,
+      `Maximum of ${max} screenshots reached. Clear the captures and try again.`,
     captureFailed: 'Screenshot capture failed. Please try again.',
     cannotGenerateSuggestion: 'Cannot generate suggestion when assistant is not running',
+    nothingToAnswer:
+      'Nothing to answer yet. Capture the screen, or wait for the interviewer to speak.',
   },
 
   [UiLanguage.Russian]: {
-    placeholderTranscript: 'Здесь будет расшифровка',
     placeholderQuestion: 'Здесь будут вопросы интервьюера',
     placeholderLiveAnswer: 'Здесь в реальном времени будут появляться подсказки с ответами',
     placeholderActionAnswer:
@@ -303,7 +303,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       'В пробном собеседовании скрытый режим выключен. Это тренировка, а не настоящий звонок.',
     stealthNotRunning: 'Скрытый режим доступен только во время живого собеседования.',
     stealthOpacityOnly:
-      'Эта клавиша задаёт прозрачность в скрытом режиме. Вне его используйте регулятор прозрачности на панели.',
+      'Эта клавиша задаёт непрозрачность в скрытом режиме. Вне его используйте регулятор непрозрачности на панели.',
 
     saveTranscriptTitle: 'Сохранить расшифровку',
     saveMockReportTitle: 'Сохранить отчёт о пробном собеседовании',
@@ -319,10 +319,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       `Достигнут предел снимков экрана (${max}). Очистите их и попробуйте снова.`,
     captureFailed: 'Не удалось сделать снимок экрана. Попробуйте ещё раз.',
     cannotGenerateSuggestion: 'Нельзя создать подсказку, пока ассистент не запущен',
+    nothingToAnswer:
+      'Пока не на что отвечать. Сделайте снимок экрана или дождитесь слов интервьюера.',
   },
 
   [UiLanguage.Spanish]: {
-    placeholderTranscript: 'Aquí aparecerá la transcripción',
     placeholderQuestion: 'Aquí aparecerán las preguntas del entrevistador',
     placeholderLiveAnswer: 'Aquí aparecerán las respuestas sugeridas en tiempo real',
     placeholderActionAnswer:
@@ -405,17 +406,18 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     actionDuringMock:
       'Las sugerencias a petición no están disponibles durante una entrevista de práctica.',
-    cannotClearImages: 'No se pueden borrar las imágenes si el asistente no está en marcha',
+    cannotClearImages: 'No se pueden borrar las capturas si el asistente no está en marcha',
     cannotCaptureScreenshot: 'No se puede hacer una captura si el asistente no está en marcha',
     maxCaptures: (max: number) =>
-      `Se alcanzó el máximo de ${max} capturas. Borra las imágenes e inténtalo de nuevo.`,
+      `Se alcanzó el máximo de ${max} capturas. Bórralas e inténtalo de nuevo.`,
     captureFailed: 'No se pudo hacer la captura de pantalla. Inténtalo de nuevo.',
     cannotGenerateSuggestion:
       'No se puede generar una sugerencia si el asistente no está en marcha',
+    nothingToAnswer:
+      'Aún no hay nada que responder. Captura la pantalla o espera a que hable el entrevistador.',
   },
 
   [UiLanguage.Portuguese]: {
-    placeholderTranscript: 'A transcrição vai aparecer aqui',
     placeholderQuestion: 'As perguntas do entrevistador vão aparecer aqui',
     placeholderLiveAnswer: 'As respostas sugeridas vão aparecer aqui em tempo real',
     placeholderActionAnswer:
@@ -497,16 +499,17 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     pngFilter: 'Imagem PNG',
 
     actionDuringMock: 'As sugestões sob demanda ficam indisponíveis durante a entrevista simulada.',
-    cannotClearImages: 'Não é possível apagar as imagens com o assistente parado',
+    cannotClearImages: 'Não é possível apagar as capturas com o assistente parado',
     cannotCaptureScreenshot: 'Não é possível tirar captura de tela com o assistente parado',
     maxCaptures: (max: number) =>
-      `Limite de ${max} capturas atingido. Apague as imagens e tente de novo.`,
+      `Limite de ${max} capturas atingido. Apague-as e tente de novo.`,
     captureFailed: 'Não foi possível tirar a captura de tela. Tente de novo.',
     cannotGenerateSuggestion: 'Não é possível gerar sugestão com o assistente parado',
+    nothingToAnswer:
+      'Ainda não há nada para responder. Capture a tela ou espere o entrevistador falar.',
   },
 
   [UiLanguage.German]: {
-    placeholderTranscript: 'Hier erscheint das Transkript',
     placeholderQuestion: 'Hier erscheinen die Fragen des Interviewers',
     placeholderLiveAnswer: 'Hier erscheinen Antwortvorschläge in Echtzeit',
     placeholderActionAnswer:
@@ -587,16 +590,17 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     pngFilter: 'PNG-Bild',
 
     actionDuringMock: 'Vorschläge auf Abruf sind im Probeinterview nicht verfügbar.',
-    cannotClearImages: 'Bilder können nur gelöscht werden, wenn der Assistent läuft',
+    cannotClearImages: 'Screenshots können nur gelöscht werden, wenn der Assistent läuft',
     cannotCaptureScreenshot: 'Screenshots sind nur möglich, wenn der Assistent läuft',
     maxCaptures: (max: number) =>
-      `Maximal ${max} Screenshots erreicht. Lösche die Bilder und versuche es erneut.`,
+      `Maximal ${max} Screenshots erreicht. Lösche sie und versuche es erneut.`,
     captureFailed: 'Screenshot fehlgeschlagen. Bitte versuche es erneut.',
     cannotGenerateSuggestion: 'Vorschläge sind nur möglich, wenn der Assistent läuft',
+    nothingToAnswer:
+      'Noch nichts zu beantworten. Mach einen Screenshot oder warte, bis der Interviewer spricht.',
   },
 
   [UiLanguage.French]: {
-    placeholderTranscript: 'La transcription apparaîtra ici',
     placeholderQuestion: 'Les questions du recruteur apparaîtront ici',
     placeholderLiveAnswer: 'Les réponses suggérées apparaîtront ici en temps réel',
     placeholderActionAnswer:
@@ -678,18 +682,19 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     actionDuringMock:
       'Les suggestions à la demande sont indisponibles pendant un entretien d’entraînement.',
-    cannotClearImages: 'Impossible d’effacer les images tant que l’assistant n’est pas lancé',
+    cannotClearImages: 'Impossible d’effacer les captures tant que l’assistant n’est pas lancé',
     cannotCaptureScreenshot:
       'Impossible de prendre une capture tant que l’assistant n’est pas lancé',
     maxCaptures: (max: number) =>
-      `Limite de ${max} captures atteinte. Effacez les images et réessayez.`,
+      `Limite de ${max} captures atteinte. Effacez-les et réessayez.`,
     captureFailed: 'Échec de la capture d’écran. Veuillez réessayer.',
     cannotGenerateSuggestion:
       'Impossible de générer une suggestion tant que l’assistant n’est pas lancé',
+    nothingToAnswer:
+      'Rien à quoi répondre pour l’instant. Capturez l’écran ou attendez que le recruteur parle.',
   },
 
   [UiLanguage.Chinese]: {
-    placeholderTranscript: '转录内容将显示在这里',
     placeholderQuestion: '面试官的问题将显示在这里',
     placeholderLiveAnswer: '建议的回答将在这里实时显示',
     placeholderActionAnswer: '按需建议将显示在这里，例如回答建议、编程题解答、图表说明等。',
@@ -756,7 +761,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthDuringMock: '模拟面试期间隐身模式不可用。这是练习，不是真实通话。',
     stealthNotRunning: '隐身模式仅在实时面试期间可用。',
     stealthOpacityOnly:
-      '此快捷键用于设置隐身模式的透明度。非隐身模式下，请使用控制栏上的透明度控件。',
+      '此快捷键用于设置隐身模式的不透明度。非隐身模式下，请使用控制栏上的不透明度控件。',
 
     saveTranscriptTitle: '保存转录',
     saveMockReportTitle: '保存模拟面试报告',
@@ -766,15 +771,16 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     pngFilter: 'PNG 图片',
 
     actionDuringMock: '模拟面试期间无法使用按需建议。',
-    cannotClearImages: '助手未运行时无法清除图片',
+    cannotClearImages: '助手未运行时无法清除截图',
     cannotCaptureScreenshot: '助手未运行时无法截图',
-    maxCaptures: (max: number) => `已达到 ${max} 张截图的上限。请清除图片后重试。`,
+    maxCaptures: (max: number) => `已达到 ${max} 张截图的上限。请清除截图后重试。`,
     captureFailed: '截图失败，请重试。',
     cannotGenerateSuggestion: '助手未运行时无法生成建议',
+    nothingToAnswer:
+      '还没有可回答的内容。请截图，或等面试官开口。',
   },
 
   [UiLanguage.Japanese]: {
-    placeholderTranscript: 'ここに文字起こしが表示されます',
     placeholderQuestion: 'ここに面接官の質問が表示されます',
     placeholderLiveAnswer: 'ここに回答の提案がリアルタイムで表示されます',
     placeholderActionAnswer:
@@ -844,7 +850,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       '模擬面接中はステルスモードを使用できません。これは練習で、本番の通話ではありません。',
     stealthNotRunning: 'ステルスモードはライブ面接中のみ使用できます。',
     stealthOpacityOnly:
-      'このショートカットはステルスモードの透明度を設定します。ステルスモード以外では、バーの透明度コントロールを使ってください。',
+      'このショートカットはステルスモードの不透明度を設定します。ステルスモード以外では、バーの不透明度コントロールを使ってください。',
 
     saveTranscriptTitle: '文字起こしを保存',
     saveMockReportTitle: '模擬面接レポートを保存',
@@ -854,16 +860,17 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     pngFilter: 'PNG 画像',
 
     actionDuringMock: '模擬面接中はオンデマンド提案を使用できません。',
-    cannotClearImages: 'アシスタントが実行されていないため、画像を消去できません',
+    cannotClearImages: 'アシスタントが実行されていないため、スクリーンショットを消去できません',
     cannotCaptureScreenshot: 'アシスタントが実行されていないため、スクリーンショットを撮れません',
     maxCaptures: (max: number) =>
-      `スクリーンショットの上限（${max} 枚）に達しました。画像を消去してからもう一度お試しください。`,
+      `スクリーンショットの上限（${max} 枚）に達しました。消去してからもう一度お試しください。`,
     captureFailed: 'スクリーンショットを撮れませんでした。もう一度お試しください。',
     cannotGenerateSuggestion: 'アシスタントが実行されていないため、提案を生成できません',
+    nothingToAnswer:
+      'まだ回答する内容がありません。画面を撮影するか、面接官が話すのをお待ちください。',
   },
 
   [UiLanguage.Korean]: {
-    placeholderTranscript: '여기에 전사가 표시됩니다',
     placeholderQuestion: '여기에 면접관의 질문이 표시됩니다',
     placeholderLiveAnswer: '여기에 추천 답변이 실시간으로 표시됩니다',
     placeholderActionAnswer:
@@ -933,7 +940,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       '모의 면접 중에는 스텔스 모드가 꺼집니다. 실제 통화가 아니라 연습이기 때문입니다.',
     stealthNotRunning: '스텔스 모드는 실시간 면접 중에만 사용할 수 있습니다.',
     stealthOpacityOnly:
-      '이 단축키는 스텔스 모드의 투명도를 설정합니다. 스텔스 모드가 아닐 때는 바의 투명도 조절을 사용하세요.',
+      '이 단축키는 스텔스 모드의 불투명도를 설정합니다. 스텔스 모드가 아닐 때는 바의 불투명도 조절을 사용하세요.',
 
     saveTranscriptTitle: '전사 저장',
     saveMockReportTitle: '모의 면접 리포트 저장',
@@ -943,12 +950,14 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     pngFilter: 'PNG 이미지',
 
     actionDuringMock: '모의 면접 중에는 요청형 제안을 사용할 수 없습니다.',
-    cannotClearImages: '어시스턴트가 실행 중이 아니어서 이미지를 지울 수 없습니다',
+    cannotClearImages: '어시스턴트가 실행 중이 아니어서 스크린샷을 지울 수 없습니다',
     cannotCaptureScreenshot: '어시스턴트가 실행 중이 아니어서 스크린샷을 찍을 수 없습니다',
     maxCaptures: (max: number) =>
-      `스크린샷 최대 개수(${max}개)에 도달했습니다. 이미지를 지운 뒤 다시 시도하세요.`,
+      `스크린샷 최대 개수(${max}개)에 도달했습니다. 스크린샷을 지운 뒤 다시 시도하세요.`,
     captureFailed: '스크린샷을 찍지 못했습니다. 다시 시도하세요.',
     cannotGenerateSuggestion: '어시스턴트가 실행 중이 아니어서 제안을 생성할 수 없습니다',
+    nothingToAnswer:
+      '아직 답변할 내용이 없습니다. 화면을 캡처하거나 면접관이 말할 때까지 기다리세요.',
   },
 };
 

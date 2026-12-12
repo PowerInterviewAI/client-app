@@ -38,12 +38,6 @@ const electronApi = {
     return () => ipcRenderer.removeListener('hotkey:stop-assistant', handler);
   },
 
-  onHotkeyToggleTranscript: (callback: () => void) => {
-    const handler = () => callback();
-    ipcRenderer.on('hotkey:toggle-transcript', handler);
-    return () => ipcRenderer.removeListener('hotkey:toggle-transcript', handler);
-  },
-
   onHotkeyToggleSuggestionMode: (callback: () => void) => {
     const handler = () => callback();
     ipcRenderer.on('hotkey:toggle-suggestion-mode', handler);
@@ -137,6 +131,8 @@ const electronApi = {
       ipcRenderer.invoke('mock-interview:ingest-answer', payload),
     answerFinished: () => ipcRenderer.invoke('mock-interview:answer-finished'),
     answerReady: () => ipcRenderer.invoke('mock-interview:answer-ready'),
+    requestHint: () => ipcRenderer.invoke('mock-interview:request-hint'),
+    setHearing: (hearing: string) => ipcRenderer.invoke('mock-interview:set-hearing', hearing),
     retryScoring: () => ipcRenderer.invoke('mock-interview:retry-scoring'),
     endSession: () => ipcRenderer.invoke('mock-interview:end-session'),
     clear: () => ipcRenderer.invoke('mock-interview:clear'),

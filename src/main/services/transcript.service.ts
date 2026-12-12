@@ -1,53 +1,63 @@
 import {
+  INTERVIEWER_PARTIAL_FRESH_MS,
   INTERVIEWER_TURN_SETTLE_MS,
+  INTERVIEWER_UNHEARD_MS,
   LIVE_SUGGESTION_GAP_MS,
-  SELF_PARTIAL_STALE_MS,
+  PARTIAL_STALE_MS,
+  SELF_STALL_MAX_MS,
   TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS,
 } from '../consts.js';
 import { configStore } from '../store/config.store.js';
-import { Speaker, Transcript } from '../types/app-state.js';
+import { InterviewerTurn, Speaker, Transcript } from '../types/app-state.js';
 import { RequestTurnVerdict } from '../types/llm.js';
 import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
+import {
+  endsSentence,
+  type InterviewerSpan,
+  interviewerSpan,
+  isFiller,
+  isReply,
+  joinTranscriptText,
+  replyEnds,
+  turnStart,
+  turnStarts,
+  uncoveredTurns,
+} from '../utils/question-span.js';
 import { transcriptSeparator } from '../utils/transcript-join.js';
 import { appStateService } from './app-state.service.js';
-import { liveSuggestionService } from './suggestion-live.service.js';
+import { liveSuggestionService, type QuestionSpan } from './suggestion-live.service.js';
 
-/**
- * Every trailing `Other` entry in `cleaned` since the candidate last spoke, oldest first.
- *
- * A pause longer than TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS keeps two interviewer blocks separate in
- * `cleaned` even though the candidate never took the floor between them
- * ("Tell me about your Kafka work." <pause> "Okay?"). Classifying only the last block would read
- * that as pure backchannel and silently drop the question in the block before it, so "the turn" is
- * every trailing `Other` block, not just the most recent one.
- *
- * Exported standalone so the concatenation itself is unit-testable against a plain `cleaned`
- * array, without driving real wall-clock gaps through `ingest()`.
- */
-export function selectTrailingOtherTurn(cleaned: Transcript[]): Transcript[] {
-  const trailing: Transcript[] = [];
-  for (let i = cleaned.length - 1; i >= 0 && cleaned[i].speaker === Speaker.Other; i--) {
-    trailing.unshift(cleaned[i]);
-  }
-  return trailing;
+/** A question waiting to be sent, kept whole: the candidate's reply may close its turn meanwhile. */
+interface HeldQuestion extends QuestionSpan {
+  verdict: RequestTurnVerdict;
+  /** When its last words arrived. */
+  askedAt: number;
+  /** Not sent before this: it may still be half of a sentence. See INTERVIEWER_TURN_SETTLE_MS. */
+  readyAt: number;
 }
+
+// A word or two, and never a question. Scripts written without spaces fit a whole one in as much, so
+// there it is a few characters.
+const WITHDRAWABLE =
+  /^(?!.*[?？؟])(?:[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]{1,3}|(?!.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])(?=.{1,12}$)\S+(?:\s+\S+)?)$/u;
+
+// The question the candidate is stalling on, and the last thing said since.
+const MAX_HELD = 2;
 
 /**
  * Collapse runs of same-speaker transcripts that arrived close together into one block each.
  *
  * The ASR delivers a sentence as several finals when the speaker pauses inside it, so without
- * this the panel reads as a column of fragments and the interviewer-turn gate classifies half a
- * question. Anything further apart than TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS stays its own block.
+ * this the request and the exported report read as a column of fragments. Anything further apart than TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS stays its own block.
  *
  * Each transcript is joined under *its own* language, which is why `Transcript` carries one. The
  * caller rebuilds this from every stored transcript on each ingest, so reading the current
  * setting once here would re-join the whole session under it: switch to Japanese an hour in and
- * every English block merged so far loses its spaces, on screen and in the transcript the next
+ * every English block merged so far loses its spaces, in the report and in the transcript the next
  * suggestion request carries. The separator sits in front of the text being appended, so it is
  * that text's language that decides it.
  *
- * Exported standalone for the same reason `selectTrailingOtherTurn` is: the merge is testable on
- * a plain array, without driving real wall-clock gaps through `ingest()`.
+ * Exported standalone so the merge is testable on a plain array, without driving real wall-clock gaps through `ingest()`.
  */
 export function mergeAdjacentTranscripts(allTranscripts: Transcript[]): Transcript[] {
   const cleaned: Transcript[] = [];
@@ -80,8 +90,124 @@ class TranscriptService {
   private otherTranscripts: Transcript[] = [];
   private otherPartialTranscript: Transcript | null = null;
 
-  private turnSettleTimer: NodeJS.Timeout | null = null;
-  private latestCleaned: Transcript[] = [];
+  // What the interviewer said that has not been sent yet, oldest first, and the timer that looks at
+  // it again.
+  private held: HeldQuestion[] = [];
+  private heldTimer: NodeJS.Timeout | null = null;
+
+  // Positions in `otherTranscripts`, each an exclusive end - see `utils/question-span.ts`.
+  private answeredThrough = 0;
+  // Every position an answer ended at; `turnStarts` says why the furthest alone is not enough.
+  private answeredEnds = new Set<number>();
+  // Where the last request's question ended, whatever became of that request.
+  private requestedThrough = 0;
+  // Whether that was certainly a question, rather than words that might be one.
+  private requestedQuestion = false;
+  // Turns started by words added to a question already asked: see `scheduleSuggestion`.
+  private splits = new Set<number>();
+  // The ends of the cards on screen, by turn. Several per turn: a superseded card coming off must
+  // not take words off that an earlier one still shows.
+  private shownEnds = new Map<number, Set<number>>();
+
+  // When the candidate's real replies ended. Kept as they arrive rather than classified again from
+  // every stored final on each partial.
+  private replies: number[] = [];
+
+  private startedAt = 0;
+  private hearingTimer: NodeJS.Timeout | null = null;
+  private partialTimers = new Map<Speaker, NodeJS.Timeout>();
+
+  constructor() {
+    liveSuggestionService.setQuestionTracker({
+      covered: ({ turn, through }, answered, visible) => {
+        if (answered) {
+          this.answeredThrough = Math.max(this.answeredThrough, through);
+          this.answeredEnds.add(through);
+        }
+        const ends = this.shownEnds.get(turn) ?? new Set<number>();
+        if (visible) ends.add(through);
+        else ends.delete(through);
+        this.shownEnds.set(turn, ends);
+        return this.interviewerTurns();
+      },
+    });
+  }
+
+  /**
+   * Words being added to a question whose answer is on screen are drawn below it while they arrive.
+   * In the question they pushed the answer down a line at a time, and back up when they turned out
+   * to be a remark. Only a question, once it is whole, joins the one above.
+   */
+  private drawnSplits(): ReadonlySet<number> {
+    const at = this.requestedThrough;
+    const partial = this.otherPartialTranscript;
+    if (!partial) return this.splits;
+    // Anything more than an "okay" since then has been placed already, and these words go with it.
+    const since = this.otherTranscripts.slice(at);
+    if (since.length > 0 && !isFiller(joinTranscriptText(since))) return this.splits;
+    // With the words in flight: a long pause may have ended the turn already.
+    const start = turnStart(
+      this.otherTranscripts,
+      this.replies,
+      this.answeredEnds,
+      this.splits,
+      partial
+    );
+    if (at <= start || !liveSuggestionService.hasAnswerTo(start)) return this.splits;
+    return this.isAskedAndComplete(start, since[0] ?? partial)
+      ? new Set([...this.splits, at])
+      : this.splits;
+  }
+
+  private interviewerTurns(): InterviewerTurn[] {
+    const shown = new Map<number, number>();
+    for (const [turn, ends] of this.shownEnds) if (ends.size) shown.set(turn, Math.max(...ends));
+    return uncoveredTurns({
+      otherFinals: this.otherTranscripts,
+      partial: this.otherPartialTranscript,
+      replies: this.replies,
+      answeredEnds: this.answeredEnds,
+      splits: this.drawnSplits(),
+      answeredThrough: this.answeredThrough,
+      shown,
+      active: this.isActive,
+    });
+  }
+
+  private currentTurnStart(replies: readonly number[]): number {
+    return turnStart(this.otherTranscripts, replies, this.answeredEnds, this.splits);
+  }
+
+  /** The last thing the interviewer said that was more than a filler, as the whole turn. */
+  currentQuestion(): string {
+    const starts = turnStarts(this.otherTranscripts, this.replies, this.answeredEnds, this.splits);
+    let end = this.otherTranscripts.length;
+    for (const start of starts.reverse()) {
+      const text = joinTranscriptText(this.otherTranscripts.slice(start, end));
+      if (text && !isFiller(text)) return text;
+      end = start;
+    }
+    return '';
+  }
+
+  private spanFrom(index: number, replies: readonly number[]): InterviewerSpan | null {
+    return interviewerSpan(this.otherTranscripts, index, replies[replies.length - 1] ?? 0);
+  }
+
+  private addSelfFinal(transcript: Transcript): void {
+    this.selfTranscripts.push(transcript);
+    this.replies = replyEnds(this.selfTranscripts, this.otherTranscripts);
+  }
+
+  private isOnlyCandidateHeard(): boolean {
+    return (
+      this.isActive &&
+      Date.now() - this.startedAt >= INTERVIEWER_UNHEARD_MS &&
+      this.replies.length > 0 &&
+      this.otherTranscripts.length === 0 &&
+      !this.otherPartialTranscript
+    );
+  }
 
   async ingest(channelRaw: string, typeRaw: string, textRaw: string): Promise<void> {
     if (!this.isActive) return;
@@ -106,10 +232,24 @@ class TranscriptService {
       language,
     };
 
+    // Heard in the same millisecond, the reply came first, or these words would be before it and no
+    // turn of their own.
+    const lastReply = this.replies[this.replies.length - 1] ?? 0;
+    if (speaker === Speaker.Other && now <= lastReply) transcript.endTimestamp = lastReply + 1;
+
+    // Left behind by words the ASR took back. What arrives now is something else, said now.
+    const abandoned = (partial: Transcript | null): boolean =>
+      partial !== null && now - partial.endTimestamp > PARTIAL_STALE_MS;
+    if (transcript.speaker === Speaker.Self) {
+      if (abandoned(this.selfPartialTranscript)) this.selfPartialTranscript = null;
+    } else if (abandoned(this.otherPartialTranscript)) {
+      this.otherPartialTranscript = null;
+    }
+
     if (transcript.speaker === Speaker.Self) {
       if (isFinal) {
         transcript.timestamp = this.selfPartialTranscript?.timestamp ?? transcript.timestamp;
-        this.selfTranscripts.push(transcript);
+        this.addSelfFinal(transcript);
         this.selfPartialTranscript = null;
       } else if (this.selfPartialTranscript) {
         this.selfPartialTranscript.text = transcript.text;
@@ -130,6 +270,17 @@ class TranscriptService {
       this.otherPartialTranscript = transcript;
     }
 
+    this.watchPartial(speaker);
+
+    if (transcript.speaker === Speaker.Other && transcript.isFinal) {
+      this.scheduleSuggestion();
+    } else if (transcript.speaker === Speaker.Self && this.held.length > 0) {
+      this.sendHeldWhenReady();
+    }
+    this.publish();
+  }
+
+  private publish(): void {
     let allTranscripts = [...this.selfTranscripts, ...this.otherTranscripts];
     if (this.selfPartialTranscript) allTranscripts.push(this.selfPartialTranscript);
     if (this.otherPartialTranscript) allTranscripts.push(this.otherPartialTranscript);
@@ -137,95 +288,257 @@ class TranscriptService {
 
     const cleaned = mergeAdjacentTranscripts(allTranscripts);
 
-    // Read by the settle timer, which fires after this call has returned and must see the turn as
-    // it stands then, not as it stood when the timer was armed.
-    this.latestCleaned = cleaned;
+    appStateService.updateState({
+      transcripts: cleaned,
+      interviewerTurns: this.interviewerTurns(),
+      onlyCandidateHeard: this.isOnlyCandidateHeard(),
+    });
+  }
 
-    if (transcript.speaker === Speaker.Other && transcript.isFinal) {
-      this.scheduleSuggestion(cleaned);
-    }
+  /**
+   * Take a cough heard as a word off the screen: the ASR withdraws it without saying so. Only a word
+   * or two. Anything longer was speech whose connection has died and will be kept when that shows.
+   */
+  private watchPartial(speaker: Speaker): void {
+    clearTimeout(this.partialTimers.get(speaker));
+    this.partialTimers.delete(speaker);
+    const partial =
+      speaker === Speaker.Self ? this.selfPartialTranscript : this.otherPartialTranscript;
+    if (!partial || !WITHDRAWABLE.test(partial.text)) return;
+    this.partialTimers.set(
+      speaker,
+      setTimeout(() => {
+        if (speaker === Speaker.Self) this.selfPartialTranscript = null;
+        else this.otherPartialTranscript = null;
+        this.publish();
+      }, PARTIAL_STALE_MS)
+    );
+  }
 
-    appStateService.updateState({ transcripts: cleaned });
+  private clearPartialTimers(): void {
+    this.partialTimers.forEach((timer) => clearTimeout(timer));
+    this.partialTimers.clear();
   }
 
   /**
    * Decide what to do with the interviewer turn that just ended.
    *
-   * Runs on the *merged* turn rather than the single final, so a question the ASR split across two
-   * finals is classified whole. Re-arming on every final is what makes that work: a fragment parks
-   * on the settle timer, and its continuation replaces the pending decision with one taken on the
-   * complete sentence. See `selectTrailingOtherTurn` for why "the turn" can span more than one
-   * merged block.
+   * Runs on the whole turn, as `turnStart` draws it, rather than the single final, so a question
+   * the ASR split across two finals is classified whole. Re-arming on every final is what makes
+   * that work: a fragment parks on the settle timer, and its continuation replaces the held
+   * question with one taken on the complete sentence.
+   *
+   * Not read off the merged blocks. A question followed by a long pause and an "Okay?" is two of
+   * them, the last pure backchannel; and a candidate "mm-hmm" inside a question sorts *after* it,
+   * since the question's timestamp is its first partial's, which left no interviewer turn at the
+   * end at all. Either one dropped a real question with no request, no card and no error.
    */
-  private scheduleSuggestion(cleaned: Transcript[]): void {
-    this.clearTurnSettleTimer();
+  private scheduleSuggestion(): void {
+    // Words promoted from a dropped connection can be older than the candidate's "let me think".
+    // That reply is weighed like any other while they wait to be sent, not taken as their answer.
+    const endedAt = this.otherTranscripts[this.otherTranscripts.length - 1].endTimestamp;
+    const replies = this.replies.filter((reply) => reply < endedAt);
+    let start = this.currentTurnStart(replies);
+    if (this.requestedThrough > start) {
+      const added = this.spanFrom(this.requestedThrough, replies);
+      // A filler after a question that has already been sent changes nothing about it. Classified
+      // together with that question it read as a question again, and its new answer replaced the one
+      // the candidate was reading.
+      if (added && isFiller(added.text)) {
+        console.info('[TranscriptService] filler after a requested question, ignored');
+        return;
+      }
+      // So did any other remark: "Take your time." asked the question again. Words added to a
+      // question that has been asked are a turn of their own, with an answer of their own if they
+      // need one, unless they are a question too.
+      if (added && this.isAskedAndComplete(start) && !this.isQuestion(added.text)) {
+        start = this.requestedThrough;
+        this.splits.add(start);
+      }
+    }
 
-    const trailingOther = selectTrailingOtherTurn(cleaned);
-    const verdict = classifyInterviewerTurn(trailingOther.map((t) => t.text).join(' '));
+    const span = this.spanFrom(start, replies);
+    const verdict = classifyInterviewerTurn(span?.text ?? '');
 
     console.info(`[TranscriptService] turn verdict=${verdict}`);
 
-    if (verdict === TurnVerdict.Skip) {
-      // No request and no card. The NO_SUGGESTION_NEEDED sentinel still backs this up for turns
-      // the lexicon cannot settle, but a turn caught here never reaches the panel at all, so
-      // nothing flashes on screen and nothing is billed.
-      return;
-    }
+    // No request and no bubble. The NO_SUGGESTION_NEEDED sentinel still backs this up for turns the
+    // lexicon cannot settle, but a turn caught here never reaches the panel at all, so nothing
+    // flashes on screen and nothing is billed. A question still waiting to be sent keeps waiting:
+    // "Sure." is what an interviewer says to a candidate who asked for a moment to think.
+    if (verdict === TurnVerdict.Skip || !span) return;
 
-    if (verdict === TurnVerdict.Answer) {
-      void this.fireSuggestion(RequestTurnVerdict.Answer);
-      return;
+    const same = this.held.find((h) => h.turn === start);
+    // Words added to a complete question do not make it less of one.
+    const answer = verdict === TurnVerdict.Answer || same?.verdict === RequestTurnVerdict.Answer;
+    this.held = [
+      ...this.held.filter((h) => h !== same),
+      {
+        turn: start,
+        text: span.text,
+        through: span.through,
+        verdict: answer ? RequestTurnVerdict.Answer : RequestTurnVerdict.Uncertain,
+        askedAt: span.endTimestamp,
+        readyAt: answer ? 0 : Date.now() + INTERVIEWER_TURN_SETTLE_MS,
+      },
+    ];
+    // The first is what the candidate is thinking about, and the last is what was just said. "Take
+    // a minute, okay?" reads as a question, so not even a question takes the first one's place. Remarks make room before questions do.
+    if (this.held.length > MAX_HELD) {
+      const remark = this.held.findIndex(
+        (h, i) => i > 0 && h.verdict !== RequestTurnVerdict.Answer
+      );
+      this.held.splice(remark > 0 ? remark : 1, 1);
     }
-
-    this.turnSettleTimer = setTimeout(() => {
-      this.turnSettleTimer = null;
-      void this.fireSuggestion(RequestTurnVerdict.Uncertain);
-    }, INTERVIEWER_TURN_SETTLE_MS);
+    this.sendHeldWhenReady();
   }
 
-  private async fireSuggestion(verdict: RequestTurnVerdict): Promise<void> {
+  private isQuestion(text: string): boolean {
+    return classifyInterviewerTurn(text) === TurnVerdict.Answer;
+  }
+
+  /**
+   * Whether what was last asked about was whole, so that words after it are not the rest of it.
+   *
+   * With no answer yet, asking again in full costs nothing on screen. So only a certain question
+   * counts, and only after a pause: the ASR can end "Tell me about a time." with a full stop in the
+   * middle of the sentence. Nor do statements, which are one introduction and stay one turn.
+   */
+  private isAskedAndComplete(
+    turn: number,
+    next: Transcript = this.otherTranscripts[this.requestedThrough]
+  ): boolean {
+    const last = this.otherTranscripts[this.requestedThrough - 1];
+    const paused = next.timestamp - last.endTimestamp > INTERVIEWER_PARTIAL_FRESH_MS;
+    if (!liveSuggestionService.hasAnswerTo(turn)) return this.requestedQuestion && paused;
+    return this.requestedQuestion || paused || endsSentence(last.text);
+  }
+
+  /**
+   * Send what is held, or look again once the candidate has been quiet long enough.
+   *
+   * Waiting rather than dropping is the point. Dropping a question because the candidate was mid-word
+   * lost the answer to everyone who says "Good question, let me think" - the moment it is wanted
+   * most - and nothing on screen said why. It is dropped only when they have spoken long enough to
+   * be answering it themselves.
+   */
+  private sendHeldWhenReady(): void {
+    if (this.heldTimer) clearTimeout(this.heldTimer);
+    this.heldTimer = null;
     if (!this.isActive) return;
 
-    const cleaned = this.latestCleaned;
     const now = Date.now();
-    const lastSelf = cleaned.filter((t) => t.speaker === Speaker.Self).slice(-1)[0];
-
-    // These two conditions are the only ways a suggestion is silently suppressed, and
-    // neither surfaces anywhere. Logged so a field or local repro can distinguish
-    // "the request was never made" from "the request was made and stalled".
-
-    // A partial that has gone quiet is almost certainly orphaned by a dropped ASR socket
-    // whose final never arrived. Treat it as absent rather than gating indefinitely.
-    const blockedByPartial =
-      !!this.selfPartialTranscript &&
-      now - this.selfPartialTranscript.endTimestamp <= SELF_PARTIAL_STALE_MS;
-    const selfAgeMs = lastSelf ? now - lastSelf.endTimestamp : null;
-    const skipDueToRecentSelf =
-      !!lastSelf && lastSelf.isFinal && selfAgeMs !== null && selfAgeMs <= LIVE_SUGGESTION_GAP_MS;
-
-    console.info(
-      `[TranscriptService] suggestion gate: blockedByPartial=${blockedByPartial}` +
-        ` skipDueToRecentSelf=${skipDueToRecentSelf}` +
-        ` lastSelfAgeMs=${selfAgeMs ?? 'none'}`
+    // A partial that has gone quiet is treated as absent: see PARTIAL_STALE_MS.
+    const partial = this.selfPartialTranscript;
+    const speaking =
+      partial && isReply(partial) && now - partial.endTimestamp <= PARTIAL_STALE_MS
+        ? partial
+        : null;
+    const replies = (speaking ? [...this.selfTranscripts, speaking] : this.selfTranscripts).filter(
+      isReply
     );
 
-    if (!blockedByPartial && !skipDueToRecentSelf) {
-      await liveSuggestionService.startGenerateSuggestion(cleaned, verdict);
+    this.held = this.held.filter((h) => {
+      const spokenMs = replies.reduce(
+        (ms, t) => ms + Math.max(0, t.endTimestamp - Math.max(t.timestamp, h.askedAt)),
+        0
+      );
+      if (spokenMs <= SELF_STALL_MAX_MS) return true;
+      console.info('[TranscriptService] question dropped, the candidate is answering it');
+      // Dealt with, so an interviewer "yes" while they finish does not bring it back.
+      this.markRequested(h);
+      return false;
+    });
+    if (this.held.length === 0) return;
+
+    const lookAgainIn = (ms: number): void => {
+      this.heldTimer = setTimeout(() => this.sendHeldWhenReady(), ms);
+    };
+
+    const waitMs = speaking
+      ? speaking.endTimestamp + PARTIAL_STALE_MS - now + 1
+      : (replies[replies.length - 1]?.endTimestamp ?? 0) + LIVE_SUGGESTION_GAP_MS - now;
+    if (waitMs > 0) {
+      console.info(`[TranscriptService] question waits for the candidate, ${waitMs}ms`);
+      lookAgainIn(waitMs);
+      return;
     }
+
+    // Words still arriving are very likely the rest of a sentence the ASR finalised on a pause.
+    const more = this.otherPartialTranscript;
+    const unfinishedUntil = more ? more.endTimestamp + INTERVIEWER_PARTIAL_FRESH_MS : 0;
+    const readyAt = (h: HeldQuestion): number =>
+      h.verdict === RequestTurnVerdict.Answer ? 0 : Math.max(h.readyAt, unfinishedUntil);
+
+    // With everything before it, or the older of two would be answered under the newer.
+    const upTo = this.held.map((h) => readyAt(h) <= now).lastIndexOf(true) + 1;
+    const ready = this.held.slice(0, upTo);
+    this.held = this.held.slice(upTo);
+    if (this.held.length > 0) lookAgainIn(Math.min(...this.held.map(readyAt)) - now);
+
+    ready
+      .map((h) => this.asItStands(h))
+      .forEach((h, i) => {
+        this.markRequested(h);
+        const { turn, text, through } = h;
+        void liveSuggestionService.startGenerateSuggestion(
+          this.conversationUpTo(h),
+          h.verdict,
+          { turn, text, through },
+          i > 0
+        );
+      });
   }
 
-  private clearTurnSettleTimer(): void {
-    if (this.turnSettleTimer) {
-      clearTimeout(this.turnSettleTimer);
-      this.turnSettleTimer = null;
-    }
+  /**
+   * An answer that began while these words waited can have ended the turn they were the rest of. Sent
+   * as that turn they would be on screen twice: under it, and as the new turn they now are.
+   */
+  private asItStands(h: HeldQuestion): HeldQuestion {
+    const turn = turnStarts(this.otherTranscripts, this.replies, this.answeredEnds, this.splits)
+      .filter((start) => start > h.turn && start < h.through)
+      .pop();
+    if (turn === undefined) return h;
+    return { ...h, turn, text: joinTranscriptText(this.otherTranscripts.slice(turn, h.through)) };
+  }
+
+  private markRequested(h: HeldQuestion): void {
+    if (h.through < this.requestedThrough) return;
+    this.requestedThrough = h.through;
+    this.requestedQuestion = h.verdict === RequestTurnVerdict.Answer;
+  }
+
+  /**
+   * The conversation a request carries, ending on the words it is about, as one message. The backend
+   * judges the last interviewer message, so a "Sure." said while the question waited, or split off it
+   * by a pause, would be what it answered - with nothing.
+   */
+  private conversationUpTo({ turn, through, askedAt }: HeldQuestion): Transcript[] {
+    const asked = this.otherTranscripts.slice(turn, through);
+    const self = this.selfPartialTranscript
+      ? [...this.selfTranscripts, this.selfPartialTranscript]
+      : this.selfTranscripts;
+    const before = [
+      ...this.otherTranscripts.slice(0, turn),
+      ...self.filter((t) => t.timestamp <= askedAt),
+    ].sort((a, b) => a.timestamp - b.timestamp);
+    return [
+      ...mergeAdjacentTranscripts(before),
+      { ...asked[0], text: joinTranscriptText(asked), endTimestamp: askedAt },
+    ];
+  }
+
+  private dropHeld(): void {
+    if (this.heldTimer) clearTimeout(this.heldTimer);
+    this.heldTimer = null;
+    this.held = [];
   }
 
   /**
    * Promote an in-flight partial to a final when its ASR socket drops.
    *
    * A reconnect opens a brand-new backend session, so the final for the interrupted utterance
-   * is never sent. Without this the partial is orphaned: for `ch_1` it gates every live
+   * is never sent. Without this the partial is orphaned: for `ch_1` it holds back every live
    * suggestion until the candidate next finishes speaking, and its text is silently overwritten
    * by the next utterance rather than kept.
    */
@@ -238,39 +551,72 @@ class TranscriptService {
     if (!partial) return;
 
     // Keep the original endTimestamp. Stamping it with the current time would make this the
-    // "recent self" the suggestion gate measures against, suppressing the next suggestion for
+    // "recent self" the suggestion gate measures against, holding the next suggestion back for
     // LIVE_SUGGESTION_GAP_MS at exactly the moment the user is recovering from a dropped socket.
     partial.isFinal = true;
+    clearTimeout(this.partialTimers.get(speaker));
     if (speaker === Speaker.Self) {
-      this.selfTranscripts.push(partial);
+      this.addSelfFinal(partial);
       this.selfPartialTranscript = null;
+      this.sendHeldWhenReady();
     } else {
       this.otherTranscripts.push(partial);
       this.otherPartialTranscript = null;
+      this.scheduleSuggestion();
     }
 
     console.info(`[TranscriptService] promoted orphaned ${channelRaw} partial after disconnect`);
+    appStateService.updateState({ interviewerTurns: this.interviewerTurns() });
   }
 
   async start(): Promise<void> {
     this.isActive = true;
+    this.startedAt = Date.now();
+    this.clearHearingTimer();
+    // A candidate who spoke early and then waited would otherwise never be told: nothing more
+    // arrives to check it on.
+    this.hearingTimer = setTimeout(() => {
+      appStateService.updateState({ onlyCandidateHeard: this.isOnlyCandidateHeard() });
+    }, INTERVIEWER_UNHEARD_MS);
   }
 
   async stop(): Promise<void> {
     this.isActive = false;
-    // A timer left armed here would fire a request against a stopped session. `fireSuggestion`
-    // re-checks `isActive` as well, so this is belt and braces on the cheaper of the two paths.
-    this.clearTurnSettleTimer();
+    // A question left held here would fire a request against a stopped session.
+    this.dropHeld();
+    this.clearHearingTimer();
+    this.clearPartialTimers();
+    // The turns stay on screen behind the save prompt; none of them is open any more.
+    appStateService.updateState({
+      interviewerTurns: this.interviewerTurns(),
+      onlyCandidateHeard: false,
+    });
   }
 
   clear(): void {
-    this.clearTurnSettleTimer();
+    this.dropHeld();
+    this.clearPartialTimers();
     this.selfTranscripts = [];
     this.selfPartialTranscript = null;
     this.otherTranscripts = [];
     this.otherPartialTranscript = null;
-    this.latestCleaned = [];
-    appStateService.updateState({ transcripts: [] });
+    this.replies = [];
+    this.answeredThrough = 0;
+    this.answeredEnds.clear();
+    this.requestedThrough = 0;
+    this.requestedQuestion = false;
+    this.splits.clear();
+    this.shownEnds.clear();
+    appStateService.updateState({
+      transcripts: [],
+      interviewerTurns: [],
+      onlyCandidateHeard: false,
+    });
+  }
+
+  private clearHearingTimer(): void {
+    if (this.hearingTimer) clearTimeout(this.hearingTimer);
+    this.hearingTimer = null;
   }
 }
 

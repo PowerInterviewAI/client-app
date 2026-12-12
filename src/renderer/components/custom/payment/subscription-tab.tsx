@@ -1,4 +1,4 @@
-import { Check, ExternalLink as ExternalLinkIcon, Loader2 } from 'lucide-react';
+import { Check, ExternalLink as ExternalLinkIcon, Loader } from 'lucide-react';
 
 import ExternalLink from '@/components/custom/external-link';
 import { Button } from '@/components/ui/button';
@@ -70,7 +70,8 @@ export default function SubscriptionTab({
               )}
             </div>
             <div className="text-xs text-muted-foreground">
-              {t.payment.buy.daysLeft(daysLeft(subscription.expiresAt, now))}.{' '}
+              {t.payment.buy.daysLeft(daysLeft(subscription.expiresAt, now))}
+              {' · '}
               {t.payment.buy.extends}
             </div>
           </>
@@ -184,7 +185,7 @@ export default function SubscriptionTab({
                         {t.payment.buy.perMonth}
                       </span>
                       {saving > 0 && (
-                        <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                        <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                           {t.payment.buy.save(saving)}
                         </span>
                       )}
@@ -204,7 +205,7 @@ export default function SubscriptionTab({
                     >
                       {isOpening ? (
                         <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader className="h-3.5 w-3.5 animate-spin" />
                           {t.payment.buy.opening}
                         </>
                       ) : (

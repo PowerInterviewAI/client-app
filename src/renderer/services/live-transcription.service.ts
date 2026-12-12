@@ -86,6 +86,16 @@ export class OutOfCreditsError extends Error {
   }
 }
 
+/** The browser's own reasons ("Requested device not found") are English and say nothing to do. */
+export async function openMicrophone(constraints: MediaStreamConstraints): Promise<MediaStream> {
+  try {
+    return await navigator.mediaDevices.getUserMedia(constraints);
+  } catch (error) {
+    console.error('[LiveTranscription] microphone could not be opened:', error);
+    throw new Error(currentTranslation().assistant.microphoneUnavailable, { cause: error });
+  }
+}
+
 export interface AudioWsStreamOptions {
   /**
    * How many sockets the session this stream belongs to holds open, so the backend can charge
@@ -789,9 +799,8 @@ export class AudioWsStream {
       }
     }
 
-    throw lastError instanceof Error
-      ? lastError
-      : new Error(`Failed to open websocket for ${this.channel}`);
+    // Shown as it is, by the start that failed. What went wrong each time is in the log above.
+    throw new Error(currentTranslation().assistant.cannotReachServer, { cause: lastError });
   }
 
   private connectWebSocket(seq: number): Promise<void> {
@@ -1040,7 +1049,7 @@ class LiveTranscriptionService {
 
     this.micDeviceName = audioInputDeviceName;
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
-    this.micStream = await navigator.mediaDevices.getUserMedia({
+    this.micStream = await openMicrophone({
       audio: micDeviceId ? { deviceId: { exact: micDeviceId } } : true,
       video: false,
     });

@@ -24,8 +24,8 @@ export class LLMApi extends ApiClient {
   /**
    * Upload Image
    */
-  async uploadImage(data: FormData): Promise<ApiResponse<string>> {
-    return this.postFormData<string>('/api/llm/upload-image', data);
+  async uploadImage(data: FormData, timeoutMs?: number): Promise<ApiResponse<string>> {
+    return this.postFormData<string>('/api/llm/upload-image', data, timeoutMs);
   }
 
   /**

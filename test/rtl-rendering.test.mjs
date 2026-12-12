@@ -62,19 +62,18 @@ export async function run() {
     !/<div dir="auto">\s*<ReactMarkdown/.test(markdown)
   );
 
-  const transcript = read('../src/renderer/components/custom/panels/transcript-panel.tsx');
-  check(
-    'a transcript line resolves its own direction',
-    /<p\s*\n\s*dir="auto"/.test(transcript) || /<p dir="auto"/.test(transcript)
-  );
-
   // Both panels render the interviewer's question above the answer, and it is the interviewer who
   // is most likely to be the one speaking the interview language.
+  const questionLines = {
+    live: /function QuestionBubble[\s\S]*?<p key=\{i\} dir="auto">[\s\S]*?\n\}\n/,
+    action: /dir="auto"/,
+  };
   for (const panel of ['live', 'action']) {
     const source = read(`../src/renderer/components/custom/panels/${panel}-suggestions-panel.tsx`);
     check(
       `the ${panel} panel's question line resolves its own direction`,
-      /dir="auto"/.test(source) && /title=\{s\.last_question\}/.test(source)
+      questionLines[panel].test(source) &&
+        /title=\{s\.last_question\}|question=\{turn\.question\}/.test(source)
     );
   }
 

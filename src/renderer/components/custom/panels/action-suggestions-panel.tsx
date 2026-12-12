@@ -1,58 +1,110 @@
-import { ArrowUp, ImageUp, Loader, PauseCircle, ScanText, Zap } from 'lucide-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, CircleStop, Loader, ScanText, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Card } from '@/components/ui/card';
 import { useConfigStore } from '@/hooks/use-config-store';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useT } from '@/i18n';
+import { isPendingPrompt } from '@/lib/action-suggestions';
+import { formatCombo } from '@/lib/hotkeys';
+import { PlaceKeeper } from '@/lib/reading-place';
 import { newestTimestamp, truncateMiddle } from '@/lib/suggestions';
+import { cn } from '@/lib/utils';
 import { type ActionSuggestion, SuggestionState } from '@/types/suggestion';
 
+import { Switch } from '../../ui/switch';
+import { SafeMarkdown } from '../safe-markdown';
 import { PanelEmpty } from './panel-empty';
+import { ScrollJumpButton } from './scroll-jump-button';
+import { SuggestionError, TypingDots } from './suggestion-status';
 
 // when a question is too long we truncate it in the middle to keep the UI compact
 const MAX_QUESTION_LENGTH = 256;
 
-import { Button } from '../../ui/button';
-import { Switch } from '../../ui/switch';
-import { SafeMarkdown } from '../safe-markdown';
-import SuggestionReveal from './suggestion-reveal';
+// within this distance of its question the reader counts as being at the newest answer
+const NEAR_LATEST_PX = 32;
 
-// the screenshot tray is re-created with a fresh timestamp on every broadcast, so it needs a
-// key of its own or it would remount - and replay its reveal - on each capture
-const PENDING_PROMPT_KEY = 'pending-prompt';
+// and within this one the question is still where it was put, and is kept there through a resize
+const HELD_PX = 4;
 
-function isPendingPrompt(s: ActionSuggestion): boolean {
-  return s.state === SuggestionState.Idle || s.state === SuggestionState.Uploading;
+function Thumbnails({ urls, className }: { urls: (string | null)[]; className: string }) {
+  return (
+    // Wrapped, not scrolled: in stealth the window takes no mouse input.
+    <div className="flex flex-wrap gap-1.5">
+      {urls.map((url, i) =>
+        url ? (
+          <img
+            key={i}
+            src={url}
+            className={cn(
+              'shrink-0 rounded-md border border-border bg-muted object-cover',
+              className
+            )}
+            alt=""
+          />
+        ) : (
+          <div
+            key={i}
+            className={cn(
+              'flex shrink-0 items-center justify-center rounded-md border border-border bg-muted',
+              className
+            )}
+          >
+            <Loader className="size-3.5 animate-spin text-muted-foreground" />
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
+/**
+ * The screenshots taken for the next answer, and the key that asks for it. Under the list rather
+ * than in it, where every capture moved the answer being read: the next page is usually captured
+ * while the last answer is still on screen.
+ */
+function CaptureTray({ prompt }: { prompt: ActionSuggestion }) {
+  const t = useT();
+  return (
+    <div className="shrink-0 space-y-1.5 border-t border-border/60 bg-muted/60 px-3 py-1.5">
+      <p role="status" className="text-xs text-foreground/85">
+        {prompt.state === SuggestionState.Uploading
+          ? t.panels.sendingCapture
+          : t.panels.captureReady(formatCombo('F11'))}
+      </p>
+      <Thumbnails urls={prompt.image_urls} className="h-8 w-12" />
+    </div>
+  );
 }
 
 interface ActionSuggestionsPanelProps {
   actionSuggestions?: ActionSuggestion[];
-  style?: React.CSSProperties;
   isRunning?: boolean;
+}
+
+/**
+ * How far the newest question is below the top of the view. By layout and not by its box on screen,
+ * which is a few pixels lower while the card is entering.
+ */
+function offsetOf(latest: HTMLElement | null, container: HTMLElement): number {
+  return latest ? latest.offsetTop - container.scrollTop : 0;
 }
 
 function ActionSuggestionsPanel({
   actionSuggestions = [],
-  style,
   isRunning = false,
 }: ActionSuggestionsPanelProps) {
   const t = useT();
-  const hasItems = actionSuggestions.length > 0;
-
-  // newest first: the incoming array is chronological, the panel renders it reversed
-  const orderedSuggestions = useMemo(() => [...actionSuggestions].reverse(), [actionSuggestions]);
+  const pendingPrompt = actionSuggestions.find(isPendingPrompt);
+  const answers = useMemo(
+    () => actionSuggestions.filter((s) => !isPendingPrompt(s)),
+    [actionSuggestions]
+  );
+  const hasItems = answers.length > 0;
+  const newest = newestTimestamp(answers);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
-
-  // anything newer than this reveals itself on arrival; whatever was already on screen when the
-  // panel mounted does not. Bumped after commit so the entering item gets one render as "new".
-  const [lastRevealedAt, setLastRevealedAt] = useState(() => newestTimestamp(actionSuggestions));
-
-  useEffect(() => {
-    const newest = newestTimestamp(actionSuggestions);
-    setLastRevealedAt((prev) => (newest > prev ? newest : prev));
-  }, [actionSuggestions]);
+  const latestRef = useRef<HTMLDivElement | null>(null);
 
   const { config, updateConfig } = useConfigStore();
 
@@ -72,53 +124,72 @@ function ActionSuggestionsPanel({
   const lastHotkeyAtRef = useRef<number>(0);
   const HOTKEY_SMOOTH_THRESHOLD = 150; // ms
 
-  // Track previous length, state, and content to detect actual changes
-  const prevLengthRef = useRef<number>(actionSuggestions.length);
-  const prevLastStateRef = useRef<SuggestionState | null>(
-    actionSuggestions.length > 0 ? actionSuggestions[actionSuggestions.length - 1].state : null
-  );
-  const prevLastContentRef = useRef<string>(
-    actionSuggestions.length > 0 ? actionSuggestions[actionSuggestions.length - 1].answer : ''
-  );
-
-  // the newest suggestion sits at the top of the list
-  const scrollToLatest = (behavior: ScrollBehavior = 'smooth') => {
-    const container = containerRef.current;
-    if (!container) return;
-    container.scrollTo({ top: 0, behavior });
+  // Where the newest question is from the top of the view: above it, at it, or below it.
+  const [latestIs, setLatestIs] = useState<'above' | 'here' | 'below'>('here');
+  const heldRef = useRef(false);
+  const placeRef = useRef(new PlaceKeeper());
+  // On the way to the newest question, until it is there or the reader takes over.
+  const jumpingRef = useRef(false);
+  const stopJump = () => {
+    jumpingRef.current = false;
   };
 
-  useEffect(() => {
-    if (!autoScroll) return;
+  const notePosition = useCallback(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const offset = offsetOf(latestRef.current, container);
+    heldRef.current = Math.abs(offset) <= HELD_PX;
+    if (heldRef.current) jumpingRef.current = false;
+    setLatestIs(Math.abs(offset) <= NEAR_LATEST_PX ? 'here' : offset < 0 ? 'above' : 'below');
+    placeRef.current.note(container);
+  }, []);
 
-    const currentLength = actionSuggestions.length;
-    const lastSuggestion = actionSuggestions[currentLength - 1];
-    const currentLastState = lastSuggestion?.state ?? null;
-    const currentLastContent = lastSuggestion?.answer ?? '';
+  // The newest question to the top of the view, with its answer under it.
+  const scrollToLatest = useCallback((behavior: ScrollBehavior = 'smooth') => {
+    const container = containerRef.current;
+    if (!container) return;
+    const offset = offsetOf(latestRef.current, container);
+    // Already there, no scroll comes to say that it has arrived.
+    jumpingRef.current = behavior === 'smooth' && Math.abs(offset) > HELD_PX;
+    container.scrollTo({ top: container.scrollTop + offset, behavior });
+  }, []);
 
-    // Only scroll when:
-    // 1. A new item is added (length increased)
-    // 2. The last item transitioned to SUCCESS (generation completed)
-    // 3. The last item's content changed while LOADING (generation in progress)
-    const lengthChanged = currentLength !== prevLengthRef.current;
-    const becameSuccess =
-      lastSuggestion &&
-      prevLastStateRef.current !== SuggestionState.Success &&
-      currentLastState === SuggestionState.Success;
-    const contentChangedWhileLoading =
-      lastSuggestion &&
-      currentLastState === SuggestionState.Loading &&
-      currentLastContent !== prevLastContentRef.current;
-
-    if (lengthChanged || becameSuccess || contentChangedWhileLoading) {
-      scrollToLatest('smooth');
+  // Once per answer, when it is asked for, and never per chunk: the answer is read from its first
+  // line down while the rest of it arrives below. At once, so nothing is still moving when its first
+  // words land. Also when the panel comes back with answers in it, whatever the setting.
+  const scrolledToRef = useRef(0);
+  useLayoutEffect(() => {
+    const returning = scrolledToRef.current === 0;
+    if (newest > scrolledToRef.current) {
+      scrolledToRef.current = newest;
+      jumpingRef.current = false;
+      if (autoScroll || returning) scrollToLatest('auto');
     }
+    notePosition();
+  }, [newest, autoScroll, notePosition, scrollToLatest]);
 
-    // Update refs for next comparison
-    prevLengthRef.current = currentLength;
-    prevLastStateRef.current = currentLastState;
-    prevLastContentRef.current = currentLastContent;
-  }, [actionSuggestions, autoScroll]);
+  // A change of width or zoom reflows the answers, and moves the question off its place, or a reader
+  // off their line, with no scroll by anyone. The live panel appearing beside this one halves it.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver(() => {
+      const jumping = jumpingRef.current;
+      const toLatest = heldRef.current || jumping;
+      placeRef.current.resized(container, !toLatest);
+      if (toLatest) scrollToLatest('auto');
+      // A frame of the smooth scroll it cut short can still land after it.
+      if (jumping) {
+        requestAnimationFrame(() => {
+          scrollToLatest('auto');
+          requestAnimationFrame(() => scrollToLatest('auto'));
+        });
+      }
+      notePosition();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [notePosition, scrollToLatest]);
 
   // Listen for hotkey scroll events from Electron main process
   useEffect(() => {
@@ -133,11 +204,11 @@ function ActionSuggestionsPanel({
 
         // choose scroll behavior based on direction
         if (direction === 'end') {
-          // jump to top where the most recent element lives
           scrollToLatest('smooth');
           return;
         }
 
+        jumpingRef.current = false;
         const distance = Math.max(Math.round(container.clientHeight * 0.5), 100);
         const top = direction === 'up' ? -distance : distance;
 
@@ -157,13 +228,10 @@ function ActionSuggestionsPanel({
         console.error('Failed to unsubscribe from hotkey scroll events', e);
       }
     };
-  }, [containerRef]);
+  }, [scrollToLatest]);
 
   return (
-    <Card
-      className="relative flex flex-col w-full h-full bg-card p-0 rounded-lg gap-0"
-      style={style}
-    >
+    <Card className="relative flex flex-col w-full h-full bg-card p-0 rounded-lg gap-0">
       {/* Header */}
       <div className="px-3 py-1.5 shrink-0 flex items-center justify-between gap-4 border-b border-border/60">
         <div className="flex items-center gap-2">
@@ -198,109 +266,126 @@ function ActionSuggestionsPanel({
       </div>
 
       {/* Scrollable Content */}
-      <div ref={containerRef} className="flex-1 overflow-y-auto">
-        {!hasItems && <PanelEmpty icon={ScanText} text={t.panels.noTriggeredSuggestions} />}
+      <div className="relative flex-1 min-h-0">
+        <div
+          ref={containerRef}
+          onScroll={notePosition}
+          onWheel={stopJump}
+          onPointerDown={stopJump}
+          onKeyDown={stopJump}
+          className="relative h-full overflow-y-auto [container-type:size]"
+        >
+          {!hasItems && <PanelEmpty icon={ScanText} text={t.panels.noTriggeredSuggestions} />}
 
-        {hasItems && (
-          <div className="px-2 pb-2">
-            {orderedSuggestions.map((s, idx) => (
-              <SuggestionReveal
-                key={isPendingPrompt(s) ? PENDING_PROMPT_KEY : s.timestamp}
-                animate={s.timestamp > lastRevealedAt}
-                className="border-b border-border/40 last:border-0"
-              >
-                {/* Same as the live panel: skip off-screen work. Worth more per card here,
-                    since these carry screenshots and markdown with code blocks. */}
-                <div className="py-3 [content-visibility:auto] [contain-intrinsic-size:auto_8rem]">
-                  {/* Same as the live panel: the prompt stays pinned while its own card is in
-                      view, so a long answer never leaves the reader without the question that
-                      produced it. bg-card because the answer scrolls underneath it, and
-                      line-clamp-2 so a long prompt cannot pin a third of the panel open. */}
-                  <div className="sticky top-0 z-10 flex gap-3 bg-card pb-2">
-                    {idx === 0 &&
-                    (s.state === SuggestionState.Pending || s.state === SuggestionState.Loading) ? (
-                      <Loader className="h-4 w-4 mt-px text-primary shrink-0 animate-spin" />
-                    ) : s.state === SuggestionState.Stopped ? (
-                      <PauseCircle className="h-4 w-4 mt-px text-muted-foreground shrink-0" />
-                    ) : (
-                      <Zap className="h-4 w-4 mt-px text-primary shrink-0" />
+          {hasItems && (
+            // Capped and centred like the live panel, one step wider: these answers carry code
+            // blocks and screenshots, which want the room that prose does not.
+            <div className="mx-auto w-full max-w-4xl px-2">
+              {answers.map((s, idx) => {
+                const isLatest = idx === answers.length - 1;
+                const inFlight =
+                  s.state === SuggestionState.Pending || s.state === SuggestionState.Loading;
+                const hasText = s.answer.trim().length > 0;
+                return (
+                  // The newest is never shorter than the view, which is what lets its question reach
+                  // the top while there is only a line of answer under it.
+                  <div
+                    key={s.timestamp}
+                    ref={isLatest ? latestRef : undefined}
+                    className={cn(
+                      'turn-enter border-b border-border/40 last:border-0',
+                      isLatest && idx > 0 && 'min-h-[100cqh]'
                     )}
+                  >
+                    {/* Skip off-screen work, as in the live panel. Worth more per card here, since
+                        these carry screenshots and markdown with code blocks. */}
+                    <div
+                      className={cn(
+                        'py-3 transition-opacity duration-300 [contain-intrinsic-size:auto_8rem]',
+                        !isLatest &&
+                          '[content-visibility:auto] opacity-85 hover:opacity-100 focus-within:opacity-100'
+                      )}
+                    >
+                      {/* The prompt stays pinned while its own card is in view, so a long answer
+                          never leaves the reader without the question that produced it. bg-card
+                          because the answer scrolls underneath it, and line-clamp-2 so a long
+                          prompt cannot pin a third of the panel open. */}
+                      <div className="sticky top-0 z-10 flex gap-3 bg-card pb-2">
+                        {inFlight ? (
+                          <Loader className="h-4 w-4 mt-px text-primary shrink-0 animate-spin" />
+                        ) : s.state === SuggestionState.Stopped ? (
+                          <CircleStop className="h-4 w-4 mt-px text-muted-foreground shrink-0" />
+                        ) : (
+                          <Sparkles className="h-4 w-4 mt-px text-primary shrink-0" />
+                        )}
 
-                    {/* min-w-0: a flex item defaults to min-width:auto, so one long unbroken
-                        token would widen the card past the panel instead of wrapping */}
-                    {s.last_question && s.last_question.trim() !== '' && (
-                      <div
-                        dir="auto"
-                        className="min-w-0 flex-1 text-xs text-muted-foreground wrap-break-word line-clamp-2"
-                        title={s.last_question}
-                      >
-                        {truncateMiddle(s.last_question, MAX_QUESTION_LENGTH)}
+                        {/* min-w-0: a flex item defaults to min-width:auto, so one long unbroken
+                            token would widen the card past the panel instead of wrapping */}
+                        {s.last_question && s.last_question.trim() !== '' && (
+                          <div
+                            dir="auto"
+                            className="min-w-0 flex-1 text-xs text-muted-foreground wrap-break-word line-clamp-2"
+                            title={s.last_question}
+                          >
+                            {truncateMiddle(s.last_question, MAX_QUESTION_LENGTH)}
+                          </div>
+                        )}
                       </div>
-                    )}
+
+                      <div className="min-w-0 space-y-2 pl-7">
+                        {s.image_urls.length > 0 && (
+                          <Thumbnails urls={s.image_urls} className="h-12 w-16" />
+                        )}
+
+                        {inFlight && !hasText && <TypingDots />}
+
+                        {/* Whatever the state: text that arrived before a cancel or a dropped
+                            connection is still the best answer there is. */}
+                        {hasText && (
+                          <div className="text-sm text-foreground leading-relaxed">
+                            <SafeMarkdown content={s.answer} />
+                          </div>
+                        )}
+
+                        {s.state === SuggestionState.Stopped && (
+                          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <CircleStop className="h-4 w-4" aria-hidden="true" />
+                            {t.panels.suggestionCanceled}
+                          </p>
+                        )}
+
+                        {s.state === SuggestionState.Error && (
+                          <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2">
+                            <SuggestionError
+                              message={s.error}
+                              hint={
+                                isLatest && isRunning
+                                  ? t.panels.askAgain(formatCombo('F11'))
+                                  : undefined
+                              }
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-                  <div className="min-w-0 pl-7">
-                    {s.image_urls && s.image_urls.length > 0 && (
-                      <div className="flex shrink-0 mb-2">
-                        <div className="flex gap-2 overflow-x-auto">
-                          {s.image_urls.map((url, i) =>
-                            url ? (
-                              <img
-                                key={i}
-                                src={url}
-                                className="h-12 w-16 object-cover rounded-md border border-border bg-muted"
-                                alt={`thumb-${i}`}
-                              />
-                            ) : (
-                              <div
-                                key={i}
-                                className="h-12 w-16 flex items-center justify-center rounded-md border border-border bg-muted"
-                              >
-                                <ImageUp className="h-4 w-4 text-muted-foreground" />
-                              </div>
-                            )
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {(s.state === SuggestionState.Loading ||
-                      s.state === SuggestionState.Success) && (
-                      <div className="text-sm text-foreground leading-relaxed">
-                        <SafeMarkdown content={s.answer} />
-                      </div>
-                    )}
-
-                    {s.state === SuggestionState.Stopped && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                        <PauseCircle className="h-4 w-4" />
-                        <span>{t.panels.suggestionCanceled}</span>
-                      </div>
-                    )}
-
-                    {s.state === SuggestionState.Error && (
-                      <div className="bg-destructive/10 border border-destructive/20 rounded-md p-2 mt-1">
-                        <p className="text-xs text-destructive">{s.error}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </SuggestionReveal>
-            ))}
-          </div>
+        {hasItems && latestIs !== 'here' && (
+          <ScrollJumpButton
+            label={t.panels.goToNewest}
+            icon={latestIs === 'above' ? ArrowUp : ArrowDown}
+            onClick={() => scrollToLatest('smooth')}
+            combo={formatCombo('O')}
+          />
         )}
       </div>
 
-      {!autoScroll && hasItems && (
-        <Button
-          size="icon-sm"
-          className="absolute bottom-3 right-3 rounded-full shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
-          onClick={() => scrollToLatest('smooth')}
-          aria-label={t.panels.scrollToTop}
-        >
-          <ArrowUp className="size-4" />
-        </Button>
-      )}
+      {pendingPrompt && <CaptureTray prompt={pendingPrompt} />}
     </Card>
   );
 }

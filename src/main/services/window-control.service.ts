@@ -865,11 +865,8 @@ export function cycleStealthOpacity(): void {
     return;
   }
 
-  // From the remembered level rather than the window's, which Linux never changes. One that
-  // matches no level - a value edited on disk - restarts the cycle at the lowest.
-  const index = STEALTH_OPACITY_LEVELS.findIndex(
-    (level) => Math.abs(_stealthOpacity - level) <= 0.05
-  );
+  // From the remembered level rather than the window's, which Linux never changes.
+  const index = STEALTH_OPACITY_LEVELS.findIndex((level) => level === _stealthOpacity);
   _stealthOpacity = STEALTH_OPACITY_LEVELS[(index + 1) % STEALTH_OPACITY_LEVELS.length];
   configStore.setStealthOpacity(_stealthOpacity);
   applySurfaceVisibility();

@@ -1,4 +1,4 @@
-import { ListChecks, Route } from 'lucide-react';
+import { AlignLeft, List } from 'lucide-react';
 
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -30,7 +30,7 @@ export function SuggestionModeField() {
         <label className="flex cursor-pointer flex-col gap-1 rounded-md border p-3 text-sm has-data-[state=checked]:border-primary">
           <span className="flex items-center gap-2 font-medium">
             <RadioGroupItem value="hint" />
-            <ListChecks className="h-4 w-4" aria-hidden="true" />
+            <List className="h-4 w-4" aria-hidden="true" />
             {t.suggestionModeField.hintOnly}
           </span>
           <span className="text-xs text-muted-foreground">
@@ -40,7 +40,7 @@ export function SuggestionModeField() {
         <label className="flex cursor-pointer flex-col gap-1 rounded-md border p-3 text-sm has-data-[state=checked]:border-primary">
           <span className="flex items-center gap-2 font-medium">
             <RadioGroupItem value="full" />
-            <Route className="h-4 w-4 -scale-y-100" aria-hidden="true" />
+            <AlignLeft className="h-4 w-4" aria-hidden="true" />
             {t.suggestionModeField.fullSentences}
           </span>
           <span className="text-xs text-muted-foreground">

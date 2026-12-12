@@ -55,11 +55,10 @@ class ToolsService {
 
     // Checked before the request, not after. Summarizing an empty interview is a billed model
     // call whose only possible output is invented, and it lands in a document the candidate is
-    // told is a record of their interview. The export button is live whenever the assistant is
-    // idle, which includes every launch before the first session.
+    // told is a record of their interview.
     //
     // On `hasHistory` rather than on the array lengths: those are never zero, because the panels
-    // are seeded with placeholder copy on launch and again after every Clear. So the length
+    // are seeded with placeholder copy on launch and again after every Stop. So the length
     // check passed on a machine that had never run an interview, and the document it produced
     // was a model's summary of "Transcripts will be here".
     if (!appStateService.getState().hasHistory) {
@@ -187,13 +186,12 @@ class ToolsService {
     liveSuggestionService.clear();
     actionSuggestionService.clear();
 
-    // The mock session is in-memory state too, and leaving it here made "Clear" a lie about the
+    // The mock session is in-memory state too, and leaving it here made clearing a lie about the
     // one subject it did not touch: `hasMockContent` stayed true, so the close guard kept asking
     // about a session that had been cleared and the save dialog - which picks the mock export
     // whenever mock content is the only content - would have written a report for it.
     //
-    // Guarded on `isActive()` by default. The three in-app callers - the Clear button,
-    // `startAssistant` opening a live session, and `useEndLiveSession` dropping a finished one -
+    // Guarded on `isActive()` by default. The in-app callers - `startAssistant` opening a live session, and `useEndLiveSession` dropping a finished one -
     // only exist in a state a running mock session excludes, so for them this is belt: clearing
     // a session that is still running would drop the interview out from under the screen showing
     // it.
