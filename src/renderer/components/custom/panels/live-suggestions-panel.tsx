@@ -439,7 +439,11 @@ function LiveSuggestionsPanel({
     if (!container) return;
     const top = container.scrollTop;
     const distance = container.scrollHeight - container.clientHeight - top;
-    const shrank = shrankRef.current || container.scrollHeight < lastScrollHeightRef.current;
+    // Checked here as well as in `follow`: this event can come before the resize observer.
+    const shrank =
+      shrankRef.current ||
+      container.scrollHeight < lastScrollHeightRef.current ||
+      container.clientHeight > lastClientHeightRef.current;
     shrankRef.current = false;
     // Coming back down to the end resumes following; the first frames of a smooth scroll up are
     // near the end too, and must not.
