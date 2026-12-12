@@ -26,7 +26,8 @@ const NEAR_TOP_PX = 32;
 
 function Thumbnails({ urls, className }: { urls: (string | null)[]; className: string }) {
   return (
-    <div className="flex gap-1.5 overflow-x-auto">
+    // Wrapped, not scrolled: in stealth the window takes no mouse input.
+    <div className="flex flex-wrap gap-1.5">
       {urls.map((url, i) =>
         url ? (
           <img

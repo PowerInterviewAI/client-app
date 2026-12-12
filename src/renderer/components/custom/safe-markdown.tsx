@@ -140,6 +140,46 @@ function headingFactory<L extends HeadingLevel>(level: L) {
   return Heading;
 }
 
+/**
+ * A table that scrolls in a box of its own when it is wider than the card, and breaks its long words
+ * first: in stealth the window takes no mouse input, and a column past the edge cannot be reached.
+ *
+ * Measured, because CSS can only break words always or never, and a table that fits reads better
+ * with them whole.
+ */
+function FittedTable({ children, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
+  const boxRef = React.useRef<HTMLDivElement | null>(null);
+
+  const fit = React.useCallback(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    // Held while it is measured: a shorter list would pull a reader at its end back up.
+    box.style.minHeight = `${box.offsetHeight}px`;
+    box.removeAttribute('data-tight');
+    if (box.scrollWidth > box.clientWidth) box.setAttribute('data-tight', '');
+    box.style.minHeight = '';
+  }, []);
+
+  // Every render: an answer being written grows its table a cell at a time.
+  React.useLayoutEffect(fit);
+  React.useEffect(() => {
+    const observer = new ResizeObserver(fit);
+    if (boxRef.current) observer.observe(boxRef.current);
+    return () => observer.disconnect();
+  }, [fit]);
+
+  return (
+    <div
+      ref={boxRef}
+      className="my-2 max-w-full overflow-x-auto data-tight:wrap-anywhere data-tight:[&_code]:wrap-anywhere"
+    >
+      <table className="w-full border-collapse text-left text-[0.8125rem]" {...props}>
+        {children}
+      </table>
+    </div>
+  );
+}
+
 const components: Components = {
   a: function MarkdownLink({ children, href, node, ...props }: LinkProps) {
     void node;
@@ -224,7 +264,7 @@ const components: Components = {
     void ordered;
     void node;
     return (
-      <li dir="auto" className="my-1" {...props}>
+      <li dir="auto" className="my-1 wrap-break-word" {...props}>
         {children}
       </li>
     );
@@ -236,7 +276,7 @@ const components: Components = {
   p: function MarkdownP({ children, node, ...props }: PProps) {
     void node;
     return (
-      <p dir="auto" className="my-2 first:mt-0 last:mb-0" {...props}>
+      <p dir="auto" className="my-2 first:mt-0 last:mb-0 wrap-break-word" {...props}>
         {children}
       </p>
     );
@@ -287,17 +327,9 @@ const components: Components = {
     void node;
     return <hr className="my-3 border-border" {...props} />;
   },
-  // A wide table is the one construct that can push the card past the panel width, so it scrolls
-  // in a box of its own rather than widening its parent.
   table: function MarkdownTable({ children, node, ...props }: TableProps) {
     void node;
-    return (
-      <div className="my-2 max-w-full overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[0.8125rem]" {...props}>
-          {children}
-        </table>
-      </div>
-    );
+    return <FittedTable {...props}>{children}</FittedTable>;
   },
   th: function MarkdownTh({ children, node, ...props }: CellProps) {
     void node;

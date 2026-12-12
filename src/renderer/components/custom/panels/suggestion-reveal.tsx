@@ -53,7 +53,9 @@ export default function SuggestionReveal({ animate, className, children }: Sugge
   return (
     <div
       className={cn(
-        'grid',
+        // The column is capped at the panel: an automatic one grows to the widest thing in the card,
+        // and every line of the answer then runs past the edge.
+        'grid grid-cols-[minmax(0,1fr)]',
         settled
           ? 'grid-rows-[1fr]'
           : 'transition-[grid-template-rows,opacity] ease-out motion-reduce:transition-none',
