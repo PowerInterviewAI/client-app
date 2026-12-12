@@ -379,8 +379,11 @@ const REMARK_BEGUN = new RegExp(
     `|${REMARK_DEGREE}(?: ${REMARK_DEGREE})*)$`
 );
 
+// "Great. Example?" asks for one. Without its punctuation it reads as "great example".
+const NAMED_ALONE = new RegExp(`[.,!?;:]\\s*(?:an? )?${REMARK_ABOUT}\\s*[.!?]*$`, 'i');
+
 // "And then?" asks for more. "Right?" and "Really?" ask for a nod.
-const ASKS_FOR_MORE = /(?:^| )(?:so|and|but|then|now|also|well)$/;
+const ASKS_FOR_MORE = /(?:^| )(?:so|and|but|then|now|also|well)\?/;
 
 // Longest first, so "got it" is never consumed one word at a time by a shorter entry.
 const BACKCHANNEL_WORDS: string[][] = BACKCHANNEL_PHRASES.map((phrase) => phrase.split(' ')).sort(
@@ -469,7 +472,10 @@ export function classifyInterviewerTurn(rawText: string): TurnVerdict {
 
   const normalized = normalize(raw);
   const unasked = normalized.replace(/\?/g, '').trim();
-  if (normalized.endsWith('?') && ASKS_FOR_MORE.test(unasked)) return TurnVerdict.Answer;
+  if (ASKS_FOR_MORE.test(normalized)) return TurnVerdict.Answer;
+  if (NAMED_ALONE.test(raw)) {
+    return normalized.endsWith('?') ? TurnVerdict.Answer : TurnVerdict.Uncertain;
+  }
 
   if (isOnlyAcknowledgement(withoutNonSpeech)) return TurnVerdict.Skip;
 
@@ -510,6 +516,8 @@ export function classifyInterviewerTurn(rawText: string): TurnVerdict {
   if (
     unasked !== normalized &&
     !NON_LATIN_LETTER.test(withoutNonSpeech) &&
+    // "So that was a good idea?" is put to the candidate.
+    !/\bwas\b/.test(unasked) &&
     stripLeadingBackchannel(unasked.split(' ').filter(Boolean)).length === 0
   ) {
     return TurnVerdict.Skip;

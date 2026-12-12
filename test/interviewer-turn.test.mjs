@@ -146,7 +146,16 @@ export async function run() {
     'Thanks for sharing that.',
   ])
     check(`asks for a nod at most: ${text}`, skips(text));
-  for (const text of ['And then?', 'Okay, so?', 'Really? How?', 'なんですか？', 'Good, why Kafka?'])
+  for (const text of [
+    'And then?',
+    'And then? Okay.',
+    'Great. Example?',
+    'So that was a good idea?',
+    'Okay, so?',
+    'Really? How?',
+    'なんですか？',
+    'Good, why Kafka?',
+  ])
     check(`asks for more: ${text}`, classifyInterviewerTurn(text) === TurnVerdict.Answer);
   for (const text of [
     "That's a great team.",
