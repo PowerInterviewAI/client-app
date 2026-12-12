@@ -150,6 +150,11 @@
   font-weight: 600;
 }
 
+/* The dark --destructive is a button colour: as text on a card it is under 4:1. */
+.dark .text-destructive {
+  color: oklch(0.72 0.17 24);
+}
+
 .dark {
   /* Raycast/Linear-style dark: a near-black base and three clear elevation steps (card,
      popover, hover) rather than borders doing all the separating. Borders are translucent so

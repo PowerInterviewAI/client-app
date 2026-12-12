@@ -170,6 +170,7 @@ export default function ForgotPasswordPage() {
               <p className="text-sm text-muted-foreground mb-2">{t.auth.reset.codeNotice(email)}</p>
               <Textarea
                 id="reset-code"
+                autoFocus
                 name="code"
                 autoComplete="one-time-code"
                 value={code}

@@ -228,7 +228,7 @@ export default function OnboardingPage() {
           and the first thing a keyboard user tries. The two long fields are textareas, which keep
           Enter for newlines. */}
       <form
-        className="mx-auto w-full max-w-2xl px-6 py-8"
+        className="mx-auto w-full max-w-2xl px-6 py-6"
         onSubmit={(e) => {
           e.preventDefault();
           void handleNext();
@@ -248,7 +248,7 @@ export default function OnboardingPage() {
                     ? 'bg-primary'
                     : i === stepIndex
                       ? 'bg-primary/60 ring-1 ring-primary/40'
-                      : 'bg-muted'
+                      : 'bg-foreground/10'
                 }`}
               />
             ))}
@@ -313,7 +313,7 @@ export default function OnboardingPage() {
           {step === 'zoom' && <ZoomField />}
         </div>
 
-        <div className="mt-8 border-t pt-4">
+        <div className="mt-6 border-t pt-4">
           {blockedReason && (
             <p className="mb-3 text-xs text-muted-foreground" role="status">
               {blockedReason}
