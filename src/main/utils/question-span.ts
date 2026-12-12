@@ -1,6 +1,6 @@
 import { TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS } from '../consts.js';
 import { InterviewerTurn, Transcript } from '../types/app-state.js';
-import { classifyInterviewerTurn, TurnVerdict } from './interviewer-turn.js';
+import { classifyInterviewerTurn, mayBecomeBackchannel, TurnVerdict } from './interviewer-turn.js';
 import { transcriptSeparator } from './transcript-join.js';
 
 /**
@@ -155,23 +155,31 @@ export function uncoveredTurns(input: {
   const lastReply = replies[replies.length - 1] ?? 0;
 
   const turns: InterviewerTurn[] = [];
+  // Words still arriving are held back while they may yet be only backchannel.
+  const nothingToShow = (from: number, end: number): boolean => {
+    const text = joinTranscriptText(pieces.slice(from, end));
+    if (!text || isFiller(text)) return true;
+    return partial !== null && end === pieces.length && mayBecomeBackchannel(text);
+  };
   starts.forEach((start, k) => {
     const isLast = k === starts.length - 1;
     const end = isLast ? pieces.length : starts[k + 1];
     let shownTo = start;
     for (const [turn, through] of shown) if (turn <= start) shownTo = Math.max(shownTo, through);
 
-    const unseen = joinTranscriptText(pieces.slice(shownTo, end));
-    if (!unseen || isFiller(unseen)) return;
+    if (nothingToShow(shownTo, end)) return;
 
     const own = pieces.slice(start, end);
     const endTimestamp = own[own.length - 1].endTimestamp;
-    const owed = joinTranscriptText(pieces.slice(Math.max(start, answeredThrough), end));
     turns.push({
       turn: start,
       text: joinTranscriptText(own),
       endTimestamp,
-      open: active && isLast && endTimestamp > lastReply && owed !== '' && !isFiller(owed),
+      open:
+        active &&
+        isLast &&
+        endTimestamp > lastReply &&
+        !nothingToShow(Math.max(start, answeredThrough), end),
     });
   });
   return turns;

@@ -186,8 +186,14 @@ const ACKNOWLEDGEMENTS = new Set(
 
 // Written without spaces between words, so a run of them is one "word". No entry may be a run of
 // others: the ASR can repeat itself, and an ambiguous list takes exponential time on that.
-const UNSPACED_ACKNOWLEDGEMENTS =
-  /^(?:はい|ええ|うん|そう|なん|です|ね|なるほど|承知しました|わかりました|分かりました|ありがとうございます|オッケー|네|예|응|음|아|그렇군요|그렇죠|맞아요|맞습니다|알겠습니다|좋습니다|좋아요|감사합니다|对|對|嗯|哦|啊|好|好的|是的|是|没错|沒錯|没问题|沒問題|明白|明白了|了解|谢谢|謝謝|ใช่|ครับ|ค่ะ|คะ|อืม|โอเค|ขอบคุณ)+$/;
+const UNSPACED_UNITS = (
+  'はい|ええ|うん|そう|なん|です|ね|なるほど|承知しました|わかりました|分かりました|ありがとう|ございます|オッケー|' +
+  '네|예|응|음|아|그렇군요|그렇죠|맞아요|맞습니다|알겠습니다|좋습니다|좋아요|감사합니다|' +
+  '对|對|嗯|哦|啊|好|好的|是的|是|没错|沒錯|没问题|沒問題|明白|明白了|了解|谢谢|謝謝|' +
+  'ใช่|ครับ|ค่ะ|คะ|อืม|โอเค|ขอบคุณ'
+).split('|');
+const UNSPACED_ACKNOWLEDGEMENTS = new RegExp(`^(?:${UNSPACED_UNITS.join('|')})+$`);
+const LEADING_UNSPACED = new RegExp(`^(?:${UNSPACED_UNITS.join('|')})*`);
 
 function isOnlyAcknowledgement(text: string): boolean {
   if (/[?？؟;]/.test(text)) return false;
@@ -353,6 +359,30 @@ function stripLeadingBackchannel(words: string[]): string[] {
   }
 
   return words.slice(index);
+}
+
+/**
+ * Whether words still arriving may turn out to be nothing but backchannel: "That makes" is most
+ * often "That makes sense." Shown at once they put up a bubble that the final took down again, and
+ * moved the answer being read aloud each time. For the display only: speech held back by this
+ * shows with its next word.
+ */
+export function mayBecomeBackchannel(partial: string): boolean {
+  if (classifyInterviewerTurn(partial) === TurnVerdict.Skip) return true;
+  if (/[?？؟]/.test(partial)) return false;
+
+  if (NON_LATIN_LETTER.test(partial)) {
+    const words = partial.match(/[\p{L}\p{M}]+/gu) ?? [];
+    const last = words.pop() ?? '';
+    const rest = last.replace(LEADING_UNSPACED, '');
+    return (
+      words.every((word) => isOnlyAcknowledgement(word)) &&
+      UNSPACED_UNITS.some((unit) => unit.startsWith(rest))
+    );
+  }
+
+  const rest = stripLeadingBackchannel(normalize(partial).split(' ')).join(' ');
+  return BACKCHANNEL_PHRASES.some((phrase) => phrase.startsWith(`${rest} `));
 }
 
 /**

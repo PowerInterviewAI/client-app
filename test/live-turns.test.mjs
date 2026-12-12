@@ -720,6 +720,24 @@ async function runServices(check) {
     await reset();
     await say('ch_0', 'partial', 'the');
     check('a word is shown as it is heard', live()?.text === 'the');
+    for (const [heard, said] of [
+      ['That makes', 'That makes sense.'],
+      ['Sure, take', 'Sure, take your time.'],
+      ['はい、ありがとう', 'はい、ありがとうございます。'],
+    ]) {
+      await reset();
+      await say('ch_0', 'partial', heard);
+      check(`not shown while it may be only listening: ${heard}`, turns().length === 0);
+      await say('ch_0', 'final', said);
+      check(`nor once it is: ${said}`, turns().length === 0);
+    }
+    for (const heard of ['That makes three', 'So tell', 'はい、次', 'I see you']) {
+      await reset();
+      await say('ch_0', 'partial', heard);
+      check(`shown as soon as it is more: ${heard}`, live()?.text === heard);
+    }
+    await reset();
+    await say('ch_0', 'partial', 'the');
     await pass(4100);
     check('and goes when it is withdrawn', turns().length === 0);
     transcriptService.handleChannelDisconnected('ch_0');
