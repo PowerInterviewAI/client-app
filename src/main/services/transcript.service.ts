@@ -133,6 +133,25 @@ class TranscriptService {
     });
   }
 
+  /**
+   * Words being added to a question whose answer is on screen are drawn below it while they arrive.
+   * In the question they pushed the answer down a line at a time, and back up when they turned out
+   * to be a remark. Only a question, once it is whole, joins the one above.
+   */
+  private drawnSplits(): ReadonlySet<number> {
+    const at = this.requestedThrough;
+    const partial = this.otherPartialTranscript;
+    if (!partial) return this.splits;
+    // Anything more than an "okay" since then has been placed already, and these words go with it.
+    const since = this.otherTranscripts.slice(at);
+    if (since.length > 0 && !isFiller(joinTranscriptText(since))) return this.splits;
+    const start = this.currentTurnStart(this.replies);
+    if (at <= start || !liveSuggestionService.hasAnswerTo(start)) return this.splits;
+    return this.isAskedAndComplete(start, since[0] ?? partial)
+      ? new Set([...this.splits, at])
+      : this.splits;
+  }
+
   private interviewerTurns(): InterviewerTurn[] {
     const shown = new Map<number, number>();
     for (const [turn, ends] of this.shownEnds) if (ends.size) shown.set(turn, Math.max(...ends));
@@ -141,7 +160,7 @@ class TranscriptService {
       partial: this.otherPartialTranscript,
       replies: this.replies,
       answeredEnds: this.answeredEnds,
-      splits: this.splits,
+      splits: this.drawnSplits(),
       answeredThrough: this.answeredThrough,
       shown,
       active: this.isActive,
@@ -378,9 +397,11 @@ class TranscriptService {
    * counts, and only after a pause: the ASR can end "Tell me about a time." with a full stop in the
    * middle of the sentence. Nor do statements, which are one introduction and stay one turn.
    */
-  private isAskedAndComplete(turn: number): boolean {
+  private isAskedAndComplete(
+    turn: number,
+    next: Transcript = this.otherTranscripts[this.requestedThrough]
+  ): boolean {
     const last = this.otherTranscripts[this.requestedThrough - 1];
-    const next = this.otherTranscripts[this.requestedThrough];
     const paused = next.timestamp - last.endTimestamp > INTERVIEWER_PARTIAL_FRESH_MS;
     if (!liveSuggestionService.hasAnswerTo(turn)) return this.requestedQuestion && paused;
     return this.requestedQuestion || paused || endsSentence(last.text);

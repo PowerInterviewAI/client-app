@@ -19,6 +19,7 @@ import { isMockInterviewSessionActive } from '../types/mock-interview.js';
 import { appendActionHistory, selectActionImages } from '../utils/action-images.js';
 import { DateTimeUtil } from '../utils/datetime.js';
 import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
+import { isFiller } from '../utils/question-span.js';
 import {
   getStallMessage,
   getSuggestionErrorMessage,
@@ -56,6 +57,11 @@ function asksSomethingElse(now: string, before: string): boolean {
     return classifyInterviewerTurn(now.slice(before.length)) === TurnVerdict.Answer;
   }
   return classifyInterviewerTurn(now) !== TurnVerdict.Skip;
+}
+
+/** Whether nothing but an "okay" has been said since `before`. */
+function isSameQuestion(now: string, before: string): boolean {
+  return now === before || (now.startsWith(before) && isFiller(now.slice(before.length)));
 }
 
 interface RunningTask {
@@ -280,7 +286,7 @@ export class ActionSuggestionService {
 
     // Asking again about the same thing would only throw away the answer being written. A new
     // capture or a new question is something else to answer, and replaces it.
-    if (this.running && !hasCaptures && question === this.running.question) {
+    if (this.running && !hasCaptures && isSameQuestion(question, this.running.question)) {
       this.warn(uiStrings().actionBlocked(uiStrings().actionNames.captureSuggestion));
       return;
     }
