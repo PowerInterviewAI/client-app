@@ -40,8 +40,10 @@ export function setWindowReference(window: BrowserWindow) {
       applySaved();
       notifyChange(getZoomFactor());
     });
+    // The new route's own zoom would otherwise come back at the next resize, under an unchanged label.
+    win.webContents.on('did-navigate-in-page', () => win!.webContents.setZoomFactor(current));
   } catch (e) {
-    console.warn('zoom.service:failed to attach did-finish-load listener', e);
+    console.warn('zoom.service:failed to attach load listeners', e);
   }
 
   // send initial zoom factor so UI can display correct percentage

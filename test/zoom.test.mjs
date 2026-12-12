@@ -15,10 +15,11 @@ export async function run() {
 
   let applied = 1;
   let shown = 0;
+  const on = {};
   zoom.setWindowReference({
     isDestroyed: () => false,
     webContents: {
-      on: () => {},
+      on: (event, listener) => (on[event] = listener),
       send: (_channel, percent) => (shown = percent),
       setZoomFactor: (factor) => (applied = factor),
       // What another route's URL answers.
@@ -32,6 +33,9 @@ export async function run() {
       'the level set on one screen is the one reported on the next',
       zoom.getZoomFactor() === 1.3
     );
+    applied = 1;
+    on['did-navigate-in-page']?.();
+    check('and it is put on the next screen itself, not only reported', applied === 1.3);
     zoom.adjustZoom(0.1);
     check('a step in goes up from it', Math.abs(applied - 1.4) < 1e-9 && shown === 140);
     zoom.resetZoom();
