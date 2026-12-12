@@ -120,7 +120,7 @@ export function LiveSignal({
           {/* The bar is full at the 840px minimum width, so "Listening" - the state nobody needs
               to read - is dropped there and the dot and meter carry it, with the tooltip and the
               aria-label holding the words. "Reconnecting" always shows: it is the one to notice. */}
-          <span className={cn('max-w-28 truncate', healthy && 'hidden min-[1000px]:inline')}>
+          <span className={cn('max-w-32 truncate', healthy && 'hidden min-[1000px]:inline')}>
             {label}
           </span>
           {healthy && (
