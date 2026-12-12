@@ -418,8 +418,8 @@ export const fr: Translation = {
       },
       ClearCaptures: { title: 'Effacer les captures', description: 'Efface les captures d’écran' },
       TriggerWithoutCaptures: {
-        title: 'Demander sans captures',
-        description: 'Génère une suggestion sans captures',
+        title: 'Demander une suggestion',
+        description: 'Répond aux captures en attente ou, à défaut, à la conversation',
       },
       TriggerWithCaptures: {
         title: 'Demander avec captures',

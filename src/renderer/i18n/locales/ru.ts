@@ -437,8 +437,8 @@ export const ru: Translation = {
       },
       ClearCaptures: { title: 'Очистить снимки', description: 'Удалить сделанные снимки экрана' },
       TriggerWithoutCaptures: {
-        title: 'Подсказка без снимков',
-        description: 'Создать подсказку без снимков экрана',
+        title: 'Запросить подсказку',
+        description: 'Ответ по ожидающим снимкам, а если их нет - по разговору',
       },
       TriggerWithCaptures: {
         title: 'Подсказка со снимками',

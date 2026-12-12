@@ -401,8 +401,8 @@ export const ja: Translation = {
         description: '撮影したスクリーンショットを消去します',
       },
       TriggerWithoutCaptures: {
-        title: 'キャプチャなしで生成',
-        description: 'スクリーンショットを使わずに提案を生成します',
+        title: '提案をリクエスト',
+        description: '待機中のキャプチャに回答します。ない場合は会話に回答します',
       },
       TriggerWithCaptures: {
         title: 'キャプチャ付きで生成',

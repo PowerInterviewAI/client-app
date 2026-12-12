@@ -378,8 +378,8 @@ export const zh: Translation = {
       },
       ClearCaptures: { title: '清除截图', description: '清除已截取的屏幕截图' },
       TriggerWithoutCaptures: {
-        title: '不带截图生成',
-        description: '不使用截图生成建议',
+        title: '请求建议',
+        description: '回答待处理的截图；没有截图时回答对话',
       },
       TriggerWithCaptures: {
         title: '带截图生成',

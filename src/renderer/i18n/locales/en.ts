@@ -421,8 +421,8 @@ export const en = {
       },
       ClearCaptures: { title: 'Clear Captures', description: 'Clear captured screenshots' },
       TriggerWithoutCaptures: {
-        title: 'Trigger without Captures',
-        description: 'Generate suggestion without captures',
+        title: 'Ask for a Suggestion',
+        description: 'Answer the waiting captures, or the conversation if there are none',
       },
       TriggerWithCaptures: {
         title: 'Trigger with Captures',

@@ -413,8 +413,8 @@ export const de: Translation = {
         description: 'Löscht die aufgenommenen Screenshots',
       },
       TriggerWithoutCaptures: {
-        title: 'Ohne Aufnahmen abrufen',
-        description: 'Erzeugt einen Vorschlag ohne Screenshots',
+        title: 'Vorschlag abrufen',
+        description: 'Beantwortet die wartenden Aufnahmen, sonst das Gespräch',
       },
       TriggerWithCaptures: {
         title: 'Mit Aufnahmen abrufen',

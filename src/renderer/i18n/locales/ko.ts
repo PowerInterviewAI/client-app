@@ -394,8 +394,8 @@ export const ko: Translation = {
       },
       ClearCaptures: { title: '캡처 지우기', description: '찍은 스크린샷을 지웁니다' },
       TriggerWithoutCaptures: {
-        title: '캡처 없이 생성',
-        description: '스크린샷 없이 제안을 생성합니다',
+        title: '제안 요청',
+        description: '대기 중인 캡처에 답하고, 없으면 대화에 답합니다',
       },
       TriggerWithCaptures: {
         title: '캡처와 함께 생성',

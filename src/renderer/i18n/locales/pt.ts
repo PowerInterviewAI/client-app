@@ -399,8 +399,8 @@ export const pt: Translation = {
       },
       ClearCaptures: { title: 'Limpar capturas', description: 'Apaga as capturas de tela' },
       TriggerWithoutCaptures: {
-        title: 'Pedir sem capturas',
-        description: 'Gera uma sugestão sem capturas',
+        title: 'Pedir uma sugestão',
+        description: 'Responde às capturas pendentes ou, se não houver, à conversa',
       },
       TriggerWithCaptures: {
         title: 'Pedir com capturas',
