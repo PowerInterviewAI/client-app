@@ -207,6 +207,14 @@ export async function run() {
     visibleLiveSuggestions([done, card('stopped')]).length === 2
   );
   check(
+    'stopping with two answers streaming keeps both',
+    visibleLiveSuggestions([card('stopped'), card('stopped')]).length === 2
+  );
+  check(
+    'or the one being read, when the next had no text yet',
+    visibleLiveSuggestions([card('stopped'), card('stopped', '')]).length === 1
+  );
+  check(
     'a newest stopped turn with no text is dropped',
     visibleLiveSuggestions([done, card('stopped', '  ')]).length === 1
   );
@@ -337,15 +345,17 @@ async function runServices(check) {
   };
 
   const streams = [];
+  const bodies = [];
   const failures = [];
   let requests = 0;
   liveSuggestionService.llmApi = {
-    generateLiveSuggestions: async (_body, signal) => {
+    generateLiveSuggestions: async (body, signal) => {
       requests += 1;
+      bodies.push(body);
       const failure = failures.shift();
       if (failure) throw failure;
       let push;
-      const body = new ReadableStream({ start: (c) => void (push = c) });
+      const stream = new ReadableStream({ start: (c) => void (push = c) });
       signal.addEventListener('abort', () => {
         try {
           push.error(signal.reason);
@@ -354,7 +364,7 @@ async function runServices(check) {
         }
       });
       streams.push(push);
-      return body;
+      return stream;
     },
   };
 
@@ -379,6 +389,7 @@ async function runServices(check) {
     transcriptService.clear();
     await settle();
     streams.length = 0;
+    bodies.length = 0;
     requests = 0;
   };
   const cards = () => state().liveSuggestions;
@@ -624,6 +635,100 @@ async function runServices(check) {
     check('and leaves it on screen, closed', turns().length === 1 && live() === null);
     await transcriptService.start();
 
+    // What a request ends on is what the backend judges, so it has to be the words it is about.
+    const lastHeard = (i) => bodies[i]?.transcripts.at(-1).text;
+    for (const remark of ['Take your time.', 'はい、どうぞ。', 'Vale.']) {
+      await reset();
+      await say('ch_1', 'final', 'That was the whole project.');
+      await asks('How did you scale it?', 500);
+      await say('ch_1', 'final', 'Good question, let me think.', 1000);
+      await asks(remark, 500);
+      await pass(4000);
+      check(
+        `"${remark}" does not replace a waiting question`,
+        lastHeard(0) === 'How did you scale it?'
+      );
+      check('and is asked about on its own, after it', requests === 2 && lastHeard(1) === remark);
+      await answers('NO_SUGGESTION_NEEDED');
+      await writes(streams[0], 'I sharded it.');
+      await ends(streams[0]);
+      check('the question gets its answer', cards().length === 1 && cards()[0].turn === 0);
+    }
+
+    await reset();
+    await say('ch_1', 'final', 'That was the whole project.');
+    await asks('How did you scale it?', 500);
+    await say('ch_1', 'final', 'Good question, let me think.', 1000);
+    await asks('Sure.', 500);
+    await pass(4000);
+    check(
+      'a filler while it waits is not what the request ends on',
+      requests === 1 && lastHeard(0) === 'How did you scale it?'
+    );
+
+    await reset();
+    await asks('How did you scale it?');
+    await asks('Take your time.', 2000);
+    await pass(1000);
+    check('a remark right after a question is judged alone', lastHeard(1) === 'Take your time.');
+    await writes(streams[0], 'I sharded it.');
+    check('and does not restart its answer', cards()[0].answer === 'I sharded it.');
+    await answers('NO_SUGGESTION_NEEDED');
+    await ends(streams[0]);
+    check('nor replace it', cards().length === 1 && cards()[0].state === 'success');
+    check(
+      'but shows on the question',
+      turns()[0]?.text === 'How did you scale it? Take your time.'
+    );
+
+    // The ASR finalises on a short pause, so a final can be half a sentence still being spoken.
+    await reset();
+    await asks('So tell me about');
+    await say('ch_0', 'partial', 'your Kafka', 400);
+    await say('ch_0', 'partial', 'your Kafka work and', 600);
+    await pass(1000);
+    check('half a question is not asked while it is still being spoken', requests === 0);
+    await asks('your Kafka work and how it scaled.', 300);
+    await pass(1000);
+    check(
+      'the whole of it is',
+      requests === 1 && /Kafka work and how it scaled/.test(lastHeard(0))
+    );
+    await reset();
+    await asks('So tell me about the pipeline');
+    await say('ch_0', 'partial', 'and', 400);
+    await say('ch_0', 'partial', 'and its', 100);
+    await pass(3000);
+    check('but words that stop arriving do not hold it', requests === 1);
+
+    // An answer being written is an answer: what comes after a long pause is a new question.
+    await reset();
+    await asks('How did you scale it?');
+    await writes(streams[0], 'I sharded it');
+    await asks('And why Kafka?', 7000);
+    await writes(streams[0], ' by customer.');
+    await ends(streams[0]);
+    await answers('Throughput.');
+    check(
+      'a later question does not replace an answer still being written',
+      cards()
+        .map((c) => `${c.turn}:${c.last_question}`)
+        .join() === '0:How did you scale it?,1:And why Kafka?'
+    );
+
+    // The candidate answering in one breath, no final until the end.
+    await reset();
+    await say('ch_1', 'partial', 'And that was');
+    await asks('Why?', 500);
+    await say('ch_1', 'partial', 'And that was how we did it because the old one', 6000);
+    await asks('はい。', 500);
+    await say('ch_1', 'final', 'And that was how we did it because the old one fell over.', 1000);
+    await pass(6000);
+    check(
+      'a remark does not bring back a question they answered',
+      !bodies.some((b) => /Why/.test(b.transcripts.at(-1).text))
+    );
+
     // One automatic retry, for failures that another try can fix.
     const { ApiRequestError } = await loadMain('api/client.js');
     const failsWith = async (...errors) => {
@@ -652,6 +757,16 @@ async function runServices(check) {
     await say('ch_0', 'partial', 'So what happened when');
     transcriptService.handleChannelDisconnected('ch_0');
     check('words cut off by a dropped connection stay', live()?.text === 'So what happened when');
+
+    await pass(1000);
+    check('and are asked about', requests === 1);
+    await reset();
+    await say('ch_1', 'partial', 'So that is');
+    await asks('How did you scale it?', 500);
+    await say('ch_1', 'partial', 'So that is it', 200);
+    transcriptService.handleChannelDisconnected('ch_1');
+    await pass(2500);
+    check('a dropped microphone connection does not hold a question', requests === 1);
 
     // The call playing on another device.
     await transcriptService.stop();

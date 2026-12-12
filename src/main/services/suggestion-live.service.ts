@@ -30,6 +30,11 @@ import { appStateService } from './app-state.service.js';
 export interface QuestionSpan {
   /** The turn these words are the whole of, so far. See `turnStart`. */
   turn: number;
+  /**
+   * Where the words that were asked about start, in the same positions as `through`. Later than
+   * `turn` for a remark added to a question that has already been sent.
+   */
+  from: number;
   text: string;
   /** Exclusive end, as a position in the transcript service's interviewer finals. */
   through: number;
@@ -49,6 +54,7 @@ interface RunningTask {
   controller: AbortController;
   timestamp: number;
   turn?: number;
+  from?: number;
   /** Something to read has arrived. */
   hasText: boolean;
 }
@@ -63,6 +69,9 @@ class LiveSuggestionService {
   setQuestionTracker(tracker: QuestionTracker): void {
     this.tracker = tracker;
   }
+
+  // Cards are kept by timestamp, and two requests can start in the same millisecond.
+  private lastTimestamp = 0;
 
   // Bumped by clear(). An aborted task's rejection lands a microtask after clear() has emptied
   // the map, and without this its terminal write would re-insert a dead session's suggestion
@@ -99,7 +108,10 @@ class LiveSuggestionService {
     const answered =
       sentinel ||
       suggestion.state === SuggestionState.Success ||
-      suggestion.state === SuggestionState.Error;
+      suggestion.state === SuggestionState.Error ||
+      // Being written counts too, or a question asked after a long pause joined the turn of the
+      // answer still streaming and took its place.
+      suggestion.answer.trim() !== '';
     const interviewerTurns =
       question && this.tracker
         ? this.tracker.covered(
@@ -337,16 +349,20 @@ class LiveSuggestionService {
     // An answer that has started to appear is always finished: the candidate may be reading it out,
     // and it used to be cut off mid-sentence by whatever the interviewer said next. Only requests
     // with nothing to show yet give way - all of them to a question, and to words that may be no
-    // more than a remark just the one for this same turn, which is asked again here in full.
-    const turn = question?.turn;
+    // more than a remark just one for the same words, which are asked about again here in full.
+    const { turn, from } = question ?? {};
     this.stopTasks(
-      (t) => !t.hasText && (turnVerdict === RequestTurnVerdict.Answer || t.turn === turn)
+      (t) =>
+        !t.hasText &&
+        (turnVerdict === RequestTurnVerdict.Answer || (t.turn === turn && t.from === from))
     );
 
+    this.lastTimestamp = Math.max(DateTimeUtil.now(), this.lastTimestamp + 1);
     const task: RunningTask = {
       controller: new AbortController(),
-      timestamp: DateTimeUtil.now(),
+      timestamp: this.lastTimestamp,
       turn,
+      from,
       hasText: false,
     };
     this.tasks.add(task);

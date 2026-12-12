@@ -66,6 +66,11 @@ export const TRANSCRIPT_UPLOAD_LIMIT = 60;
 // where that is actually preventable.
 export const INTERVIEWER_TURN_SETTLE_MS = 700;
 
+// The ASR finalises on a pause as short as 300 ms, so a speaker can be well into the rest of the
+// sentence when that window closes. While their words are this recent it stays open. Bounded, so a
+// partial whose final never arrives cannot hold the question.
+export const INTERVIEWER_PARTIAL_FRESH_MS = 1500;
+
 // Suggestion constants
 export const LIVE_SUGGESTION_GAP_MS = 2000;
 
