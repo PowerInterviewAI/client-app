@@ -5,9 +5,6 @@ import { cn } from '@/lib/utils';
 // how long a freshly generated suggestion takes to expand and push the older ones down
 const SUGGESTION_REVEAL_MS = 450;
 
-// how long the newest suggestion stays tinted after it lands
-const SUGGESTION_FLASH_MS = 1400;
-
 interface SuggestionRevealProps {
   animate: boolean;
   /** applied to the outer wrapper - put the row divider here so it travels with the expansion */
@@ -65,10 +62,7 @@ export default function SuggestionReveal({ animate, className, children }: Sugge
       )}
       style={settled ? undefined : { transitionDuration: `${SUGGESTION_REVEAL_MS}ms` }}
     >
-      <div
-        className={cn(!settled && 'overflow-hidden', entering && 'suggestion-flash')}
-        style={entering ? { animationDuration: `${SUGGESTION_FLASH_MS}ms` } : undefined}
-      >
+      <div className={cn(!settled && 'overflow-hidden', entering && 'suggestion-flash')}>
         {children}
       </div>
     </div>

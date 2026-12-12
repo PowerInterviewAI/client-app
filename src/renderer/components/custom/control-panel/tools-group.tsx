@@ -1,5 +1,4 @@
-import { Camera, EyeOff, ImageOff, Loader, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { Camera, EyeOff, ImageOff, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -19,31 +18,19 @@ import { OpacityControl } from './opacity-control';
 export function ToolsGroup() {
   const t = useT();
   const { runningState } = useAppState();
-  // One flag rather than three: capture/clear-images/trigger all reach the same main-process
-  // action-suggestion service serially, so overlapping calls would race each other for no benefit.
-  const [actionBusy, setActionBusy] = useState(false);
-
-  // The three action-suggestion buttons work only while the assistant runs:
-  // `captureScreenshot`, `clearImages` and `startGenerateSuggestion` each refuse outright
-  // otherwise (suggestion-action.service.ts), answering with a "not running" warning.
-  const actionDisabled = runningState !== RunningState.Running || actionBusy;
-
-  // Same reasoning, same state, and deliberately not folded into `actionDisabled`: that one also
-  // carries `actionBusy`, which has nothing to do with whether hiding the window makes sense.
-  const stealthDisabled = runningState !== RunningState.Running;
+  // All of these refuse outright unless the assistant runs. Never disabled for one another: main
+  // sorts out a trigger pressed while a screenshot is still going up, the same as for the hotkeys.
+  const actionDisabled = runningState !== RunningState.Running;
 
   const runActionSuggestion = async (
     action: () => Promise<void> | undefined,
     failureMessage: string
   ) => {
-    setActionBusy(true);
     try {
       await action();
     } catch (error) {
       console.error(error);
       toast.error(failureMessage);
-    } finally {
-      setActionBusy(false);
     }
   };
 
@@ -77,7 +64,7 @@ export function ToolsGroup() {
               onClick={() => getElectron()?.toggleStealth()}
               size="sm"
               className={cn(BAR_ICON_BUTTON, BAR_GHOST)}
-              disabled={stealthDisabled}
+              disabled={actionDisabled}
               aria-label={t.toolsGroup.enterStealth}
             >
               <EyeOff className="h-4 w-4" />
@@ -87,7 +74,7 @@ export function ToolsGroup() {
         <TooltipContent>
           <p>{t.common.withCombo(t.toolsGroup.stealthMode, HOTKEYS[Hotkey.ToggleStealth].combo)}</p>
           <p className="text-xs text-muted-foreground">
-            {stealthDisabled ? t.toolsGroup.stealthUnavailable : t.toolsGroup.stealthAvailable}
+            {actionDisabled ? t.toolsGroup.stealthUnavailable : t.toolsGroup.stealthAvailable}
           </p>
         </TooltipContent>
       </Tooltip>
@@ -167,11 +154,7 @@ export function ToolsGroup() {
             disabled={actionDisabled}
             aria-label={t.toolsGroup.generateSuggestion}
           >
-            {actionBusy ? (
-              <Loader className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
+            <Sparkles className="h-4 w-4" />
           </Button>
         </TooltipTrigger>
         <TooltipContent>

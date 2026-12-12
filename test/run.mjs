@@ -67,6 +67,8 @@ for (const module of [
   './mock-report-retry.test.mjs',
   './mock-action-suggestion-block.test.mjs',
   './action-image-history.test.mjs',
+  // Replaces the action service's API client and screen grab, and restores both in a finally.
+  './action-suggestion-flow.test.mjs',
   './mock-interview-gate.test.mjs',
   // Swaps globalThis.fetch for the length of its own run and restores it in a finally, so it is
   // independent of the session-driving tests above and only needs to sit beside them.

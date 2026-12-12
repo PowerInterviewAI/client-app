@@ -108,7 +108,7 @@ export class AppStateService {
           timestamp: tstampNow,
           last_question: strings.placeholderQuestion,
           answer: strings.placeholderActionAnswer,
-          image_urls: [null, null, null, null],
+          image_urls: [],
           state: SuggestionState.Success,
           error: '',
         },

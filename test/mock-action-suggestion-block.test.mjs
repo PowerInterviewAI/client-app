@@ -47,7 +47,7 @@ export async function run() {
   );
   check(
     'and does not report having uploaded anything',
-    actionSuggestionService.hasUploadedImages() === false
+    actionSuggestionService.hasCaptures() === false
   );
 
   await actionSuggestionService.startGenerateSuggestion();

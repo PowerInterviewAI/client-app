@@ -22,8 +22,7 @@ export const MAX_AUDIO_DELAY_MS = 500;
 // bundled independently and cannot import across that boundary.
 export const MOCK_TTS_TAIL_MS = 600;
 
-// Backstop only, the same role ACTION_LOCK_MAX_HOLD_MS plays for the action-suggestion lock - see
-// MicGate in mock-tts.service.ts for why a `finally` alone is not enough.
+// Backstop only - see MicGate in mock-tts.service.ts for why a `finally` alone is not enough.
 export const MOCK_TTS_GATE_MAX_HOLD_MS = 120_000;
 
 // How long one sentence chunk may take to play before it is treated as never having played.

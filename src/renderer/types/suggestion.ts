@@ -30,7 +30,8 @@ export interface ActionSuggestion {
   timestamp: number;
   last_question: string;
   answer: string;
-  image_urls: string[];
+  /** Null for a screenshot still being sent. */
+  image_urls: (string | null)[];
   state: SuggestionState;
   error: string;
 }

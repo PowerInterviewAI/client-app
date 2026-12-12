@@ -139,11 +139,6 @@ export const ACTION_SUGGESTION_TTFB_MS = 45_000;
 // long-but-healthy generation.
 export const SUGGESTION_STALL_MS = 15_000;
 
-// Backstop only. The action lock is released explicitly on every path; this exists so that a
-// bug in a future caller cannot brick Ctrl+Shift+F9/F11/F12 for the rest of a session. Well
-// above the longest legitimate action suggestion.
-export const ACTION_LOCK_MAX_HOLD_MS = 180_000;
-
 // How often a hidden-surface window is moved back to the top of the z-order.
 export const RAISE_INTERVAL_MS = 2000;
 
@@ -180,10 +175,9 @@ export const ZOOM_MAX_FACTOR = 3.0;
 // (or fails) - this is the tail added on top, not the gate's own duration.
 export const MOCK_TTS_TAIL_MS = 600;
 
-// Backstop only, the same role ACTION_LOCK_MAX_HOLD_MS plays for the action-suggestion lock. The
-// gate is released explicitly on every path (ended, error, skip, end-interview); this exists so
-// an `HTMLAudioElement` that never fires either event cannot leave the mic muted for the rest of
-// the session. Well above the longest real question audio.
+// Backstop only. The gate is released explicitly on every path (ended, error, skip,
+// end-interview); this exists so an `HTMLAudioElement` that never fires either event cannot leave
+// the mic muted for the rest of the session. Well above the longest real question audio.
 export const MOCK_TTS_GATE_MAX_HOLD_MS = 120_000;
 
 // How long `installQuestion` waits for the question's first sentence to come back from /speak

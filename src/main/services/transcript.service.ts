@@ -15,8 +15,10 @@ import {
   interviewerSpan,
   isFiller,
   isReply,
+  joinTranscriptText,
   replyEnds,
   turnStart,
+  turnStarts,
   uncoveredTurns,
 } from '../utils/question-span.js';
 import { transcriptSeparator } from '../utils/transcript-join.js';
@@ -133,6 +135,18 @@ class TranscriptService {
 
   private currentTurnStart(): number {
     return turnStart(this.otherTranscripts, this.replies, this.answeredEnds);
+  }
+
+  /** The last thing the interviewer said that was more than a filler, as the whole turn. */
+  currentQuestion(): string {
+    const starts = turnStarts(this.otherTranscripts, this.replies, this.answeredEnds);
+    let end = this.otherTranscripts.length;
+    for (const start of starts.reverse()) {
+      const text = joinTranscriptText(this.otherTranscripts.slice(start, end));
+      if (text && !isFiller(text)) return text;
+      end = start;
+    }
+    return '';
   }
 
   private spanFrom(index: number): InterviewerSpan | null {

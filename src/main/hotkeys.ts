@@ -64,10 +64,10 @@ export function registerGlobalHotkeys(): void {
   // control; out of stealth the live opacity is set on the control bar.
   registerShortcut(`${BASE}+N`, () => cycleStealthOpacity());
 
-  // Switch between hint-only and full-sentence suggestions. The hotkey keeps it
-  // reachable in stealth mode, where the control panel carrying the button is hidden. Deliberately not P - globalShortcut claims accelerators system-wide, and
-  // Ctrl+Shift+P would take the command palette away from every editor on the machine for as
-  // long as this app runs.
+  // Switch between hint-only and full-sentence suggestions. The hotkey keeps it reachable in stealth
+  // mode, where the control panel carrying the button is hidden. Deliberately not P - globalShortcut
+  // claims accelerators system-wide, and Ctrl+Shift+P would take the command palette away from every
+  // editor on the machine for as long as this app runs.
   registerShortcut(`${BASE}+F7`, () => {
     const w = BrowserWindow.getAllWindows()[0];
     if (w && !w.isDestroyed()) w.webContents.send('hotkey:toggle-suggestion-mode');
@@ -183,14 +183,7 @@ export function registerGlobalHotkeys(): void {
     await actionSuggestionService.startGenerateSuggestion();
   });
   registerShortcut(`${BASE}+F12`, async () => {
-    try {
-      if (!actionSuggestionService.hasUploadedImages()) {
-        await actionSuggestionService.captureScreenshot();
-      }
-    } catch (err) {
-      console.error('[Hotkeys] capture+submit: screenshot error', err);
-    }
-    await actionSuggestionService.startGenerateSuggestion();
+    await actionSuggestionService.captureAndTrigger();
   });
 
   const mod = isMac ? 'Ctrl+Opt' : 'Ctrl+Shift';

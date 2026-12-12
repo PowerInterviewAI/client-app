@@ -1,4 +1,4 @@
-import { ArrowUp, ImageUp, Loader, PauseCircle, ScanText, Zap } from 'lucide-react';
+import { ArrowUp, Loader, PauseCircle, ScanText, Zap } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Card } from '@/components/ui/card';
@@ -7,24 +7,74 @@ import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useT } from '@/i18n';
 import { formatCombo } from '@/lib/hotkeys';
 import { newestTimestamp, truncateMiddle } from '@/lib/suggestions';
+import { cn } from '@/lib/utils';
 import { type ActionSuggestion, SuggestionState } from '@/types/suggestion';
 
+import { Switch } from '../../ui/switch';
+import { SafeMarkdown } from '../safe-markdown';
 import { PanelEmpty } from './panel-empty';
 import { ScrollJumpButton } from './scroll-jump-button';
+import SuggestionReveal from './suggestion-reveal';
+import { SuggestionError, TypingDots } from './suggestion-status';
 
 // when a question is too long we truncate it in the middle to keep the UI compact
 const MAX_QUESTION_LENGTH = 256;
 
-import { Switch } from '../../ui/switch';
-import { SafeMarkdown } from '../safe-markdown';
-import SuggestionReveal from './suggestion-reveal';
+// within this distance of the top the reader counts as being at the newest answer
+const NEAR_TOP_PX = 32;
 
-// the screenshot tray is re-created with a fresh timestamp on every broadcast, so it needs a
-// key of its own or it would remount - and replay its reveal - on each capture
-const PENDING_PROMPT_KEY = 'pending-prompt';
-
+// The captures waiting for the next trigger travel as one entry among the answers.
 function isPendingPrompt(s: ActionSuggestion): boolean {
   return s.state === SuggestionState.Idle || s.state === SuggestionState.Uploading;
+}
+
+function Thumbnails({ urls, className }: { urls: (string | null)[]; className: string }) {
+  return (
+    <div className="flex gap-1.5 overflow-x-auto">
+      {urls.map((url, i) =>
+        url ? (
+          <img
+            key={i}
+            src={url}
+            className={cn(
+              'shrink-0 rounded-md border border-border bg-muted object-cover',
+              className
+            )}
+            alt=""
+          />
+        ) : (
+          <div
+            key={i}
+            className={cn(
+              'flex shrink-0 items-center justify-center rounded-md border border-border bg-muted',
+              className
+            )}
+          >
+            <Loader className="size-3.5 animate-spin text-muted-foreground" />
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
+/**
+ * The screenshots taken for the next answer, and the key that asks for it. Under the list rather
+ * than in it: at the top of the list it pushed down the answer being read on every capture, and
+ * the next page is usually captured while the last answer is still on screen.
+ */
+function CaptureTray({ prompt }: { prompt: ActionSuggestion }) {
+  const t = useT();
+  return (
+    <div className="shrink-0 space-y-1.5 border-t border-border/60 bg-muted/60 px-3 py-1.5">
+      <p role="status" className="text-xs text-foreground/85">
+        {prompt.state === SuggestionState.Uploading
+          ? t.panels.sendingCapture
+          : t.panels.captureReady(formatCombo('F11'))}
+      </p>
+      <Thumbnails urls={prompt.image_urls} className="h-8 w-12" />
+    </div>
+  );
 }
 
 interface ActionSuggestionsPanelProps {
@@ -37,21 +87,26 @@ function ActionSuggestionsPanel({
   isRunning = false,
 }: ActionSuggestionsPanelProps) {
   const t = useT();
-  const hasItems = actionSuggestions.length > 0;
+  const pendingPrompt = actionSuggestions.find(isPendingPrompt);
+  const answers = useMemo(
+    () => actionSuggestions.filter((s) => !isPendingPrompt(s)),
+    [actionSuggestions]
+  );
+  const hasItems = answers.length > 0;
 
   // newest first: the incoming array is chronological, the panel renders it reversed
-  const orderedSuggestions = useMemo(() => [...actionSuggestions].reverse(), [actionSuggestions]);
+  const orderedSuggestions = useMemo(() => [...answers].reverse(), [answers]);
+  const newest = newestTimestamp(answers);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   // anything newer than this reveals itself on arrival; whatever was already on screen when the
   // panel mounted does not. Bumped after commit so the entering item gets one render as "new".
-  const [lastRevealedAt, setLastRevealedAt] = useState(() => newestTimestamp(actionSuggestions));
+  const [lastRevealedAt, setLastRevealedAt] = useState(newest);
 
   useEffect(() => {
-    const newest = newestTimestamp(actionSuggestions);
     setLastRevealedAt((prev) => (newest > prev ? newest : prev));
-  }, [actionSuggestions]);
+  }, [newest]);
 
   const { config, updateConfig } = useConfigStore();
 
@@ -71,14 +126,7 @@ function ActionSuggestionsPanel({
   const lastHotkeyAtRef = useRef<number>(0);
   const HOTKEY_SMOOTH_THRESHOLD = 150; // ms
 
-  // Track previous length, state, and content to detect actual changes
-  const prevLengthRef = useRef<number>(actionSuggestions.length);
-  const prevLastStateRef = useRef<SuggestionState | null>(
-    actionSuggestions.length > 0 ? actionSuggestions[actionSuggestions.length - 1].state : null
-  );
-  const prevLastContentRef = useRef<string>(
-    actionSuggestions.length > 0 ? actionSuggestions[actionSuggestions.length - 1].answer : ''
-  );
+  const [atTop, setAtTop] = useState(true);
 
   // the newest suggestion sits at the top of the list
   const scrollToLatest = (behavior: ScrollBehavior = 'smooth') => {
@@ -87,37 +135,14 @@ function ActionSuggestionsPanel({
     container.scrollTo({ top: 0, behavior });
   };
 
+  // Once per answer, when it is asked for. An answer is read from its first line down while the rest
+  // of it arrives below, and following every chunk here pulled the reader back up to the top of it.
+  const scrolledToRef = useRef(newest);
   useEffect(() => {
-    if (!autoScroll) return;
-
-    const currentLength = actionSuggestions.length;
-    const lastSuggestion = actionSuggestions[currentLength - 1];
-    const currentLastState = lastSuggestion?.state ?? null;
-    const currentLastContent = lastSuggestion?.answer ?? '';
-
-    // Only scroll when:
-    // 1. A new item is added (length increased)
-    // 2. The last item transitioned to SUCCESS (generation completed)
-    // 3. The last item's content changed while LOADING (generation in progress)
-    const lengthChanged = currentLength !== prevLengthRef.current;
-    const becameSuccess =
-      lastSuggestion &&
-      prevLastStateRef.current !== SuggestionState.Success &&
-      currentLastState === SuggestionState.Success;
-    const contentChangedWhileLoading =
-      lastSuggestion &&
-      currentLastState === SuggestionState.Loading &&
-      currentLastContent !== prevLastContentRef.current;
-
-    if (lengthChanged || becameSuccess || contentChangedWhileLoading) {
-      scrollToLatest('smooth');
-    }
-
-    // Update refs for next comparison
-    prevLengthRef.current = currentLength;
-    prevLastStateRef.current = currentLastState;
-    prevLastContentRef.current = currentLastContent;
-  }, [actionSuggestions, autoScroll]);
+    if (newest <= scrolledToRef.current) return;
+    scrolledToRef.current = newest;
+    if (autoScroll) scrollToLatest();
+  }, [newest, autoScroll]);
 
   // Listen for hotkey scroll events from Electron main process
   useEffect(() => {
@@ -194,109 +219,116 @@ function ActionSuggestionsPanel({
       </div>
 
       {/* Scrollable Content */}
-      <div ref={containerRef} className="flex-1 overflow-y-auto">
-        {!hasItems && <PanelEmpty icon={ScanText} text={t.panels.noTriggeredSuggestions} />}
+      <div className="relative flex-1 min-h-0">
+        <div
+          ref={containerRef}
+          onScroll={(e) => setAtTop(e.currentTarget.scrollTop <= NEAR_TOP_PX)}
+          className="h-full overflow-y-auto"
+        >
+          {!hasItems && <PanelEmpty icon={ScanText} text={t.panels.noTriggeredSuggestions} />}
 
-        {hasItems && (
-          // Capped and centred like the live panel, one step wider: these answers carry code
-          // blocks and screenshots, which want the room that prose does not.
-          <div className="mx-auto w-full max-w-4xl px-2 pb-2">
-            {orderedSuggestions.map((s, idx) => (
-              <SuggestionReveal
-                key={isPendingPrompt(s) ? PENDING_PROMPT_KEY : s.timestamp}
-                animate={s.timestamp > lastRevealedAt}
-                className="border-b border-border/40 last:border-0"
-              >
-                {/* Same as the live panel: skip off-screen work. Worth more per card here,
-                    since these carry screenshots and markdown with code blocks. */}
-                <div className="py-3 [content-visibility:auto] [contain-intrinsic-size:auto_8rem]">
-                  {/* Same as the live panel: the prompt stays pinned while its own card is in
-                      view, so a long answer never leaves the reader without the question that
-                      produced it. bg-card because the answer scrolls underneath it, and
-                      line-clamp-2 so a long prompt cannot pin a third of the panel open. */}
-                  <div className="sticky top-0 z-10 flex gap-3 bg-card pb-2">
-                    {idx === 0 &&
-                    (s.state === SuggestionState.Pending || s.state === SuggestionState.Loading) ? (
-                      <Loader className="h-4 w-4 mt-px text-primary shrink-0 animate-spin" />
-                    ) : s.state === SuggestionState.Stopped ? (
-                      <PauseCircle className="h-4 w-4 mt-px text-muted-foreground shrink-0" />
-                    ) : (
-                      <Zap className="h-4 w-4 mt-px text-primary shrink-0" />
-                    )}
+          {hasItems && (
+            // Capped and centred like the live panel, one step wider: these answers carry code
+            // blocks and screenshots, which want the room that prose does not.
+            <div className="mx-auto w-full max-w-4xl px-2 pb-2">
+              {orderedSuggestions.map((s, idx) => {
+                const inFlight =
+                  s.state === SuggestionState.Pending || s.state === SuggestionState.Loading;
+                const hasText = s.answer.trim().length > 0;
+                return (
+                  <SuggestionReveal
+                    key={s.timestamp}
+                    animate={s.timestamp > lastRevealedAt}
+                    className="border-b border-border/40 last:border-0"
+                  >
+                    {/* Skip off-screen work, as in the live panel. Worth more per card here, since
+                        these carry screenshots and markdown with code blocks. */}
+                    <div
+                      className={cn(
+                        'py-3 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_8rem]',
+                        idx > 0 && 'opacity-85 hover:opacity-100 focus-within:opacity-100'
+                      )}
+                    >
+                      {/* The prompt stays pinned while its own card is in view, so a long answer
+                          never leaves the reader without the question that produced it. bg-card
+                          because the answer scrolls underneath it, and line-clamp-2 so a long
+                          prompt cannot pin a third of the panel open. */}
+                      <div className="sticky top-0 z-10 flex gap-3 bg-card pb-2">
+                        {inFlight ? (
+                          <Loader className="h-4 w-4 mt-px text-primary shrink-0 animate-spin" />
+                        ) : s.state === SuggestionState.Stopped ? (
+                          <PauseCircle className="h-4 w-4 mt-px text-muted-foreground shrink-0" />
+                        ) : (
+                          <Zap className="h-4 w-4 mt-px text-primary shrink-0" />
+                        )}
 
-                    {/* min-w-0: a flex item defaults to min-width:auto, so one long unbroken
-                        token would widen the card past the panel instead of wrapping */}
-                    {s.last_question && s.last_question.trim() !== '' && (
-                      <div
-                        dir="auto"
-                        className="min-w-0 flex-1 text-xs text-muted-foreground wrap-break-word line-clamp-2"
-                        title={s.last_question}
-                      >
-                        {truncateMiddle(s.last_question, MAX_QUESTION_LENGTH)}
+                        {/* min-w-0: a flex item defaults to min-width:auto, so one long unbroken
+                            token would widen the card past the panel instead of wrapping */}
+                        {s.last_question && s.last_question.trim() !== '' && (
+                          <div
+                            dir="auto"
+                            className="min-w-0 flex-1 text-xs text-muted-foreground wrap-break-word line-clamp-2"
+                            title={s.last_question}
+                          >
+                            {truncateMiddle(s.last_question, MAX_QUESTION_LENGTH)}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
 
-                  <div className="min-w-0 pl-7">
-                    {s.image_urls && s.image_urls.length > 0 && (
-                      <div className="flex shrink-0 mb-2">
-                        <div className="flex gap-2 overflow-x-auto">
-                          {s.image_urls.map((url, i) =>
-                            url ? (
-                              <img
-                                key={i}
-                                src={url}
-                                className="h-12 w-16 object-cover rounded-md border border-border bg-muted"
-                                alt={`thumb-${i}`}
-                              />
-                            ) : (
-                              <div
-                                key={i}
-                                className="h-12 w-16 flex items-center justify-center rounded-md border border-border bg-muted"
-                              >
-                                <ImageUp className="h-4 w-4 text-muted-foreground" />
-                              </div>
-                            )
-                          )}
-                        </div>
-                      </div>
-                    )}
+                      <div className="min-w-0 space-y-2 pl-7">
+                        {s.image_urls.length > 0 && (
+                          <Thumbnails urls={s.image_urls} className="h-12 w-16" />
+                        )}
 
-                    {(s.state === SuggestionState.Loading ||
-                      s.state === SuggestionState.Success) && (
-                      <div className="text-sm text-foreground leading-relaxed">
-                        <SafeMarkdown content={s.answer} />
-                      </div>
-                    )}
+                        {inFlight && !hasText && <TypingDots />}
 
-                    {s.state === SuggestionState.Stopped && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                        <PauseCircle className="h-4 w-4" />
-                        <span>{t.panels.suggestionCanceled}</span>
-                      </div>
-                    )}
+                        {/* Whatever the state: text that arrived before a cancel or a dropped
+                            connection is still the best answer there is. */}
+                        {hasText && (
+                          <div className="text-sm text-foreground leading-relaxed">
+                            <SafeMarkdown content={s.answer} />
+                          </div>
+                        )}
 
-                    {s.state === SuggestionState.Error && (
-                      <div className="bg-destructive/10 border border-destructive/20 rounded-md p-2 mt-1">
-                        <p className="text-xs text-destructive">{s.error}</p>
+                        {s.state === SuggestionState.Stopped && (
+                          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <PauseCircle className="h-4 w-4" aria-hidden="true" />
+                            {t.panels.suggestionCanceled}
+                          </p>
+                        )}
+
+                        {s.state === SuggestionState.Error && (
+                          <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2">
+                            <SuggestionError
+                              message={s.error}
+                              hint={
+                                idx === 0 && isRunning
+                                  ? t.panels.askAgain(formatCombo('F11'))
+                                  : undefined
+                              }
+                            />
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </div>
-              </SuggestionReveal>
-            ))}
-          </div>
+                    </div>
+                  </SuggestionReveal>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {hasItems && !atTop && (
+          <ScrollJumpButton
+            label={t.panels.scrollToTop}
+            icon={ArrowUp}
+            onClick={() => scrollToLatest('smooth')}
+            combo={formatCombo('O')}
+          />
         )}
       </div>
 
-      {!autoScroll && hasItems && (
-        <ScrollJumpButton
-          label={t.panels.scrollToTop}
-          icon={ArrowUp}
-          onClick={() => scrollToLatest('smooth')}
-          combo={formatCombo('O')}
-        />
-      )}
+      {pendingPrompt && <CaptureTray prompt={pendingPrompt} />}
     </Card>
   );
 }
