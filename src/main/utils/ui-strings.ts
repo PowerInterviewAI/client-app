@@ -24,7 +24,6 @@ import { UiLanguage } from '../types/ui-language.js';
  */
 export interface UiStrings {
   /** Panel placeholder copy, so an app that has never run an interview has something to show. */
-  placeholderTranscript: string;
   placeholderQuestion: string;
   placeholderLiveAnswer: string;
   placeholderActionAnswer: string;
@@ -142,7 +141,6 @@ export interface UiStrings {
 
 const STRINGS: Record<UiLanguage, UiStrings> = {
   [UiLanguage.English]: {
-    placeholderTranscript: 'Transcripts will be here',
     placeholderQuestion: 'Interviewer questions will be here',
     placeholderLiveAnswer: 'Suggested answers will be here in real-time',
     placeholderActionAnswer:
@@ -232,7 +230,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
   },
 
   [UiLanguage.Russian]: {
-    placeholderTranscript: 'Здесь будет расшифровка',
     placeholderQuestion: 'Здесь будут вопросы интервьюера',
     placeholderLiveAnswer: 'Здесь в реальном времени будут появляться подсказки с ответами',
     placeholderActionAnswer:
@@ -322,7 +319,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
   },
 
   [UiLanguage.Spanish]: {
-    placeholderTranscript: 'Aquí aparecerá la transcripción',
     placeholderQuestion: 'Aquí aparecerán las preguntas del entrevistador',
     placeholderLiveAnswer: 'Aquí aparecerán las respuestas sugeridas en tiempo real',
     placeholderActionAnswer:
@@ -415,7 +411,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
   },
 
   [UiLanguage.Portuguese]: {
-    placeholderTranscript: 'A transcrição vai aparecer aqui',
     placeholderQuestion: 'As perguntas do entrevistador vão aparecer aqui',
     placeholderLiveAnswer: 'As respostas sugeridas vão aparecer aqui em tempo real',
     placeholderActionAnswer:
@@ -506,7 +501,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
   },
 
   [UiLanguage.German]: {
-    placeholderTranscript: 'Hier erscheint das Transkript',
     placeholderQuestion: 'Hier erscheinen die Fragen des Interviewers',
     placeholderLiveAnswer: 'Hier erscheinen Antwortvorschläge in Echtzeit',
     placeholderActionAnswer:
@@ -596,7 +590,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
   },
 
   [UiLanguage.French]: {
-    placeholderTranscript: 'La transcription apparaîtra ici',
     placeholderQuestion: 'Les questions du recruteur apparaîtront ici',
     placeholderLiveAnswer: 'Les réponses suggérées apparaîtront ici en temps réel',
     placeholderActionAnswer:
@@ -689,7 +682,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
   },
 
   [UiLanguage.Chinese]: {
-    placeholderTranscript: '转录内容将显示在这里',
     placeholderQuestion: '面试官的问题将显示在这里',
     placeholderLiveAnswer: '建议的回答将在这里实时显示',
     placeholderActionAnswer: '按需建议将显示在这里，例如回答建议、编程题解答、图表说明等。',
@@ -774,7 +766,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
   },
 
   [UiLanguage.Japanese]: {
-    placeholderTranscript: 'ここに文字起こしが表示されます',
     placeholderQuestion: 'ここに面接官の質問が表示されます',
     placeholderLiveAnswer: 'ここに回答の提案がリアルタイムで表示されます',
     placeholderActionAnswer:
@@ -863,7 +854,6 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
   },
 
   [UiLanguage.Korean]: {
-    placeholderTranscript: '여기에 전사가 표시됩니다',
     placeholderQuestion: '여기에 면접관의 질문이 표시됩니다',
     placeholderLiveAnswer: '여기에 추천 답변이 실시간으로 표시됩니다',
     placeholderActionAnswer:

@@ -1,4 +1,4 @@
-import { Radio } from 'lucide-react';
+import { Radio, TriangleAlert } from 'lucide-react';
 
 import { useT } from '@/i18n';
 import { Hotkey, HOTKEYS } from '@/lib/hotkeys';
@@ -14,12 +14,14 @@ const TIPS: Hotkey[] = [
 /**
  * What a running session shows before anything has been heard.
  *
- * Start empties every panel, so without this the first thing a candidate sees is an empty
- * transcript dock - which reads the same as a microphone that is not working. This says what is
- * actually happening - the app is listening and the answer will appear here - and spends the wait
+ * Start empties every panel, so without this the first thing a candidate sees is an empty screen -
+ * which reads the same as a microphone that is not working. This says what is actually happening - the app is listening and the answer will appear here - and spends the wait
  * on the four shortcuts that matter most once the interview is under way.
+ *
+ * `interviewerUnheard` is the one failure only this screen can report: the app hears the candidate
+ * but the call is playing somewhere it cannot listen.
  */
-export function AwaitingFirstQuestion() {
+export function AwaitingFirstQuestion({ interviewerUnheard }: { interviewerUnheard: boolean }) {
   const t = useT();
 
   return (
@@ -42,6 +44,18 @@ export function AwaitingFirstQuestion() {
         <p className="mt-1.5 text-[13px] text-muted-foreground">
           {t.mainRoute.awaitingFirstQuestion.description}
         </p>
+        {interviewerUnheard && (
+          <p
+            role="status"
+            className="mt-4 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left text-xs"
+          >
+            <TriangleAlert
+              className="mt-px size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+              aria-hidden="true"
+            />
+            {t.mainRoute.awaitingFirstQuestion.interviewerUnheard}
+          </p>
+        )}
 
         <ul className="mt-5 divide-y rounded-xl border bg-card text-left">
           {TIPS.map((hotkey) => (

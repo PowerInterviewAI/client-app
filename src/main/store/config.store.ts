@@ -32,12 +32,6 @@ export interface RuntimeConfig {
   autoScrollActionSuggestions: boolean;
   autoScrollTranscript: boolean;
 
-  // transcription bottom dock visibility
-  showTranscriptPanel: boolean;
-
-  // height the user dragged the dock to, in px; null leaves it on the automatic ratio
-  transcriptDockHeight: number | null;
-
   // hint-only mode: suggestions come back as a headline plus keyword bullets rather than full
   // sentences. The default for a new install; full-sentence mode is the opt-out.
   hintOnlyMode: boolean;
@@ -79,9 +73,6 @@ const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {
   autoScrollLiveSuggestions: true,
   autoScrollActionSuggestions: true,
   autoScrollTranscript: true,
-
-  showTranscriptPanel: true,
-  transcriptDockHeight: null,
 
   // On by default: a candidate reads a hint at a glance mid-question, where a paragraph of prose
   // has to be scanned first. An existing install keeps whatever it was already on - see the
@@ -317,12 +308,6 @@ export const configStore = new ConfigStore();
   if (raw?.autoScrollTranscript === undefined) {
     migration.autoScrollTranscript = true;
   }
-  if (raw?.showTranscriptPanel === undefined) {
-    migration.showTranscriptPanel = true;
-  }
-  if (raw?.transcriptDockHeight === undefined) {
-    migration.transcriptDockHeight = null;
-  }
   if (raw?.hintOnlyMode === undefined) {
     // `professionalMode` is what this setting was called before it was renamed for the two modes
     // it actually switches between. An install that carries it keeps the mode it was left on;
@@ -396,6 +381,11 @@ scrubRetiredKey('mockLiveSuggestionsEnabled');
 // docstring for why). Not sensitive, but left here for the same reason `llmConf` is: nothing else
 // will ever remove it.
 scrubRetiredKey('headphoneNoticeAcknowledged');
+
+// The live transcript dock is gone; the live panel shows what the interviewer says.
+// `autoScrollTranscript` stays: the mock interview's transcript panel reads it.
+scrubRetiredKey('showTranscriptPanel');
+scrubRetiredKey('transcriptDockHeight');
 
 // Read (but do not yet delete) any leftover local copy, so AccountService can migrate it
 // onto the account. Deleting here unconditionally would destroy the only copy whenever the

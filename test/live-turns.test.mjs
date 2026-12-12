@@ -1,15 +1,17 @@
 /**
- * Which interviewer words each live question and the live bubble consist of.
+ * Which interviewer words each turn on the live panel consists of.
  *
- * Interviewer speech is grouped the way the transcript panel groups it, and each turn is shown once
- * with the answer to all of it. Getting that wrong raises no error - the panel simply reads wrong:
+ * The live panel is the only place the interviewer's words appear on screen. Each turn is shown
+ * once, with the answer to all of it when there is one. Getting that wrong raises no error - the
+ * panel simply reads wrong:
  *
  * - a follow-up inside the 5-second merge window belongs to the question above it, and its answer
  *   replaces the earlier one only once there is something to read;
  * - a question split by a longer pause showed only its last fragment ("Okay?" over a Kafka answer);
  * - matching the question by text failed whenever the ASR revised a word;
  * - any candidate "mm-hmm" ended the interviewer's turn and cut the bubble in two;
- * - an interviewer "okay" after a question asked for a new answer to it.
+ * - an interviewer "okay" after a question asked for a new answer to it;
+ * - a turn that got no answer left the screen when the candidate spoke, or when the next was answered.
  *
  * `utils/question-span.ts` keeps positions in the raw finals instead. The rest of this file drives
  * the real services through those cases, and pins `visibleLiveSuggestions` and `groupLiveTurns`.
@@ -26,7 +28,7 @@ import { createChecker, loadMain, readSource } from './helpers.mjs';
 export async function run() {
   const { check, failures } = createChecker('live-turns');
 
-  const { interviewerSpan, selfBoundary, joinTranscriptText, turnStart } =
+  const { interviewerSpan, replyEnds, joinTranscriptText, turnStart, turnStarts } =
     await loadMain('utils/question-span.js');
   const { classifyInterviewerTurn, TurnVerdict } = await loadMain('utils/interviewer-turn.js');
   const { Speaker } = await loadMain('types/app-state.js');
@@ -52,26 +54,29 @@ export async function run() {
 
   // Where a turn starts.
   const ends = (...positions) => new Set(positions);
-  check('a follow-up inside the window is the same turn', turnStart(finals, 0, ends(1)) === 0);
+  check('a follow-up inside the window is the same turn', turnStart(finals, [], ends(1)) === 0);
   const later = [finals[0], other('And why Kafka?', 9000)];
   check(
     'a question after an answer and a long pause is a new turn',
-    turnStart(later, 0, ends(1)) === 1
+    turnStart(later, [], ends(1)) === 1
   );
-  check('a long pause before any answer is not', turnStart(later, 0, ends()) === 0);
-  check('nor once the whole of it has been answered', turnStart(later, 0, ends(2)) === 0);
+  check('a long pause before any answer is not', turnStart(later, [], ends()) === 0);
+  check('nor once the whole of it has been answered', turnStart(later, [], ends(2)) === 0);
   check(
     'a filler after the answer does not keep the turn open',
-    turnStart([finals[0], other('Okay.', 3000), other('And why Kafka?', 12000)], 0, ends(1)) === 2
+    turnStart([finals[0], other('Okay.', 3000), other('And why Kafka?', 12000)], [], ends(1)) === 2
   );
   check(
     'words still unanswered before the pause do',
-    turnStart([finals[0], other('And why Kafka?', 3000), other('Or Redis?', 12000)], 0, ends(1)) ===
-      0
+    turnStart(
+      [finals[0], other('And why Kafka?', 3000), other('Or Redis?', 12000)],
+      [],
+      ends(1)
+    ) === 0
   );
   check(
     'the id holds from partial to final',
-    turnStart([finals[0]], 0, ends(1), later[1]) === turnStart(later, 0, ends(1))
+    turnStart([finals[0]], [], ends(1), later[1]) === turnStart(later, [], ends(1))
   );
 
   // A question split by a pause longer than the merge window, with no candidate turn between.
@@ -103,13 +108,17 @@ export async function run() {
   );
 
   // The candidate taking the floor bounds the turn; a backchannel or echo does not.
-  check('no candidate speech is no boundary', selfBoundary([]) === 0);
-  check('a candidate backchannel is not a boundary', selfBoundary([self('Mm-hmm.', 2000)]) === 0);
+  check('a candidate backchannel is not a reply', replyEnds([self('Mm-hmm.', 2000)]).length === 0);
   check(
     'a real candidate reply is',
-    selfBoundary([self('I used it for event sourcing.', 2000), self('Yeah.', 3000)]) === 2500
+    replyEnds([self('I used it for event sourcing.', 2000), self('Yeah.', 3000)]).join() === '2500'
   );
-  const reply = selfBoundary([self('I used it for event sourcing.', 2000)]);
+  const [reply] = replyEnds([self('I used it for event sourcing.', 2000)]);
+  check('each reply starts a turn', turnStarts(finals, [2500], ends()).join() === '0,1');
+  check(
+    'the candidate having the floor puts the turn after every final',
+    turnStart(finals, [9000], ends()) === 2
+  );
   check(
     'interviewer words before the reply belong to no later question',
     interviewerSpan(finals, 0, reply)?.text === 'And why Kafka?'
@@ -123,17 +132,6 @@ export async function run() {
     interviewerSpan(overlap, 0, reply)?.text === 'Why not Redis?'
   );
 
-  // Only the card that put a span on screen takes it off again.
-  const svc = readSource(new URL('../src/main/services/transcript.service.ts', import.meta.url));
-  check(
-    "an unrendered superseded request does not pull back a visible card's words",
-    /else if \(through === this\.renderedThrough\)/.test(svc)
-  );
-  check(
-    'a gated question stays in the bubble rather than being dismissed',
-    /if \(blockedByPartial \|\| skipDueToRecentSelf\) return;/.test(svc)
-  );
-
   // Joined the way the transcript blocks are: per piece, under its own language.
   check(
     'unspaced languages join without a space',
@@ -141,6 +139,16 @@ export async function run() {
       other('次の', 0, Language.Japanese),
       other('質問です', 1, Language.Japanese),
     ]) === '次の質問です'
+  );
+  const sentence = `${'We run a large platform with many teams '.repeat(7)}and that is the background.`;
+  check(
+    'a long introduction breaks into paragraphs at a sentence end',
+    joinTranscriptText([other(sentence, 0), other('So tell me about you.', 1)]) ===
+      `${sentence}\nSo tell me about you.`
+  );
+  check(
+    'never inside a sentence',
+    !joinTranscriptText([other(sentence.slice(0, -1), 0), other('and more.', 1)]).includes('\n')
   );
   check('blank finals are skipped', joinTranscriptText([other('  ', 0), other('Hi', 1)]) === 'Hi');
 
@@ -153,22 +161,16 @@ export async function run() {
     /last_question: question\?\.text \|\|/.test(live)
   );
   const page = readSource(new URL('../src/renderer/pages/main/index.tsx', import.meta.url));
-  check('the page reads the live turn off app state', /appState\?\.liveInterviewer/.test(page));
+  check('the page reads the turns off app state', /appState\?\.interviewerTurns/.test(page));
+  check('the page shows no transcript', !/transcripts/i.test(page));
   // The renderer's state reader copies a fixed list of fields; one it leaves out is undefined
   // everywhere, and the bubble then never appears - the words only show once a card renders.
   const reader = readSource(new URL('../src/renderer/hooks/use-app-state.tsx', import.meta.url));
   check(
-    'the renderer state reader carries the live turn through',
-    /liveInterviewer: raw\.liveInterviewer/.test(reader)
+    'the renderer state reader carries the turns through',
+    /interviewerTurns: raw\.interviewerTurns/.test(reader) &&
+      /onlyCandidateHeard: raw\.onlyCandidateHeard/.test(reader)
   );
-  check(
-    'and no longer derives it from the transcript',
-    !/liveInterviewerTurn\(/.test(page) &&
-      !/liveInterviewerTurn/.test(
-        readSource(new URL('../src/renderer/lib/live-turns.ts', import.meta.url))
-      )
-  );
-
   // A mock hint starts as soon as its question is installed, while the voice is still reading it;
   // a question bubble in the hints panel showed the whole question before it had been spoken.
   const mock = readSource(
@@ -181,7 +183,7 @@ export async function run() {
   // visibleLiveSuggestions: transpiled from source with its one runtime import stubbed.
   const source = readSource(new URL('../src/renderer/lib/live-turns.ts', import.meta.url)).replace(
     /^import .*'@\/types\/suggestion';$/m,
-    "const SuggestionState = { Stopped: 'stopped', Error: 'error' };"
+    "const SuggestionState = { Stopped: 'stopped', Error: 'error', Success: 'success' };"
   );
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
@@ -205,7 +207,6 @@ export async function run() {
     'a newest stopped turn with no text is dropped',
     visibleLiveSuggestions([done, card('stopped', '  ')]).length === 1
   );
-  check('the mirror in main agrees', /s\.answer\.trim\(\) === ''/.test(live));
 
   const answerTo = (timestamp, turn, state = 'success', answer = `A${timestamp}`) => ({
     timestamp,
@@ -225,25 +226,49 @@ export async function run() {
     'so does a failed one, even with text streamed before it failed',
     shape(groupLiveTurns([a1, answerTo(2, 0, 'error', 'Half')])) === 'turn-0:1,2'
   );
-  const replaced = groupLiveTurns([a1, answerTo(2, 0, 'loading', 'So')]);
-  check('its first text replaces the earlier answer', shape(replaced) === 'turn-0:2');
-  check('and the question is the grown one', replaced[0].question === 'Q2');
+  const barely = groupLiveTurns([a1, answerTo(2, 0, 'loading', 'So')]);
+  check('its first word does not replace the earlier answer', shape(barely) === 'turn-0:1,2');
+  check('nor show under it', barely[0].cards[1].answer === '');
+  check('the question is the grown one', barely[0].question === 'Q2');
+  check(
+    'a whole first line does',
+    shape(groupLiveTurns([a1, answerTo(2, 0, 'loading', '**Sharding**\n')])) === 'turn-0:2'
+  );
+  check('so does a short finished one', shape(groupLiveTurns([a1, answerTo(2, 0)])) === 'turn-0:2');
+  check(
+    'one cut off before that leaves the earlier answer alone',
+    shape(groupLiveTurns([a1, answerTo(2, 0, 'stopped', 'So')])) === 'turn-0:1'
+  );
+  check(
+    'a first answer shows from its first word',
+    groupLiveTurns([answerTo(1, 0, 'loading', 'So')])[0].cards[0].answer === 'So'
+  );
   check('turns stay apart', shape(groupLiveTurns([a1, answerTo(2, 1)])) === 'turn-0:1 turn-1:2');
   check(
     'cards with no turn, the mock hints, stay apart',
     shape(groupLiveTurns([answerTo(1), answerTo(2)])) === 'card-1:1 card-2:2'
   );
-  const growing = groupLiveTurns([a1], { turn: 0, text: 'Q1 and more', endTimestamp: 9 });
+  const words = (turn, text, open = false) => ({ turn, text, endTimestamp: 9, open });
+  const growing = groupLiveTurns([a1], [words(0, 'Q1 and more', true)]);
   check(
-    'live words grow the question they belong to',
+    'uncovered words grow the question they belong to',
     shape(growing) === 'turn-0:1' &&
       growing[0].question === 'Q1 and more' &&
       growing[0].speakingSince === 9
   );
-  check(
-    'and a new turn gets a bubble of its own',
-    shape(groupLiveTurns([a1], { turn: 1, text: 'New', endTimestamp: 9 })) === 'turn-0:1 turn-1:'
+  const mixed = groupLiveTurns(
+    [a1, answerTo(2, 3)],
+    [words(1, 'We use AWS.'), words(2, 'And five teams.'), words(4, 'Next', true)]
   );
+  check(
+    'unanswered turns sit where they were spoken',
+    shape(mixed) === 'turn-0:1 turn-1: turn-2: turn-3:2 turn-4:'
+  );
+  check(
+    'and one right after another shares its label',
+    mixed.map((g) => g.continued).join() === 'false,false,true,true,false'
+  );
+  check('only the open one is live', mixed.filter((g) => g.speakingSince).length === 1);
 
   fs.rmSync(dir, { recursive: true, force: true });
   return failures;
@@ -260,9 +285,43 @@ async function runServices(check) {
   let clock = realNow();
   Date.now = () => clock;
 
+  // The services' own timers run on the scripted clock too; the test's waits stay on the real one.
+  const realSetTimeout = globalThis.setTimeout;
+  const realClearTimeout = globalThis.clearTimeout;
+  const timers = new Map();
+  let timerId = 0;
+  const fakeTimers = () => {
+    globalThis.setTimeout = (fn, ms = 0) => {
+      timers.set(++timerId, { fn, at: clock + ms });
+      return timerId;
+    };
+    globalThis.clearTimeout = (id) => {
+      if (!timers.delete(id)) realClearTimeout(id);
+    };
+  };
+  const pass = async (ms) => {
+    const end = clock + ms;
+    for (;;) {
+      const [id, timer] =
+        [...timers].filter(([, t]) => t.at <= end).sort((x, y) => x[1].at - y[1].at)[0] ?? [];
+      if (!timer) break;
+      timers.delete(id);
+      clock = Math.max(clock, timer.at);
+      timer.fn();
+      await settle();
+    }
+    clock = end;
+    await settle();
+  };
+
   const streams = [];
+  const failures = [];
+  let requests = 0;
   liveSuggestionService.llmApi = {
     generateLiveSuggestions: async (_body, signal) => {
+      requests += 1;
+      const failure = failures.shift();
+      if (failure) throw failure;
       let push;
       const body = new ReadableStream({ start: (c) => void (push = c) });
       signal.addEventListener('abort', () => {
@@ -277,11 +336,12 @@ async function runServices(check) {
     },
   };
 
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+  const settle = () => new Promise((resolve) => realSetTimeout(resolve, 10));
   const state = () => appStateService.getState();
-  const live = () => state().liveInterviewer;
+  const turns = () => state().interviewerTurns;
+  const live = () => turns().find((t) => t.open) ?? null;
   const say = async (channel, type, text, afterMs = 1000) => {
-    clock += afterMs;
+    await pass(afterMs);
     await transcriptService.ingest(channel, type, text);
     await settle();
   };
@@ -297,10 +357,12 @@ async function runServices(check) {
     transcriptService.clear();
     await settle();
     streams.length = 0;
+    requests = 0;
   };
   const cards = () => state().liveSuggestions;
 
   try {
+    fakeTimers();
     await transcriptService.start();
     await reset();
 
@@ -338,7 +400,10 @@ async function runServices(check) {
     await asks('How did you scale it?');
     await asks('Right.', 2000);
     check('a filler does not supersede an answer on its way', streams.length === 1);
-    check('nor take its question off screen', live()?.text.startsWith('How did you scale it?'));
+    check(
+      'nor take its question off screen',
+      cards().at(-1)?.last_question === 'How did you scale it?'
+    );
     await answers('I sharded it.');
     check('which still lands', cards().length === 1 && cards()[0].state === 'success');
 
@@ -373,10 +438,73 @@ async function runServices(check) {
       'a suppressed replacement leaves the earlier answer',
       cards().length === 1 && cards()[0].answer === 'I sharded it.' && live() === null
     );
+    check(
+      'and its words stay on the question',
+      turns()[0]?.text === 'How did you scale it? And can you hold on?'
+    );
+
+    // Everything the interviewer says stays, answered or not.
+    await reset();
+    await asks('We run everything on AWS.');
+    await pass(1000);
+    await answers('NO_SUGGESTION_NEEDED');
+    check(
+      'a statement that needs no answer stays',
+      turns()[0]?.text === 'We run everything on AWS.'
+    );
+    check('but is no longer waiting for one', turns()[0]?.open === false);
+    await say('ch_1', 'final', 'Right, we used that at my last job too.', 1000);
+    check('and the candidate speaking does not remove it', turns().length === 1);
+    await asks('How did you scale it?', 3000);
+    await answers('I sharded it.');
+    check(
+      'nor does the next question being answered',
+      turns().length === 1 && turns()[0].turn === 0 && cards().length === 1
+    );
+
+    await reset();
+    await say('ch_0', 'partial', 'Okay');
+    check('a filler never appears', turns().length === 0);
+    await say('ch_0', 'partial', 'Okay so tell me', 300);
+    check('until it turns out to be a question', live()?.text === 'Okay so tell me');
+
+    // A card cut off by the next question is dropped by the panel, so it cannot be what keeps its
+    // question on screen.
+    await reset();
+    await asks('How did you scale it?');
+    streams.at(-1).enqueue(new TextEncoder().encode('I shar'));
+    await say('ch_1', 'final', 'I sharded it across three regions.', 3000);
+    await asks('What broke?', 3000);
+    await answers('The network.');
+    check(
+      'a question whose answer was cut off stays',
+      turns()
+        .map((t) => t.text)
+        .join() === 'How did you scale it?'
+    );
+
+    // A dropped socket never sends the final.
+    await reset();
+    await say('ch_0', 'partial', 'So what happened when');
+    transcriptService.handleChannelDisconnected('ch_0');
+    check('words cut off by a dropped connection stay', live()?.text === 'So what happened when');
+
+    // The call playing on another device.
+    await transcriptService.stop();
+    await reset();
+    await transcriptService.start();
+    await say('ch_1', 'final', 'Hello, can you hear me on this end?', 5000);
+    check('an early hello is not an alarm', state().onlyCandidateHeard === false);
+    await pass(26_000);
+    check('an interviewer unheard for that long is', state().onlyCandidateHeard === true);
+    await say('ch_0', 'partial', 'Hello');
+    check('and hearing them ends it', state().onlyCandidateHeard === false);
   } finally {
     await reset();
     await transcriptService.stop();
     Date.now = realNow;
+    globalThis.setTimeout = realSetTimeout;
+    globalThis.clearTimeout = realClearTimeout;
     liveSuggestionService.llmApi = realApi;
   }
 }

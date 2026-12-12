@@ -73,10 +73,6 @@ export const pt: Translation = {
         label: 'Tamanho',
         title: 'Está confortável de ler?',
       },
-      transcript: {
-        label: 'Transcrição',
-        title: 'Mostrar uma transcrição ao vivo?',
-      },
     },
 
     blocked: {
@@ -315,12 +311,6 @@ export const pt: Translation = {
     description: (combo: string) => `Ajusta a escala do app inteiro. Também com ${combo}.`,
   },
 
-  transcriptPanelField: {
-    label: 'Mostrar o painel de transcrição',
-    description: (combo: string) =>
-      `Transcrição ao vivo abaixo das sugestões. Ative ou desative com ${combo}.`,
-  },
-
   hideTaskbarField: {
     label: 'Ocultar o ícone da barra de tarefas durante entrevistas ao vivo',
     description:
@@ -376,10 +366,6 @@ export const pt: Translation = {
       StealthOpacity: {
         title: 'Opacidade no modo furtivo',
         description: 'Alterna a opacidade da janela no modo furtivo',
-      },
-      ToggleTranscript: {
-        title: 'Mostrar transcrição',
-        description: 'Mostra ou esconde o painel de transcrição; funciona também no modo furtivo',
       },
       ToggleSuggestionMode: {
         title: 'Só dicas / Frases completas',
@@ -470,8 +456,6 @@ export const pt: Translation = {
     startLive: 'Iniciar assistente ao vivo',
     switchToFullSentence: 'Mudar para frases completas',
     switchToHintOnly: 'Mudar para só dicas',
-    hideTranscript: 'Ocultar transcrição',
-    showTranscript: 'Mostrar transcrição',
     documentation: 'Documentação',
     hotkeys: 'Atalhos de teclado',
     switchToLight: 'Mudar para o modo claro',
@@ -555,8 +539,6 @@ export const pt: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: 'Ocultar transcrição',
-    showTranscription: 'Mostrar transcrição',
     enterStealth: 'Entrar no modo furtivo',
     stealthMode: 'Modo furtivo',
     stealthUnavailable:
@@ -586,9 +568,6 @@ export const pt: Translation = {
   },
 
   statusPanel: {
-    transcript: 'Transcrição',
-    transcriptionShown: (combo: string) => `Transcrição: visível (${combo})`,
-    transcriptionHidden: (combo: string) => `Transcrição: oculta (${combo})`,
     showHotkeys: 'Ver atalhos',
     showHotkeysLabel: 'Ver os atalhos de teclado',
   },
@@ -639,8 +618,6 @@ export const pt: Translation = {
     scrollToBottom: 'Ir para o fim',
     scrollToTop: 'Ir para o início',
 
-    transcription: 'Transcrição',
-    noTranscripts: 'Ainda não há transcrições',
     interviewer: 'Entrevistador',
     suggestedAnswer: 'Resposta sugerida',
 
@@ -659,9 +636,6 @@ export const pt: Translation = {
     followUp: 'Pergunta de acompanhamento',
     skipped: 'Pulada',
     noAnswer: 'Sem resposta',
-
-    resizeTranscript: 'Redimensionar o painel de transcrição',
-    resizeHint: 'Arraste para redimensionar, clique duas vezes para redefinir',
   },
 
   saveHistory: {
@@ -959,11 +933,12 @@ export const pt: Translation = {
   mainRoute: {
     redirectingToLogin: 'Redirecionando para o login…',
     authenticating: 'Autenticando…',
-    transcriptionHidden: 'A transcrição está oculta',
     awaitingFirstQuestion: {
       title: 'Aguardando a primeira pergunta…',
       description:
         'As sugestões aparecem aqui assim que o entrevistador perguntar algo. Atalhos úteis durante a entrevista:',
+      interviewerUnheard:
+        'Estamos ouvindo você, mas ainda não o entrevistador. Verifique se o som da chamada está saindo neste computador.',
     },
   },
 
@@ -1015,7 +990,7 @@ export const pt: Translation = {
         ' guarda quem você é: o nome que você usa, o perfil ou currículo de onde saem as sugestões e o contexto da vaga. Sua senha, seu plano e seus pagamentos ficam na sua conta no site, que se abre por aqui.',
       configurationLabel: 'Configurações',
       configurationBody:
-        ' guarda como a entrevista funciona: o idioma do app, seu microfone (com teste), o idioma da entrevista, o estilo das sugestões e se o painel de transcrição fica fixo. Nada precisa ser salvo; cada mudança vale na hora.',
+        ' guarda como a entrevista funciona: o idioma do app, seu microfone (com teste), o idioma da entrevista e o estilo das sugestões. Nada precisa ser salvo; cada mudança vale na hora.',
       both: 'As duas estão na tela inicial, no menu da barra de título e na paleta Cmd/Ctrl+K. Uma instalação nova passa por tudo isso uma vez na primeira abertura.',
     },
 
@@ -1081,7 +1056,6 @@ export const pt: Translation = {
     languageHalfApplied: 'As sugestões mudaram de idioma; a transcrição ainda está reconectando',
     languageHalfAppliedHint: 'Ela continua tentando. Pare e inicie o assistente se não voltar.',
     saveSuggestionModeFailed: 'Não foi possível salvar o modo de sugestão',
-    saveTranscriptPanelFailed: 'Não foi possível salvar a configuração do painel de transcrição',
     saveMockHintsFailed: 'Não foi possível salvar a configuração de sugestões ao vivo',
     saveHideTaskbarFailed:
       'Não foi possível salvar a configuração da barra de tarefas. Tente de novo.',

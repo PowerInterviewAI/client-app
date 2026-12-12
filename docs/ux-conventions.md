@@ -85,7 +85,7 @@ is decided by the question, not by convenience:
   (password, billing), which manages those itself. It writes to the backend
   account, so it has a Save button and a form that can be half-filled.
 - **Configuration** (`pages/configuration/index.tsx`) — *how the interview runs*: microphone,
-  language, suggestion style, interface size, transcript panel. Every control persists as it is
+  language, suggestion style, interface size. Every control persists as it is
   changed, so there is no Save button and nothing can be half-applied.
 
 Each setting there is its own component under `components/custom/settings/`, and the account

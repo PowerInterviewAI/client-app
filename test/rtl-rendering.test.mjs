@@ -62,12 +62,6 @@ export async function run() {
     !/<div dir="auto">\s*<ReactMarkdown/.test(markdown)
   );
 
-  const transcript = read('../src/renderer/components/custom/panels/transcript-panel.tsx');
-  check(
-    'a transcript line resolves its own direction',
-    /<p\s*\n\s*dir="auto"/.test(transcript) || /<p dir="auto"/.test(transcript)
-  );
-
   // Both panels render the interviewer's question above the answer, and it is the interviewer who
   // is most likely to be the one speaking the interview language.
   for (const panel of ['live', 'action']) {

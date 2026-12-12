@@ -37,7 +37,7 @@ interface Turn {
 /**
  * Every question-and-answer turn so far, plus the one in progress.
  *
- * Unlike `groupBySpeaker` in the live transcript panel, turns here are never merged: each entry
+ * Turns here are never merged: each entry
  * is already a whole question or a whole answer rather than an ASR final, so consecutive same-
  * speaker rows never occur except across a skipped question, where the candidate's row is kept
  * (as "Skipped") rather than dropped - losing the row would make the interviewer's next question
@@ -93,8 +93,7 @@ interface MockTranscriptPanelProps {
 }
 
 /**
- * The live-mode transcript dock's analogue for a mock session: every turn so far, in the same
- * speaker-labelled, scrollable shape - so the interview itself reads the way an interview
+ * Every turn of a mock session so far, speaker-labelled and scrollable - so the interview itself reads the way an interview
  * transcript reads, rather than as a single card that replaces its own content on every question.
  */
 function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
@@ -171,7 +170,7 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
    * time the voice is speaking - which is most of what there is to follow - the effect below
    * never fires and the panel sat still, catching up only on the next state change. That is the
    * "auto-scroll only works once the voice ends" of it. The same gap covers anything else that
-   * changes height on its own: a reflow when the dock is resized, or a font finishing loading.
+   * changes height on its own: a reflow when the window is resized, or a font finishing loading.
    *
    * A ResizeObserver on the list is the general form - it fires on the content box actually
    * getting taller, whatever made it taller - and only at the moments that matter, since
@@ -218,7 +217,7 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
               {t.panels.questionProgress(questionNumber, totalQuestions)}
             </span>
           )}
-          {/* Same control and the same stored preference as the live transcript dock. Without it
+          {/* Same control as the suggestion panels, with its own stored preference. Without it
               every ASR partial pulled the panel back to the bottom, so re-reading an earlier
               answer mid-interview was not possible while the candidate was still speaking. */}
           <label className="flex items-center gap-2 text-xs text-muted-foreground">

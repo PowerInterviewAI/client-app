@@ -12,7 +12,6 @@ import { MicrophoneField } from '@/components/custom/settings/microphone-field';
 import { MockHintsField } from '@/components/custom/settings/mock-hints-field';
 import { SettingsSection } from '@/components/custom/settings/settings-section';
 import { SuggestionModeField } from '@/components/custom/settings/suggestion-mode-field';
-import { TranscriptPanelField } from '@/components/custom/settings/transcript-panel-field';
 import { UiLanguageField } from '@/components/custom/settings/ui-language-field';
 import { ZoomField } from '@/components/custom/settings/zoom-field';
 import { Button } from '@/components/ui/button';
@@ -57,7 +56,6 @@ export default function ConfigurationPage() {
 
         <SettingsSection title={t.configuration.sections.display}>
           <ZoomField />
-          <TranscriptPanelField />
         </SettingsSection>
 
         <SettingsSection title={t.configuration.sections.window}>

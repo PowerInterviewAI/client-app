@@ -71,10 +71,6 @@ export const ko: Translation = {
         label: '크기',
         title: '읽기 편한가요?',
       },
-      transcript: {
-        label: '전사',
-        title: '실시간 전사를 표시할까요?',
-      },
     },
 
     blocked: {
@@ -309,11 +305,6 @@ export const ko: Translation = {
     description: (combo: string) => `앱 전체의 크기를 조절합니다. ${combo}로도 가능합니다.`,
   },
 
-  transcriptPanelField: {
-    label: '전사 패널 표시',
-    description: (combo: string) => `제안 아래에 실시간 전사를 표시합니다. ${combo}로 전환합니다.`,
-  },
-
   hideTaskbarField: {
     label: '실시간 면접 중 작업 표시줄 아이콘 숨기기',
     description:
@@ -370,10 +361,6 @@ export const ko: Translation = {
       StealthOpacity: {
         title: '스텔스 모드 투명도',
         description: '스텔스 모드에서 창 투명도를 전환합니다',
-      },
-      ToggleTranscript: {
-        title: '전사 전환',
-        description: '전사 패널을 표시하거나 숨깁니다 - 스텔스 모드에서도 작동합니다',
       },
       ToggleSuggestionMode: {
         title: '힌트만 / 완전한 문장',
@@ -463,8 +450,6 @@ export const ko: Translation = {
     startLive: '실시간 어시스턴트 시작',
     switchToFullSentence: '완전한 문장으로 전환',
     switchToHintOnly: '힌트만으로 전환',
-    hideTranscript: '전사 숨기기',
-    showTranscript: '전사 표시',
     documentation: '도움말',
     hotkeys: '키보드 단축키',
     switchToLight: '라이트 모드로 전환',
@@ -547,8 +532,6 @@ export const ko: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: '전사 숨기기',
-    showTranscription: '전사 표시',
     enterStealth: '스텔스 모드 시작',
     stealthMode: '스텔스 모드',
     stealthUnavailable: '실시간 면접이 실행되면 사용할 수 있습니다 - 아직은 숨길 것이 없습니다.',
@@ -576,9 +559,6 @@ export const ko: Translation = {
   },
 
   statusPanel: {
-    transcript: '전사',
-    transcriptionShown: (combo: string) => `전사: 표시 (${combo})`,
-    transcriptionHidden: (combo: string) => `전사: 숨김 (${combo})`,
     showHotkeys: '단축키 보기',
     showHotkeysLabel: '키보드 단축키 보기',
   },
@@ -629,8 +609,6 @@ export const ko: Translation = {
     scrollToBottom: '맨 아래로 스크롤',
     scrollToTop: '맨 위로 스크롤',
 
-    transcription: '전사',
-    noTranscripts: '아직 전사가 없습니다',
     interviewer: '면접관',
     suggestedAnswer: '추천 답변',
 
@@ -649,9 +627,6 @@ export const ko: Translation = {
     followUp: '꼬리 질문',
     skipped: '건너뜀',
     noAnswer: '답변 없음',
-
-    resizeTranscript: '전사 패널 크기 조절',
-    resizeHint: '드래그해서 크기를 조절하고, 두 번 클릭하면 초기화됩니다',
   },
 
   saveHistory: {
@@ -941,10 +916,11 @@ export const ko: Translation = {
   mainRoute: {
     redirectingToLogin: '로그인 화면으로 이동하는 중…',
     authenticating: '인증하는 중…',
-    transcriptionHidden: '전사가 숨겨져 있습니다',
     awaitingFirstQuestion: {
       title: '첫 질문을 기다리는 중…',
       description: '면접관이 질문하면 바로 여기에 제안이 표시됩니다. 면접 중 유용한 단축키:',
+      interviewerUnheard:
+        '지원자님의 목소리는 들리지만 면접관의 목소리는 아직 들리지 않습니다. 통화 소리가 이 컴퓨터에서 나오는지 확인하세요.',
     },
   },
 
@@ -996,7 +972,7 @@ export const ko: Translation = {
         '에는 회원님에 관한 정보가 있습니다 - 사용하는 이름, 제안의 바탕이 되는 프로필이나 이력서, 면접 보는 직무의 배경 정보. 비밀번호, 요금제, 결제 내역은 웹사이트의 계정에 있으며 여기에서 열 수 있습니다.',
       configurationLabel: '설정',
       configurationBody:
-        '에는 면접 진행 방식이 있습니다 - 앱 언어, 마이크(테스트 포함), 면접 언어, 제안 스타일, 전사 패널 고정 여부. 따로 저장할 필요 없이 바꾸는 즉시 적용됩니다.',
+        '에는 면접 진행 방식이 있습니다 - 앱 언어, 마이크(테스트 포함), 면접 언어, 제안 스타일. 따로 저장할 필요 없이 바꾸는 즉시 적용됩니다.',
       both: '두 화면 모두 홈 화면, 제목 표시줄 메뉴, Cmd/Ctrl+K 팔레트에서 열 수 있습니다. 새로 설치하면 처음 실행할 때 한 번 전체를 안내합니다.',
     },
 
@@ -1061,7 +1037,6 @@ export const ko: Translation = {
     languageHalfAppliedHint:
       '계속 재시도합니다. 돌아오지 않으면 어시스턴트를 중지했다가 다시 시작하세요.',
     saveSuggestionModeFailed: '제안 모드를 저장하지 못했습니다',
-    saveTranscriptPanelFailed: '전사 패널 설정을 저장하지 못했습니다',
     saveMockHintsFailed: '실시간 제안 설정을 저장하지 못했습니다',
     saveHideTaskbarFailed: '작업 표시줄 설정을 저장하지 못했습니다. 다시 시도하세요.',
     saveAllowScreenCaptureFailed: '화면 캡처 설정을 저장하지 못했습니다. 다시 시도하세요.',
@@ -1091,8 +1066,7 @@ export const ko: Translation = {
     replacedHint: '한 계정에서는 한 번에 하나의 면접만 진행할 수 있습니다.',
     lowBalance: (minutes: number) => `무료 시간이 약 ${minutes}분 남았습니다`,
     lowBalanceHint: '무료 시간이 다 되면 세션이 끝납니다.',
-    tooLowHint:
-      '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
+    tooLowHint: '세션에는 최소 1분이 필요합니다. 구독하면 Max 모델로 무제한 면접을 볼 수 있습니다.',
     subscribe: '요금제 보기',
   },
 

@@ -24,7 +24,17 @@ const POLL_MS = 1000;
  * The meter writes bar heights to the DOM from its own animation frame, the same way
  * `MicLevelMeter` does, so the control bar does not re-render at frame rate.
  */
-export function LiveSignal() {
+/**
+ * `status` is the stealth status panel's row: the control bar is hidden there, and nothing else on
+ * that screen would show a dropped connection.
+ */
+export function LiveSignal({
+  variant = 'bar',
+  className,
+}: {
+  variant?: 'bar' | 'status';
+  className?: string;
+}) {
   const t = useT();
   const { runningState } = useAppState();
   const running = runningState === RunningState.Running;
@@ -92,10 +102,12 @@ export function LiveSignal() {
           role="status"
           aria-label={`${label}. ${hint}`}
           className={cn(
-            'flex h-8 items-center gap-2 rounded-lg border px-2.5 text-xs font-medium',
+            'flex items-center gap-2 border text-xs font-medium',
+            variant === 'bar' ? 'h-8 rounded-lg px-2.5' : 'h-6 rounded px-2',
             healthy
               ? 'border-border text-muted-foreground'
-              : 'border-destructive/40 bg-destructive/10 text-destructive'
+              : 'border-destructive/40 bg-destructive/10 text-destructive',
+            className
           )}
         >
           <span

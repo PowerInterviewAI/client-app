@@ -1,6 +1,5 @@
 import {
   BookOpen,
-  Captions as TranscriptIcon,
   CreditCard,
   Home,
   Keyboard,
@@ -36,7 +35,6 @@ import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useSaveHistoryGuard } from '@/hooks/use-save-history-guard';
 import { useSuggestionMode } from '@/hooks/use-suggestion-mode';
 import { useThemeStore } from '@/hooks/use-theme-store';
-import { useTranscriptPanel } from '@/hooks/use-transcript-panel';
 import { useT } from '@/i18n';
 import { isMac } from '@/lib/consts';
 
@@ -86,7 +84,6 @@ export function CommandPalette() {
   const { logout } = useAuth();
   const { confirmDiscard } = useSaveHistoryGuard();
   const { hintOnly, toggle: toggleSuggestionMode } = useSuggestionMode();
-  const { visible: transcriptVisible, toggle: toggleTranscript } = useTranscriptPanel();
   const { isDark, setPreference } = useThemeStore();
 
   const [isHotkeysOpen, setIsHotkeysOpen] = useState(false);
@@ -202,12 +199,6 @@ export function CommandPalette() {
             <CommandItem onSelect={() => run(toggleSuggestionMode)}>
               {hintOnly ? <ListChecks /> : <Route className="-scale-y-100" />}
               {hintOnly ? t.commandPalette.switchToFullSentence : t.commandPalette.switchToHintOnly}
-            </CommandItem>
-            <CommandItem onSelect={() => run(toggleTranscript)}>
-              <TranscriptIcon />
-              {transcriptVisible
-                ? t.commandPalette.hideTranscript
-                : t.commandPalette.showTranscript}
             </CommandItem>
           </CommandGroup>
 

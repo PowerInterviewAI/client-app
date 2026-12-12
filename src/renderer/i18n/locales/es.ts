@@ -72,10 +72,6 @@ export const es: Translation = {
         label: 'Tamaño',
         title: '¿Se lee con comodidad?',
       },
-      transcript: {
-        label: 'Transcripción',
-        title: '¿Mostrar una transcripción en directo?',
-      },
     },
 
     blocked: {
@@ -323,12 +319,6 @@ export const es: Translation = {
     description: (combo: string) => `Escala toda la aplicación. También con ${combo}.`,
   },
 
-  transcriptPanelField: {
-    label: 'Mostrar el panel de transcripción',
-    description: (combo: string) =>
-      `Transcripción en directo bajo tus sugerencias. Actívala o desactívala con ${combo}.`,
-  },
-
   hideTaskbarField: {
     label: 'Ocultar el icono de la barra de tareas durante las entrevistas',
     description:
@@ -387,10 +377,6 @@ export const es: Translation = {
       StealthOpacity: {
         title: 'Opacidad en modo sigiloso',
         description: 'Cambia la opacidad de la ventana en modo sigiloso',
-      },
-      ToggleTranscript: {
-        title: 'Mostrar transcripción',
-        description: 'Muestra u oculta el panel de transcripción; también en modo sigiloso',
       },
       ToggleSuggestionMode: {
         title: 'Solo pistas / Frases completas',
@@ -481,8 +467,6 @@ export const es: Translation = {
     startLive: 'Iniciar asistente en directo',
     switchToFullSentence: 'Cambiar a frases completas',
     switchToHintOnly: 'Cambiar a solo pistas',
-    hideTranscript: 'Ocultar transcripción',
-    showTranscript: 'Mostrar transcripción',
     documentation: 'Documentación',
     hotkeys: 'Atajos de teclado',
     switchToLight: 'Cambiar a modo claro',
@@ -566,8 +550,6 @@ export const es: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: 'Ocultar transcripción',
-    showTranscription: 'Mostrar transcripción',
     enterStealth: 'Entrar en modo sigiloso',
     stealthMode: 'Modo sigiloso',
     stealthUnavailable:
@@ -597,9 +579,6 @@ export const es: Translation = {
   },
 
   statusPanel: {
-    transcript: 'Transcripción',
-    transcriptionShown: (combo: string) => `Transcripción: visible (${combo})`,
-    transcriptionHidden: (combo: string) => `Transcripción: oculta (${combo})`,
     showHotkeys: 'Ver atajos',
     showHotkeysLabel: 'Ver los atajos de teclado',
   },
@@ -650,8 +629,6 @@ export const es: Translation = {
     scrollToBottom: 'Ir al final',
     scrollToTop: 'Ir al principio',
 
-    transcription: 'Transcripción',
-    noTranscripts: 'Aún no hay transcripciones',
     interviewer: 'Entrevistador',
     suggestedAnswer: 'Respuesta sugerida',
 
@@ -670,9 +647,6 @@ export const es: Translation = {
     followUp: 'Repregunta',
     skipped: 'Omitida',
     noAnswer: 'Sin respuesta',
-
-    resizeTranscript: 'Redimensionar el panel de transcripción',
-    resizeHint: 'Arrastra para redimensionar, doble clic para restablecer',
   },
 
   saveHistory: {
@@ -969,11 +943,12 @@ export const es: Translation = {
   mainRoute: {
     redirectingToLogin: 'Redirigiendo al inicio de sesión…',
     authenticating: 'Autenticando…',
-    transcriptionHidden: 'La transcripción está oculta',
     awaitingFirstQuestion: {
       title: 'Esperando la primera pregunta…',
       description:
         'Las sugerencias aparecen aquí en cuanto el entrevistador pregunta algo. Atajos útiles durante la entrevista:',
+      interviewerUnheard:
+        'Te oímos a ti, pero todavía no al entrevistador. Comprueba que la llamada suena en este ordenador.',
     },
   },
 
@@ -1025,7 +1000,7 @@ export const es: Translation = {
         ' guarda quién eres: el nombre que usas, el perfil o CV del que salen tus sugerencias y el contexto del puesto al que te presentas. Tu contraseña, tu plan y tus pagos están en tu cuenta del sitio web, que se abre desde aquí.',
       configurationLabel: 'Configuración',
       configurationBody:
-        ' guarda cómo funciona la entrevista: el idioma de la aplicación, tu micrófono (con prueba), el idioma de la entrevista, el estilo de las sugerencias y si el panel de transcripción está acoplado. No hay que guardar nada; cada cambio se aplica al momento.',
+        ' guarda cómo funciona la entrevista: el idioma de la aplicación, tu micrófono (con prueba), el idioma de la entrevista y el estilo de las sugerencias. No hay que guardar nada; cada cambio se aplica al momento.',
       both: 'Ambas están en la pantalla de inicio, en el menú de la barra de título y en la paleta de Cmd/Ctrl+K. Una instalación nueva las recorre todas una vez en el primer inicio.',
     },
 
@@ -1050,8 +1025,7 @@ export const es: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, hasta el ${date}`,
       daysLeft: (days: number) => `${n(days, 'Queda', 'Quedan')} ${days} ${n(days, 'día', 'días')}`,
       freePlan: 'Plan gratuito',
-      freeLeft: (duration: string) =>
-        `Te quedan ${duration} de entrevistas con el modelo Lite.`,
+      freeLeft: (duration: string) => `Te quedan ${duration} de entrevistas con el modelo Lite.`,
       freeUsedUp: 'No te queda tiempo gratis. Suscríbete para seguir con tus entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1093,7 +1067,6 @@ export const es: Translation = {
       'Las sugerencias cambiaron de idioma; la transcripción sigue reconectándose',
     languageHalfAppliedHint: 'Sigue reintentando. Detén e inicia el asistente si no vuelve.',
     saveSuggestionModeFailed: 'No se pudo guardar el modo de sugerencias',
-    saveTranscriptPanelFailed: 'No se pudo guardar el ajuste del panel de transcripción',
     saveMockHintsFailed: 'No se pudo guardar el ajuste de sugerencias en directo',
     saveHideTaskbarFailed:
       'No se pudo guardar el ajuste de la barra de tareas. Inténtalo de nuevo.',

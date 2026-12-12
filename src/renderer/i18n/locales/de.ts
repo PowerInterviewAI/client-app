@@ -73,10 +73,6 @@ export const de: Translation = {
         label: 'Größe',
         title: 'Lässt sich das gut lesen?',
       },
-      transcript: {
-        label: 'Transkript',
-        title: 'Ein Live-Transkript anzeigen?',
-      },
     },
 
     blocked: {
@@ -321,12 +317,6 @@ export const de: Translation = {
     description: (combo: string) => `Skaliert die ganze App. Auch mit ${combo}.`,
   },
 
-  transcriptPanelField: {
-    label: 'Transkript-Bereich anzeigen',
-    description: (combo: string) =>
-      `Live-Transkript unter deinen Vorschlägen. Umschalten mit ${combo}.`,
-  },
-
   hideTaskbarField: {
     label: 'Taskleistensymbol während Live-Interviews ausblenden',
     description:
@@ -384,10 +374,6 @@ export const de: Translation = {
       StealthOpacity: {
         title: 'Deckkraft im Tarnmodus',
         description: 'Wechselt die Deckkraft des Fensters im Tarnmodus',
-      },
-      ToggleTranscript: {
-        title: 'Transkript ein/aus',
-        description: 'Blendet den Transkript-Bereich ein oder aus - auch im Tarnmodus',
       },
       ToggleSuggestionMode: {
         title: 'Stichpunkte / Ganze Sätze',
@@ -484,8 +470,6 @@ export const de: Translation = {
     startLive: 'Live-Assistent starten',
     switchToFullSentence: 'Zu ganzen Sätzen wechseln',
     switchToHintOnly: 'Zu Stichpunkten wechseln',
-    hideTranscript: 'Transkript ausblenden',
-    showTranscript: 'Transkript einblenden',
     documentation: 'Dokumentation',
     hotkeys: 'Tastenkürzel',
     switchToLight: 'Zum hellen Modus wechseln',
@@ -570,8 +554,6 @@ export const de: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: 'Transkription ausblenden',
-    showTranscription: 'Transkription einblenden',
     enterStealth: 'Tarnmodus aktivieren',
     stealthMode: 'Tarnmodus',
     stealthUnavailable:
@@ -601,9 +583,6 @@ export const de: Translation = {
   },
 
   statusPanel: {
-    transcript: 'Transkript',
-    transcriptionShown: (combo: string) => `Transkription: sichtbar (${combo})`,
-    transcriptionHidden: (combo: string) => `Transkription: ausgeblendet (${combo})`,
     showHotkeys: 'Kürzel anzeigen',
     showHotkeysLabel: 'Tastenkürzel anzeigen',
   },
@@ -654,8 +633,6 @@ export const de: Translation = {
     scrollToBottom: 'Nach unten scrollen',
     scrollToTop: 'Nach oben scrollen',
 
-    transcription: 'Transkription',
-    noTranscripts: 'Noch keine Transkripte',
     interviewer: 'Interviewer:in',
     suggestedAnswer: 'Antwortvorschlag',
 
@@ -674,9 +651,6 @@ export const de: Translation = {
     followUp: 'Nachfrage',
     skipped: 'Übersprungen',
     noAnswer: 'Keine Antwort',
-
-    resizeTranscript: 'Größe des Transkript-Bereichs ändern',
-    resizeHint: 'Ziehen zum Ändern, Doppelklick zum Zurücksetzen',
   },
 
   saveHistory: {
@@ -973,11 +947,12 @@ export const de: Translation = {
   mainRoute: {
     redirectingToLogin: 'Weiterleitung zur Anmeldung…',
     authenticating: 'Anmeldung wird geprüft…',
-    transcriptionHidden: 'Die Transkription ist ausgeblendet',
     awaitingFirstQuestion: {
       title: 'Warte auf die erste Frage…',
       description:
         'Vorschläge erscheinen hier, sobald der Interviewer etwas fragt. Hilfreiche Tastenkürzel während des Gesprächs:',
+      interviewerUnheard:
+        'Wir hören dich, aber den Interviewer noch nicht. Stell sicher, dass der Anruf über diesen Computer läuft.',
     },
   },
 
@@ -1029,7 +1004,7 @@ export const de: Translation = {
         ' enthält, wer du bist - den Namen, unter dem du auftrittst, das Profil oder den Lebenslauf, aus dem die Vorschläge entstehen, und den Stellenkontext deines Interviews. Passwort, Tarif und Zahlungen findest du in deinem Konto auf der Website, das sie für dich öffnet.',
       configurationLabel: 'Einstellungen',
       configurationBody:
-        ' enthalten, wie das Interview läuft - die App-Sprache, dein Mikrofon (mit Test), die Interviewsprache, den Stil der Vorschläge und ob der Transkript-Bereich angedockt ist. Speichern ist nicht nötig; jede Änderung wirkt sofort.',
+        ' enthalten, wie das Interview läuft - die App-Sprache, dein Mikrofon (mit Test), die Interviewsprache und den Stil der Vorschläge. Speichern ist nicht nötig; jede Änderung wirkt sofort.',
       both: 'Beides erreichst du über die Startseite, das Menü in der Titelleiste und die Cmd/Strg+K-Palette. Eine neue Installation führt beim ersten Start einmal durch alles.',
     },
 
@@ -1097,8 +1072,6 @@ export const de: Translation = {
     languageHalfAppliedHint:
       'Sie versucht es weiter. Beende und starte den Assistenten, falls sie nicht zurückkommt.',
     saveSuggestionModeFailed: 'Der Vorschlagsmodus konnte nicht gespeichert werden',
-    saveTranscriptPanelFailed:
-      'Die Einstellung des Transkript-Bereichs konnte nicht gespeichert werden',
     saveMockHintsFailed: 'Die Einstellung der Live-Vorschläge konnte nicht gespeichert werden',
     saveHideTaskbarFailed:
       'Die Taskleisten-Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut.',

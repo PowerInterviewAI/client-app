@@ -95,13 +95,16 @@ export interface InterviewConfigSummary {
   hasContextData: boolean;
 }
 
-export interface LiveInterviewerTurn {
+/** An interviewer turn with words no card shows. */
+export interface InterviewerTurn {
   /** Matches `LiveSuggestion.turn` when the turn already has a card. */
   turn: number;
   /** The whole turn, including words a card already shows. */
   text: string;
   /** When its latest words arrived, so the panel can tell speaking from finished. */
   endTimestamp: number;
+  /** Still being spoken or waiting for its answer, as opposed to over with none. */
+  open: boolean;
 }
 
 export interface AppState {
@@ -112,11 +115,12 @@ export interface AppState {
   transcripts: Transcript[];
   liveSuggestions: LiveSuggestion[];
   /**
-   * What the interviewer is saying that no answer on screen covers yet, or null. Kept by the
-   * transcript service from positions in the raw finals, not derived from the merged blocks -
-   * see `utils/question-span.ts`.
+   * Every interviewer turn with words no card on screen shows, oldest first. Kept by the
+   * transcript service from positions in the raw finals - see `utils/question-span.ts`.
    */
-  liveInterviewer?: LiveInterviewerTurn | null;
+  interviewerTurns: InterviewerTurn[];
+  /** The candidate has been heard this session and, well into it, the interviewer never has. */
+  onlyCandidateHeard: boolean;
   actionSuggestions: ActionSuggestion[];
   /** The free-tier balance: the free trial, in credits. Only spent while not subscribed. */
   credits?: number;
@@ -157,7 +161,7 @@ export interface AppState {
    * Whether there is an interview that saving would actually capture.
    *
    * Derived, never set by a caller - `updateState` strips it off incoming updates. The panels
-   * are seeded with one transcript and two suggestions so an empty app has something to show,
+   * are seeded with two suggestions so an empty app has something to show,
    * so a length check cannot tell an interview worth saving from the sample text, and
    * everything that destroys history asks before it does - a question nobody should be asked
    * about placeholder copy.
@@ -225,8 +229,12 @@ export interface AppState {
 }
 
 /** The app state as sent to the renderer, with the interview config reduced to a summary. */
-// `providedLLMModel` stays in main: the app shows a generic "Lite model" / "Max model" label, and
+// `transcripts` stays in main: no screen shows it, it grows for the whole interview, and this is
+// cloned on every broadcast. `providedLLMModel` stays too: the app shows a generic "Lite model" / "Max model" label, and
 // the exact backend model name is not something to put on screen.
-export type RendererAppState = Omit<AppState, 'interviewConfig' | 'providedLLMModel'> & {
+export type RendererAppState = Omit<
+  AppState,
+  'interviewConfig' | 'providedLLMModel' | 'transcripts'
+> & {
   interviewConfig: InterviewConfigSummary;
 };

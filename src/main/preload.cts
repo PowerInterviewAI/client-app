@@ -38,12 +38,6 @@ const electronApi = {
     return () => ipcRenderer.removeListener('hotkey:stop-assistant', handler);
   },
 
-  onHotkeyToggleTranscript: (callback: () => void) => {
-    const handler = () => callback();
-    ipcRenderer.on('hotkey:toggle-transcript', handler);
-    return () => ipcRenderer.removeListener('hotkey:toggle-transcript', handler);
-  },
-
   onHotkeyToggleSuggestionMode: (callback: () => void) => {
     const handler = () => callback();
     ipcRenderer.on('hotkey:toggle-suggestion-mode', handler);

@@ -29,13 +29,11 @@ function isPendingPrompt(s: ActionSuggestion): boolean {
 
 interface ActionSuggestionsPanelProps {
   actionSuggestions?: ActionSuggestion[];
-  style?: React.CSSProperties;
   isRunning?: boolean;
 }
 
 function ActionSuggestionsPanel({
   actionSuggestions = [],
-  style,
   isRunning = false,
 }: ActionSuggestionsPanelProps) {
   const t = useT();
@@ -161,10 +159,7 @@ function ActionSuggestionsPanel({
   }, [containerRef]);
 
   return (
-    <Card
-      className="relative flex flex-col w-full h-full bg-card p-0 rounded-lg gap-0"
-      style={style}
-    >
+    <Card className="relative flex flex-col w-full h-full bg-card p-0 rounded-lg gap-0">
       {/* Header */}
       <div className="px-3 py-1.5 shrink-0 flex items-center justify-between gap-4 border-b border-border/60">
         <div className="flex items-center gap-2">

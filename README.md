@@ -123,13 +123,14 @@ Practise the conversation, not just the answers. Choose your seniority (junior t
 
 ## Never get stuck on a question
 
-<img src="docs/images/live-interview.jpg" alt="The live assistant: a hint-only suggestion above the two-speaker transcript" width="820" />
+<img src="docs/images/live-interview.jpg" alt="The live assistant: a hint-only suggestion for the question just asked" width="820" />
 
 During the real call, Power Interview listens to both sides and puts a short, personalised hint on screen as soon as the interviewer finishes asking.
 
 - **Hints, not scripts**: a headline and keywords you can say in your own words. Prefer full answers? Switch to full-sentence mode.
 - **Only real questions**: small talk and filler are skipped, so the screen stays calm
-- **A live transcript** of you and the interviewer, ready to export when you finish
+- **Everything the interviewer says** on screen as they say it, next to the suggested answer
+- **A full transcript** of both sides, ready to export when you finish
 - **Works with Zoom, Google Meet, Microsoft Teams** and any other app that plays the call through your computer
 
 ## Solve coding problems with confidence

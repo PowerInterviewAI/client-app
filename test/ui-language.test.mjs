@@ -93,17 +93,7 @@ const SAME_AS_ENGLISH = {
   // `min` is the Spanish abbreviation for minutes as well.
   es: new Set(['Plan', 'General', ' min', 'Lite', 'Max']),
   pt: new Set([' min', 'Lite', 'Max']),
-  fr: new Set([
-    'Suggestions',
-    'Transcription',
-    'Standard',
-    'Excellent',
-    'Action',
-    'minutes',
-    ' min',
-    'Lite',
-    'Max',
-  ]),
+  fr: new Set(['Suggestions', 'Standard', 'Excellent', 'Action', 'minutes', ' min', 'Lite', 'Max']),
 };
 
 /**
@@ -320,12 +310,12 @@ export async function run() {
   const { uiStrings } = await loadMain('utils/ui-strings.js');
   check(
     'uiStrings follows the stored language',
-    /^Transcripts/.test(uiStrings().placeholderTranscript)
+    /\p{Script=Latin}/u.test(uiStrings().placeholderQuestion)
   );
   configStore.updateConfig({ uiLanguage: 'ru' });
   check(
     'and follows it again once it moves',
-    /\p{Script=Cyrillic}/u.test(uiStrings().placeholderTranscript)
+    /\p{Script=Cyrillic}/u.test(uiStrings().placeholderQuestion)
   );
 
   // The placeholder is written on launch and after a Clear, so a language changed between those
@@ -336,14 +326,14 @@ export async function run() {
   appStateService.refreshPlaceholderLanguage();
   check(
     'a chrome language change re-seeds the placeholder copy',
-    /\p{Script=Cyrillic}/u.test(appStateService.getState().transcripts[0]?.text ?? '')
+    /\p{Script=Cyrillic}/u.test(appStateService.getState().liveSuggestions[0]?.last_question ?? '')
   );
 
   appStateService.updateState({ transcripts: [], liveSuggestions: [], actionSuggestions: [] });
   appStateService.refreshPlaceholderLanguage();
   check(
     'and is a no-op once the placeholder has been retired',
-    appStateService.getState().transcripts.length === 0
+    appStateService.getState().liveSuggestions.length === 0
   );
 
   // Two slots on the control bar are a fixed width with no truncation, so a label that does not

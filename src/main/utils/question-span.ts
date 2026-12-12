@@ -1,14 +1,13 @@
 import { TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS } from '../consts.js';
-import { Transcript } from '../types/app-state.js';
+import { InterviewerTurn, Transcript } from '../types/app-state.js';
 import { classifyInterviewerTurn, TurnVerdict } from './interviewer-turn.js';
 import { transcriptSeparator } from './transcript-join.js';
 
 /**
- * Which interviewer words a question - or the live bubble - consists of.
+ * Which interviewer words each turn on the live panel consists of.
  *
- * Interviewer speech is grouped into turns the way the transcript panel groups it: pieces within
- * the merge window run together, and a longer pause starts a new line under the same speaker. Each
- * turn is shown once, with the answer to all of it.
+ * Pieces within the merge window run together, and a longer pause starts a new line in the same
+ * turn. Each turn is shown once, with the answer to all of it when there is one.
  *
  * It is worked out from positions in the raw interviewer finals (append-only for a session) rather
  * than read off the merged blocks. Those are cut in two by any candidate "mm-hmm", and only a
@@ -17,18 +16,25 @@ import { transcriptSeparator } from './transcript-join.js';
  */
 
 /**
- * When the candidate last took the floor: the end of their latest final that is more than a
- * backchannel. A candidate "mm-hmm" mid-question is not a reply and must not cut the interviewer's
- * turn in two. Speaker echo of a whole question is not caught here - it reads as a real reply,
- * which is the headphones problem (#111), not one a lexicon can solve.
+ * Whether the candidate really took the floor. A "mm-hmm" mid-question is not a reply and must not
+ * cut the interviewer's turn in two.
  */
-export function selfBoundary(selfFinals: Transcript[]): number {
-  for (let i = selfFinals.length - 1; i >= 0; i--) {
-    const t = selfFinals[i];
-    if (classifyInterviewerTurn(t.text) !== TurnVerdict.Skip) return t.endTimestamp;
-  }
-  return 0;
+export function isReply(t: Transcript): boolean {
+  return classifyInterviewerTurn(t.text) !== TurnVerdict.Skip;
 }
+
+/** When each of the candidate's real replies ended, oldest first. */
+export function replyEnds(selfFinals: Transcript[]): number[] {
+  return selfFinals
+    .filter(isReply)
+    .map((t) => t.endTimestamp)
+    .sort((a, b) => a - b);
+}
+
+// A line this long gets a break at the next sentence end, so a long introduction reads as
+// paragraphs rather than one block.
+const PARAGRAPH_CHARS = 240;
+const SENTENCE_END = /[.!?\u3002\uff01\uff1f\u061f\u0964]["'\u2019\u201d)\]]*$/;
 
 function isLongPause(before: Transcript, after: Transcript): boolean {
   return after.timestamp - before.endTimestamp > TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS;
@@ -36,7 +42,7 @@ function isLongPause(before: Transcript, after: Transcript): boolean {
 
 /**
  * Joined the way `mergeAdjacentTranscripts` joins, each piece under its own language, with a line
- * break where it would have started a new block.
+ * break at a long pause and where a line has grown past a paragraph.
  */
 export function joinTranscriptText(pieces: Transcript[]): string {
   let text = '';
@@ -44,8 +50,14 @@ export function joinTranscriptText(pieces: Transcript[]): string {
   for (const t of pieces) {
     const piece = t.text.trim();
     if (!piece) continue;
-    if (!previous) text = piece;
-    else text += (isLongPause(previous, t) ? '\n' : transcriptSeparator(t.language)) + piece;
+    if (!previous) {
+      text = piece;
+    } else {
+      const lineLength = text.length - (text.lastIndexOf('\n') + 1);
+      const breaks =
+        isLongPause(previous, t) || (lineLength >= PARAGRAPH_CHARS && SENTENCE_END.test(text));
+      text += (breaks ? '\n' : transcriptSeparator(t.language)) + piece;
+    }
     previous = t;
   }
   return text;
@@ -57,34 +69,101 @@ export function isFiller(text: string): boolean {
 }
 
 /**
- * Where the interviewer's current turn starts, as a position in their finals. Doubles as the
- * turn's id: with only a partial in flight it is the position that partial will take, so the id
- * holds when its final lands.
+ * Where each of the interviewer's turns starts, as positions in their finals. A position doubles as
+ * the turn's id: a partial in flight counts as the position its final will take, so the id holds
+ * when that final lands.
  *
- * A turn runs from the candidate's last real reply. It also ends at a pause longer than the merge
- * window once everything before that pause has been answered - without that, a candidate whose
- * microphone is muted would have one endless turn, each answer replacing the last. `answeredEnds`
- * is every position an answer ended at and not just the furthest, because a pause inside a
- * question that was then answered as a whole must not split it afterwards.
+ * A turn runs from one real candidate reply to the next. It also ends at a pause longer than the
+ * merge window once everything before that pause has been answered - without that, a candidate
+ * whose microphone is muted would have one endless turn, each answer replacing the last.
+ * `answeredEnds` is every position an answer ended at and not just the furthest, because a pause
+ * inside a question that was then answered as a whole must not split it afterwards.
+ *
+ * Replies are tested against each piece's end, not its start: see `interviewerSpan`.
  */
+export function turnStarts(
+  pieces: Transcript[],
+  replies: readonly number[],
+  answeredEnds: ReadonlySet<number>
+): number[] {
+  const starts: number[] = [];
+  let reply = 0;
+  let answered = -1;
+  pieces.forEach((piece, i) => {
+    let replied = false;
+    while (reply < replies.length && replies[reply] < piece.endTimestamp) {
+      reply++;
+      replied = true;
+    }
+    if (answeredEnds.has(i)) answered = i;
+    if (i === 0 || replied) {
+      starts.push(i);
+      return;
+    }
+    if (answered <= starts[starts.length - 1] || !isLongPause(pieces[i - 1], piece)) return;
+    // An "okay" after the answer is owed nothing, so it does not keep the turn open.
+    if (answered === i || isFiller(joinTranscriptText(pieces.slice(answered, i)))) starts.push(i);
+  });
+  return starts;
+}
+
+/** Where the current turn starts: the position after the finals when the candidate has the floor. */
 export function turnStart(
   otherFinals: Transcript[],
-  boundary: number,
+  replies: readonly number[],
   answeredEnds: ReadonlySet<number>,
   partial: Transcript | null = null
 ): number {
   const pieces = partial ? [...otherFinals, partial] : otherFinals;
-  let start = pieces.findIndex((t) => t.endTimestamp > boundary);
-  if (start < 0) return otherFinals.length;
+  const last = pieces[pieces.length - 1];
+  const lastReply = replies[replies.length - 1] ?? 0;
+  if (!last || last.endTimestamp <= lastReply) return otherFinals.length;
+  return turnStarts(pieces, replies, answeredEnds).pop() ?? otherFinals.length;
+}
 
-  let answered = -1;
-  for (let i = start + 1; i < pieces.length; i++) {
-    if (answeredEnds.has(i)) answered = i;
-    if (answered <= start || !isLongPause(pieces[i - 1], pieces[i])) continue;
-    // An "okay" after the answer is owed nothing, so it does not keep the turn open.
-    if (answered === i || isFiller(joinTranscriptText(pieces.slice(answered, i)))) start = i;
-  }
-  return start;
+/**
+ * Every turn with words no card shows, oldest first: the one being spoken, and each earlier one
+ * that got no answer, or only an answer to part of it. This is the only place the interviewer's
+ * words appear on screen, so a turn is left out only when what is missing is pure backchannel.
+ *
+ * `shown` is how far the cards on screen reach, per turn. Not one furthest position: answering the
+ * third turn says nothing about the second.
+ */
+export function uncoveredTurns(input: {
+  otherFinals: Transcript[];
+  partial: Transcript | null;
+  replies: readonly number[];
+  answeredEnds: ReadonlySet<number>;
+  answeredThrough: number;
+  shown: ReadonlyMap<number, number>;
+  active: boolean;
+}): InterviewerTurn[] {
+  const { otherFinals, partial, replies, answeredEnds, answeredThrough, shown, active } = input;
+  const pieces = partial ? [...otherFinals, partial] : otherFinals;
+  const starts = turnStarts(pieces, replies, answeredEnds);
+  const lastReply = replies[replies.length - 1] ?? 0;
+
+  const turns: InterviewerTurn[] = [];
+  starts.forEach((start, k) => {
+    const isLast = k === starts.length - 1;
+    const end = isLast ? pieces.length : starts[k + 1];
+    let shownTo = start;
+    for (const [turn, through] of shown) if (turn <= start) shownTo = Math.max(shownTo, through);
+
+    const unseen = joinTranscriptText(pieces.slice(shownTo, end));
+    if (!unseen || isFiller(unseen)) return;
+
+    const own = pieces.slice(start, end);
+    const endTimestamp = own[own.length - 1].endTimestamp;
+    const owed = joinTranscriptText(pieces.slice(Math.max(start, answeredThrough), end));
+    turns.push({
+      turn: start,
+      text: joinTranscriptText(own),
+      endTimestamp,
+      open: active && isLast && endTimestamp > lastReply && owed !== '' && !isFiller(owed),
+    });
+  });
+  return turns;
 }
 
 export interface InterviewerSpan {

@@ -1,11 +1,11 @@
 /**
  * Everything that destroys the interview asks to save it first, and the question is only worth
  * asking about a real one. The panels are seeded with placeholder copy on launch and again
- * after every Clear, so `transcripts.length` is never zero and cannot be the test.
+ * after every Clear, so `liveSuggestions.length` is never zero and cannot be the test.
  *
  * `hasHistory` is what the prompt and the export guard both read. These pin that it follows the
  * writes rather than the array lengths, and that an export refuses the placeholder - which the
- * length check let through, producing a billed summary of "Transcripts will be here".
+ * length check let through, producing a billed summary of sample copy.
  */
 import { codeOnly, createChecker, loadMain, readSource } from './helpers.mjs';
 
@@ -19,7 +19,7 @@ export async function run() {
   const placeholder = appStateService.getState();
   check(
     'the placeholder fills the panels',
-    placeholder.transcripts.length > 0 && placeholder.liveSuggestions.length > 0
+    placeholder.liveSuggestions.length > 0 && placeholder.actionSuggestions.length > 0
   );
   check('the placeholder is not history', placeholder.hasHistory === false);
   check('the renderer is told the same', appStateService.getRendererState().hasHistory === false);
@@ -36,7 +36,7 @@ export async function run() {
     /nothing to export/i.test(exportError?.message ?? '')
   );
 
-  // A real ingest writes one array. The other two still hold the placeholder at that moment, and
+  // A real ingest writes one array. The suggestions still hold the placeholder at that moment, and
   // an interview carrying two lines of sample suggestion copy into an exported report is the
   // failure that shape produces.
   appStateService.updateState({

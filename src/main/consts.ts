@@ -21,10 +21,8 @@ export const GITHUB_RELEASES_OWNER = 'PowerInterviewAI';
 export const GITHUB_RELEASES_REPO = 'client-app';
 
 // Minimum allowed dimensions for window bounds. The renderer degrades gracefully below its
-// preferred layout - computeAvailable() in pages/main/index.tsx shrinks the transcript dock and
-// suggestion panels down to their own floors (TRANSCRIPT_DOCK_MIN_HEIGHT / SUGGESTION_MIN_HEIGHT,
-// both in renderer/lib/consts) instead of clipping, so this only has to leave room for the window
-// chrome plus those floors, not the full preferred layout.
+// preferred layout - the suggestion panels flex and scroll - so this only has to leave room for the
+// window chrome and a readable panel, not the full preferred layout.
 export const MIN_WIDTH = 840;
 export const MIN_HEIGHT = 600;
 
@@ -70,6 +68,10 @@ export const INTERVIEWER_TURN_SETTLE_MS = 700;
 
 // Suggestion constants
 export const LIVE_SUGGESTION_GAP_MS = 2000;
+
+// How far into a session with the candidate heard and the interviewer not, the waiting screen says
+// so: the call is probably playing through another device.
+export const INTERVIEWER_UNHEARD_MS = 30_000;
 export const LIVE_SUGGESTION_NO_SUGGESTION = 'NO_SUGGESTION_NEEDED';
 
 // How long a live-suggestion card waits before it is allowed to render at all. The backend's

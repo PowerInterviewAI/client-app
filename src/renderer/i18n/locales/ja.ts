@@ -70,10 +70,6 @@ export const ja: Translation = {
         label: 'サイズ',
         title: '読みやすい大きさですか？',
       },
-      transcript: {
-        label: '文字起こし',
-        title: 'リアルタイムの文字起こしを表示しますか？',
-      },
     },
 
     blocked: {
@@ -312,12 +308,6 @@ export const ja: Translation = {
     description: (combo: string) => `アプリ全体を拡大・縮小します。${combo} でも操作できます。`,
   },
 
-  transcriptPanelField: {
-    label: '文字起こしパネルを表示',
-    description: (combo: string) =>
-      `提案の下にリアルタイムの文字起こしを表示します。${combo} で切り替えます。`,
-  },
-
   hideTaskbarField: {
     label: 'ライブ面接中はタスクバーのアイコンを隠す',
     description:
@@ -375,10 +365,6 @@ export const ja: Translation = {
       StealthOpacity: {
         title: 'ステルスモードの透明度',
         description: 'ステルスモードでウィンドウの透明度を切り替えます',
-      },
-      ToggleTranscript: {
-        title: '文字起こしの切り替え',
-        description: '文字起こしパネルを表示・非表示にします - ステルスモードでも使えます',
       },
       ToggleSuggestionMode: {
         title: 'ヒントのみ / 完全な文章',
@@ -472,8 +458,6 @@ export const ja: Translation = {
     startLive: 'ライブアシスタントを開始',
     switchToFullSentence: '完全な文章に切り替え',
     switchToHintOnly: 'ヒントのみに切り替え',
-    hideTranscript: '文字起こしを隠す',
-    showTranscript: '文字起こしを表示',
     documentation: 'ヘルプ',
     hotkeys: 'キーボードショートカット',
     switchToLight: 'ライトモードに切り替え',
@@ -555,8 +539,6 @@ export const ja: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: '文字起こしを隠す',
-    showTranscription: '文字起こしを表示',
     enterStealth: 'ステルスモードに入る',
     stealthMode: 'ステルスモード',
     stealthUnavailable: 'ライブ面接の実行中に使用できます - 今はまだ隠すものがありません。',
@@ -585,9 +567,6 @@ export const ja: Translation = {
   },
 
   statusPanel: {
-    transcript: '文字起こし',
-    transcriptionShown: (combo: string) => `文字起こし：表示（${combo}）`,
-    transcriptionHidden: (combo: string) => `文字起こし：非表示（${combo}）`,
     showHotkeys: 'ショートカット',
     showHotkeysLabel: 'キーボードショートカットを表示',
   },
@@ -638,8 +617,6 @@ export const ja: Translation = {
     scrollToBottom: '一番下へスクロール',
     scrollToTop: '一番上へスクロール',
 
-    transcription: '文字起こし',
-    noTranscripts: '文字起こしはまだありません',
     interviewer: '面接官',
     suggestedAnswer: '回答案',
 
@@ -658,9 +635,6 @@ export const ja: Translation = {
     followUp: '追加質問',
     skipped: 'スキップ',
     noAnswer: '回答なし',
-
-    resizeTranscript: '文字起こしパネルのサイズを変更',
-    resizeHint: 'ドラッグでサイズ変更、ダブルクリックでリセット',
   },
 
   saveHistory: {
@@ -951,11 +925,12 @@ export const ja: Translation = {
   mainRoute: {
     redirectingToLogin: 'ログイン画面に移動しています…',
     authenticating: '認証しています…',
-    transcriptionHidden: '文字起こしは非表示です',
     awaitingFirstQuestion: {
       title: '最初の質問を待っています…',
       description:
         '面接官が質問するとすぐにここに提案が表示されます。面接中に便利なショートカット：',
+      interviewerUnheard:
+        'あなたの声は聞こえていますが、面接官の声がまだ聞こえません。通話の音声がこのパソコンから出ているか確認してください。',
     },
   },
 
@@ -1007,7 +982,7 @@ export const ja: Translation = {
         ' にはあなた自身に関する情報があります - 名乗る名前、提案のもとになるプロフィールや履歴書、面接するポジションの背景情報です。パスワード、プラン、支払いはウェブサイトのアカウントにあり、ここから開けます。',
       configurationLabel: '設定',
       configurationBody:
-        ' には面接の進め方があります - アプリの言語、マイク（テスト付き）、面接の言語、提案のスタイル、文字起こしパネルのドッキングです。保存は不要で、変更はすぐに反映されます。',
+        ' には面接の進め方があります - アプリの言語、マイク（テスト付き）、面接の言語、提案のスタイルです。保存は不要で、変更はすぐに反映されます。',
       both: 'どちらもホーム画面、タイトルバーのメニュー、Cmd/Ctrl+K パレットから開けます。新しくインストールした場合は、初回起動時にひととおり案内されます。',
     },
 
@@ -1073,7 +1048,6 @@ export const ja: Translation = {
     languageHalfAppliedHint:
       '再試行を続けています。戻らない場合はアシスタントを停止して再開してください。',
     saveSuggestionModeFailed: '提案モードを保存できませんでした',
-    saveTranscriptPanelFailed: '文字起こしパネルの設定を保存できませんでした',
     saveMockHintsFailed: 'ライブ提案の設定を保存できませんでした',
     saveHideTaskbarFailed: 'タスクバーの設定を保存できませんでした。もう一度お試しください。',
     saveAllowScreenCaptureFailed:

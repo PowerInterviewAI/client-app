@@ -24,12 +24,6 @@ export interface Config {
   autoScrollActionSuggestions: boolean;
   autoScrollTranscript: boolean;
 
-  // Transcription bottom dock visibility (persisted between sessions)
-  showTranscriptPanel: boolean;
-
-  // Height the user dragged the transcription dock to, in px. null means automatic sizing.
-  transcriptDockHeight: number | null;
-
   // Hint-only mode: suggestions come back as a headline plus keyword bullets rather than full
   // sentences. The default; full-sentence mode is the opt-out.
   hintOnlyMode: boolean;

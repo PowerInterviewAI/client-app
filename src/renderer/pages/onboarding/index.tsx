@@ -13,7 +13,6 @@ import {
   ProfileField,
 } from '@/components/custom/settings/profile-fields';
 import { SuggestionModeField } from '@/components/custom/settings/suggestion-mode-field';
-import { TranscriptPanelField } from '@/components/custom/settings/transcript-panel-field';
 import { UiLanguageField } from '@/components/custom/settings/ui-language-field';
 import { ZoomField } from '@/components/custom/settings/zoom-field';
 import { Button } from '@/components/ui/button';
@@ -47,7 +46,6 @@ const STEP_IDS = [
   'mode',
   'mockHints',
   'zoom',
-  'transcript',
 ] as const;
 
 type StepId = (typeof STEP_IDS)[number];
@@ -313,7 +311,6 @@ export default function OnboardingPage() {
           {step === 'mode' && <SuggestionModeField />}
           {step === 'mockHints' && <MockHintsField />}
           {step === 'zoom' && <ZoomField />}
-          {step === 'transcript' && <TranscriptPanelField />}
         </div>
 
         <div className="mt-8 border-t pt-4">

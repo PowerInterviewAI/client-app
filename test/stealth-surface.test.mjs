@@ -90,16 +90,21 @@ export async function run() {
   );
   const hotkeys = fs.readFileSync(path.join(ROOT, 'electron-dist', 'hotkeys.js'), 'utf8');
 
-  // The restore hotkey is gone: relaunching the app is the recovery path. F8 was freed by that
-  // removal and now carries the transcript toggle, so the key itself no longer proves anything -
-  // what has to stay true is that no hotkey reaches restoreWindow.
+  // The restore hotkey is gone: relaunching the app is the recovery path. What has to stay true is
+  // that no hotkey reaches restoreWindow.
   check('no hotkey restores the window', !/restoreWindow/.test(hotkeys));
 
-  // Stealth mode hides the control panel that carries the transcription toggle, so the hotkey
-  // is the only route to it there. It takes both halves to work, and neither fails loudly.
-  check('a transcript toggle hotkey is registered', /hotkey:toggle-transcript/.test(hotkeys));
-  const preload = fs.readFileSync(path.join(ROOT, 'electron-dist', 'preload.cjs'), 'utf8');
-  check('the renderer can subscribe to it', /hotkey:toggle-transcript/.test(preload));
+  // globalShortcut claims a key system-wide, so one with nothing behind it is taken from every
+  // other app for no reason.
+  check('the retired transcript hotkey is released', !/F8/.test(hotkeys));
+
+  // Stealth hides the control bar, so without this nothing on that screen would show a dropped
+  // connection or lost audio.
+  const statusPanel = fs.readFileSync(
+    path.join(ROOT, 'src', 'renderer', 'components', 'custom', 'status-panel.tsx'),
+    'utf8'
+  );
+  check('the stealth panel shows the connection', /<LiveSignal variant="status"/.test(statusPanel));
 
   return failures;
 }

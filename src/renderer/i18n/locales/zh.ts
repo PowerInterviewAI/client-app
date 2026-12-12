@@ -69,10 +69,6 @@ export const zh: Translation = {
         label: '大小',
         title: '这样看着舒服吗？',
       },
-      transcript: {
-        label: '转录',
-        title: '显示实时转录吗？',
-      },
     },
 
     blocked: {
@@ -301,11 +297,6 @@ export const zh: Translation = {
     description: (combo: string) => `缩放整个应用。也可使用 ${combo}。`,
   },
 
-  transcriptPanelField: {
-    label: '显示转录面板',
-    description: (combo: string) => `在建议下方显示实时转录。按 ${combo} 切换。`,
-  },
-
   hideTaskbarField: {
     label: '实时面试期间隐藏任务栏图标',
     description:
@@ -355,10 +346,6 @@ export const zh: Translation = {
           '实时面试期间将窗口变为可点击穿透的悬浮层，并从任务栏隐藏。再按一次相同按键即可恢复。',
       },
       StealthOpacity: { title: '隐身模式透明度', description: '在隐身模式下切换窗口透明度' },
-      ToggleTranscript: {
-        title: '切换转录',
-        description: '显示或隐藏转录面板 - 隐身模式下同样可用',
-      },
       ToggleSuggestionMode: {
         title: '仅要点 / 完整句子',
         description:
@@ -447,8 +434,6 @@ export const zh: Translation = {
     startLive: '启动实时助手',
     switchToFullSentence: '切换为完整句子',
     switchToHintOnly: '切换为仅要点',
-    hideTranscript: '隐藏转录',
-    showTranscript: '显示转录',
     documentation: '帮助文档',
     hotkeys: '键盘快捷键',
     switchToLight: '切换为浅色模式',
@@ -526,8 +511,6 @@ export const zh: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: '隐藏转录',
-    showTranscription: '显示转录',
     enterStealth: '进入隐身模式',
     stealthMode: '隐身模式',
     stealthUnavailable: '实时面试开始后才可用 - 现在还没有需要隐藏的内容。',
@@ -554,9 +537,6 @@ export const zh: Translation = {
   },
 
   statusPanel: {
-    transcript: '转录',
-    transcriptionShown: (combo: string) => `转录：显示（${combo}）`,
-    transcriptionHidden: (combo: string) => `转录：隐藏（${combo}）`,
     showHotkeys: '显示快捷键',
     showHotkeysLabel: '显示键盘快捷键',
   },
@@ -607,8 +587,6 @@ export const zh: Translation = {
     scrollToBottom: '滚动到底部',
     scrollToTop: '滚动到顶部',
 
-    transcription: '转录',
-    noTranscripts: '暂无转录',
     interviewer: '面试官',
     suggestedAnswer: '建议回答',
 
@@ -627,9 +605,6 @@ export const zh: Translation = {
     followUp: '追问',
     skipped: '已跳过',
     noAnswer: '未作答',
-
-    resizeTranscript: '调整转录面板大小',
-    resizeHint: '拖动调整大小，双击重置',
   },
 
   saveHistory: {
@@ -811,16 +786,14 @@ export const zh: Translation = {
 
   updateNotification: {
     available: (version: string) => `必需更新：v${version}`,
-    availableDescription:
-      '此更新为必需更新。它会在后台下载，安装完成前部分功能可能无法使用。',
+    availableDescription: '此更新为必需更新。它会在后台下载，安装完成前部分功能可能无法使用。',
     downloading: (percent: string) => `正在下载更新… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
     downloaded: (version: string) => `必需更新已就绪：v${version}`,
     downloadedDescriptionMac:
       '请立即安装：打开安装程序，将应用拖到“应用程序”文件夹。在此之前，部分功能可能无法使用。',
-    downloadedDescription:
-      '请立即重启以完成安装。在此之前，部分功能可能无法使用。',
+    downloadedDescription: '请立即重启以完成安装。在此之前，部分功能可能无法使用。',
     openInstaller: '打开安装程序',
     restartNow: '立即重启',
   },
@@ -915,10 +888,10 @@ export const zh: Translation = {
   mainRoute: {
     redirectingToLogin: '正在跳转到登录页…',
     authenticating: '正在验证身份…',
-    transcriptionHidden: '转录已隐藏',
     awaitingFirstQuestion: {
       title: '正在等待第一个问题…',
       description: '面试官一提问，建议就会显示在这里。面试中常用的快捷键：',
+      interviewerUnheard: '能听到你的声音，但还听不到面试官。请确认通话声音是从这台电脑播放的。',
     },
   },
 
@@ -970,7 +943,7 @@ export const zh: Translation = {
         '中保存的是你是谁 - 你使用的名字、生成建议所依据的个人资料或简历、以及你面试的职位背景。密码、套餐和付款记录在网站上的账户中，可从这里打开。',
       configurationLabel: '设置',
       configurationBody:
-        '中保存的是面试如何进行 - 应用语言、麦克风（含测试）、面试语言、建议样式，以及转录面板是否停靠。无需保存，每项修改即时生效。',
+        '中保存的是面试如何进行 - 应用语言、麦克风（含测试）、面试语言和建议样式。无需保存，每项修改即时生效。',
       both: '两者都可以从首页、标题栏菜单和 Cmd/Ctrl+K 命令面板进入。新安装的应用会在首次启动时带你完整设置一遍。',
     },
 
@@ -1033,7 +1006,6 @@ export const zh: Translation = {
     languageHalfApplied: '建议已切换语言，转录仍在重新连接',
     languageHalfAppliedHint: '它会持续重试。如果一直未恢复，请停止并重新启动助手。',
     saveSuggestionModeFailed: '保存建议模式失败',
-    saveTranscriptPanelFailed: '保存转录面板设置失败',
     saveMockHintsFailed: '保存实时建议设置失败',
     saveHideTaskbarFailed: '无法保存任务栏设置，请重试。',
     saveAllowScreenCaptureFailed: '无法保存屏幕捕获设置，请重试。',

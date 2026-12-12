@@ -134,8 +134,7 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
     // ancestor. The panels' `overflow-y-auto` was fighting a box that had already grown to fit
     // them - MainFrame's outer container (`overflow-auto hide-scrollbar`) absorbed the excess
     // instead, so the page scrolled with no visible scrollbar and the panels never got their own.
-    // The live control bar avoids this a different way, by measuring pixel heights in JS; this
-    // route has no draggable dock to justify that, so it leans on the CSS chain being complete.
+    // pages/main leans on the same chain being complete.
     <div className="flex-1 min-h-0 flex flex-col w-full bg-background p-1 space-y-1">
       {/* Visually hidden: the panels below carry their own visible headings, but the route still
           needs a landmark for screen-reader heading navigation to land on. */}

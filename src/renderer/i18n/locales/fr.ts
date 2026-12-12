@@ -74,10 +74,6 @@ export const fr: Translation = {
         label: 'Taille',
         title: 'Est-ce confortable à lire ?',
       },
-      transcript: {
-        label: 'Transcription',
-        title: 'Afficher une transcription en direct ?',
-      },
     },
 
     blocked: {
@@ -327,12 +323,6 @@ export const fr: Translation = {
     description: (combo: string) => `Met à l’échelle toute l’application. Aussi avec ${combo}.`,
   },
 
-  transcriptPanelField: {
-    label: 'Afficher le panneau de transcription',
-    description: (combo: string) =>
-      `Transcription en direct sous vos suggestions. Basculer avec ${combo}.`,
-  },
-
   hideTaskbarField: {
     label: 'Masquer l’icône de la barre des tâches pendant les entretiens',
     description:
@@ -392,10 +382,6 @@ export const fr: Translation = {
       StealthOpacity: {
         title: 'Opacité en mode furtif',
         description: 'Fait défiler l’opacité de la fenêtre en mode furtif',
-      },
-      ToggleTranscript: {
-        title: 'Afficher la transcription',
-        description: 'Affiche ou masque le panneau de transcription, y compris en mode furtif',
       },
       ToggleSuggestionMode: {
         title: 'Indices / Phrases complètes',
@@ -489,8 +475,6 @@ export const fr: Translation = {
     startLive: 'Démarrer l’assistant en direct',
     switchToFullSentence: 'Passer aux phrases complètes',
     switchToHintOnly: 'Passer aux indices seulement',
-    hideTranscript: 'Masquer la transcription',
-    showTranscript: 'Afficher la transcription',
     documentation: 'Aide',
     hotkeys: 'Raccourcis clavier',
     switchToLight: 'Passer en mode clair',
@@ -573,8 +557,6 @@ export const fr: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: 'Masquer la transcription',
-    showTranscription: 'Afficher la transcription',
     enterStealth: 'Passer en mode furtif',
     stealthMode: 'Mode furtif',
     stealthUnavailable:
@@ -604,9 +586,6 @@ export const fr: Translation = {
   },
 
   statusPanel: {
-    transcript: 'Transcription',
-    transcriptionShown: (combo: string) => `Transcription : affichée (${combo})`,
-    transcriptionHidden: (combo: string) => `Transcription : masquée (${combo})`,
     showHotkeys: 'Raccourcis',
     showHotkeysLabel: 'Afficher les raccourcis clavier',
   },
@@ -657,8 +636,6 @@ export const fr: Translation = {
     scrollToBottom: 'Aller en bas',
     scrollToTop: 'Aller en haut',
 
-    transcription: 'Transcription',
-    noTranscripts: 'Aucune transcription pour l’instant',
     interviewer: 'Recruteur',
     suggestedAnswer: 'Réponse suggérée',
 
@@ -677,9 +654,6 @@ export const fr: Translation = {
     followUp: 'Relance',
     skipped: 'Passée',
     noAnswer: 'Sans réponse',
-
-    resizeTranscript: 'Redimensionner le panneau de transcription',
-    resizeHint: 'Faites glisser pour redimensionner, double-cliquez pour réinitialiser',
   },
 
   saveHistory: {
@@ -765,7 +739,8 @@ export const fr: Translation = {
         discard: 'Se déconnecter sans enregistrer',
       },
       'web-account': {
-        title: 'Enregistrer le rapport de votre entretien d’entraînement avant d’ouvrir votre compte ?',
+        title:
+          'Enregistrer le rapport de votre entretien d’entraînement avant d’ouvrir votre compte ?',
         body: 'Changer votre mot de passe sur le site déconnecte cette application, et ce rapport et vos réponses seraient perdus.',
         discard: 'Ouvrir sans enregistrer',
       },
@@ -978,11 +953,12 @@ export const fr: Translation = {
   mainRoute: {
     redirectingToLogin: 'Redirection vers la connexion…',
     authenticating: 'Authentification…',
-    transcriptionHidden: 'La transcription est masquée',
     awaitingFirstQuestion: {
       title: 'En attente de la première question…',
       description:
         'Les suggestions s’affichent ici dès que le recruteur pose une question. Raccourcis utiles pendant l’entretien :',
+      interviewerUnheard:
+        'Nous vous entendons, mais pas encore le recruteur. Vérifiez que le son de l’appel sort bien de cet ordinateur.',
     },
   },
 
@@ -1035,7 +1011,7 @@ export const fr: Translation = {
         ' contient qui vous êtes : le nom que vous utilisez, le profil ou CV dont s’inspirent vos suggestions et le contexte du poste visé. Votre mot de passe, votre formule et vos paiements sont dans votre compte sur le site, qu’elle ouvre pour vous.',
       configurationLabel: 'Réglages',
       configurationBody:
-        ' contient le déroulement de l’entretien : la langue de l’application, votre micro (avec un test), la langue de l’entretien, le style des suggestions et l’ancrage du panneau de transcription. Rien n’est à enregistrer ; chaque modification s’applique aussitôt.',
+        ' contient le déroulement de l’entretien : la langue de l’application, votre micro (avec un test), la langue de l’entretien et le style des suggestions. Rien n’est à enregistrer ; chaque modification s’applique aussitôt.',
       both: 'Les deux sont accessibles depuis l’accueil, le menu de la barre de titre et la palette Cmd/Ctrl+K. Une nouvelle installation les parcourt toutes une fois au premier lancement.',
     },
 
@@ -1060,8 +1036,7 @@ export const fr: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, jusqu’au ${date}`,
       daysLeft: (days: number) => `${days} ${n(days, 'jour restant', 'jours restants')}`,
       freePlan: 'Formule gratuite',
-      freeLeft: (duration: string) =>
-        `Il vous reste ${duration} d’entretiens avec le modèle Lite.`,
+      freeLeft: (duration: string) => `Il vous reste ${duration} d’entretiens avec le modèle Lite.`,
       freeUsedUp: 'Plus de temps gratuit. Abonnez-vous pour continuer vos entretiens.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1103,7 +1078,6 @@ export const fr: Translation = {
     languageHalfAppliedHint:
       'Elle continue d’essayer. Arrêtez puis relancez l’assistant si elle ne revient pas.',
     saveSuggestionModeFailed: 'Impossible d’enregistrer le mode de suggestion',
-    saveTranscriptPanelFailed: 'Impossible d’enregistrer le réglage du panneau de transcription',
     saveMockHintsFailed: 'Impossible d’enregistrer le réglage des suggestions en direct',
     saveHideTaskbarFailed:
       'Impossible d’enregistrer le réglage de la barre des tâches. Veuillez réessayer.',
@@ -1153,7 +1127,8 @@ export const fr: Translation = {
   },
 
   trialNotice: {
-    freeTierLead: 'Formule gratuite : 15 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
+    freeTierLead:
+      'Formule gratuite : 15 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
     freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Abonnez-vous pour des entretiens illimités avec le modèle ',

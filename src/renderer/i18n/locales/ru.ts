@@ -92,10 +92,6 @@ export const ru: Translation = {
         label: 'Размер',
         title: 'Так читать удобно?',
       },
-      transcript: {
-        label: 'Расшифровка',
-        title: 'Показывать расшифровку?',
-      },
     },
 
     blocked: {
@@ -346,12 +342,6 @@ export const ru: Translation = {
     description: (combo: string) => `Масштабирует всё приложение. Также по ${combo}.`,
   },
 
-  transcriptPanelField: {
-    label: 'Показывать панель расшифровки',
-    description: (combo: string) =>
-      `Расшифровка разговора под подсказками. Переключается по ${combo}.`,
-  },
-
   hideTaskbarField: {
     label: 'Скрывать значок на панели задач во время собеседования',
     description:
@@ -411,10 +401,6 @@ export const ru: Translation = {
       StealthOpacity: {
         title: 'Прозрачность в скрытом режиме',
         description: 'Переключить прозрачность окна в скрытом режиме',
-      },
-      ToggleTranscript: {
-        title: 'Показать или скрыть расшифровку',
-        description: 'Показать или скрыть панель расшифровки - работает и в скрытом режиме',
       },
       ToggleSuggestionMode: {
         title: 'Краткие подсказки / полные фразы',
@@ -508,8 +494,6 @@ export const ru: Translation = {
     startLive: 'Запустить ассистента',
     switchToFullSentence: 'Переключиться на полные фразы',
     switchToHintOnly: 'Переключиться на краткие подсказки',
-    hideTranscript: 'Скрыть расшифровку',
-    showTranscript: 'Показать расшифровку',
     documentation: 'Документация',
     hotkeys: 'Горячие клавиши',
     switchToLight: 'Светлая тема',
@@ -593,8 +577,6 @@ export const ru: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: 'Скрыть расшифровку',
-    showTranscription: 'Показать расшифровку',
     enterStealth: 'Включить скрытый режим',
     stealthMode: 'Скрытый режим',
     stealthUnavailable: 'Будет доступно во время живого собеседования - пока скрывать нечего.',
@@ -623,9 +605,6 @@ export const ru: Translation = {
   },
 
   statusPanel: {
-    transcript: 'Расшифровка',
-    transcriptionShown: (combo: string) => `Расшифровка: показана (${combo})`,
-    transcriptionHidden: (combo: string) => `Расшифровка: скрыта (${combo})`,
     showHotkeys: 'Горячие клавиши',
     showHotkeysLabel: 'Показать горячие клавиши',
   },
@@ -678,8 +657,6 @@ export const ru: Translation = {
     scrollToBottom: 'Прокрутить вниз',
     scrollToTop: 'Прокрутить вверх',
 
-    transcription: 'Расшифровка',
-    noTranscripts: 'Расшифровки пока нет',
     interviewer: 'Интервьюер',
     suggestedAnswer: 'Предлагаемый ответ',
 
@@ -698,9 +675,6 @@ export const ru: Translation = {
     followUp: 'Уточнение',
     skipped: 'Пропущено',
     noAnswer: 'Без ответа',
-
-    resizeTranscript: 'Изменить высоту панели расшифровки',
-    resizeHint: 'Потяните, чтобы изменить размер; двойной щелчок сбрасывает',
   },
 
   saveHistory: {
@@ -999,11 +973,12 @@ export const ru: Translation = {
   mainRoute: {
     redirectingToLogin: 'Переходим к входу…',
     authenticating: 'Проверяем вход…',
-    transcriptionHidden: 'Расшифровка скрыта',
     awaitingFirstQuestion: {
       title: 'Ждём первый вопрос…',
       description:
         'Подсказки появятся здесь, как только интервьюер что-нибудь спросит. Полезные сочетания клавиш во время собеседования:',
+      interviewerUnheard:
+        'Вас слышно, а интервьюера пока нет. Убедитесь, что звук звонка идёт через этот компьютер.',
     },
   },
 
@@ -1055,7 +1030,7 @@ export const ru: Translation = {
         ' хранит то, кто вы: имя, которым вы называетесь, профиль или резюме, из которого пишутся подсказки, и описание вакансии, к которой вы готовитесь. Пароль, тариф и платежи находятся в вашем аккаунте на сайте, который открывается отсюда.',
       configurationLabel: 'Настройки',
       configurationBody:
-        ' хранят то, как проходит собеседование: язык приложения, микрофон (с проверкой), язык собеседования, вид подсказок и то, закреплена ли панель расшифровки. Ничего сохранять не нужно - каждое изменение применяется сразу.',
+        ' хранят то, как проходит собеседование: язык приложения, микрофон (с проверкой), язык собеседования и вид подсказок. Ничего сохранять не нужно - каждое изменение применяется сразу.',
       both: 'И то, и другое есть на главном экране, в меню заголовка окна и в палитре Cmd/Ctrl+K. При первом запуске приложение один раз проводит через всё это.',
     },
 
@@ -1124,7 +1099,6 @@ export const ru: Translation = {
     languageHalfAppliedHint:
       'Попытки продолжаются. Если оно не вернётся, остановите и запустите ассистента.',
     saveSuggestionModeFailed: 'Не удалось сохранить вид подсказок',
-    saveTranscriptPanelFailed: 'Не удалось сохранить настройку панели расшифровки',
     saveMockHintsFailed: 'Не удалось сохранить настройку живых подсказок',
     saveHideTaskbarFailed: 'Не удалось сохранить настройку панели задач. Попробуйте ещё раз.',
     saveAllowScreenCaptureFailed:

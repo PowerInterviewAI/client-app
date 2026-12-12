@@ -8,8 +8,7 @@ import { useT } from '@/i18n';
  * Whether a mock interview also shows what the live assistant would have answered, on the
  * configuration page and in the first-run wizard.
  *
- * The same row shape `TranscriptPanelField` uses, and here for the same reason the setting has a
- * default at all: it used to live only on the mock session bar, where a candidate had to already
+ * Here for the same reason the setting has a default at all: it used to live only on the mock session bar, where a candidate had to already
  * know the comparison existed to find it - mid-question, which is the worst moment to go looking.
  */
 export function MockHintsField() {

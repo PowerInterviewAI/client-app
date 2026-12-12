@@ -9,10 +9,8 @@ import {
   LiveSuggestion,
   RendererAppState,
   RunningState,
-  Speaker,
   SuggestionState,
 } from '../types/app-state.js';
-import { DEFAULT_LANGUAGE } from '../types/language.js';
 import { SuggestionMode } from '../types/llm.js';
 import { uiStrings } from '../utils/ui-strings.js';
 import { getWindowReference, refreshWindowSurfaces } from './window-control.service.js';
@@ -24,6 +22,8 @@ const DEFAULT_STATE: AppState = {
   runningState: RunningState.Idle,
   transcripts: [],
   liveSuggestions: [],
+  interviewerTurns: [],
+  onlyCandidateHeard: false,
   actionSuggestions: [],
   credits: undefined,
   subscribed: undefined,
@@ -61,8 +61,8 @@ const EXPORTABLE_KEYS = ['transcripts', 'liveSuggestions'] as const;
 type ExportableKey = (typeof EXPORTABLE_KEYS)[number];
 
 // Every broadcast structured-clones the whole renderer state, and they fire on each streamed
-// token and each ASR partial - roughly 20/second across two channels, against a transcript array
-// that grows for the whole interview. Coalescing bounds that cost per unit time instead of per
+// token and each ASR partial - roughly 20/second across two channels, against suggestion arrays
+// that grow for the whole interview. Coalescing bounds that cost per unit time instead of per
 // event. Short enough that streaming still reads as streaming.
 const BROADCAST_COALESCE_MS = 50;
 
@@ -90,16 +90,9 @@ export class AppStateService {
     this.state = {
       ...this.state,
       // Set placeholder data to make it easier to visualize the UI during development
-      transcripts: [
-        {
-          timestamp: tstampNow,
-          text: strings.placeholderTranscript,
-          speaker: Speaker.Other,
-          isFinal: false,
-          endTimestamp: tstampNow + 5000,
-          language: DEFAULT_LANGUAGE,
-        },
-      ],
+      transcripts: [],
+      interviewerTurns: [],
+      onlyCandidateHeard: false,
       liveSuggestions: [
         {
           timestamp: tstampNow,
@@ -150,11 +143,12 @@ export class AppStateService {
 
   /**
    * The state as the renderer sees it. Keeps the CV and job description out of IPC: they can
-   * run to hundreds of KB and every state change broadcasts the whole object.
+   * run to hundreds of KB and every state change broadcasts the whole object. The transcript stays
+   * for the same reason, since no screen shows it.
    */
   getRendererState(): RendererAppState {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { interviewConfig, providedLLMModel, ...rest } = this.state;
+    const { interviewConfig, providedLLMModel, transcripts, ...rest } = this.state;
     return {
       ...rest,
       interviewConfig: {

@@ -35,9 +35,9 @@ class AppStateManager {
       isLoggedIn: raw.isLoggedIn,
       isBackendLive: raw.isBackendLive,
       runningState: raw.runningState,
-      transcripts: raw.transcripts ?? [],
       liveSuggestions: raw.liveSuggestions ?? [],
-      liveInterviewer: raw.liveInterviewer ?? null,
+      interviewerTurns: raw.interviewerTurns ?? [],
+      onlyCandidateHeard: raw.onlyCandidateHeard ?? false,
       actionSuggestions: raw.actionSuggestions ?? [],
       credits: raw.credits,
       subscribed: raw.subscribed,
@@ -45,7 +45,11 @@ class AppStateManager {
       subscriptionPlan: raw.subscriptionPlan,
       userRole: raw.userRole,
       creditsPerMinute: raw.creditsPerMinute,
-      interviewConfig: raw.interviewConfig ?? { fullName: '', hasProfileData: false, hasContextData: false },
+      interviewConfig: raw.interviewConfig ?? {
+        fullName: '',
+        hasProfileData: false,
+        hasContextData: false,
+      },
       interviewConfigLoaded: raw.interviewConfigLoaded ?? false,
       // Defaults false, which is the safe direction: a main process that does not send it offers
       // the wizard rather than silently retiring it.

@@ -64,17 +64,8 @@ export function registerGlobalHotkeys(): void {
   // control; out of stealth the live opacity is set on the control bar.
   registerShortcut(`${BASE}+N`, () => cycleStealthOpacity());
 
-  // Toggle the transcription dock. F8 rather than T because these shortcuts are system-wide, and
-  // it keeps the dock reachable in stealth mode, where the control panel carrying the button is
-  // hidden.
-  registerShortcut(`${BASE}+F8`, () => {
-    const w = BrowserWindow.getAllWindows()[0];
-    if (w && !w.isDestroyed()) w.webContents.send('hotkey:toggle-transcript');
-  });
-
-  // Switch between hint-only and full-sentence suggestions. A function key for the same reason
-  // as F8: it stays reachable in stealth mode, where the control panel carrying the button is
-  // hidden. Deliberately not P - globalShortcut claims accelerators system-wide, and
+  // Switch between hint-only and full-sentence suggestions. The hotkey keeps it
+  // reachable in stealth mode, where the control panel carrying the button is hidden. Deliberately not P - globalShortcut claims accelerators system-wide, and
   // Ctrl+Shift+P would take the command palette away from every editor on the machine for as
   // long as this app runs.
   registerShortcut(`${BASE}+F7`, () => {
@@ -209,7 +200,6 @@ export function registerGlobalHotkeys(): void {
   console.log(`  ${mod}+M : Toggle stealth mode`);
   console.log(`  ${mod}+N : Cycle stealth opacity`);
   console.log(`  ${mod}+F7 : Switch hint-only / full-sentence suggestions`);
-  console.log(`  ${mod}+F8 : Toggle transcription dock`);
   console.log(`  ${mod}+1-9 : Place window (numpad layout)`);
   console.log('  Ctrl+Alt+Shift+Arrow : Move window');
   console.log(

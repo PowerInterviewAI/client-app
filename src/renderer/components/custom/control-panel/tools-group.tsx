@@ -1,17 +1,16 @@
-import { Camera, Captions, CaptionsOff, EyeOff, ImageOff, Loader, Sparkles } from 'lucide-react';
+import { Camera, EyeOff, ImageOff, Loader, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAppState } from '@/hooks/use-app-state';
-import { useTranscriptPanel } from '@/hooks/use-transcript-panel';
 import { useT } from '@/i18n';
 import { Hotkey, HOTKEYS } from '@/lib/hotkeys';
 import { cn, getElectron } from '@/lib/utils';
 import { RunningState } from '@/types/app-state';
 
-import { BAR_ACTIVE, BAR_GHOST, BAR_ICON_BUTTON } from './bar';
+import { BAR_GHOST, BAR_ICON_BUTTON } from './bar';
 import { OpacityControl } from './opacity-control';
 
 // No Clear and no Export here: both were disabled whenever the assistant runs, and this bar
@@ -20,7 +19,6 @@ import { OpacityControl } from './opacity-control';
 export function ToolsGroup() {
   const t = useT();
   const { runningState } = useAppState();
-  const { visible: transcriptVisible, toggle: onToggleTranscript } = useTranscriptPanel();
   // One flag rather than three: capture/clear-images/trigger all reach the same main-process
   // action-suggestion service serially, so overlapping calls would race each other for no benefit.
   const [actionBusy, setActionBusy] = useState(false);
@@ -51,36 +49,6 @@ export function ToolsGroup() {
 
   return (
     <div className="flex items-center gap-1">
-      {/* View-only preference, so it stays available while the assistant runs */}
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            onClick={onToggleTranscript}
-            size="sm"
-            className={cn(BAR_ICON_BUTTON, transcriptVisible ? BAR_ACTIVE : BAR_GHOST)}
-            aria-pressed={transcriptVisible}
-            aria-label={
-              transcriptVisible ? t.toolsGroup.hideTranscription : t.toolsGroup.showTranscription
-            }
-          >
-            {transcriptVisible ? (
-              <Captions className="h-4 w-4" />
-            ) : (
-              <CaptionsOff className="h-4 w-4" />
-            )}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>
-            {t.common.withCombo(
-              transcriptVisible ? t.toolsGroup.hideTranscription : t.toolsGroup.showTranscription,
-              HOTKEYS[Hotkey.ToggleTranscript].combo
-            )}
-          </p>
-        </TooltipContent>
-      </Tooltip>
-
       {/* Stealth mode lives here and nowhere else.
           It used to be in the titlebar menu and the command palette, both of which are reachable
           from every route - the account page, the payment page, the login screen - where hiding

@@ -83,10 +83,6 @@ export const en = {
         label: 'Size',
         title: 'Is this comfortable to read?',
       },
-      transcript: {
-        label: 'Transcript',
-        title: 'Show a live transcript?',
-      },
     },
 
     blocked: {
@@ -332,11 +328,6 @@ export const en = {
     description: (combo: string) => `Scales the whole app. Also on ${combo}.`,
   },
 
-  transcriptPanelField: {
-    label: 'Show the transcript panel',
-    description: (combo: string) => `Live transcript under your suggestions. Toggle with ${combo}.`,
-  },
-
   hideTaskbarField: {
     label: 'Hide taskbar icon during live interviews',
     description:
@@ -397,10 +388,6 @@ export const en = {
       StealthOpacity: {
         title: 'Stealth Opacity',
         description: 'Cycle the window opacity in stealth mode',
-      },
-      ToggleTranscript: {
-        title: 'Toggle Transcription',
-        description: 'Show or hide the transcription dock - works in stealth mode too',
       },
       ToggleSuggestionMode: {
         title: 'Hint-only / Full-sentence',
@@ -491,8 +478,6 @@ export const en = {
     startLive: 'Start live assistant',
     switchToFullSentence: 'Switch to full-sentence mode',
     switchToHintOnly: 'Switch to hint-only mode',
-    hideTranscript: 'Hide Transcript',
-    showTranscript: 'Show Transcript',
     documentation: 'Documentation',
     hotkeys: 'Keyboard Shortcuts',
     switchToLight: 'Switch to Light Mode',
@@ -575,8 +560,6 @@ export const en = {
   },
 
   toolsGroup: {
-    hideTranscription: 'Hide Transcription',
-    showTranscription: 'Show Transcription',
     enterStealth: 'Enter stealth mode',
     stealthMode: 'Stealth Mode',
     stealthUnavailable:
@@ -606,9 +589,6 @@ export const en = {
   },
 
   statusPanel: {
-    transcript: 'Transcript',
-    transcriptionShown: (combo: string) => `Transcription: Shown (${combo})`,
-    transcriptionHidden: (combo: string) => `Transcription: Hidden (${combo})`,
     showHotkeys: 'Show Hotkeys',
     showHotkeysLabel: 'Show keyboard shortcuts',
   },
@@ -662,8 +642,6 @@ export const en = {
     scrollToBottom: 'Scroll to bottom',
     scrollToTop: 'Scroll to top',
 
-    transcription: 'Transcription',
-    noTranscripts: 'No transcripts yet',
     interviewer: 'Interviewer',
     suggestedAnswer: 'Suggested answer',
 
@@ -683,9 +661,6 @@ export const en = {
     followUp: 'Follow-up',
     skipped: 'Skipped',
     noAnswer: 'No answer',
-
-    resizeTranscript: 'Resize transcription panel',
-    resizeHint: 'Drag to resize, double-click to reset',
   },
 
   saveHistory: {
@@ -886,8 +861,7 @@ export const en = {
     downloaded: (version: string) => `Required update ready: v${version}`,
     downloadedDescriptionMac:
       'Install it now: open the installer and drag the app into Applications. Until you do, some features may not work.',
-    downloadedDescription:
-      'Restart now to install it. Until you do, some features may not work.',
+    downloadedDescription: 'Restart now to install it. Until you do, some features may not work.',
     openInstaller: 'Open Installer',
     restartNow: 'Restart Now',
   },
@@ -991,11 +965,12 @@ export const en = {
   mainRoute: {
     redirectingToLogin: 'Redirecting to login…',
     authenticating: 'Authenticating…',
-    transcriptionHidden: 'Transcription is hidden',
     awaitingFirstQuestion: {
       title: 'Listening for the first question…',
       description:
         'Suggestions appear here as soon as the interviewer asks something. Shortcuts that help mid-interview:',
+      interviewerUnheard:
+        'We can hear you, but not the interviewer yet. Make sure the call is playing through this computer.',
     },
   },
 
@@ -1051,7 +1026,7 @@ export const en = {
         ' holds who you are - the name you go by, the profile or CV your suggestions are written from, and the job context you are interviewing against. Your password, plan and payments are in your account on the website, which it opens for you.',
       configurationLabel: 'Configuration',
       configurationBody:
-        ' holds how the interview runs - the app language, your microphone (with a test), the interview language, the suggestion style, and whether the transcript panel is docked. Nothing there needs saving; each change takes effect as you make it.',
+        ' holds how the interview runs - the app language, your microphone (with a test), the interview language, and the suggestion style. Nothing there needs saving; each change takes effect as you make it.',
       both: 'Both are on the home screen, in the titlebar menu, and in the Cmd/Ctrl+K palette. A new install is walked through all of it once on first launch.',
     },
 
@@ -1116,7 +1091,6 @@ export const en = {
     languageHalfAppliedHint:
       'It keeps retrying. Stop and start the assistant if it does not come back.',
     saveSuggestionModeFailed: 'Failed to save the suggestion mode',
-    saveTranscriptPanelFailed: 'Failed to save transcription panel setting',
     saveMockHintsFailed: 'Failed to save live suggestions setting',
     saveHideTaskbarFailed: 'Could not save the taskbar setting. Please try again.',
     saveAllowScreenCaptureFailed: 'Could not save the screen capture setting. Please try again.',
