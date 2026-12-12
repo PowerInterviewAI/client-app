@@ -18,8 +18,6 @@ interface MockHintPanelProps {
   isRunning: boolean;
   /** A hint is on its way, or will be once the question has been asked. */
   expected: boolean;
-  /** Where the hint starts, below the header: level with the end of its question beside it. */
-  answerTop: number;
 }
 
 /**
@@ -27,12 +25,7 @@ interface MockHintPanelProps {
  * beside it here, and the report has a stronger answer for each. Plain text rather than a bubble,
  * since nobody has said it.
  */
-export default function MockHintPanel({
-  hint: latest,
-  isRunning,
-  expected,
-  answerTop,
-}: MockHintPanelProps) {
+export default function MockHintPanel({ hint: latest, isRunning, expected }: MockHintPanelProps) {
   const t = useT();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
@@ -59,8 +52,7 @@ export default function MockHintPanel({
 
   return (
     <Card className="relative flex flex-col w-full h-full bg-card p-0 rounded-lg gap-0">
-      {/* As tall as the header beside it, whose switch this one has no use for: the hint is placed
-          by distance from the header. */}
+      {/* As tall as the header beside it, whose switch this one has no use for. */}
       <div className="flex min-h-[29px] shrink-0 items-center gap-2 border-b border-border/60 px-3 py-1.5">
         {isRunning && (
           <span
@@ -77,7 +69,7 @@ export default function MockHintPanel({
       <div
         key={hint?.timestamp ?? 'none'}
         ref={scrollerRef}
-        className="flex-1 min-h-0 overflow-y-auto [container-type:size]"
+        className="flex-1 min-h-0 overflow-y-auto"
       >
         {!hint ? (
           <PanelEmpty
@@ -85,11 +77,7 @@ export default function MockHintPanel({
             text={expected ? t.panels.hintAfterQuestion : t.panels.noSuggestions}
           />
         ) : (
-          <div
-            className="turn-enter mx-auto flex w-full max-w-3xl gap-2 px-3 pb-3"
-            // Capped, or a question of several lines would leave no room for its answer.
-            style={{ paddingTop: `min(${answerTop}px, 40cqh)` }}
-          >
+          <div className="turn-enter mx-auto flex w-full max-w-3xl gap-2 p-3">
             <span className="sr-only">{t.panels.suggestedAnswer}</span>
             {inFlight ? (
               <Loader

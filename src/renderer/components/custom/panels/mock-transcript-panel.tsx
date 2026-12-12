@@ -1,5 +1,5 @@
 import { ArrowDown } from 'lucide-react';
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { StreamingQuestion } from '@/components/custom/panels/streaming-question';
 import { Card } from '@/components/ui/card';
@@ -146,22 +146,19 @@ function TurnBubble({
 
 interface MockTranscriptPanelProps {
   session: MockInterviewSessionState;
-  /** How far below the panel's header the question on screen ends, for the hint beside it to start at. */
-  onQuestionBottom?: (px: number) => void;
 }
 
 /**
  * Every turn of a mock session so far, speaker-labelled and scrollable - so the interview itself reads the way an interview
  * transcript reads, rather than as a single card that replaces its own content on every question.
  */
-function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelProps) {
+function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
   const t = useT();
   const { config, updateConfig } = useConfigStore();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [autoScroll, setAutoScroll] = useState<boolean>(() => config?.autoScrollTranscript ?? true);
   // A callback ref rather than a `useRef`, because the observer below has to be re-attached when
   // this element is swapped out - the empty state renders in its place until the first question.
-  const headerRef = useRef<HTMLDivElement | null>(null);
   const [questionEl, setQuestionEl] = useState<HTMLDivElement | null>(null);
   const [contentEl, setContentEl] = useState<HTMLDivElement | null>(null);
 
@@ -306,25 +303,9 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
   const earlier = turns.slice(0, newestAt);
   const newest = turns.slice(newestAt);
 
-  useLayoutEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!questionEl || !scroller || !onQuestionBottom) return;
-    const report = () =>
-      onQuestionBottom(
-        scroller.offsetTop - (headerRef.current?.offsetHeight ?? 0) + questionEl.offsetHeight
-      );
-    report();
-    const observer = new ResizeObserver(report);
-    observer.observe(questionEl);
-    return () => observer.disconnect();
-  }, [questionEl, onQuestionBottom]);
-
   return (
     <Card className="relative flex flex-col w-full h-full bg-card p-0 rounded-lg gap-0">
-      <div
-        ref={headerRef}
-        className="px-3 py-1.5 shrink-0 flex items-center justify-between gap-4 border-b border-border/60"
-      >
+      <div className="px-3 py-1.5 shrink-0 flex items-center justify-between gap-4 border-b border-border/60">
         <div className="flex items-center gap-2">
           {isRunning && (
             <span
@@ -393,8 +374,7 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
               </div>
             )}
             {/* As tall as the view, so the end of the list puts the question at its top with room
-                for the answer below. It stays there when the answer is handed in, and the hint
-                beside it starts level with its bottom edge. */}
+                for the answer below. It stays there when the answer is handed in. */}
             <div className="flex min-h-[100cqh] flex-col gap-1.5 pb-2">
               {newest.map((turn) => (
                 <TurnBubble

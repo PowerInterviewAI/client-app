@@ -63,7 +63,6 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
   const THINKING_LABEL = thinkingLabels(t);
   const { state, currentQuestion } = session;
   const [busy, setBusy] = useState(false);
-  const [questionBottom, setQuestionBottom] = useState(0);
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const endButtonRef = useRef<HTMLButtonElement>(null);
   // The dialog stays clickable while it fades out, and a second End while the report is being
@@ -203,7 +202,7 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
             place. */}
         <div className="flex-1 min-h-0 flex gap-1">
           <div className="flex-1 min-w-0 min-h-0">
-            <MockTranscriptPanel session={session} onQuestionBottom={setQuestionBottom} />
+            <MockTranscriptPanel session={session} />
           </div>
           {showHintsPanel && (
             <div className="flex-1 min-w-0 min-h-0">
@@ -215,7 +214,6 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
                   state === MockInterviewState.Speaking ||
                   state === MockInterviewState.Listening
                 }
-                answerTop={questionBottom}
               />
             </div>
           )}
