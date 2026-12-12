@@ -1,5 +1,6 @@
 import { getElectron } from '@/lib/utils';
 import { Language } from '@/types/language';
+import type { MockHearing } from '@/types/mock-interview';
 
 import {
   AudioWsStream,
@@ -23,9 +24,6 @@ import {
  * `electron.mockInterview.ingestAnswer`, so a mock session never touches `transcriptService`,
  * never writes `appState.transcripts`, and never fires a live suggestion for a practice answer.
  */
-/** Whether the answer can be heard, and what is in the way when it cannot. */
-export type MockHearing = 'ok' | 'disconnected' | 'no-microphone';
-
 class MockTranscriptionService {
   private micStream: MediaStream | null = null;
   private channel: AudioWsStream | null = null;

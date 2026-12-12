@@ -28,6 +28,7 @@ import {
   isMockInterviewSessionActive,
   MockAnswer,
   MockCurrentQuestion,
+  MockHearing,
   MockInterviewSessionState,
   MockInterviewSetup,
   MockInterviewState,
@@ -164,7 +165,7 @@ class MockInterviewService {
     }
   }
   /** Whether the microphone and its connection work, as the renderer last reported. */
-  private hearing = true;
+  private hearing: MockHearing = 'ok';
   /** Captured at `start()` and fixed for the session - see the docstring on `start`. */
   private language: Language = Language.English;
 
@@ -241,7 +242,7 @@ class MockInterviewService {
     }
 
     const seq = ++this.sessionSeq;
-    this.hearing = true;
+    this.hearing = 'ok';
     this.followUpCount = 0;
     this.finalAnswerText = '';
     this.awaitingAnswerReady = false;
@@ -410,23 +411,24 @@ class MockInterviewService {
   }
 
   /**
-   * The connection or the microphone was lost, or is back. Lost, nothing will finalise the words
-   * still being recognised and the next utterance would replace them, so they are kept as they
-   * stand; and no deadline runs, or an answer nobody could hear is sent, or its question skipped.
+   * The connection or the microphone was lost, or is back. Lost, no deadline runs, or an answer
+   * nobody could hear is sent, or its question skipped. Without a connection nothing will finalise
+   * the words still being recognised and the next utterance would replace them, so they are kept.
    * Back, the long one starts again: the candidate may have stopped to see what was wrong.
    */
-  setHearing(hearing: boolean): void {
+  setHearing(hearing: MockHearing): void {
     if (hearing === this.hearing) return;
     this.hearing = hearing;
     if (this.session.state !== MockInterviewState.Listening || this.awaitingAnswerReady) return;
-    if (!hearing) this.finalAnswerText = this.spokenAnswer();
+    // Not for the microphone alone: its connection is still up and may yet finalise them itself.
+    if (hearing === 'disconnected') this.finalAnswerText = this.spokenAnswer();
     this.armSilenceTimer(MOCK_LISTENING_SILENCE_MS);
     this.broadcast();
   }
 
   private armSilenceTimer(delayMs: number): void {
     this.clearSilenceTimer();
-    if (!this.hearing) return;
+    if (this.hearing !== 'ok') return;
     // On the session so the screen can count down to it. Ending a turn on a pause with no warning
     // reads as being cut off.
     this.session = { ...this.session, answerDeadline: Date.now() + delayMs };

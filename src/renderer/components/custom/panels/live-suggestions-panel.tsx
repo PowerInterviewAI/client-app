@@ -374,14 +374,19 @@ function LiveSuggestionsPanel({
   const openBubbleRef = useRef<HTMLDivElement | null>(null);
   const failedRef = useRef<HTMLDivElement | null>(null);
 
-  const { active: latest, open } = useMemo(() => focusOf(turns), [turns]);
+  const { active, open } = useMemo(() => focusOf(turns), [turns]);
+  // With the questions off the newest one counts from the start: the one before it answers a question
+  // that has left the screen.
+  const latest = showQuestions ? active : turns.at(-1);
   const openTurn = showQuestions ? open : undefined;
   const attempt = latest?.cards[1];
   const failed =
     attempt?.state === SuggestionState.Error && attempt.timestamp > askedAt ? attempt : undefined;
   // Which answer following is anchored on; the read-past flag belongs to one answer and lapses with
   // it. The one being read, not an attempt still waiting under it.
-  const anchorKey = latest?.cards[0].timestamp ?? null;
+  // The gap kept for an answer is not the answer before it, or a reader part-way down that one would
+  // be left there. Not null, which is what "nothing read past" is.
+  const anchorKey = awaitingAnswer ? -1 : (latest?.cards[0].timestamp ?? null);
   const anchorKeyRef = useRef(anchorKey);
   // A layout effect, so it is current before the resize observer that follows the new turn runs.
   useLayoutEffect(() => {

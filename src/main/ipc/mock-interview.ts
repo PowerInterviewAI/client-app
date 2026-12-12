@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron';
 
 import { mockInterviewService } from '../services/mock-interview.service.js';
-import { MockInterviewSetup } from '../types/mock-interview.js';
+import { MockHearing, MockInterviewSetup } from '../types/mock-interview.js';
 
 export function registerMockInterviewHandlers(): void {
   ipcMain.handle('mock-interview:start', async (_event, setup: MockInterviewSetup) => {
@@ -35,8 +35,8 @@ export function registerMockInterviewHandlers(): void {
     mockInterviewService.answerReady();
   });
 
-  ipcMain.handle('mock-interview:set-hearing', async (_event, hearing: boolean) => {
-    mockInterviewService.setHearing(hearing === true);
+  ipcMain.handle('mock-interview:set-hearing', async (_event, hearing: MockHearing) => {
+    mockInterviewService.setHearing(hearing);
   });
 
   ipcMain.handle('mock-interview:retry-scoring', async () => {

@@ -413,7 +413,7 @@ function ListeningStatus({ deadline, answering }: { deadline: number | null; ans
 
   // Reported on arrival as well: what main last heard may be from an earlier question.
   useEffect(() => {
-    void window.electronAPI?.mockInterview.setHearing(hearing === 'ok');
+    void window.electronAPI?.mockInterview.setHearing(hearing);
   }, [hearing]);
 
   if (hearing !== 'ok') {

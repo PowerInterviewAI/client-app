@@ -236,3 +236,6 @@ export function isMockInterviewSessionActive(session: MockInterviewSessionState 
   if (!session) return false;
   return session.state !== MockInterviewState.Idle && session.state !== MockInterviewState.Finished;
 }
+
+/** Whether the answer can be heard, and what is in the way when it cannot. */
+export type MockHearing = 'ok' | 'disconnected' | 'no-microphone';

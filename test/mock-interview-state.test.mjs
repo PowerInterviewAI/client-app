@@ -365,12 +365,12 @@ export async function run() {
     );
     mockInterviewService.ingestAnswer('final', 'Before the drop.');
     mockInterviewService.ingestAnswer('partial', 'During it');
-    mockInterviewService.setHearing(false);
+    mockInterviewService.setHearing('disconnected');
     check(
       'nothing is sent or skipped while nobody can be heard',
       mockInterviewService.getState().answerDeadline === null
     );
-    mockInterviewService.setHearing(true);
+    mockInterviewService.setHearing('ok');
     check(
       'and being heard again allows more than a pause does',
       mockInterviewService.getState().answerDeadline > Date.now() + 30_000
@@ -379,6 +379,13 @@ export async function run() {
     check(
       'and keeps what had been heard',
       mockInterviewService.getState().currentAnswerText === 'Before the drop. During it and after'
+    );
+    mockInterviewService.setHearing('no-microphone');
+    mockInterviewService.ingestAnswer('final', 'and after that');
+    check(
+      'a lost microphone does not repeat words its open connection then finalises',
+      mockInterviewService.getState().currentAnswerText ===
+        'Before the drop. During it and after that'
     );
     await mockInterviewService.answerFinished();
     check('no deadline outlives its turn', mockInterviewService.getState().answerDeadline === null);
