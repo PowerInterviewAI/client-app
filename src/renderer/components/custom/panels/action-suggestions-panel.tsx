@@ -128,12 +128,18 @@ function ActionSuggestionsPanel({
   const [latestIs, setLatestIs] = useState<'above' | 'here' | 'below'>('here');
   const heldRef = useRef(false);
   const placeRef = useRef(new PlaceKeeper());
+  // On the way to the newest question, until it is there or the reader takes over.
+  const jumpingRef = useRef(false);
+  const stopJump = () => {
+    jumpingRef.current = false;
+  };
 
   const notePosition = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
     const offset = offsetOf(latestRef.current, container);
     heldRef.current = Math.abs(offset) <= HELD_PX;
+    if (heldRef.current) jumpingRef.current = false;
     setLatestIs(Math.abs(offset) <= NEAR_LATEST_PX ? 'here' : offset < 0 ? 'above' : 'below');
     placeRef.current.note(container);
   }, []);
@@ -142,6 +148,7 @@ function ActionSuggestionsPanel({
   const scrollToLatest = useCallback((behavior: ScrollBehavior = 'smooth') => {
     const container = containerRef.current;
     if (!container) return;
+    jumpingRef.current = behavior === 'smooth';
     container.scrollTo({
       top: container.scrollTop + offsetOf(latestRef.current, container),
       behavior,
@@ -167,8 +174,9 @@ function ActionSuggestionsPanel({
     const container = containerRef.current;
     if (!container) return;
     const observer = new ResizeObserver(() => {
-      placeRef.current.resized(container, !heldRef.current);
-      if (heldRef.current) scrollToLatest('auto');
+      const toLatest = heldRef.current || jumpingRef.current;
+      placeRef.current.resized(container, !toLatest);
+      if (toLatest) scrollToLatest('auto');
       notePosition();
     });
     observer.observe(container);
@@ -192,6 +200,7 @@ function ActionSuggestionsPanel({
           return;
         }
 
+        jumpingRef.current = false;
         const distance = Math.max(Math.round(container.clientHeight * 0.5), 100);
         const top = direction === 'up' ? -distance : distance;
 
@@ -253,6 +262,9 @@ function ActionSuggestionsPanel({
         <div
           ref={containerRef}
           onScroll={notePosition}
+          onWheel={stopJump}
+          onPointerDown={stopJump}
+          onKeyDown={stopJump}
           className="relative h-full overflow-y-auto [container-type:size]"
         >
           {!hasItems && <PanelEmpty icon={ScanText} text={t.panels.noTriggeredSuggestions} />}

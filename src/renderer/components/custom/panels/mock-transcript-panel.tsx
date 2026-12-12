@@ -371,7 +371,9 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
         onWheel={noteReader}
         onPointerDown={noteReader}
         onKeyDown={noteReader}
-        className="flex-1 overflow-y-auto overflow-x-hidden px-2 isolate [container-type:size]"
+        // No scroll anchoring: the newest exchange keeps its elements from one question to the next,
+        // and the browser carried a reader of the last answer along with them to the new question.
+        className="flex-1 overflow-y-auto overflow-x-hidden px-2 isolate [container-type:size] [overflow-anchor:none]"
       >
         {turns.length === 0 ? (
           // What to do once it arrives. That it is on its way is the status line's to say.

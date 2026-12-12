@@ -21,32 +21,43 @@ function lineTop(node: Node, offset: number): number | null {
   return box.height > 0 ? box.top : null;
 }
 
+function lineAt(block: Element, y: number, viewTop: number): ReadingPlace['line'] {
+  const caret = document.caretRangeFromPoint(block.getBoundingClientRect().left + 2, y);
+  if (!caret) return null;
+  let node: Node | null = caret.startContainer;
+  let offset = caret.startOffset;
+  // A line that opens on bold or code can be answered with the element around its text.
+  if (node.nodeType !== Node.TEXT_NODE) {
+    const from: Node = node.childNodes[offset] ?? node;
+    node =
+      from.nodeType === Node.TEXT_NODE
+        ? from
+        : document.createTreeWalker(from, NodeFilter.SHOW_TEXT).nextNode();
+    offset = 0;
+  }
+  const top = node && block.contains(node) ? lineTop(node, offset) : null;
+  return node && top !== null ? { node, offset, top: top - viewTop } : null;
+}
+
 /** What is being read: the first line in view, passing over a heading pinned above it. */
 export function readingPlaceOf(container: HTMLElement): ReadingPlace | null {
   const view = container.getBoundingClientRect();
-  let pinned: { block: Element; y: number } | null = null;
-  let found: { block: Element; y: number } | null = null;
+  let pinned: ReadingPlace | null = null;
+  let lineless: ReadingPlace | null = null;
   // The first rows can fall in the gap between two blocks.
-  for (let y = view.top + 4; y < view.bottom && !found; y += SCAN_STEP_PX) {
+  for (let y = view.top + 4; y < view.bottom; y += SCAN_STEP_PX) {
     const block = document.elementFromPoint(view.left + view.width / 2, y)?.closest(BLOCKS);
     if (!block || !container.contains(block)) continue;
-    if (block.closest('.sticky')) pinned ??= { block, y };
-    else found = { block, y };
+    const isPinned = block.closest('.sticky') !== null;
+    if (isPinned && pinned) continue;
+    const box = block.getBoundingClientRect();
+    const line = lineAt(block, y, view.top);
+    const place = { block, into: view.top - box.top, width: box.width, line };
+    if (isPinned) pinned = place;
+    else if (line) return place;
+    else lineless ??= place;
   }
-  const at = found ?? pinned;
-  if (!at) return null;
-
-  const box = at.block.getBoundingClientRect();
-  const caret = document.caretRangeFromPoint(box.left + 2, at.y);
-  const node = caret?.startContainer;
-  const offset = caret?.startOffset ?? 0;
-  const top = node && at.block.contains(node) ? lineTop(node, offset) : null;
-  return {
-    block: at.block,
-    into: view.top - box.top,
-    width: box.width,
-    line: node && top !== null ? { node, offset, top: top - view.top } : null,
-  };
+  return lineless ?? pinned;
 }
 
 /** How far that line is now from where it was in the view. Null when it is no longer there. */
@@ -57,7 +68,9 @@ export function driftFrom(container: HTMLElement, place: ReadingPlace | null): n
   if (place.line && top != null) return top - viewTop - place.line.top;
   const box = place.block.getBoundingClientRect();
   // By the change in width, not the share of its height: a block still being written has grown since.
-  const into = place.into > 0 ? (place.into * place.width) / box.width : place.into;
+  // Not for a list of blocks, where a long way into it says nothing about how much of that wraps.
+  const wraps = place.into > 0 && !place.block.querySelector(BLOCKS);
+  const into = wraps ? (place.into * place.width) / box.width : place.into;
   return box.top + into - viewTop;
 }
 
@@ -76,7 +89,8 @@ export class PlaceKeeper {
     // Once the width has changed, another line is at the top.
     if (container.clientWidth !== this.width) return;
     // Put there by `resized`: the line noted before it is still the one to go back to.
-    if (Math.abs(container.scrollTop - this.restoredTop) < 1) return;
+    const restored = Math.abs(container.scrollTop - this.restoredTop) < 1;
+    if (restored && this.place?.block.isConnected) return;
     this.restoredTop = -1;
     this.place = readingPlaceOf(container);
   }
