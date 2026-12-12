@@ -382,6 +382,9 @@ const REMARK_BEGUN = new RegExp(
 // "Great. Example?" asks for one. Without its punctuation it reads as "great example".
 const NAMED_ALONE = new RegExp(`[.,!?;:]\\s*(?:an? )?${REMARK_ABOUT}\\s*[.!?]*$`, 'i');
 
+// "So that was a good idea?" Not "That was a good point, right?"
+const PUT_TO_CANDIDATE = new RegExp(`\\bwas an? [^?]*${REMARK_ABOUT}\\?$`);
+
 // "And then?" asks for more. "Right?" and "Really?" ask for a nod.
 const ASKS_FOR_MORE = /(?:^| )(?:so|and|but|then|now|also|well)\?/;
 
@@ -516,8 +519,7 @@ export function classifyInterviewerTurn(rawText: string): TurnVerdict {
   if (
     unasked !== normalized &&
     !NON_LATIN_LETTER.test(withoutNonSpeech) &&
-    // "So that was a good idea?" is put to the candidate.
-    !/\bwas\b/.test(unasked) &&
+    !PUT_TO_CANDIDATE.test(normalized) &&
     stripLeadingBackchannel(unasked.split(' ').filter(Boolean)).length === 0
   ) {
     return TurnVerdict.Skip;

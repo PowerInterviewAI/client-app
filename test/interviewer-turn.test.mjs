@@ -139,6 +139,8 @@ export async function run() {
     'Right?',
     'Okay?',
     'Really?',
+    'That was really interesting. Okay?',
+    'That was a good point, right?',
     'そうなんですか？',
     "That's a really good point.",
     'Sounds interesting.',
