@@ -276,9 +276,11 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
     if (autoScroll && followingRef.current) scrollToEnd('auto');
   }, [turns, autoScroll, scrollToEnd]);
 
-  // A question being asked is always shown: it is being read aloud, and it is what comes next.
+  // A question being asked is always shown, read aloud or waiting to be read: it is what comes next.
   const askedCount = session.answers.length;
-  const asking = session.state === MockInterviewState.Speaking;
+  const asking =
+    session.state === MockInterviewState.Speaking ||
+    (session.state === MockInterviewState.Listening && session.awaitingAnswerReady);
   useEffect(() => {
     if (!asking || !autoScroll) return;
     followingRef.current = true;
