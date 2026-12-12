@@ -236,6 +236,20 @@ export async function run() {
     await settle();
     check('clear drops a screenshot still going up', !tray());
 
+    // A screenshot cleared while going up is nothing to wait for.
+    await reset();
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    await trigger();
+    await service.clearImages();
+    await trigger();
+    check('after a clear, a trigger asks at once', requests.length === 1);
+    uploads[0].ok('a.png');
+    await settle();
+    check('and only once', requests.length === 1 && !requests[0].body.image_names.length);
+
     await reset();
     await capture('a.png');
     await trigger();

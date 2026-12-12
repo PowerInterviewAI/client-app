@@ -43,6 +43,7 @@ class EmptyAnswerError extends Error {}
 /** One screenshot waiting for the next trigger. `name` is null until its upload finishes. */
 interface Capture {
   name: string | null;
+  upload?: Promise<void>;
 }
 
 interface RunningTask {
@@ -62,9 +63,9 @@ export class ActionSuggestionService {
   // The screen is grabbed one at a time. Uploads are not: the next page can be captured while the
   // last one is still going up.
   private grabbing = false;
-  private uploads = new Set<Promise<void>>();
-  // A trigger is waiting for those uploads, so a second press has nothing to add.
-  private triggering = false;
+  // The trigger waiting for screenshots to go up, so a second press has nothing to add. Dropped with
+  // the screenshots it waits for.
+  private waitingTrigger: symbol | null = null;
 
   // The newest trigger, for as long as it has produced no text. A trigger that fails or is replaced
   // before that has answered nothing, so the next one takes its captures over and its card away.
@@ -140,7 +141,7 @@ export class ActionSuggestionService {
 
     // Clear starts again: the pending captures and the earlier ones that would ride along. An
     // upload still going finds its capture gone and drops what it gets back.
-    this.captures = [];
+    this.dropCaptures();
     this.sentImageNames = [];
     if (this.unanswered) this.unanswered.imageNames = [];
     this.publish();
@@ -149,7 +150,11 @@ export class ActionSuggestionService {
   /** Resolves once the screenshot is uploaded, or has failed. */
   async captureScreenshot(): Promise<void> {
     this.beginCapture();
-    await Promise.allSettled([...this.uploads]);
+    await this.uploadsDone();
+  }
+
+  private async uploadsDone(): Promise<void> {
+    await Promise.allSettled(this.captures.map((c) => c.upload));
   }
 
   /** Capture the screen and ask about it. With captures already waiting, ask about those. */
@@ -179,8 +184,7 @@ export class ActionSuggestionService {
     this.captures.push(capture);
     this.publish();
 
-    const upload = this.captureAndUpload(capture).finally(() => this.uploads.delete(upload));
-    this.uploads.add(upload);
+    capture.upload = this.captureAndUpload(capture);
     return true;
   }
 
@@ -225,27 +229,21 @@ export class ActionSuggestionService {
       this.warn(uiStrings().cannotGenerateSuggestion);
       return;
     }
-    if (this.triggering) return;
+    if (this.waitingTrigger) return;
 
     // Capture then trigger is the ordinary sequence, and the second press usually lands before the
     // screenshot has gone up.
-    if (this.uploads.size > 0) {
-      this.triggering = true;
-      const epoch = this.epoch;
-      try {
-        await Promise.allSettled([...this.uploads]);
-      } finally {
-        this.triggering = false;
-      }
-      if (
-        epoch !== this.epoch ||
-        appStateService.getState().runningState !== RunningState.Running ||
-        // The screenshot this was about failed, which has been reported. Answering without it
-        // would be answering something else.
-        !this.hasReadyCaptures()
-      ) {
-        return;
-      }
+    if (this.captures.some((c) => c.name === null)) {
+      const trigger = Symbol('trigger');
+      this.waitingTrigger = trigger;
+      await this.uploadsDone();
+      // Cleared or stopped meanwhile, and possibly asked again since.
+      if (this.waitingTrigger !== trigger) return;
+      this.waitingTrigger = null;
+      // The screenshot this was about failed, which has been reported. Answering without it would be
+      // answering something else.
+      if (!this.hasReadyCaptures()) return;
+      if (appStateService.getState().runningState !== RunningState.Running) return;
     }
 
     const { transcripts } = appStateService.getState();
@@ -272,6 +270,11 @@ export class ActionSuggestionService {
     });
   }
 
+  private dropCaptures(): void {
+    this.captures = [];
+    this.waitingTrigger = null;
+  }
+
   private stopRunningTask(): void {
     this.running?.controller.abort();
     this.running = null;
@@ -281,7 +284,7 @@ export class ActionSuggestionService {
     this.epoch += 1;
     this.stopRunningTask();
     this.suggestions.clear();
-    this.captures = [];
+    this.dropCaptures();
     this.sentImageNames = [];
     this.unanswered = null;
     appStateService.updateState({ actionSuggestions: [] });
@@ -291,7 +294,7 @@ export class ActionSuggestionService {
     this.stopRunningTask();
     // Captures only wait for a trigger, and there will not be one.
     if (this.hasCaptures()) {
-      this.captures = [];
+      this.dropCaptures();
       this.publish();
     }
   }
