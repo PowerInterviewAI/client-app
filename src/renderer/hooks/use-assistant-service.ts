@@ -64,6 +64,11 @@ export const useAssistantService = create<AssistantService>((set) => ({
       // Sleep 3 seconds to ensure the assistant has fully started before allowing stop actions
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
+      // Signed out while starting: torn down like any start that fails.
+      if (getAppStateSnapshot()?.isLoggedIn === false) {
+        throw new Error(currentTranslation().assistant.startFailed);
+      }
+
       // Update running state to Running after successful start
       electron.appState.update({ runningState: RunningState.Running });
     } catch (error) {

@@ -51,6 +51,8 @@ interface RunningTask {
   turn?: number;
   /** Something to read has arrived. */
   hasText: boolean;
+  /** A question, which takes the place of earlier ones still blank once it has words of its own. */
+  replacesAll: boolean;
 }
 
 class LiveSuggestionService {
@@ -268,6 +270,10 @@ class LiveSuggestionService {
             task.hasText ||=
               suggestion.answer.trim() !== '' && !isNoSuggestionSentinel(suggestion.answer);
             publish();
+            if (task.hasText && task.replacesAll) {
+              task.replacesAll = false;
+              this.stopTasks((other) => !other.hasText && other.timestamp < task.timestamp);
+            }
           }
         }
 
@@ -349,11 +355,11 @@ class LiveSuggestionService {
 
     // An answer that has started to appear is always finished: the candidate may be reading it out,
     // and it used to be cut off mid-sentence by whatever the interviewer said next. Only requests
-    // with nothing to show yet give way - all of them to a question, and to words that may be no
-    // more than a remark just the one for this same turn, which is asked again here in full.
+    // with nothing to show yet give way: the one for this same turn now, since it is asked again here
+    // in full, and any other once a question has an answer arriving. Not before: "Can you hear me?"
+    // reads as a question, gets no answer, and took the one still on its way with it.
     const turn = question?.turn;
-    const replacesAll = turnVerdict === RequestTurnVerdict.Answer && !alongside;
-    this.stopTasks((t) => !t.hasText && (replacesAll || t.turn === turn));
+    this.stopTasks((t) => !t.hasText && t.turn === turn);
 
     this.lastTimestamp = Math.max(DateTimeUtil.now(), this.lastTimestamp + 1);
     const task: RunningTask = {
@@ -361,6 +367,7 @@ class LiveSuggestionService {
       timestamp: this.lastTimestamp,
       turn,
       hasText: false,
+      replacesAll: turnVerdict === RequestTurnVerdict.Answer && !alongside,
     };
     this.tasks.add(task);
 

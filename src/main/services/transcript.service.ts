@@ -148,8 +148,8 @@ class TranscriptService {
     });
   }
 
-  private currentTurnStart(): number {
-    return turnStart(this.otherTranscripts, this.replies, this.answeredEnds, this.splits);
+  private currentTurnStart(replies: readonly number[]): number {
+    return turnStart(this.otherTranscripts, replies, this.answeredEnds, this.splits);
   }
 
   /** The last thing the interviewer said that was more than a filler, as the whole turn. */
@@ -164,12 +164,8 @@ class TranscriptService {
     return '';
   }
 
-  private spanFrom(index: number): InterviewerSpan | null {
-    return interviewerSpan(
-      this.otherTranscripts,
-      index,
-      this.replies[this.replies.length - 1] ?? 0
-    );
+  private spanFrom(index: number, replies: readonly number[]): InterviewerSpan | null {
+    return interviewerSpan(this.otherTranscripts, index, replies[replies.length - 1] ?? 0);
   }
 
   private addSelfFinal(transcript: Transcript): void {
@@ -209,6 +205,11 @@ class TranscriptService {
       endTimestamp: now,
       language,
     };
+
+    // Heard in the same millisecond, the reply came first, or these words would be before it and no
+    // turn of their own.
+    const lastReply = this.replies[this.replies.length - 1] ?? 0;
+    if (speaker === Speaker.Other && now <= lastReply) transcript.endTimestamp = lastReply + 1;
 
     // Left behind by words the ASR took back. What arrives now is something else, said now.
     const abandoned = (partial: Transcript | null): boolean =>
@@ -307,9 +308,13 @@ class TranscriptService {
    * end at all. Either one dropped a real question with no request, no card and no error.
    */
   private scheduleSuggestion(): void {
-    let start = this.currentTurnStart();
+    // Words promoted from a dropped connection can be older than the candidate's "let me think".
+    // That reply is weighed like any other while they wait to be sent, not taken as their answer.
+    const endedAt = this.otherTranscripts[this.otherTranscripts.length - 1].endTimestamp;
+    const replies = this.replies.filter((reply) => reply < endedAt);
+    let start = this.currentTurnStart(replies);
     if (this.requestedThrough > start) {
-      const added = this.spanFrom(this.requestedThrough);
+      const added = this.spanFrom(this.requestedThrough, replies);
       // A filler after a question that has already been sent changes nothing about it. Classified
       // together with that question it read as a question again, and its new answer replaced the one
       // the candidate was reading.
@@ -326,7 +331,7 @@ class TranscriptService {
       }
     }
 
-    const span = this.spanFrom(start);
+    const span = this.spanFrom(start, replies);
     const verdict = classifyInterviewerTurn(span?.text ?? '');
 
     console.info(`[TranscriptService] turn verdict=${verdict}`);

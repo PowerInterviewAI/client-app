@@ -172,12 +172,18 @@ export async function run() {
     /interviewerTurns: raw\.interviewerTurns/.test(reader) &&
       /onlyCandidateHeard: raw\.onlyCandidateHeard/.test(reader)
   );
-  // A mock hint starts as soon as its question is installed, while the voice is still reading it;
-  // a question bubble in the hints panel showed the whole question before it had been spoken.
+  // The conversation panel beside it already shows each question.
   const mock = readSource(
     new URL('../src/renderer/pages/mock-interview/session.tsx', import.meta.url)
   );
-  check('the mock hints panel shows no question bubbles', /showQuestions=\{false\}/.test(mock));
+  const panel = readSource(
+    new URL('../src/renderer/components/custom/panels/live-suggestions-panel.tsx', import.meta.url)
+  );
+  check(
+    'the mock hints panel shows no question bubbles',
+    /showQuestions=\{false\}/.test(mock) &&
+      /showQuestions && [\s\S]{0,80}<QuestionBubble/.test(panel)
+  );
 
   await runServices(check);
 
@@ -997,6 +1003,35 @@ async function runServices(check) {
     await pass(2500);
     check('a dropped microphone connection does not hold a question', requests === 1);
 
+    await reset();
+    await say('ch_0', 'partial', 'Can you tell me how you scaled the Kafka pipeline');
+    await say('ch_1', 'final', 'Good question, let me think.', 500);
+    transcriptService.handleChannelDisconnected('ch_0');
+    await pass(3000);
+    check('a question cut off before the candidate stalled is still asked', requests === 1);
+
+    await reset();
+    await say('ch_1', 'final', 'So that is how we built it.');
+    await say('ch_0', 'final', 'And how did you scale it?', 0);
+    await pass(3000);
+    check('nor does a reply in the same millisecond lose one', requests === 1);
+
+    // A remark that reads as a question, while the real one is slow to start.
+    await reset();
+    await asks('How did you scale it?');
+    const slow = streams.at(-1);
+    await say('ch_1', 'final', 'Good question, let me think.');
+    await asks('Can you hear me?');
+    await pass(3000);
+    await answers('NO_SUGGESTION_NEEDED');
+    slow.enqueue(new TextEncoder().encode('I sharded it.'));
+    slow.close();
+    await settle();
+    check(
+      'a remark that gets no answer does not cost the question before it its own',
+      requests === 2 && cards().some((c) => c.state === 'success' && c.answer === 'I sharded it.')
+    );
+
     // The call playing on another device.
     await transcriptService.stop();
     await reset();
@@ -1007,6 +1042,19 @@ async function runServices(check) {
     check('an interviewer unheard for that long is', state().onlyCandidateHeard === true);
     await say('ch_0', 'partial', 'Hello');
     check('and hearing them ends it', state().onlyCandidateHeard === false);
+
+    // A token that expires mid-interview.
+    const { authService } = await loadMain('services/auth.service.js');
+    const client = authService.client;
+    authService.client = { logout: async () => ({}) };
+    await authService.logout();
+    authService.client = client;
+    await asks('How did you scale it?');
+    await pass(3000);
+    check(
+      'signing out stops the interview, so nothing said after it is kept or asked about',
+      state().hasHistory === false && requests === 0
+    );
   } finally {
     await reset();
     await transcriptService.stop();

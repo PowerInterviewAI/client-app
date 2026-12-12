@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 
 import { RAIL_ROUTES, useAppRailVisible } from '@/hooks/use-app-rail';
 import { useAppState } from '@/hooks/use-app-state';
+import { useAssistantService } from '@/hooks/use-assistant-service';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { useHotkeyHelp } from '@/hooks/use-hotkey-help';
 import { MainContainerContext } from '@/hooks/use-main-container';
@@ -11,6 +12,7 @@ import { useOnboardingDismissed } from '@/hooks/use-onboarding-dismissed';
 import usePointerLockGuard from '@/hooks/use-pointer-lock-guard';
 import { useSubscriptionExpiryWarning } from '@/hooks/use-subscription-expiry-warning';
 import { useUiLanguageSync } from '@/i18n';
+import { RunningState } from '@/types/app-state';
 import type { PushNotification } from '@/types/push-notification';
 
 import AppRail from './app-rail';
@@ -70,6 +72,15 @@ export default function MainFrame({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (isLoggedIn === false && !onAuthRoute) navigate('/auth/login', { replace: true });
   }, [isLoggedIn, onAuthRoute, navigate]);
+
+  // Nothing else does: `/main` and its Stop are gone with the redirect, and the microphone and the
+  // call would go on being captured behind the sign-in screen.
+  const running = appState?.runningState === RunningState.Running;
+  const stopAssistant = useAssistantService((s) => s.stopAssistant);
+  useEffect(() => {
+    if (isLoggedIn !== false || !running) return;
+    stopAssistant().catch((e) => console.error('Failed to stop the assistant on sign-out:', e));
+  }, [isLoggedIn, running, stopAssistant]);
 
   const railVisible = useAppRailVisible();
 
