@@ -21,6 +21,7 @@ import { useNow } from '@/hooks/use-now';
 import { useT } from '@/i18n';
 import { formatCombo } from '@/lib/hotkeys';
 import { focusOf, groupLiveTurns, hasReadableText } from '@/lib/live-turns';
+import { driftFrom, type ReadingPlace, readingPlaceOf } from '@/lib/reading-place';
 import { cn } from '@/lib/utils';
 import { type InterviewerTurn } from '@/types/app-state';
 import { type LiveSuggestion, SuggestionState } from '@/types/suggestion';
@@ -309,9 +310,10 @@ function LiveSuggestionsPanel({
   const atEndRef = useRef(false);
   // On the way there from the jump button: text arriving meanwhile moves the end further off.
   const jumpingRef = useRef(false);
-  // The block at the top of the view, how far into it the view starts and how wide it was, as of the
-  // last scroll.
-  const readingRef = useRef<{ block: Element; into: number; width: number } | null>(null);
+  // As of the last scroll.
+  const readingRef = useRef<ReadingPlace | null>(null);
+  // Where they were last put back. Noting the line anew there would lose a little each time.
+  const restoredTopRef = useRef(-1);
 
   // Where following holds a long answer: its question at the top, or, when that question is too long
   // to leave room, the answer's first line part-way down with the end of the question above it. The
@@ -360,21 +362,6 @@ function LiveSuggestionsPanel({
     return Math.min(bottom, held);
   };
 
-  const noteReading = (container: HTMLDivElement) => {
-    const view = container.getBoundingClientRect();
-    readingRef.current = null;
-    // The first rows can fall in the gap between two blocks.
-    for (let y = 4; y < 60; y += 8) {
-      const block = document
-        .elementFromPoint(view.left + view.width / 2, view.top + y)
-        ?.closest('li, p, pre, h1, h2, h3, h4, [dir]');
-      if (!block || !container.contains(block)) continue;
-      const box = block.getBoundingClientRect();
-      readingRef.current = { block, into: view.top - box.top, width: box.width };
-      return;
-    }
-  };
-
   // For a reader who is neither held at the first line nor following the end. The first screenshot
   // of a session brings the triggered panel up beside this one, and at half the width the same
   // scroll position is a different answer.
@@ -383,17 +370,14 @@ function LiveSuggestionsPanel({
       !autoScrollRef.current ||
       !followingRef.current ||
       (readPastStartRef.current === anchorKeyRef.current && !atEndRef.current);
-    const reading = readingRef.current;
-    if (!partWay || !reading?.block.isConnected) return false;
-    const box = reading.block.getBoundingClientRect();
-    // By the change in width, not the share of its height: a block still being written has grown since.
-    const into = reading.into > 0 ? (reading.into * reading.width) / box.width : reading.into;
-    const off = box.top + into - container.getBoundingClientRect().top;
+    const off = partWay ? driftFrom(container, readingRef.current) : null;
+    if (off === null) return false;
     if (Math.abs(off) > 1) {
       shrankRef.current = true;
       container.scrollTop += off;
       updateInView(container);
     }
+    restoredTopRef.current = container.scrollTop;
     lastScrollTopRef.current = container.scrollTop;
     return true;
   };
@@ -487,7 +471,13 @@ function LiveSuggestionsPanel({
     updateInView(container);
     lastScrollTopRef.current = top;
     // Not once the width has changed: by then another block is at the top.
-    if (container.clientWidth === lastClientWidthRef.current) noteReading(container);
+    if (
+      container.clientWidth === lastClientWidthRef.current &&
+      Math.abs(top - restoredTopRef.current) >= 1
+    ) {
+      restoredTopRef.current = -1;
+      readingRef.current = readingPlaceOf(container);
+    }
     lastScrollHeightRef.current = container.scrollHeight;
     setDetached(!followingRef.current);
   };

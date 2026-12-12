@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { useT } from '@/i18n';
+import { PlaceKeeper } from '@/lib/reading-place';
 import { cn } from '@/lib/utils';
 import {
   isMockInterviewSessionActive,
@@ -171,6 +172,7 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
     movedRef.current = true;
   };
   const lastScrollRef = useRef({ top: 0, range: 0 });
+  const placeRef = useRef(new PlaceKeeper());
   const [atEnd, setAtEnd] = useState(true);
 
   const noteScroll = useCallback(() => {
@@ -183,6 +185,7 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
     // A list that shrank moves the position up too, and that is not the reader.
     else if (el.scrollTop < last.top - 1 && range >= last.range) followingRef.current = false;
     lastScrollRef.current = { top: el.scrollTop, range };
+    placeRef.current.note(el);
     setAtEnd(end);
   }, []);
 
@@ -215,9 +218,10 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
     const el = scrollerRef.current;
     const exchange = questionEl?.parentElement;
     if (!el || !reading || !exchange) return scrollToEnd('auto');
+    if (movedRef.current) return;
     const top =
       el.scrollTop + exchange.getBoundingClientRect().top - el.getBoundingClientRect().top;
-    if (top > el.scrollTop || !movedRef.current) el.scrollTo({ top, behavior: 'auto' });
+    el.scrollTo({ top, behavior: 'auto' });
   }, [questionEl, reading, scrollToEnd]);
 
   useEffect(() => {
@@ -280,17 +284,15 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
     if (!contentEl || typeof ResizeObserver === 'undefined') return;
 
     const observer = new ResizeObserver(() => {
-      if (autoScroll && followingRef.current) follow();
+      const following = autoScroll && followingRef.current && !(reading && movedRef.current);
+      if (scrollerRef.current) placeRef.current.resized(scrollerRef.current, !following);
+      if (following) follow();
       noteScroll();
     });
     observer.observe(contentEl);
+    if (scrollerRef.current) observer.observe(scrollerRef.current);
     return () => observer.disconnect();
-  }, [autoScroll, contentEl, follow, noteScroll]);
-
-  const askedCount = session.answers.length;
-  useEffect(() => {
-    movedRef.current = false;
-  }, [askedCount]);
+  }, [autoScroll, contentEl, follow, noteScroll, reading]);
 
   // Covers what the observer cannot see: a turn swapped for one of the same height, and the first
   // render after the list appears, before the observer above is attached to it.
@@ -299,12 +301,14 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
   }, [turns, autoScroll, follow]);
 
   // A question being asked is always shown, read aloud or waiting to be read: it is what comes next.
+  const askedCount = session.answers.length;
   const asking =
     session.state === MockInterviewState.Speaking ||
     (session.state === MockInterviewState.Listening && session.awaitingAnswerReady);
   useEffect(() => {
     if (!asking || !autoScroll) return;
     followingRef.current = true;
+    movedRef.current = false;
     follow();
   }, [asking, askedCount, autoScroll, follow]);
 
@@ -367,11 +371,7 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
         onWheel={noteReader}
         onPointerDown={noteReader}
         onKeyDown={noteReader}
-        className={cn(
-          'flex-1 overflow-y-auto overflow-x-hidden px-2 isolate [container-type:size]',
-          // Anchoring keeps the view at the end as the question above it lays out.
-          reading && '[overflow-anchor:none]'
-        )}
+        className="flex-1 overflow-y-auto overflow-x-hidden px-2 isolate [container-type:size]"
       >
         {turns.length === 0 ? (
           // What to do once it arrives. That it is on its way is the status line's to say.
@@ -412,6 +412,7 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
           icon={ArrowDown}
           onClick={() => {
             followingRef.current = true;
+            movedRef.current = true;
             scrollToEnd();
           }}
         />

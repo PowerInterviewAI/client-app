@@ -7,6 +7,7 @@ import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useT } from '@/i18n';
 import { isPendingPrompt } from '@/lib/action-suggestions';
 import { formatCombo } from '@/lib/hotkeys';
+import { PlaceKeeper } from '@/lib/reading-place';
 import { newestTimestamp, truncateMiddle } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
 import { type ActionSuggestion, SuggestionState } from '@/types/suggestion';
@@ -126,6 +127,7 @@ function ActionSuggestionsPanel({
   // Where the newest question is from the top of the view: above it, at it, or below it.
   const [latestIs, setLatestIs] = useState<'above' | 'here' | 'below'>('here');
   const heldRef = useRef(false);
+  const placeRef = useRef(new PlaceKeeper());
 
   const notePosition = useCallback(() => {
     const container = containerRef.current;
@@ -133,6 +135,7 @@ function ActionSuggestionsPanel({
     const offset = offsetOf(latestRef.current, container);
     heldRef.current = Math.abs(offset) <= HELD_PX;
     setLatestIs(Math.abs(offset) <= NEAR_LATEST_PX ? 'here' : offset < 0 ? 'above' : 'below');
+    placeRef.current.note(container);
   }, []);
 
   // The newest question to the top of the view, with its answer under it.
@@ -158,12 +161,13 @@ function ActionSuggestionsPanel({
     notePosition();
   }, [newest, autoScroll, notePosition, scrollToLatest]);
 
-  // A change of width or zoom reflows the answers above, and moves the question off its place with
-  // no scroll by anyone.
+  // A change of width or zoom reflows the answers, and moves the question off its place, or a reader
+  // off their line, with no scroll by anyone. The live panel appearing beside this one halves it.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     const observer = new ResizeObserver(() => {
+      placeRef.current.resized(container, !heldRef.current);
       if (heldRef.current) scrollToLatest('auto');
       notePosition();
     });
