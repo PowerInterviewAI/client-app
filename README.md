@@ -105,7 +105,7 @@ Every tutorial, with subtitles, is also on the [video tutorials page](https://ww
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/mock-session.png" alt="A mock interview in progress, with the interviewer's questions and the candidate's answers" /></td>
+    <td width="50%"><img src="docs/images/mock-session.png" alt="A mock interview in progress: the question and the candidate's answer, with a suggested answer beside them" /></td>
     <td width="50%"><img src="docs/images/mock-report.png" alt="The mock interview report: overall score, strengths and gaps" /></td>
   </tr>
   <tr>
@@ -123,7 +123,7 @@ Practise the conversation, not just the answers. Choose your seniority (junior t
 
 ## Never get stuck on a question
 
-<img src="docs/images/live-interview.jpg" alt="The live assistant: a hint-only suggestion for the question just asked" width="820" />
+<img src="docs/images/live-interview.jpg" alt="The live assistant: the interviewer's questions, each with a hint-only suggested answer" width="820" />
 
 During the real call, Power Interview listens to both sides and puts a short, personalised hint on screen as soon as the interviewer finishes asking.
 
