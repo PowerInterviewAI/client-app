@@ -58,11 +58,114 @@ const ANY_LETTER = /\p{L}/u;
 const NON_LATIN_LETTER = /(?!\p{Script=Latin})\p{L}/u;
 
 /**
- * Question and directive openers. Only consulted together with terminal punctuation, so this does
- * not have to distinguish "how" mid-sentence from "how" as an opener.
+ * What a question or a request looks like when the ASR ended it with a full stop.
+ *
+ * By shape, not by word. Any "which", "where" or "should" anywhere used to be enough, and those are
+ * in nearly every statement an interviewer makes. "It should take about forty minutes." went out as
+ * a certain question, which tells the backend to skip its own check and cancels whatever request is
+ * still waiting: an introduction was answered a sentence at a time, and "Sure, I know what it's
+ * like." lost the answer to the question before it. Whatever these miss is "Uncertain": a short
+ * wait, and the backend decides.
  */
-const CUE =
-  /\b(what|why|how|when|where|who|which|whose|whom|tell me|walk me|walk us|describe|explain|elaborate|give me|talk about|talk me|share|show me|can you|could you|would you|will you|do you|did you|does|are you|is there|was there|have you|had you|were you|should|suppose|imagine|let's|lets|i'd like|i would like|i want you|go ahead and)\b/;
+const WH = '(?:what|why|how|when|where|who|which|whose|whom)';
+const AUX = '(?:do|does|did|is|are|was|were|would|will|can|could|should|have|has|had)';
+
+// From the start of a sentence.
+const SENTENCE_CUES = [
+  // "How did that go", "What is a closure". "Which is why we moved" is a statement.
+  new RegExp(`^(?!which )${WH} ${AUX}\\b`),
+  /^(?:what|who|how|where)'s (?:your|the|a|an|that|it)\b/,
+  new RegExp(`^${AUX} (?:you|your|we|they|he|she|it|that|this|the|there|any|anyone)\\b`),
+];
+
+const ASK =
+  '(?:(?:tell|walk|talk|show|teach|run) (?:me|us)' +
+  '|give (?:me|us)(?! (?:just )?(?:a|one) (?:minute|second|sec|moment))' +
+  '|talk about|describe|explain|elaborate|share (?:a|an|one|some|your)|introduce yourself' +
+  "|design (?:a|an|the)|compare|discuss|let's (?:talk|hear|discuss)|go ahead and)";
+
+// From the start of any clause: "If you could, walk us through it."
+const CLAUSE_CUES = [
+  new RegExp(`^${ASK}\\b`),
+  new RegExp(`^(?!which is )${WH} (?:\\S+ ){0,4}?${AUX} (?:you|your)\\b`),
+  new RegExp(`^${AUX} (?:you|your)\\b`),
+];
+
+// Anywhere: "I'd like you to describe a conflict."
+const REQUEST = new RegExp(
+  `\\byou (?:to |could )?(?:just |briefly |please |quickly )?${ASK}\\b|\\btell(?:ing)? me about\\b`
+);
+
+// Politeness and connectives in front of any of them.
+const LEAD_IN =
+  /^(?:(?:please|just|maybe|perhaps|briefly|quickly|first|next|finally|and|so|but|then|now|well|also|okay|ok) )+/;
+
+/** Whether a finished turn asks for something, with no question mark to say so. */
+function asksSomething(raw: string): boolean {
+  return raw.split(/(?<=[.!?])\s+/).some((sentence) => {
+    const clauses = sentence
+      .split(/[,:]/)
+      .map((c) => stripLeadingBackchannel(normalize(c).split(' ')).join(' ').replace(LEAD_IN, ''))
+      .filter(Boolean);
+    const whole = clauses.join(' ');
+    return (
+      SENTENCE_CUES.some((cue) => cue.test(whole)) ||
+      clauses.some((c) => CLAUSE_CUES.some((cue) => cue.test(c))) ||
+      REQUEST.test(whole)
+    );
+  });
+}
+
+/**
+ * The same acknowledgements in other languages, as whole words.
+ *
+ * Both speakers make them all through an interview, and read as speech each one did damage the
+ * English ones did not: a candidate's "Ja." cut the interviewer's question in two, with an answer to
+ * each half, and an interviewer's put another bubble on screen every few seconds of an answer. One
+ * list for every language, since a turn made of nothing else asks for nothing in any of them. A word
+ * that means something else in another offered language is left out: Polish "no" is "yes".
+ */
+const ACKNOWLEDGEMENTS = new Set(
+  (
+    'aha ah ahh eh ehm em euh äh ähm öh öhm hmhm mhm hm hmm mm ' +
+    // German, Dutch, Scandinavian
+    'ja jaja jap jo joa genau gut sehr klar alles richtig stimmt verstehe super danke vielen dank ' +
+    'prima schön goed precies duidelijk prima bedankt jeg jep nå okej precis bra tack tak takk ' +
+    'selvfølgelig ' +
+    // French, Spanish, Portuguese, Italian, Romanian, Catalan
+    "oui ouais d'accord voilà bien très parfait merci beaucoup exactement bon " +
+    'sí si claro vale bueno muy perfecto exacto gracias muchas entiendo ' +
+    'sim certo tá tudo bem ótimo perfeito obrigado obrigada entendi isso exato ' +
+    'sì va bene certo capito perfetto esatto grazie molto da bine desigur perfect ' +
+    // Polish, Czech, Slovak, Hungarian, Finnish, Turkish, Indonesian, Vietnamese
+    'tak dobrze jasne rozumiem dziękuję dobra ano jasně dobře rozumím děkuji áno dobre igen értem ' +
+    'joo juu niin kyllä kiitos evet tamam anladım peki teşekkürler iya ya baik oke vâng dạ ừ ' +
+    // Russian, Ukrainian, Bulgarian, Greek
+    'да ага угу так хорошо понятно ясно конечно спасибо верно точно отлично понял поняла добре ' +
+    'дякую зрозуміло добър ναι εντάξει ωραία ευχαριστώ μάλιστα ' +
+    // Arabic, Persian, Hebrew, Hindi
+    'نعم أجل طيب تمام حسنا شكرا بله خوب ممنون כן בסדר תודה נכון אוקיי हाँ हां जी अच्छा ठीक है धन्यवाद'
+  ).split(' ')
+);
+
+// Written without spaces between words, so a run of them is one "word".
+const UNSPACED_ACKNOWLEDGEMENTS =
+  /^(?:はい|ええ|うん|うんうん|そう|そうですね|そうです|なるほど|ですね|わかりました|分かりました|ありがとうございます|オッケー|네|예|응|음|아|그렇군요|그렇죠|맞아요|맞습니다|알겠습니다|좋습니다|좋아요|감사합니다|对|對|嗯|哦|啊|好|好的|是的|是|没错|沒錯|明白|明白了|了解|谢谢|謝謝|ใช่|ครับ|ค่ะ|คะ|อืม|โอเค|ขอบคุณ)+$/;
+
+function isOnlyAcknowledgement(text: string): boolean {
+  if (/[?？؟;]/.test(text)) return false;
+  const words = text
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .match(/[\p{L}\p{M}']+|\p{N}+/gu);
+  return (
+    !!words &&
+    words.every(
+      (w) => ACKNOWLEDGEMENTS.has(w) || UNSPACED_ACKNOWLEDGEMENTS.test(w) || ONE_WORD.has(w)
+    )
+  );
+}
 
 /**
  * Phrases that carry no question and no content. Matched only from the *front* of the turn and
@@ -161,6 +264,9 @@ const BACKCHANNEL_WORDS: string[][] = BACKCHANNEL_PHRASES.map((phrase) => phrase
   (a, b) => b.length - a.length
 );
 
+// For an English one beside another language's: "OK, ja."
+const ONE_WORD = new Set<string>(BACKCHANNEL_PHRASES.filter((phrase) => !phrase.includes(' ')));
+
 /**
  * Lowercase, drop non-speech events and every punctuation mark except `?`.
  *
@@ -210,6 +316,8 @@ export function classifyInterviewerTurn(rawText: string): TurnVerdict {
   // and `(inaudible)` are not speech in any language, and their letters must not read as content.
   const withoutNonSpeech = raw.replace(NON_LEXICAL, ' ');
 
+  if (isOnlyAcknowledgement(withoutNonSpeech)) return TurnVerdict.Skip;
+
   const normalized = normalize(raw);
   if (!normalized) {
     // Empty means one of two very different things, and the lexicon cannot tell them apart on
@@ -249,7 +357,7 @@ export function classifyInterviewerTurn(rawText: string): TurnVerdict {
   // A directive rather than a question ("Walk me through the migration."). Terminal punctuation is
   // required as well: without it the turn is most likely a fragment the speaker is still finishing,
   // and answering half a question is worse than waiting out the settle window.
-  if (TERMINAL_PUNCTUATION.test(raw) && CUE.test(coreText)) return TurnVerdict.Answer;
+  if (TERMINAL_PUNCTUATION.test(raw) && asksSomething(raw)) return TurnVerdict.Answer;
 
   return TurnVerdict.Uncertain;
 }

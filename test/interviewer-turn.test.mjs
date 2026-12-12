@@ -29,7 +29,10 @@ export async function run() {
   check('praise plus thanks', skips('Great, thanks.'));
   check('hyphenated non-word', skips('Mm-hmm.'));
   check('the spelling the ASR uses most for it', skips('Mhmm. Okay.'));
-  check('other spellings of the same sound', skips('Mmhm.') && skips('Hmmm.') && skips('Mmm, okay.'));
+  check(
+    'other spellings of the same sound',
+    skips('Mmhm.') && skips('Hmmm.') && skips('Mmm, okay.')
+  );
   check('connective plus filler', skips('And yeah, okay.'));
   check('agreement', skips('Right, exactly.'));
   check('non-speech event only', skips('[laugh]'));
@@ -56,6 +59,59 @@ export async function run() {
   check('statement with content is not skipped', !skips('Your role there.'));
   check('closing signal is not skipped', !skips('Thank you for your time today.'));
   check('one content word is not skipped', !skips('Kafka.'));
+
+  // Asked without a question mark.
+  for (const text of [
+    'How did you handle that.',
+    'In your own words, explain the CAP theorem.',
+    "I'd like you to describe a conflict.",
+    'Tell us about yourself.',
+    'Suppose we have a million users, how would you shard it.',
+    'How do you scale? Take your time.',
+    'Design a rate limiter.',
+    'Okay, what is your notice period.',
+  ])
+    check(`asks: ${text}`, answers(text));
+
+  // A statement with a question word in it. Read as certain questions, these were answered without
+  // the backend's own check and cancelled the request for the question before them.
+  for (const text of [
+    'It should take about forty five minutes.',
+    'The team owns the routing engine, which decides which driver takes which parcel.',
+    "I'll explain how the interview works.",
+    "Sure, I know what it's like.",
+    'Our platform does about a million requests a day.',
+    "When you join, you'll be working with Sarah.",
+    "That's what we do here.",
+    'Let me share my screen.',
+    'Which is why we moved to Kafka.',
+    'Give me a moment.',
+  ])
+    check(`may not ask: ${text}`, waits(text));
+
+  // Acknowledgements in the other languages the picker offers.
+  for (const text of [
+    'Ja, genau.',
+    'Sí, claro.',
+    'Oui, d’accord.',
+    'はい。',
+    '네, 네.',
+    '嗯，好的。',
+    'Да, понятно.',
+    'نعم.',
+    'OK, ja.',
+  ])
+    check(`only listening: ${text}`, skips(text));
+  for (const text of [
+    'Ja?',
+    'はい？',
+    'Warum.',
+    'なぜですか。',
+    '是不是',
+    'Ja, und Sie.',
+    'Sí, cuéntame.',
+  ])
+    check(`more than listening: ${text}`, !skips(text));
 
   // Fragments: an ASR final that lands mid-sentence has to wait for its continuation rather than
   // be answered as a whole question. Terminal punctuation is what separates the two.
