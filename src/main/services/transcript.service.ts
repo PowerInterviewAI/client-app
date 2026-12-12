@@ -322,18 +322,18 @@ class TranscriptService {
   }
 
   /**
-   * Whether what was last asked about was whole, so that words after it are not the rest of it. A
-   * turn that was only possibly a question is judged so once it has an answer on screen to lose:
-   * before that, a run of statements is one introduction and stays one turn.
+   * Whether what was last asked about was whole, so that words after it are not the rest of it.
+   *
+   * With no answer yet, asking again in full costs nothing on screen. So only a certain question
+   * counts, and only after a pause: the ASR can end "Tell me about a time." with a full stop in the
+   * middle of the sentence. Nor do statements, which are one introduction and stay one turn.
    */
   private isAskedAndComplete(turn: number): boolean {
-    if (this.requestedQuestion) return true;
-    if (!liveSuggestionService.hasAnswerTo(turn)) return false;
     const last = this.otherTranscripts[this.requestedThrough - 1];
     const next = this.otherTranscripts[this.requestedThrough];
-    return (
-      endsSentence(last.text) || next.timestamp - last.endTimestamp > INTERVIEWER_PARTIAL_FRESH_MS
-    );
+    const paused = next.timestamp - last.endTimestamp > INTERVIEWER_PARTIAL_FRESH_MS;
+    if (!liveSuggestionService.hasAnswerTo(turn)) return this.requestedQuestion && paused;
+    return this.requestedQuestion || paused || endsSentence(last.text);
   }
 
   /**
@@ -393,8 +393,10 @@ class TranscriptService {
     const readyAt = (h: HeldQuestion): number =>
       h.verdict === RequestTurnVerdict.Answer ? 0 : Math.max(h.readyAt, unfinishedUntil);
 
-    const ready = this.held.filter((h) => readyAt(h) <= now);
-    this.held = this.held.filter((h) => readyAt(h) > now);
+    // With everything before it, or the older of two would be answered under the newer.
+    const upTo = this.held.map((h) => readyAt(h) <= now).lastIndexOf(true) + 1;
+    const ready = this.held.slice(0, upTo);
+    this.held = this.held.slice(upTo);
     if (this.held.length > 0) lookAgainIn(Math.min(...this.held.map(readyAt)) - now);
 
     ready

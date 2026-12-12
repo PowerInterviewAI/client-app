@@ -762,6 +762,32 @@ async function runServices(check) {
         'How did you scale it?,Or what broke first?'
     );
 
+    await reset();
+    await asks('Tell me about a time.');
+    await say('ch_0', 'partial', 'in your last role', 200);
+    await asks('in your last role with a difficult stakeholder.', 600);
+    await pass(1000);
+    await answers('At my last job.');
+    check(
+      'a question the ASR cut with a full stop is one question',
+      cards()
+        .map((c) => c.last_question)
+        .join() === 'Tell me about a time. in your last role with a difficult stakeholder.'
+    );
+
+    await reset();
+    await say('ch_1', 'final', 'That was the whole project.');
+    await asks('So tell me about the pipeline', 500);
+    await say('ch_1', 'final', 'Sure, good question, one second.', 800);
+    await asks('Mostly, how did you scale it?', 800);
+    await say('ch_0', 'partial', 'I mean', 1000);
+    await pass(5000);
+    check(
+      'questions that waited together are asked in order',
+      bodies.map((b) => b.transcripts.at(-1).text).join() ===
+        'So tell me about the pipeline,Mostly, how did you scale it?'
+    );
+
     // The first answer begins, and so ends its turn, while later words wait to be sent.
     await reset();
     await asks('We run everything on AWS.');
