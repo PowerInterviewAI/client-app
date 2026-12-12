@@ -86,7 +86,7 @@ export default function SaveHistoryDialog() {
   // would be asserting something false - `reason` really can be `mock-done`, which that object
   // really does not have - and it is the `??` below that handles it. The view says the lookup can
   // miss; the cast said it cannot and then relied on it doing so anyway.
-  const mockCopy: Partial<Record<SaveHistoryReason, (typeof t.saveHistory.live)['clear']>> =
+  const mockCopy: Partial<Record<SaveHistoryReason, (typeof t.saveHistory.live)['start']>> =
     t.saveHistory.mock;
   const copy = reason
     ? isMockSubject

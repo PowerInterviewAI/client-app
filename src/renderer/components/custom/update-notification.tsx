@@ -2,13 +2,18 @@ import { useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 
 import { UpdateStatus, useAutoUpdater } from '@/hooks/use-auto-updater';
+import { useInterviewLock } from '@/hooks/use-interview-lock';
 import { useSaveHistoryPrompt } from '@/hooks/use-save-history-guard';
 import { useT } from '@/i18n';
 import { getElectron } from '@/lib/utils';
 
+// One id, so a later check that finds the same download does not stack a second toast.
+const READY_TOAST_ID = 'update-ready';
+
 export function UpdateNotification() {
   const t = useT();
   const { updateStatus, quitAndInstall } = useAutoUpdater();
+  const { locked } = useInterviewLock();
   const lastStatusRef = useRef<UpdateStatus | null>(null);
   const downloadToastIdRef = useRef<string | number | null>(null);
 
@@ -17,11 +22,9 @@ export function UpdateNotification() {
    * unlike a close it cannot be vetoed once started, because the installer is launched before
    * the quit is requested. So the question is asked here, in front of it.
    *
-   * `hasHistory` is read from main on the click rather than through `useSaveHistoryGuard`.
-   * That hook subscribes to the app state, which during an interview is a new object several
-   * times a second, and this component would then re-render - and re-arm its status effect -
-   * on every ASR partial to answer a question it only asks when a button is pressed. One round
-   * trip on the click also reads the flag where it is derived rather than a broadcast behind.
+   * `hasHistory` is read from main on the click rather than through `useSaveHistoryGuard`: that
+   * reads the flag where it is derived rather than a broadcast behind, and keeps the app state,
+   * a new object several times a second in an interview, out of the status effect below.
    */
   const confirmThenInstall = useCallback(async () => {
     const electron = getElectron();
@@ -41,6 +44,16 @@ export function UpdateNotification() {
 
   useEffect(() => {
     if (!updateStatus) return;
+
+    // Not over an interview: the toast covers the answer being read, and in stealth it takes no
+    // click. Forgetting the status is what raises it again once the interview is over.
+    if (locked) {
+      toast.dismiss(READY_TOAST_ID);
+      if (downloadToastIdRef.current) toast.dismiss(downloadToastIdRef.current);
+      downloadToastIdRef.current = null;
+      lastStatusRef.current = null;
+      return;
+    }
 
     const { status, info, progress, error } = updateStatus;
 
@@ -100,6 +113,7 @@ export function UpdateNotification() {
             description: isMac
               ? t.updateNotification.downloadedDescriptionMac
               : t.updateNotification.downloadedDescription,
+            id: READY_TOAST_ID,
             duration: Infinity,
             action: {
               label: isMac ? t.updateNotification.openInstaller : t.updateNotification.restartNow,
@@ -119,7 +133,7 @@ export function UpdateNotification() {
     }
     // `t` is a dependency because the effect raises toasts rather than rendering them: a
     // language changed while a download is in flight has to reach the next progress update.
-  }, [updateStatus, confirmThenInstall, t]);
+  }, [updateStatus, confirmThenInstall, locked, t]);
 
   return null;
 }

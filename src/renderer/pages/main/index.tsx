@@ -199,6 +199,11 @@ export default function MainPage() {
         {/* Show trial user notice */}
         {appState?.userRole === UserRole.TrialUser &&
           !appState?.subscribed &&
+          // It floats over the top of the panels, where the question being answered is, and in
+          // stealth its close button takes no click.
+          !isStealth &&
+          !hasLiveContent &&
+          !hasActionSuggestions &&
           !trialNoticeClosed && <TrialUserNotice onClick={() => setTrialNoticeClosed(true)} />}
       </div>
 
