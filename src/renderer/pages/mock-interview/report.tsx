@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { type Translation, useT } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 import { cn } from '@/lib/utils';
 import type { MockInterviewSessionState } from '@/types/mock-interview';
 
@@ -132,7 +133,7 @@ export function ReportScreen({
       // the one export of the three that left "where did that go" unanswered.
       if (filePath) showExportSuccessToast(filePath, format);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t.mock.report.exportFailed);
+      toast.error(errorText(error, t.mock.report.exportFailed));
     } finally {
       setSaving(null);
     }

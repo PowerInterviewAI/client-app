@@ -379,7 +379,11 @@ export const en = {
      * than prose and does not translate.
      */
     keys: {
-      StopAll: { title: 'Stop All', description: 'Stop assistant and exit stealth mode' },
+      StopAll: {
+        title: 'Stop All',
+        description:
+          'Stop the assistant and leave stealth mode. In a mock interview, asks before ending it.',
+      },
       ToggleStealth: {
         title: 'Toggle Stealth',
         description:
@@ -635,6 +639,7 @@ export const en = {
     suggestedAnswer: 'Suggested answer',
 
     liveSuggestions: 'Live Suggestions',
+    hintAfterQuestion: 'The suggestion appears after the question.',
     noSuggestions: 'No suggestions yet',
     idleNoGeneration: 'Idle - no generation yet',
 
@@ -1095,6 +1100,9 @@ export const en = {
   },
 
   assistant: {
+    cannotReachServer: 'Could not reach the server. Check your connection and try again.',
+    microphoneUnavailable:
+      'Could not open the microphone. Check that it is connected, allowed, and not in use by another app.',
     mockRunning: 'Stop the mock interview before starting a live session.',
     stoppedUncleanly: 'The assistant stopped, but not everything shut down cleanly',
     stoppedUncleanlyHint: 'Restart the app if transcription or suggestions keep arriving.',

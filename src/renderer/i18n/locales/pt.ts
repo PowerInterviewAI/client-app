@@ -357,7 +357,11 @@ export const pt: Translation = {
     },
 
     keys: {
-      StopAll: { title: 'Parar tudo', description: 'Para o assistente e sai do modo furtivo' },
+      StopAll: {
+        title: 'Parar tudo',
+        description:
+          'Para o assistente e sai do modo furtivo. Numa entrevista simulada, pergunta antes de encerrar.',
+      },
       ToggleStealth: {
         title: 'Modo furtivo',
         description:
@@ -611,6 +615,7 @@ export const pt: Translation = {
     suggestedAnswer: 'Resposta sugerida',
 
     liveSuggestions: 'Sugestões ao vivo',
+    hintAfterQuestion: 'A sugestão aparece depois da pergunta.',
     noSuggestions: 'Ainda não há sugestões',
     idleNoGeneration: 'Parado: nada gerado ainda',
 
@@ -1062,6 +1067,10 @@ export const pt: Translation = {
   },
 
   assistant: {
+    cannotReachServer:
+      'Não foi possível acessar o servidor. Verifique sua conexão e tente de novo.',
+    microphoneUnavailable:
+      'Não foi possível abrir o microfone. Verifique se ele está conectado, permitido e se nenhum outro app o está usando.',
     mockRunning: 'Pare a entrevista simulada antes de iniciar uma sessão ao vivo.',
     stoppedUncleanly: 'O assistente parou, mas nem tudo foi encerrado corretamente',
     stoppedUncleanlyHint: 'Reinicie o app se transcrições ou sugestões continuarem chegando.',

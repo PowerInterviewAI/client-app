@@ -5,6 +5,7 @@ import type { MockHearing } from '@/types/mock-interview';
 import {
   AudioWsStream,
   MOCK_STREAM_CHANNELS,
+  openMicrophone,
   resolveMicDeviceId,
 } from './live-transcription.service';
 
@@ -86,7 +87,7 @@ class MockTranscriptionService {
 
   private async openMicrophone(): Promise<MediaStream> {
     const deviceId = await resolveMicDeviceId(this.audioInputDeviceName);
-    return navigator.mediaDevices.getUserMedia({
+    return openMicrophone({
       audio: {
         ...(deviceId && { deviceId: { exact: deviceId } }),
         echoCancellation: true,

@@ -372,7 +372,8 @@ export const fr: Translation = {
     keys: {
       StopAll: {
         title: 'Tout arrêter',
-        description: 'Arrête l’assistant et quitte le mode furtif',
+        description:
+          'Arrête l’assistant et quitte le mode furtif. Pendant un entretien d’entraînement, demande avant d’y mettre fin.',
       },
       ToggleStealth: {
         title: 'Mode furtif',
@@ -629,6 +630,7 @@ export const fr: Translation = {
     suggestedAnswer: 'Réponse suggérée',
 
     liveSuggestions: 'Suggestions en direct',
+    hintAfterQuestion: 'La suggestion apparaît après la question.',
     noSuggestions: 'Aucune suggestion pour l’instant',
     idleNoGeneration: 'Inactif : rien de généré pour l’instant',
 
@@ -1085,6 +1087,9 @@ export const fr: Translation = {
   },
 
   assistant: {
+    cannotReachServer: 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.',
+    microphoneUnavailable:
+      'Impossible d’ouvrir le micro. Vérifiez qu’il est branché, autorisé et qu’aucune autre application ne l’utilise.',
     mockRunning: 'Arrêtez l’entretien d’entraînement avant de lancer une séance en direct.',
     stoppedUncleanly: 'L’assistant s’est arrêté, mais tout ne s’est pas fermé proprement',
     stoppedUncleanlyHint:

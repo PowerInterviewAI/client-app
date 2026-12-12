@@ -14,6 +14,7 @@ import { useScreenCaptureStatus } from '@/hooks/use-screen-capture-status';
 import { useT } from '@/i18n';
 import { isMac } from '@/lib/consts';
 import { canStartSession } from '@/lib/credit-gate';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
@@ -218,7 +219,7 @@ export default function ControlPanel() {
       // three-second "Stopping" for a session that never started, and its own failure would
       // land here as an unhandled rejection.
       console.error('Failed to start assistant:', error);
-      toast.error(error instanceof Error ? error.message : t.controlPanel.startFailed);
+      toast.error(errorText(error, t.controlPanel.startFailed));
       setReturnHomePending(true);
     }
   };

@@ -15,6 +15,7 @@ import { useAppState } from '@/hooks/use-app-state';
 import { type SaveHistoryReason, useSaveHistoryPrompt } from '@/hooks/use-save-history-guard';
 import useTools from '@/hooks/use-tools';
 import { useT } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 import type { ExportFormat } from '@/types/export';
 
@@ -72,7 +73,7 @@ export default function SaveHistoryDialog() {
       console.error(error);
       // The prompt stays open on a failure. Going ahead with the action here would destroy the
       // interview the user has just asked to keep, on the one path where saving did not work.
-      toast.error(error instanceof Error ? error.message : t.saveHistory.exportFailed);
+      toast.error(errorText(error, t.saveHistory.exportFailed));
     } finally {
       setSaving(null);
     }

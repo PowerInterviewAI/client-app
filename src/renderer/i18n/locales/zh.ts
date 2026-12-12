@@ -339,7 +339,10 @@ export const zh: Translation = {
     },
 
     keys: {
-      StopAll: { title: '全部停止', description: '停止助手并退出隐身模式' },
+      StopAll: {
+        title: '全部停止',
+        description: '停止助手并退出隐身模式。在模拟面试中，结束前会先询问。',
+      },
       ToggleStealth: {
         title: '切换隐身',
         description:
@@ -581,6 +584,7 @@ export const zh: Translation = {
     suggestedAnswer: '建议回答',
 
     liveSuggestions: '实时建议',
+    hintAfterQuestion: '建议会在提问结束后显示。',
     noSuggestions: '暂无建议',
     idleNoGeneration: '空闲 - 尚未生成内容',
 
@@ -1008,6 +1012,8 @@ export const zh: Translation = {
   },
 
   assistant: {
+    cannotReachServer: '无法连接服务器。请检查网络连接后重试。',
+    microphoneUnavailable: '无法打开麦克风。请检查它是否已连接、已获授权，且未被其他应用占用。',
     mockRunning: '请先停止模拟面试，再开始实时会话。',
     stoppedUncleanly: '助手已停止，但部分组件未能正常关闭',
     stoppedUncleanlyHint: '如果仍有转录或建议不断出现，请重启应用。',

@@ -355,7 +355,8 @@ export const ja: Translation = {
     keys: {
       StopAll: {
         title: 'すべて停止',
-        description: 'アシスタントを停止し、ステルスモードを終了します',
+        description:
+          'アシスタントを停止し、ステルスモードを終了します。模擬面接では、終了する前に確認します。',
       },
       ToggleStealth: {
         title: 'ステルス切り替え',
@@ -610,6 +611,7 @@ export const ja: Translation = {
     suggestedAnswer: '回答案',
 
     liveSuggestions: 'ライブ提案',
+    hintAfterQuestion: '提案は質問のあとに表示されます。',
     noSuggestions: '提案はまだありません',
     idleNoGeneration: '待機中 - まだ生成されていません',
 
@@ -1050,6 +1052,9 @@ export const ja: Translation = {
   },
 
   assistant: {
+    cannotReachServer: 'サーバーに接続できません。接続を確認してもう一度お試しください。',
+    microphoneUnavailable:
+      'マイクを開けませんでした。接続と許可を確認し、ほかのアプリが使用していないか確かめてください。',
     mockRunning: 'ライブセッションを始める前に模擬面接を停止してください。',
     stoppedUncleanly: 'アシスタントは停止しましたが、一部が正常に終了しませんでした',
     stoppedUncleanlyHint: '文字起こしや提案が届き続ける場合は、アプリを再起動してください。',

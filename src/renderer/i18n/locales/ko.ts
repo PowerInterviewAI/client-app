@@ -351,7 +351,8 @@ export const ko: Translation = {
     keys: {
       StopAll: {
         title: '모두 중지',
-        description: '어시스턴트를 중지하고 스텔스 모드를 종료합니다',
+        description:
+          '어시스턴트를 중지하고 스텔스 모드를 종료합니다. 모의 면접에서는 종료하기 전에 확인합니다.',
       },
       ToggleStealth: {
         title: '스텔스 전환',
@@ -603,6 +604,7 @@ export const ko: Translation = {
     suggestedAnswer: '추천 답변',
 
     liveSuggestions: '실시간 제안',
+    hintAfterQuestion: '제안은 질문이 끝난 뒤에 표시됩니다.',
     noSuggestions: '아직 제안이 없습니다',
     idleNoGeneration: '대기 중 - 아직 생성된 내용이 없습니다',
 
@@ -1040,6 +1042,9 @@ export const ko: Translation = {
   },
 
   assistant: {
+    cannotReachServer: '서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.',
+    microphoneUnavailable:
+      '마이크를 열 수 없습니다. 연결되어 있고 허용되어 있는지, 다른 앱이 사용 중이 아닌지 확인하세요.',
     mockRunning: '실시간 세션을 시작하기 전에 모의 면접을 중지하세요.',
     stoppedUncleanly: '어시스턴트가 중지되었지만 일부가 정상적으로 종료되지 않았습니다',
     stoppedUncleanlyHint: '전사나 제안이 계속 들어오면 앱을 다시 시작하세요.',

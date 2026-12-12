@@ -21,6 +21,7 @@ import { useAppState } from '@/hooks/use-app-state';
 import { useOnboardingDismissed } from '@/hooks/use-onboarding-dismissed';
 import { useT } from '@/i18n';
 import { APP_NAME } from '@/lib/consts';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 
 /**
@@ -190,7 +191,7 @@ export default function OnboardingPage() {
         await form.save();
       } catch (error) {
         console.error('Failed to save your profile:', error);
-        toast.error(error instanceof Error ? error.message : t.onboarding.saveProfileFailed);
+        toast.error(errorText(error, t.onboarding.saveProfileFailed));
         return;
       } finally {
         setFinishing(false);

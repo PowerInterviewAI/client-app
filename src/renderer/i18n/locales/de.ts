@@ -364,7 +364,8 @@ export const de: Translation = {
     keys: {
       StopAll: {
         title: 'Alles stoppen',
-        description: 'Stoppt den Assistenten und beendet den Tarnmodus',
+        description:
+          'Stoppt den Assistenten und beendet den Tarnmodus. Im Probeinterview wird vor dem Beenden gefragt.',
       },
       ToggleStealth: {
         title: 'Tarnmodus',
@@ -626,6 +627,7 @@ export const de: Translation = {
     suggestedAnswer: 'Antwortvorschlag',
 
     liveSuggestions: 'Live-Vorschläge',
+    hintAfterQuestion: 'Der Vorschlag erscheint nach der Frage.',
     noSuggestions: 'Noch keine Vorschläge',
     idleNoGeneration: 'Bereit - noch nichts erzeugt',
 
@@ -957,7 +959,7 @@ export const de: Translation = {
       `${appName} ist ein KI-Assistent, der deine Interviews mit Vorschlägen in Echtzeit und Code-Empfehlungen zum Bildschirminhalt unterstützt.`,
     docsLead: 'Die vollständige Dokumentation findest du unter ',
     docsLinkText: (domain: string) => `${domain}/docs`,
-    docsTrailing: '. Drücke überall in der App Cmd/Strg+K, um nach einer Aktion zu suchen.',
+    docsTrailing: '. Drücke überall in der App Cmd/Ctrl+K, um nach einer Aktion zu suchen.',
 
     lostWindow: {
       title: 'Fenster verloren?',
@@ -1001,7 +1003,7 @@ export const de: Translation = {
       configurationLabel: 'Einstellungen',
       configurationBody:
         ' enthalten, wie das Interview läuft - die App-Sprache, dein Mikrofon (mit Test), die Interviewsprache und den Stil der Vorschläge. Speichern ist nicht nötig; jede Änderung wirkt sofort.',
-      both: 'Beides erreichst du über die Navigationsleiste links und die Cmd/Strg+K-Palette. Eine neue Installation führt beim ersten Start einmal durch alles.',
+      both: 'Beides erreichst du über die Navigationsleiste links und die Cmd/Ctrl+K-Palette. Eine neue Installation führt beim ersten Start einmal durch alles.',
     },
 
     hotkeys: 'Tastenkürzel',
@@ -1079,6 +1081,9 @@ export const de: Translation = {
   },
 
   assistant: {
+    cannotReachServer: 'Server nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.',
+    microphoneUnavailable:
+      'Das Mikrofon lässt sich nicht öffnen. Prüfe, ob es angeschlossen und erlaubt ist und von keiner anderen App genutzt wird.',
     mockRunning: 'Beende das Probeinterview, bevor du eine Live-Sitzung startest.',
     stoppedUncleanly: 'Der Assistent wurde gestoppt, aber nicht alles wurde sauber beendet',
     stoppedUncleanlyHint:

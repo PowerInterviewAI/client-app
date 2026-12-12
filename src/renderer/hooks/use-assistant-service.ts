@@ -2,6 +2,7 @@ import { toast } from 'sonner';
 import { create } from 'zustand';
 
 import { currentTranslation } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
@@ -81,8 +82,7 @@ export const useAssistantService = create<AssistantService>((set) => ({
 
       // Reset state to Idle so the button doesn't stay stuck on "Starting..."
       electron.appState.update({ runningState: RunningState.Idle });
-      const errorMessage =
-        error instanceof Error ? error.message : currentTranslation().assistant.startFailed;
+      const errorMessage = errorText(error, currentTranslation().assistant.startFailed);
       set({ error: errorMessage });
       console.error('Start assistant error:', error);
       throw error;

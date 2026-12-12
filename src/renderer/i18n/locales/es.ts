@@ -367,7 +367,8 @@ export const es: Translation = {
     keys: {
       StopAll: {
         title: 'Detener todo',
-        description: 'Detiene el asistente y sale del modo sigiloso',
+        description:
+          'Detiene el asistente y sale del modo sigiloso. En una entrevista de práctica, pregunta antes de terminarla.',
       },
       ToggleStealth: {
         title: 'Modo sigiloso',
@@ -622,6 +623,7 @@ export const es: Translation = {
     suggestedAnswer: 'Respuesta sugerida',
 
     liveSuggestions: 'Sugerencias en directo',
+    hintAfterQuestion: 'La sugerencia aparece después de la pregunta.',
     noSuggestions: 'Aún no hay sugerencias',
     idleNoGeneration: 'Inactivo: todavía no se ha generado nada',
 
@@ -1073,6 +1075,10 @@ export const es: Translation = {
   },
 
   assistant: {
+    cannotReachServer:
+      'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+    microphoneUnavailable:
+      'No se pudo abrir el micrófono. Comprueba que está conectado, permitido y que ninguna otra aplicación lo usa.',
     mockRunning: 'Detén la entrevista de práctica antes de iniciar una sesión en directo.',
     stoppedUncleanly: 'El asistente se detuvo, pero no todo se cerró correctamente',
     stoppedUncleanlyHint:

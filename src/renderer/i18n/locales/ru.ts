@@ -391,7 +391,8 @@ export const ru: Translation = {
     keys: {
       StopAll: {
         title: 'Остановить всё',
-        description: 'Остановить ассистента и выйти из скрытого режима',
+        description:
+          'Остановить ассистента и выйти из скрытого режима. В пробном собеседовании сначала спросит подтверждение.',
       },
       ToggleStealth: {
         title: 'Скрытый режим',
@@ -650,6 +651,7 @@ export const ru: Translation = {
     suggestedAnswer: 'Предлагаемый ответ',
 
     liveSuggestions: 'Живые подсказки',
+    hintAfterQuestion: 'Подсказка появится после вопроса.',
     noSuggestions: 'Подсказок пока нет',
     idleNoGeneration: 'Ожидание - ничего не создано',
 
@@ -1104,6 +1106,9 @@ export const ru: Translation = {
   },
 
   assistant: {
+    cannotReachServer: 'Не удалось связаться с сервером. Проверьте подключение и попробуйте снова.',
+    microphoneUnavailable:
+      'Не удалось открыть микрофон. Проверьте, что он подключён, разрешён и не занят другим приложением.',
     mockRunning: 'Завершите пробное собеседование, прежде чем запускать живого ассистента.',
     stoppedUncleanly: 'Ассистент остановлен, но не всё завершилось корректно',
     stoppedUncleanlyHint:

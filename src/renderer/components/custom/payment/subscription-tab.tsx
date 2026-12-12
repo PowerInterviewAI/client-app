@@ -70,7 +70,8 @@ export default function SubscriptionTab({
               )}
             </div>
             <div className="text-xs text-muted-foreground">
-              {t.payment.buy.daysLeft(daysLeft(subscription.expiresAt, now))}.{' '}
+              {t.payment.buy.daysLeft(daysLeft(subscription.expiresAt, now))}
+              {' · '}
               {t.payment.buy.extends}
             </div>
           </>

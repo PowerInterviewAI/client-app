@@ -52,9 +52,7 @@ export function useEndLiveSession() {
       // `finally` whatever happened, so the session is over either way and the user still needs
       // the chance to keep what it produced.
       console.error('Failed to stop the assistant cleanly:', error);
-      toast.error(
-        error instanceof Error ? error.message : currentTranslation().assistant.stopFailed
-      );
+      toast.error(errorText(error, currentTranslation().assistant.stopFailed));
     }
 
     if (hasContent) {
@@ -78,3 +76,4 @@ export function useEndLiveSession() {
     navigate('/');
   }, [clearAll, hasContent, navigate, setPlaceholderData, stopAssistant]);
 }
+import { errorText } from '@/lib/error-text';
