@@ -9,6 +9,10 @@ const TRAFFIC_LIGHT_X = 7;
 
 let win: BrowserWindow | null = null;
 
+// Not read back from the window: Chromium keeps a zoom per URL, and a `file://` URL includes the route,
+// so on any other screen it answers with that screen's own and the next step starts from there.
+let current = 1;
+
 export function setWindowReference(window: BrowserWindow) {
   win = window;
 
@@ -19,6 +23,7 @@ export function setWindowReference(window: BrowserWindow) {
       if (saved && !isNaN(saved)) {
         const clamped = clamp(saved);
         win!.webContents.setZoomFactor(clamped);
+        current = clamped;
         repositionTrafficLights(clamped);
       }
     } catch (e) {
@@ -54,13 +59,7 @@ function clamp(value: number): number {
 }
 
 export function getZoomFactor(): number {
-  if (!win || win.isDestroyed()) return 1;
-  try {
-    return win.webContents.getZoomFactor();
-  } catch (e) {
-    console.warn('zoom.service:getZoomFactor failed', e);
-    return 1;
-  }
+  return current;
 }
 
 export function setZoomFactor(factor: number): void {
@@ -68,6 +67,7 @@ export function setZoomFactor(factor: number): void {
   const clamped = clamp(factor);
   try {
     win.webContents.setZoomFactor(clamped);
+    current = clamped;
     repositionTrafficLights(clamped);
     notifyChange(clamped);
     // persist new value
@@ -82,8 +82,6 @@ export function setZoomFactor(factor: number): void {
 }
 
 export function adjustZoom(delta: number): void {
-  if (!win || win.isDestroyed()) return;
-  const current = getZoomFactor();
   setZoomFactor(current + delta);
 }
 

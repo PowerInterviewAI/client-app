@@ -339,7 +339,10 @@ export default function ControlPanel() {
 
           Zoom is held at the right edge by ml-auto: it changes how the app is viewed rather than
           what it does, and mixing it into the run would make it read as another interview control. */}
-      <div id="control-panel" className="flex items-center gap-4 px-1 pb-1 pt-0.5">
+      <div
+        id="control-panel"
+        className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pb-1 pt-0.5"
+      >
         <MainGroup onStop={endLiveSession} />
 
         <div className="h-5 w-px bg-border" aria-hidden="true" />
@@ -366,7 +369,10 @@ export default function ControlPanel() {
 
         {/* Status, then view: whether the session can hear sits beside zoom at the right edge,
             apart from the controls, because it is something to glance at rather than press. */}
-        <div className="ml-auto flex items-center gap-2">
+        {/* Zoomed in, the row no longer fits and the zoom control was what went off the edge. Two rows
+            below the width it needs with "Reconnecting" showing, so a dropped connection does not
+            change the number of them. */}
+        <div className="ml-auto flex items-center justify-end gap-2 max-[815px]:basis-full">
           {runningState === RunningState.Running && <ScreenCaptureBadge variant="bar" />}
           <LiveSignal />
           <ZoomControl />

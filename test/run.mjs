@@ -117,6 +117,7 @@ for (const module of [
   './malformed-email.test.mjs',
   './web-account.test.mjs',
   './user-agent.test.mjs',
+  './zoom.test.mjs',
 ]) {
   const { run } = await import(module);
   failures.push(...(await run(userDataDir)));
