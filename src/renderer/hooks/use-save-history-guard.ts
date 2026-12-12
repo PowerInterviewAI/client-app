@@ -51,6 +51,21 @@ export const useSaveHistoryPrompt = create<SaveHistoryPromptStore>((set, get) =>
       return true;
     }
 
+    // The same the other way round: a close asked for while the interview was still stopping goes
+    // ahead once the stop's own question is answered.
+    const waiting = get().resolve;
+    if (reason === 'stop' && waiting) {
+      return new Promise<boolean>((resolve) => {
+        set({
+          reason,
+          resolve: (proceed) => {
+            resolve(proceed);
+            waiting(true);
+          },
+        });
+      });
+    }
+
     // A second question arriving over the first abandons it rather than stacking. Leaving the
     // earlier promise unresolved would strand whichever caller is awaiting it - and for the
     // close prompt that caller is the one holding the window open.

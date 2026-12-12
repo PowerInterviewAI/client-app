@@ -195,7 +195,9 @@ then clears and goes home whatever the answer was - so the dialog drops its Canc
 for that reason, because an Esc that read as backing out would silently be the discard. The
 stop hotkey does the same, in stealth too: `stopAssistant` drops stealth first, so the dialog lands
 on a window that can be clicked. A question raised over this one (closing the app, an update) waits
-for its answer and goes ahead on it; settling this one with a "no" dropped the interview unasked.
+for its answer and goes ahead on it, and so does one already open when the stop's own question
+arrives; settling this one with a "no" dropped the interview unasked. Update toasts wait for an
+interview to end.
 
 **The question is only worth asking about a real interview, and length cannot tell you that.**
 `setPlaceholderState()` seeds the panels with two suggestions so an empty app
@@ -699,6 +701,8 @@ moment the voice cuts out is answering. `test/mock-text-only-turn.test.mjs` pins
 **An answer is every word on screen, not only the finished ones.** Done, End and the silence timer all take `spokenAnswer()`, partials included: a candidate who pressed Done as they stopped talking lost their last sentence. `answerDeadline` is when the timer will act, broadcast so the status line can count down to it - the last seconds of a pause, or of nothing being heard - because an answer sent while someone was thinking looked like a fault. While the connection or the microphone is lost (`setHearing`, reported by the status line) the words so far are kept as final and no deadline runs, so nothing is sent or skipped that nobody could hear; a lost microphone is re-acquired the way the live one is.
 
 **End asks first**, the button and Ctrl+Shift+Q alike, since it has no way back, and says what will happen: scored, nothing to score, or a report that is still being written. It is never disabled by another call, that report included; a request that hangs is what it is the way out of.
+
+**The conversation follows its end until the reader scrolls up**, and starts again at the end, on the jump button, or with the next question, spoken or written: a written one left below the view was an "I'm ready" with nothing to read.
 
 The session bar carries the live bar's hint-only / full-sentence switch (and Ctrl+Shift+F7), so practice reads the way the real interview will.
 

@@ -154,6 +154,15 @@ export async function run() {
     guard.includes('if (!quitting) closeConfirmed = false;')
   );
 
+  const prompts = codeOnly(
+    readSource(new URL('../src/renderer/hooks/use-save-history-guard.ts', import.meta.url))
+  );
+  check(
+    'a close asked for before the stop question is answered still goes ahead, in either order',
+    /get\(\)\.reason === 'stop'[\s\S]*?return true;/.test(prompts) &&
+      /reason === 'stop' && waiting[\s\S]*?waiting\(true\)/.test(prompts)
+  );
+
   const updateToast = readSource(
     new URL('../src/renderer/components/custom/update-notification.tsx', import.meta.url)
   );

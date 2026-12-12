@@ -132,6 +132,8 @@ export default function HomePage() {
   // an ASR socket, and the main process refuses the second one. Said here rather than left to
   // that refusal, so the card names the state instead of routing the user to an error.
   const liveSessionActive = runningState !== RunningState.Idle;
+  // Still ending, after a sign-out and back in: there is no interview left to return to.
+  const liveSessionEnding = runningState === RunningState.Stopping;
 
   // The other half of the same exclusion. Reachable while a mock session is winding down: leaving
   // that route ends the session, and it stays active through `Stopping`/`Scoring`.
@@ -171,6 +173,7 @@ export default function HomePage() {
 
     // The command palette's live start, sent here so the context is confirmed before `/main`.
     if (navState.openLiveStart) {
+      if (liveSessionEnding) return;
       if (liveSessionActive) navigate('/main');
       else if (!mockSessionActive) setLiveContextOpen(true);
       return;
@@ -276,20 +279,26 @@ export default function HomePage() {
               <LaunchCard
                 emphasis
                 icon={<Radio className="h-5 w-5" aria-hidden="true" />}
-                title={liveSessionActive ? t.home.live.resumeTitle : t.home.live.title}
+                title={
+                  liveSessionActive && !liveSessionEnding
+                    ? t.home.live.resumeTitle
+                    : t.home.live.title
+                }
                 description={
-                  liveSessionActive
-                    ? t.home.live.running
-                    : mockSessionActive
-                      ? t.home.live.mockRunning
-                      : creditsTooLow
-                        ? t.home.live.unaffordable
-                        : t.home.live.ready
+                  liveSessionEnding
+                    ? t.notices.stopping
+                    : liveSessionActive
+                      ? t.home.live.running
+                      : mockSessionActive
+                        ? t.home.live.mockRunning
+                        : creditsTooLow
+                          ? t.home.live.unaffordable
+                          : t.home.live.ready
                 }
                 onClick={
                   !liveSessionActive && creditsTooLow ? () => navigate('/payment') : handleStartLive
                 }
-                disabled={!liveSessionActive && mockSessionActive}
+                disabled={liveSessionEnding || (!liveSessionActive && mockSessionActive)}
               />
               <LaunchCard
                 icon={<MessagesSquare className="h-5 w-5" aria-hidden="true" />}
