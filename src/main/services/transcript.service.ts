@@ -110,6 +110,7 @@ class TranscriptService {
 
   private startedAt = 0;
   private hearingTimer: NodeJS.Timeout | null = null;
+  private partialTimers = new Map<Speaker, NodeJS.Timeout>();
 
   constructor() {
     liveSuggestionService.setQuestionTracker({
@@ -237,6 +238,17 @@ class TranscriptService {
       this.otherPartialTranscript = transcript;
     }
 
+    this.watchPartial(speaker);
+
+    if (transcript.speaker === Speaker.Other && transcript.isFinal) {
+      this.scheduleSuggestion();
+    } else if (transcript.speaker === Speaker.Self && this.held.length > 0) {
+      this.sendHeldWhenReady();
+    }
+    this.publish();
+  }
+
+  private publish(): void {
     let allTranscripts = [...this.selfTranscripts, ...this.otherTranscripts];
     if (this.selfPartialTranscript) allTranscripts.push(this.selfPartialTranscript);
     if (this.otherPartialTranscript) allTranscripts.push(this.otherPartialTranscript);
@@ -244,17 +256,36 @@ class TranscriptService {
 
     const cleaned = mergeAdjacentTranscripts(allTranscripts);
 
-    if (transcript.speaker === Speaker.Other && transcript.isFinal) {
-      this.scheduleSuggestion();
-    } else if (transcript.speaker === Speaker.Self && this.held.length > 0) {
-      this.sendHeldWhenReady();
-    }
-
     appStateService.updateState({
       transcripts: cleaned,
       interviewerTurns: this.interviewerTurns(),
       onlyCandidateHeard: this.isOnlyCandidateHeard(),
     });
+  }
+
+  /**
+   * Take a cough heard as a word off the screen: the ASR withdraws it without saying so. Only a word
+   * or two. Anything longer was speech whose connection has died and will be kept when that shows.
+   */
+  private watchPartial(speaker: Speaker): void {
+    clearTimeout(this.partialTimers.get(speaker));
+    this.partialTimers.delete(speaker);
+    const partial =
+      speaker === Speaker.Self ? this.selfPartialTranscript : this.otherPartialTranscript;
+    if (!partial || partial.text.length > 12 || partial.text.split(/\s+/).length > 2) return;
+    this.partialTimers.set(
+      speaker,
+      setTimeout(() => {
+        if (speaker === Speaker.Self) this.selfPartialTranscript = null;
+        else this.otherPartialTranscript = null;
+        this.publish();
+      }, PARTIAL_STALE_MS)
+    );
+  }
+
+  private clearPartialTimers(): void {
+    this.partialTimers.forEach((timer) => clearTimeout(timer));
+    this.partialTimers.clear();
   }
 
   /**
@@ -485,6 +516,7 @@ class TranscriptService {
     // "recent self" the suggestion gate measures against, holding the next suggestion back for
     // LIVE_SUGGESTION_GAP_MS at exactly the moment the user is recovering from a dropped socket.
     partial.isFinal = true;
+    clearTimeout(this.partialTimers.get(speaker));
     if (speaker === Speaker.Self) {
       this.addSelfFinal(partial);
       this.selfPartialTranscript = null;
@@ -515,6 +547,7 @@ class TranscriptService {
     // A question left held here would fire a request against a stopped session.
     this.dropHeld();
     this.clearHearingTimer();
+    this.clearPartialTimers();
     // The turns stay on screen behind the save prompt; none of them is open any more.
     appStateService.updateState({
       interviewerTurns: this.interviewerTurns(),
@@ -524,6 +557,7 @@ class TranscriptService {
 
   clear(): void {
     this.dropHeld();
+    this.clearPartialTimers();
     this.selfTranscripts = [];
     this.selfPartialTranscript = null;
     this.otherTranscripts = [];

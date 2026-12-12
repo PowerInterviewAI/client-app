@@ -643,7 +643,7 @@ async function runServices(check) {
 
     // What a request ends on is what the backend judges, so it has to be the words it is about.
     const lastHeard = (i) => bodies[i]?.transcripts.at(-1).text;
-    for (const remark of ['Take your time.', 'はい、どうぞ。', 'Vale, sin prisa.']) {
+    for (const remark of ['We have plenty of time.', 'はい、どうぞ。', 'Vale, sin prisa.']) {
       await reset();
       await say('ch_1', 'final', 'That was the whole project.');
       await asks('How did you scale it?', 500);
@@ -661,7 +661,7 @@ async function runServices(check) {
       check('the question gets its answer', cards().length === 1 && cards()[0].turn === 0);
     }
 
-    for (const filler of ['Sure.', 'Vale.', 'はい。']) {
+    for (const filler of ['Sure.', 'Vale.', 'はい。', 'Take your time.']) {
       await reset();
       await say('ch_1', 'final', 'That was the whole project.');
       await asks('How did you scale it?', 500);
@@ -716,6 +716,21 @@ async function runServices(check) {
       lastHeard(requests - 1).endsWith('And what broke?')
     );
 
+    // The same from the interviewer's side: nothing left on screen for it.
+    await reset();
+    await say('ch_0', 'partial', 'the');
+    check('a word is shown as it is heard', live()?.text === 'the');
+    await pass(4100);
+    check('and goes when it is withdrawn', turns().length === 0);
+    transcriptService.handleChannelDisconnected('ch_0');
+    await pass(1000);
+    check('nothing is asked about it', requests === 0);
+    await say('ch_0', 'partial', 'So tell me about a time when you');
+    await pass(6000);
+    transcriptService.handleChannelDisconnected('ch_0');
+    await pass(1000);
+    check('but speech cut off by a dead connection is kept and asked about', requests === 1);
+
     await reset();
     await asks('How did you scale it?');
     await writes(streams[0], ' \n');
@@ -727,15 +742,18 @@ async function runServices(check) {
 
     await reset();
     await asks('How did you scale it?');
-    await asks('Take your time.', 2000);
+    await asks('We have plenty of time.', 2000);
     await pass(1000);
-    check('a remark right after a question is judged alone', lastHeard(1) === 'Take your time.');
+    check(
+      'a remark right after a question is judged alone',
+      lastHeard(1) === 'We have plenty of time.'
+    );
     await writes(streams[0], 'I sharded it.');
     check('and does not restart its answer', cards()[0].answer === 'I sharded it.');
     await answers('NO_SUGGESTION_NEEDED');
     await ends(streams[0]);
     check('nor replace it', cards().length === 1 && cards()[0].state === 'success');
-    check('but stays as a bubble of its own', turns()[0]?.text === 'Take your time.');
+    check('but stays as a bubble of its own', turns()[0]?.text === 'We have plenty of time.');
 
     const shown = () =>
       cards()
@@ -813,7 +831,7 @@ async function runServices(check) {
       'Let me think.',
       'Or what broke first?',
       'That one is harder.',
-      'No rush.'
+      'We have plenty of time.'
     );
     check(
       'a remark makes room for the questions, not the other way round',
