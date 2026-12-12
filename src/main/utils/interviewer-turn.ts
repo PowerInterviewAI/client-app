@@ -70,30 +70,46 @@ const NON_LATIN_LETTER = /(?!\p{Script=Latin})\p{L}/u;
 const WH = '(?:what|why|how|when|where|who|which|whose|whom)';
 const AUX = '(?:do|does|did|is|are|was|were|would|will|can|could|should|have|has|had)';
 
+const OPENS_WITH_WH = new RegExp(`^${WH}\\b`);
+
 // From the start of a sentence.
 const SENTENCE_CUES = [
-  // "How did that go", "What is a closure". "Which is why we moved" is a statement.
-  new RegExp(`^(?!which )${WH} ${AUX}\\b`),
+  // "How did that go", "What is a closure". Not "Which is why we moved", nor "What is important to us
+  // is ownership".
+  new RegExp(`^(?!which |what (?:\\S+ ){2,}(?:is|was)\\b)${WH} ${AUX}\\b`),
   /^(?:what|who|how|where)'s (?:your|the|a|an|that|it)\b/,
-  new RegExp(`^${AUX} (?:you|your|we|they|he|she|it|that|this|the|there|any|anyone)\\b`),
+  // "Should you need a break" is an offer.
+  new RegExp(
+    `^(?!should you (?:need|have|want|wish|feel|get|prefer)\\b)${AUX} (?:you|your|we|they|he|she|it|that|this|the|there|any|anyone)\\b`
+  ),
+  /^(?:what|how) about\b/,
+  /^why(?: \S+){1,3}$/,
+  /^how (?:many|much)(?: \S+){0,3} (?:do|does|did|is|are|was|were|have|has|had)\b/,
+  /^what (?:made|makes|brings|brought|interests|interested|motivates|motivated|attracted|drew) you\b/,
+  /^what (?:happened|went)\b/,
+  /^any questions for (?:me|us)\b/,
 ];
 
 const ASK =
-  '(?:(?:tell|walk|talk|show|teach|run) (?:me|us)' +
-  '|give (?:me|us)(?! (?:just )?(?:a|one) (?:minute|second|sec|moment))' +
-  '|talk about|describe|explain|elaborate|share (?:a|an|one|some|your)|introduce yourself' +
-  "|design (?:a|an|the)|compare|discuss|let's (?:talk|hear|discuss)|go ahead and)";
+  '(?:(?:tell|walk|talk|show|teach|run) (?:me|us)|take (?:me|us) through|walk through' +
+  '|give (?:me|us)(?! (?:\\S+ ){0,3}?(?:minutes?|seconds?|secs?|moments?)\\b)|give an example' +
+  '|talk (?:to (?:me|us) )?about|describe|explain|elaborate|expand on|help (?:me|us) understand' +
+  '|share (?:a|an|one|some|your)|introduce yourself|(?:design|implement|write|build) (?:a|an|the)' +
+  "|compare|discuss|let's (?:talk|hear|discuss|start with your)(?!.* (?:later|after|first|at the end)\\b)" +
+  '|go ahead and)';
 
 // From the start of any clause: "If you could, walk us through it."
 const CLAUSE_CUES = [
   new RegExp(`^${ASK}\\b`),
   new RegExp(`^(?!which is )${WH} (?:\\S+ ){0,4}?${AUX} (?:you|your)\\b`),
-  new RegExp(`^${AUX} (?:you|your)\\b`),
+  new RegExp(`^(?!should )${AUX} (?:you|your)\\b`),
+  /^i(?:'d| would) (?:like|love) to (?:hear|know|understand)\b/,
 ];
 
-// Anywhere: "I'd like you to describe a conflict."
+// Anywhere: "I'd like you to describe a conflict." Not "I like how you explain things".
 const REQUEST = new RegExp(
-  `\\byou (?:to |could )?(?:just |briefly |please |quickly )?${ASK}\\b|\\btell(?:ing)? me about\\b`
+  `\\byou (?:(?:to|could|just|briefly|please|quickly) )+${ASK}\\b` +
+    `|\\b(?:start|begin) (?:off )?(?:by|with) telling (?:me|us)\\b`
 );
 
 // Politeness and connectives in front of any of them.
@@ -109,6 +125,8 @@ function asksSomething(raw: string): boolean {
       .filter(Boolean);
     const whole = clauses.join(' ');
     return (
+      // "What made you leave? Take your time."
+      (sentence.endsWith('?') && OPENS_WITH_WH.test(whole)) ||
       SENTENCE_CUES.some((cue) => cue.test(whole)) ||
       clauses.some((c) => CLAUSE_CUES.some((cue) => cue.test(c))) ||
       REQUEST.test(whole)
@@ -131,31 +149,33 @@ const ACKNOWLEDGEMENTS = new Set(
     // German, Dutch, Scandinavian
     'ja jaja jap jo joa genau gut sehr klar alles richtig stimmt verstehe super danke vielen dank ' +
     'prima schön goed precies duidelijk prima bedankt jeg jep nå okej precis bra tack tak takk ' +
-    'selvfølgelig ' +
+    'selvfølgelig ach so in ordnung heel ' +
     // French, Spanish, Portuguese, Italian, Romanian, Catalan
     "oui ouais d'accord voilà bien très parfait merci beaucoup exactement bon " +
-    'sí si claro vale bueno muy perfecto exacto gracias muchas entiendo ' +
-    'sim certo tá tudo bem ótimo perfeito obrigado obrigada entendi isso exato ' +
+    'sí si claro vale bueno muy perfecto exacto gracias muchas entiendo de acuerdo está ' +
+    'sim certo tá tudo bem muito ótimo perfeito obrigado obrigada entendi isso exato ' +
     'sì va bene certo capito perfetto esatto grazie molto da bine desigur perfect ' +
     // Polish, Czech, Slovak, Hungarian, Finnish, Turkish, Indonesian, Vietnamese
     'tak dobrze jasne rozumiem dziękuję dobra ano jasně dobře rozumím děkuji áno dobre igen értem ' +
     'joo juu niin kyllä kiitos evet tamam anladım peki teşekkürler iya ya baik oke vâng dạ ừ ' +
     // Russian, Ukrainian, Bulgarian, Greek
-    'да ага угу так хорошо понятно ясно конечно спасибо верно точно отлично понял поняла добре ' +
+    'всё все очень ладно да ага угу так хорошо понятно ясно конечно спасибо верно точно отлично понял поняла добре ' +
     'дякую зрозуміло добър ναι εντάξει ωραία ευχαριστώ μάλιστα ' +
     // Arabic, Persian, Hebrew, Hindi
     'نعم أجل طيب تمام حسنا شكرا بله خوب ممنون כן בסדר תודה נכון אוקיי हाँ हां जी अच्छा ठीक है धन्यवाद'
   ).split(' ')
 );
 
-// Written without spaces between words, so a run of them is one "word".
+// Written without spaces between words, so a run of them is one "word". No entry may be a run of
+// others: the ASR can repeat itself, and an ambiguous list takes exponential time on that.
 const UNSPACED_ACKNOWLEDGEMENTS =
-  /^(?:はい|ええ|うん|うんうん|そう|そうですね|そうです|なるほど|ですね|わかりました|分かりました|ありがとうございます|オッケー|네|예|응|음|아|그렇군요|그렇죠|맞아요|맞습니다|알겠습니다|좋습니다|좋아요|감사합니다|对|對|嗯|哦|啊|好|好的|是的|是|没错|沒錯|明白|明白了|了解|谢谢|謝謝|ใช่|ครับ|ค่ะ|คะ|อืม|โอเค|ขอบคุณ)+$/;
+  /^(?:はい|ええ|うん|そう|なん|です|ね|なるほど|承知しました|わかりました|分かりました|ありがとうございます|オッケー|네|예|응|음|아|그렇군요|그렇죠|맞아요|맞습니다|알겠습니다|좋습니다|좋아요|감사합니다|对|對|嗯|哦|啊|好|好的|是的|是|没错|沒錯|没问题|沒問題|明白|明白了|了解|谢谢|謝謝|ใช่|ครับ|ค่ะ|คะ|อืม|โอเค|ขอบคุณ)+$/;
 
 function isOnlyAcknowledgement(text: string): boolean {
   if (/[?？؟;]/.test(text)) return false;
   const words = text
     .normalize('NFC')
+    .replace(/[\u064b-\u0652]/g, '') // Arabic vowel marks, written or not at will
     .toLowerCase()
     .replace(/’/g, "'")
     .match(/[\p{L}\p{M}']+|\p{N}+/gu);
@@ -175,6 +195,20 @@ function isOnlyAcknowledgement(text: string): boolean {
 const BACKCHANNEL_PHRASES = [
   'that makes a lot of sense',
   'that makes sense',
+  "that's great",
+  "that's good",
+  "that's fine",
+  "that's right",
+  "that's helpful",
+  'great answer',
+  'good answer',
+  'take your time',
+  'no rush',
+  'no hurry',
+  'go ahead',
+  'fantastic',
+  'brilliant',
+  'amazing',
   'makes a lot of sense',
   'makes sense',
   'that sounds good',

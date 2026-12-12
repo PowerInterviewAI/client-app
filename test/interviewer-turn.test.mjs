@@ -70,6 +70,11 @@ export async function run() {
     'How do you scale? Take your time.',
     'Design a rate limiter.',
     'Okay, what is your notice period.',
+    'What made you leave? Take your time.',
+    'Take me through your last project.',
+    "I'd love to hear about your team.",
+    'Why Kafka.',
+    'Implement an LRU cache.',
   ])
     check(`asks: ${text}`, answers(text));
 
@@ -86,6 +91,12 @@ export async function run() {
     'Let me share my screen.',
     'Which is why we moved to Kafka.',
     'Give me a moment.',
+    'Give me two minutes.',
+    'Thanks for telling me about that.',
+    'Should you need a minute, just say so.',
+    'The approach you describe makes sense.',
+    "Let's discuss that later.",
+    'What is important to us is ownership.',
   ])
     check(`may not ask: ${text}`, waits(text));
 
@@ -112,6 +123,18 @@ export async function run() {
     'Sí, cuéntame.',
   ])
     check(`more than listening: ${text}`, !skips(text));
+
+  for (const text of [
+    'شكرًا',
+    'そうなんですね。',
+    'De acuerdo.',
+    'Take your time.',
+    "That's great.",
+  ])
+    check(`also only listening: ${text}`, skips(text));
+  const started = performance.now();
+  classifyInterviewerTurn('そうですね'.repeat(60) + '何');
+  check('an ASR stuck repeating itself costs no time', performance.now() - started < 50);
 
   // Fragments: an ASR final that lands mid-sentence has to wait for its continuation rather than
   // be answered as a whole question. Terminal punctuation is what separates the two.
