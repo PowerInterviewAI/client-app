@@ -798,7 +798,7 @@ export const fr: Translation = {
     proceed: 'Démarrer quand même',
     setTitle: 'Votre contexte est-il à jour ?',
     setDescription:
-      'Les suggestions s’appuient sur le contexte enregistré dans votre compte. S’il décrit encore un entretien précédent, les réponses viseront le mauvais poste.',
+      'Les suggestions et les questions d’entraînement s’appuient sur le contexte enregistré dans votre compte. S’il décrit encore un entretien précédent, elles viseront le mauvais poste.',
     review: 'Vérifier le contexte',
     confirm: 'Il est à jour',
     notSet: 'Non renseigné',
@@ -876,7 +876,7 @@ export const fr: Translation = {
       },
       questions: 'Questions posées',
       questionOption: (count: number, minutes: number) =>
-        `${count} ${n(count, 'question', 'questions')}, environ ${minutes} min`,
+        `${count} ${n(count, 'question', 'questions')}, ~${minutes} min`,
       difficulty: 'Difficulté',
       difficultyOptions: {
         easy: {
@@ -922,6 +922,20 @@ export const fr: Translation = {
       hintsOnHint: 'Affiche ce que répondrait l’assistant en direct',
       hintsOffHint: 'S’entraîner sans indice',
       endInterview: 'Terminer l’entretien',
+      howTo: (done: string) =>
+        `Répondez à voix haute, comme en entretien réel. Appuyez sur « ${done} » quand vous avez fini. Une longue pause envoie aussi votre réponse.`,
+      pausing: 'Continuez, sinon votre réponse est envoyée dans',
+      nothingHeard: 'Rien entendu, vérifiez votre micro. La question sera ignorée dans',
+      notHearing:
+        'Connexion perdue - reconnexion en cours. Ce que vous dites maintenant risque de ne pas être entendu.',
+      microphoneLost: 'Votre micro ne répond plus. Vérifiez qu’il est bien branché.',
+      endTitle: 'Terminer l’entretien ?',
+      endScored:
+        'Vos réponses seront notées maintenant. Vous ne pourrez pas revenir aux questions restantes.',
+      endEmpty: 'Vous n’avez encore répondu à rien, il n’y aura donc pas de rapport.',
+      endWhileScoring:
+        'Votre rapport est encore en cours de rédaction. Si vous terminez maintenant, vos réponses sont conservées mais sans note.',
+      keepGoing: 'Continuer',
       startFailed: 'Impossible de démarrer l’entretien d’entraînement',
       startingPage: 'Démarrage de l’entretien d’entraînement…',
     },

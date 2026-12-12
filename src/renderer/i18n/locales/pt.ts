@@ -779,7 +779,7 @@ export const pt: Translation = {
     proceed: 'Começar assim mesmo',
     setTitle: 'Seu contexto está atualizado?',
     setDescription:
-      'As sugestões seguem o contexto salvo na sua conta. Se ele ainda descreve uma entrevista anterior, as respostas serão escritas para a vaga errada.',
+      'As sugestões e as perguntas simuladas seguem o contexto salvo na sua conta. Se ele ainda descreve uma entrevista anterior, serão para a vaga errada.',
     review: 'Revisar contexto',
     confirm: 'Está atualizado',
     notSet: 'Não definido',
@@ -856,7 +856,7 @@ export const pt: Translation = {
       },
       questions: 'Perguntas',
       questionOption: (count: number, minutes: number) =>
-        `${count} ${n(count, 'pergunta', 'perguntas')}, cerca de ${minutes} min`,
+        `${count} ${n(count, 'pergunta', 'perguntas')}, ~${minutes} min`,
       difficulty: 'Dificuldade',
       difficultyOptions: {
         easy: {
@@ -902,6 +902,19 @@ export const pt: Translation = {
       hintsOnHint: 'Mostra o que o assistente ao vivo responderia',
       hintsOffHint: 'Treine sem dicas',
       endInterview: 'Encerrar entrevista',
+      howTo: (done: string) =>
+        `Responda em voz alta, como numa entrevista real. Pressione “${done}” quando terminar. Uma pausa longa também envia sua resposta.`,
+      pausing: 'Continue falando ou sua resposta será enviada em',
+      nothingHeard: 'Nada ouvido, verifique seu microfone. A pergunta será pulada em',
+      notHearing: 'Conexão perdida - reconectando. O que você disser agora pode não ser ouvido.',
+      microphoneLost: 'Seu microfone parou de funcionar. Verifique se ele está conectado.',
+      endTitle: 'Encerrar a entrevista?',
+      endScored:
+        'Suas respostas até aqui serão avaliadas agora. Não será possível voltar às perguntas restantes.',
+      endEmpty: 'Você ainda não respondeu nada, então não haverá relatório.',
+      endWhileScoring:
+        'Seu relatório ainda está sendo escrito. Se encerrar agora, suas respostas ficam salvas aqui, mas sem nota.',
+      keepGoing: 'Continuar',
       startFailed: 'Não foi possível iniciar a entrevista simulada',
       startingPage: 'Iniciando a entrevista simulada…',
     },

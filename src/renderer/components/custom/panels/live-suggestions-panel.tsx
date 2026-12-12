@@ -1,4 +1,4 @@
-import { ArrowDown, Loader, Sparkles, Zap } from 'lucide-react';
+import { ArrowDown, Loader, Sparkles } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useConfigStore } from '@/hooks/use-config-store';
@@ -31,6 +31,7 @@ import { Switch } from '../../ui/switch';
 import { SafeMarkdown } from '../safe-markdown';
 import { PanelEmpty } from './panel-empty';
 import { ScrollJumpButton } from './scroll-jump-button';
+import { SpeechBubble } from './speech-bubble';
 import { SuggestionError, TypingDots } from './suggestion-status';
 
 /**
@@ -42,7 +43,14 @@ import { SuggestionError, TypingDots } from './suggestion-status';
  * leaves cards already on screen alone - what the mode still decides is the presentation around
  * the Markdown, not whether it is parsed.
  */
-function SuggestionAnswer({ suggestion }: { suggestion: LiveSuggestion }) {
+function SuggestionAnswer({
+  suggestion,
+  marker = true,
+}: {
+  suggestion: LiveSuggestion;
+  /** Off where an icon already marks the answer. */
+  marker?: boolean;
+}) {
   const answer = stripDanglingEmphasis(suggestion.answer);
 
   if (suggestion.mode === SuggestionMode.HintOnly) {
@@ -63,9 +71,11 @@ function SuggestionAnswer({ suggestion }: { suggestion: LiveSuggestion }) {
     // The wand stays a marker in its own column rather than a character prepended to the content:
     // inside the Markdown it would swallow whatever structure the answer opens with.
     <div className="flex gap-1.5 text-sm text-foreground leading-relaxed">
-      <span aria-hidden="true" className="shrink-0">
-        🪄
-      </span>
+      {marker && (
+        <span aria-hidden="true" className="shrink-0">
+          🪄
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <SafeMarkdown content={withHardBreaks(answer)} />
       </div>
@@ -107,31 +117,24 @@ function QuestionBubble({
   const t = useT();
   const lines = question.split('\n').filter((line) => line.trim());
   return (
-    <div className="flex max-w-[88%] flex-col items-start gap-0.5">
-      {!continued && (
-        <span className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {t.panels.interviewer}
-        </span>
+    <SpeechBubble
+      side="interviewer"
+      label={continued ? undefined : t.panels.interviewer}
+      bubbleRef={bubbleRef}
+      className={cn(
+        'space-y-1.5 text-xs',
+        latest ? 'font-medium text-foreground/85' : 'text-foreground/80'
       )}
-      {/* min-w-0 and wrap-break-word: one long unbroken token would otherwise widen the bubble
-          past the panel instead of wrapping */}
-      <div
-        ref={bubbleRef}
-        className={cn(
-          'min-w-0 rounded-2xl rounded-tl-sm bg-muted px-3 py-1.5 text-xs space-y-1.5 wrap-break-word',
-          latest ? 'font-medium text-foreground/85' : 'text-foreground/80'
-        )}
-      >
-        {lines.map((line, i) => (
-          <p key={i} dir="auto">
-            {line}
-            {speakingSince !== undefined && i === lines.length - 1 && (
-              <SpeakingDot endTimestamp={speakingSince} />
-            )}
-          </p>
-        ))}
-      </div>
-    </div>
+    >
+      {lines.map((line, i) => (
+        <p key={i} dir="auto">
+          {line}
+          {speakingSince !== undefined && i === lines.length - 1 && (
+            <SpeakingDot endTimestamp={speakingSince} />
+          )}
+        </p>
+      ))}
+    </SpeechBubble>
   );
 }
 
@@ -210,15 +213,12 @@ function FailedLine({
 function AnswerBubble({
   suggestion: s,
   latest,
-  alone,
   errorHint,
   bubbleRef,
 }: {
   suggestion: LiveSuggestion;
   latest: boolean;
   bubbleRef?: React.Ref<HTMLDivElement>;
-  /** No question bubble beside it, so there is nothing to indent away from. */
-  alone: boolean;
   /** How to ask again, when a failure leaves the candidate with nothing to read. */
   errorHint?: string;
 }) {
@@ -230,18 +230,15 @@ function AnswerBubble({
   return (
     <div
       ref={bubbleRef}
-      className={cn(
-        'turn-enter flex flex-col items-end gap-0.5 self-end',
-        // A fixed width, not a maximum: sized to its text and held to the right, every streamed word
-        // moved the start of the line being read to the left.
-        alone ? 'w-full' : 'w-[94%]'
-      )}
+      // A fixed width, not a maximum: sized to its text and held to the right, every streamed word
+      // moved the start of the line being read to the left.
+      className="turn-enter flex w-[94%] flex-col items-end gap-0.5 self-end"
     >
       <span className="flex items-center gap-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {inFlight ? (
           <Loader className="size-3 text-primary animate-spin" />
         ) : (
-          <Zap className="size-3 text-primary" />
+          <Sparkles className="size-3 text-primary" />
         )}
         {t.panels.suggestedAnswer}
       </span>
@@ -273,6 +270,58 @@ function AnswerBubble({
   );
 }
 
+/**
+ * A hint in the mock interview: plain text marked by an icon in the margin, the way the triggered
+ * panel marks its own. The bubbles there are the conversation in the panel beside it, and an answer
+ * nobody has said is not part of that.
+ */
+function PlainAnswer({
+  suggestion: s,
+  latest,
+  answerRef,
+}: {
+  suggestion: LiveSuggestion;
+  latest: boolean;
+  answerRef?: React.Ref<HTMLDivElement>;
+}) {
+  const t = useT();
+  const inFlight = s.state === SuggestionState.Pending || s.state === SuggestionState.Loading;
+  const isError = s.state === SuggestionState.Error;
+  const readable = hasReadableText(s);
+
+  return (
+    <div ref={answerRef} className="turn-enter flex gap-2">
+      <span className="sr-only">{t.panels.suggestedAnswer}</span>
+      {inFlight ? (
+        <Loader className="mt-1 size-3.5 shrink-0 animate-spin text-primary" aria-hidden="true" />
+      ) : (
+        <Sparkles
+          className={cn(
+            'mt-1 size-3.5 shrink-0',
+            latest && !(isError && !readable) ? 'text-primary' : 'text-muted-foreground'
+          )}
+          aria-hidden="true"
+        />
+      )}
+      <div className="min-w-0 flex-1 space-y-2">
+        {inFlight && !readable && <TypingDots />}
+
+        {readable && <SuggestionAnswer suggestion={s} marker={false} />}
+
+        {isError && (
+          <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2">
+            <SuggestionError message={s.error} />
+          </div>
+        )}
+
+        {s.state === SuggestionState.Idle && (
+          <div className="text-xs text-muted-foreground">{t.panels.idleNoGeneration}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 interface LiveSuggestionsPanelProps {
   suggestions?: LiveSuggestion[];
   /** The interviewer's turns with words no card shows, spoken now or never answered. */
@@ -281,11 +330,21 @@ interface LiveSuggestionsPanelProps {
   /** When an answer was last asked for by hand, which is what a failure tells them to do. */
   askedAt?: number;
   /**
-   * Off in the mock interview, whose transcript panel already shows each question, revealed in
-   * step with the voice. A hint starts as soon as its question is installed, so a question bubble
-   * here put the whole question on screen before it had been spoken - beside the panel pacing it.
+   * Off in the mock interview, whose transcript panel already shows each question, in step with
+   * the voice.
    */
   showQuestions?: boolean;
+  /**
+   * With the questions off: where the newest answer's first line goes, below the header, so that it
+   * is level with the end of its question in the panel beside this one. The answer fills the view,
+   * so it can sit there however little is above it.
+   */
+  answerTop?: number;
+  /**
+   * With the questions off: the question in the panel beside this one has no answer yet. The earlier
+   * ones go up out of view, or the last would sit level with a question it does not answer.
+   */
+  awaitingAnswer?: boolean;
 }
 
 // Shared, so an omitted prop is the same array on every render and the memo below holds.
@@ -298,6 +357,8 @@ function LiveSuggestionsPanel({
   isRunning = false,
   askedAt = 0,
   showQuestions = true,
+  answerTop = 0,
+  awaitingAnswer = false,
 }: LiveSuggestionsPanelProps) {
   const t = useT();
   const turns = useMemo(
@@ -326,6 +387,10 @@ function LiveSuggestionsPanel({
   useLayoutEffect(() => {
     anchorKeyRef.current = anchorKey;
   }, [anchorKey]);
+
+  const aligned = !showQuestions;
+  // Read by observers that subscribe once.
+  const turnMarginRef = useRef(aligned ? 0 : TURN_SCROLL_MARGIN);
 
   const { config, updateConfig } = useConfigStore();
 
@@ -389,7 +454,7 @@ function LiveSuggestionsPanel({
     const panelHeight = container.parentElement?.clientHeight ?? container.clientHeight;
     return Math.max(
       0,
-      toScrollTop(turn) - TURN_SCROLL_MARGIN,
+      toScrollTop(turn) - turnMarginRef.current,
       answer ? toScrollTop(answer) - panelHeight * ANSWER_HOLD_RATIO : 0
     );
   };
@@ -664,7 +729,11 @@ function LiveSuggestionsPanel({
       <div
         ref={containerRef}
         onScroll={onScroll}
-        className={cn('flex-1 min-h-0 overflow-y-auto', !detached && '[overflow-anchor:none]')}
+        className={cn(
+          'flex-1 min-h-0 overflow-y-auto',
+          !detached && '[overflow-anchor:none]',
+          aligned && '[container-type:size]'
+        )}
       >
         {!hasItems && <PanelEmpty icon={Sparkles} text={t.panels.noSuggestions} />}
 
@@ -673,9 +742,12 @@ function LiveSuggestionsPanel({
           // column stretches the bubbles into lines too long to read at a glance, and pushes the
           // question and its answer to opposite edges of the screen. The scroller stays full
           // width, so the scrollbar keeps to the panel's edge.
-          <div ref={listRef} className="mx-auto flex w-full max-w-3xl flex-col px-3 py-3">
+          <div
+            ref={listRef}
+            className={cn('mx-auto flex w-full max-w-3xl flex-col px-3', !aligned && 'py-3')}
+          >
             {turns.map((turn) => {
-              const isActive = turn === latest;
+              const isActive = turn === latest && !awaitingAnswer;
               const answered = turn.cards.length > 0;
               return (
                 // Skip style, layout and paint for turns scrolled out of view. Never the
@@ -687,13 +759,22 @@ function LiveSuggestionsPanel({
                   ref={isActive ? activeTurnRef : undefined}
                   className={cn(
                     'flex flex-col gap-1.5 [contain-intrinsic-size:auto_6rem]',
-                    turn.continued ? 'mt-1.5' : 'mt-4 first:mt-0',
+                    !aligned && (turn.continued ? 'mt-1.5' : 'mt-4 first:mt-0'),
+                    // With no question above it, nothing else says where one hint ends.
+                    aligned &&
+                      (isActive ? 'min-h-[100cqh] pb-3' : 'border-b border-border/60 py-4'),
                     answered ? 'transition-opacity duration-300' : 'turn-enter',
                     answered &&
                       !isActive &&
                       turn !== open &&
                       '[content-visibility:auto] opacity-85 hover:opacity-100 focus-within:opacity-100'
                   )}
+                  // Capped, or a question of several lines would leave no room for its answer.
+                  style={
+                    aligned && isActive
+                      ? { paddingTop: `min(${answerTop}px, ${ANSWER_HOLD_RATIO * 100}cqh)` }
+                      : undefined
+                  }
                 >
                   {/* Shown whole and not pinned. A question is the context the answer is read
                       against, so it is never clamped or truncated; pinning it unclamped would let
@@ -709,25 +790,36 @@ function LiveSuggestionsPanel({
                     />
                   )}
 
-                  {turn.cards.map((s, i) => (
-                    <AnswerBubble
-                      key={s.timestamp}
-                      bubbleRef={
-                        isActive && i === 0 ? activeAnswerRef : s === failed ? failedRef : undefined
-                      }
-                      suggestion={s}
-                      latest={isActive}
-                      alone={!showQuestions}
-                      errorHint={
-                        isActive && isRunning && showQuestions
-                          ? t.panels.askAgain(formatCombo('F11'))
-                          : undefined
-                      }
-                    />
-                  ))}
+                  {turn.cards.map((s, i) => {
+                    const ref =
+                      isActive && i === 0 ? activeAnswerRef : s === failed ? failedRef : undefined;
+                    return showQuestions ? (
+                      <AnswerBubble
+                        key={s.timestamp}
+                        bubbleRef={ref}
+                        suggestion={s}
+                        latest={isActive}
+                        errorHint={
+                          isActive && isRunning ? t.panels.askAgain(formatCombo('F11')) : undefined
+                        }
+                      />
+                    ) : (
+                      <PlainAnswer
+                        key={s.timestamp}
+                        answerRef={ref}
+                        suggestion={s}
+                        latest={isActive}
+                      />
+                    );
+                  })}
                 </div>
               );
             })}
+            {awaitingAnswer && (
+              <div ref={activeTurnRef} className="h-[100cqh] shrink-0">
+                <PanelEmpty icon={Sparkles} text={t.panels.noSuggestions} />
+              </div>
+            )}
           </div>
         )}
       </div>

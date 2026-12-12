@@ -1,12 +1,10 @@
 import { ArrowDown } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { StreamingQuestion } from '@/components/custom/panels/streaming-question';
-import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
-import { useAppState } from '@/hooks/use-app-state';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -17,6 +15,7 @@ import {
 } from '@/types/mock-interview';
 
 import { ScrollJumpButton } from './scroll-jump-button';
+import { SpeechBubble } from './speech-bubble';
 
 interface Turn {
   key: string;
@@ -88,23 +87,82 @@ function buildTurns(session: MockInterviewSessionState): Turn[] {
   return turns;
 }
 
+/**
+ * One side of the conversation, drawn the way the live panel draws it: the interviewer on the left,
+ * the candidate on the right. Who is speaking reads from the side, and practising looks like the
+ * screen it is practice for.
+ */
+function TurnBubble({
+  turn,
+  current,
+  answered = false,
+  questionRef,
+}: {
+  turn: Turn;
+  /** Part of the newest exchange, the one that fills the panel. */
+  current: boolean;
+  answered?: boolean;
+  questionRef?: React.Ref<HTMLDivElement>;
+}) {
+  const t = useT();
+  const mine = turn.speaker === 'candidate';
+  const asking = current && !mine;
+  const label = mine ? t.panels.you : t.panels.interviewer;
+
+  return (
+    <div
+      ref={asking ? questionRef : undefined}
+      className={cn(
+        // The question stays in view while a long answer to it scrolls. Capped once the answer has
+        // begun, or a long question would leave no room for it.
+        asking && 'sticky top-0 z-10 bg-card py-1.5',
+        asking && answered && 'max-h-[45cqh] overflow-y-auto'
+      )}
+    >
+      <SpeechBubble
+        side={turn.speaker}
+        label={turn.isFollowUp ? `${label} · ${t.panels.followUp}` : label}
+        fixedWidth={current && mine}
+      >
+        {/* An answered turn can still be empty - "Done answering" pressed with nothing
+            transcribed, or the silence backstop firing on a dead microphone - and that is not the
+            same as a skip. An empty bubble would read as a rendering fault rather than as what
+            happened. The export says the same thing with its own placeholder. */}
+        {turn.skipped || !turn.text ? (
+          <p className="text-sm text-muted-foreground italic">
+            {turn.skipped ? t.panels.skipped : t.panels.noAnswer}
+          </p>
+        ) : turn.streaming ? (
+          <StreamingQuestion text={turn.text} spoken={turn.spoken ?? false} />
+        ) : (
+          <p dir="auto" className="text-sm text-foreground/90 leading-relaxed wrap-break-word">
+            {turn.text}
+          </p>
+        )}
+      </SpeechBubble>
+    </div>
+  );
+}
+
 interface MockTranscriptPanelProps {
   session: MockInterviewSessionState;
+  /** How far below the panel's header the question on screen ends, for the hint beside it to start at. */
+  onQuestionBottom?: (px: number) => void;
 }
 
 /**
  * Every turn of a mock session so far, speaker-labelled and scrollable - so the interview itself reads the way an interview
  * transcript reads, rather than as a single card that replaces its own content on every question.
  */
-function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
+function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelProps) {
   const t = useT();
-  const { appState } = useAppState();
   const { config, updateConfig } = useConfigStore();
-  const username = appState?.interviewConfig?.fullName || t.panels.you;
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [autoScroll, setAutoScroll] = useState<boolean>(() => config?.autoScrollTranscript ?? true);
   // A callback ref rather than a `useRef`, because the observer below has to be re-attached when
   // this element is swapped out - the empty state renders in its place until the first question.
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const [questionEl, setQuestionEl] = useState<HTMLDivElement | null>(null);
   const [contentEl, setContentEl] = useState<HTMLDivElement | null>(null);
 
   /**
@@ -197,9 +255,29 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
     scrollToEnd('auto');
   }, [turns, autoScroll, scrollToEnd]);
 
+  const newestAt = turns.map((turn) => turn.speaker).lastIndexOf('interviewer');
+  const earlier = turns.slice(0, newestAt);
+  const newest = turns.slice(newestAt);
+
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!questionEl || !scroller || !onQuestionBottom) return;
+    const report = () =>
+      onQuestionBottom(
+        scroller.offsetTop - (headerRef.current?.offsetHeight ?? 0) + questionEl.offsetHeight
+      );
+    report();
+    const observer = new ResizeObserver(report);
+    observer.observe(questionEl);
+    return () => observer.disconnect();
+  }, [questionEl, onQuestionBottom]);
+
   return (
     <Card className="relative flex flex-col w-full h-full bg-card p-0 rounded-lg gap-0">
-      <div className="px-3 py-1.5 shrink-0 flex items-center justify-between gap-4 border-b border-border/60">
+      <div
+        ref={headerRef}
+        className="px-3 py-1.5 shrink-0 flex items-center justify-between gap-4 border-b border-border/60"
+      >
         <div className="flex items-center gap-2">
           {isRunning && (
             <span
@@ -208,15 +286,13 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
             />
           )}
           <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {t.panels.mockInterview}
+            {/* Not both: side by side they wrapped the header in longer languages. */}
+            {totalQuestions > 0 && questionNumber > 0
+              ? t.panels.questionProgress(questionNumber, totalQuestions)
+              : t.panels.mockInterview}
           </h3>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          {totalQuestions > 0 && (
-            <span className="text-xs text-muted-foreground">
-              {t.panels.questionProgress(questionNumber, totalQuestions)}
-            </span>
-          )}
           {/* Same control as the suggestion panels, with its own stored preference. Without it
               every ASR partial pulled the panel back to the bottom, so re-reading an earlier
               answer mid-interview was not possible while the candidate was still speaking. */}
@@ -247,53 +323,40 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
           appearing on a long transcript narrowed the content by ten pixels and could bring a
           horizontal one in behind it - which shortens the content box again. Turn text wraps
           (`wrap-break-word`), so there is nothing here that horizontal scrolling would reach. */}
-      <div ref={scrollerRef} className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-1">
+      <div
+        ref={scrollerRef}
+        className="flex-1 overflow-y-auto overflow-x-hidden px-2 isolate [container-type:size]"
+      >
         {turns.length === 0 ? (
+          // What to do once it arrives. That it is on its way is the status line's to say.
           <div className="flex items-center justify-center h-full text-center p-4">
-            <p className="text-sm text-muted-foreground">{t.panels.preparingFirstQuestion}</p>
+            <p className="max-w-xs text-sm text-balance text-muted-foreground">
+              {t.mock.session.howTo(t.mock.session.doneAnswering)}
+            </p>
           </div>
         ) : (
-          <div ref={setContentEl} className="divide-y divide-border/50">
-            {turns.map((turn) => (
-              <div key={turn.key} className="flex gap-2 py-2 max-w-3xl mx-auto">
-                <span
-                  className={cn(
-                    'w-20 shrink-0 truncate text-xs font-semibold',
-                    turn.speaker === 'candidate' ? 'text-primary' : 'text-foreground'
-                  )}
-                  title={turn.speaker === 'candidate' ? username : t.panels.interviewer}
-                >
-                  {turn.speaker === 'candidate' ? username : t.panels.interviewer}
-                </span>
-
-                <div className="min-w-0 flex-1 space-y-1">
-                  {turn.isFollowUp && (
-                    <Badge variant="secondary" className="text-[10px]">
-                      {t.panels.followUp}
-                    </Badge>
-                  )}
-                  {/* An answered turn can still be empty - "Done answering" pressed with nothing
-                      transcribed, or the silence backstop firing on a dead microphone - and that
-                      is not the same as a skip. Left as the bare text it would render a speaker
-                      label above an empty line, which reads as a rendering fault rather than as
-                      what happened. The export says the same thing with its own placeholder. */}
-                  {turn.skipped || !turn.text ? (
-                    <p className="text-sm text-muted-foreground italic">
-                      {turn.skipped ? t.panels.skipped : t.panels.noAnswer}
-                    </p>
-                  ) : turn.streaming ? (
-                    <StreamingQuestion text={turn.text} spoken={turn.spoken ?? false} />
-                  ) : (
-                    <p
-                      dir="auto"
-                      className="text-sm text-foreground/90 leading-relaxed wrap-break-word"
-                    >
-                      {turn.text}
-                    </p>
-                  )}
-                </div>
+          <div ref={setContentEl} className="mx-auto flex max-w-3xl flex-col gap-3">
+            {earlier.length > 0 && (
+              <div className="flex flex-col gap-3 pt-2">
+                {earlier.map((turn) => (
+                  <TurnBubble key={turn.key} turn={turn} current={false} />
+                ))}
               </div>
-            ))}
+            )}
+            {/* As tall as the view, so the end of the list puts the question at its top with room
+                for the answer below. It stays there when the answer is handed in, and the hint
+                beside it starts level with its bottom edge. */}
+            <div className="flex min-h-[100cqh] flex-col gap-1.5 pb-2">
+              {newest.map((turn) => (
+                <TurnBubble
+                  key={turn.speaker}
+                  turn={turn}
+                  current
+                  answered={newest.length > 1}
+                  questionRef={setQuestionEl}
+                />
+              ))}
+            </div>
           </div>
         )}
       </div>

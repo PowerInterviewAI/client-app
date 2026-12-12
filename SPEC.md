@@ -57,7 +57,7 @@ Screenshot-based problem solving. Accepts up to 6 new images per trigger, plus u
 
 ### Leaving a Mock Interview
 
-Navigating away from `/mock-interview` mid-session ends it, scoring whatever was answered and dropping the rest, so a `useBlocker` guard asks first. A blocker rather than a check on each exit, because the exits are numerous and grow: Home and the two settings pages in the titlebar menu, the same entries in the command palette, and the palette's two Start actions. Signing out is not blocked - `isLoggedIn` going false is the backend saying the session is over - and closing the app is covered separately by the window-close guard.
+Navigating away from `/mock-interview` mid-session is refused, the same as for a live interview, so ending is only ever the *End interview* button: it asks first, says what will be scored, and stays available while the report is being written. Signing out is not blocked - `isLoggedIn` going false is the backend saying the session is over - and closing the app is covered separately by the window-close guard.
 
 ### Mock Interview Question Delivery
 

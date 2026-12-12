@@ -49,7 +49,7 @@ function streamResponse(chunks, { hang = false, signal } = {}) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function waitFor(predicate, timeoutMs = 3000) {
+async function waitFor(predicate, timeoutMs = 5000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (predicate()) return true;
@@ -106,6 +106,11 @@ export async function run() {
 
     // --- a hint is generated for the question that was just asked -------------------------
     await mockInterviewService.start(setup);
+    await wait(50);
+    check('no hint while the question is still being asked', hintRequests.length === 0);
+    await toListening();
+    await wait(1000);
+    check('nor the moment it ends', hintRequests.length === 0 && hints().length === 0);
     const streamed = await waitFor(() => hints()[0]?.state === 'success');
 
     check('a hint is generated for the first question', hints().length === 1);
@@ -122,9 +127,9 @@ export async function run() {
     check('carrying the question text', lastTranscript?.text === 'Question 1');
 
     // --- prior turns travel with the next question ----------------------------------------
-    await toListening();
     mockInterviewService.ingestAnswer('final', 'I led the migration end to end.');
     await mockInterviewService.answerFinished();
+    await toListening();
     await waitFor(() => hintRequests.length === 2);
 
     const second = hintRequests[1];
@@ -147,16 +152,24 @@ export async function run() {
     hintChunks = ['Half an ans'];
 
     await mockInterviewService.start(setup);
+    await toListening();
     await waitFor(() => hints()[0]?.answer === 'Half an ans');
 
     hintHangs = false;
-    await toListening();
     mockInterviewService.ingestAnswer('final', 'An answer.');
     await mockInterviewService.answerFinished();
 
     const superseded = await waitFor(() => hints()[0]?.state === 'stopped');
     check('a hint superseded by the next question is stopped, not left loading', superseded);
     check('and keeps the text it had streamed so far', hints()[0]?.answer === 'Half an ans');
+
+    // --- a question answered before its hint was due gets none ----------------------------
+    hintRequests.length = 0;
+    await toListening();
+    mockInterviewService.ingestAnswer('final', 'A quick answer.');
+    await mockInterviewService.answerFinished();
+    await wait(2500);
+    check('a question answered before its hint was due gets none', hintRequests.length === 0);
 
     // --- the toggle stops the request being made at all -----------------------------------
     mockInterviewService.clear();
@@ -165,7 +178,8 @@ export async function run() {
     questionNumber = 0;
 
     await mockInterviewService.start(setup);
-    await wait(50);
+    await toListening();
+    await wait(2500);
 
     check('the toggle makes no live-suggestion request at all', hintRequests.length === 0);
     check('and leaves the session with no hints', hints().length === 0);
@@ -175,6 +189,7 @@ export async function run() {
     mockInterviewService.clear();
     questionNumber = 0;
     await mockInterviewService.start(setup);
+    await toListening();
     await waitFor(() => hints().length === 1);
     mockInterviewService.clear();
 

@@ -35,6 +35,10 @@ export function registerMockInterviewHandlers(): void {
     mockInterviewService.answerReady();
   });
 
+  ipcMain.handle('mock-interview:set-hearing', async (_event, hearing: boolean) => {
+    mockInterviewService.setHearing(hearing === true);
+  });
+
   ipcMain.handle('mock-interview:retry-scoring', async () => {
     await mockInterviewService.retryScoring();
   });

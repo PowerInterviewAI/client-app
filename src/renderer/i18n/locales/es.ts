@@ -790,7 +790,7 @@ export const es: Translation = {
     proceed: 'Empezar igualmente',
     setTitle: '¿Tu contexto está actualizado?',
     setDescription:
-      'Las sugerencias se adaptan al contexto guardado en tu cuenta. Si aún describe una entrevista anterior, las respuestas apuntarán al puesto equivocado.',
+      'Las sugerencias y las preguntas de práctica se adaptan al contexto guardado en tu cuenta. Si aún describe una entrevista anterior, apuntarán al puesto equivocado.',
     review: 'Revisar contexto',
     confirm: 'Está actualizado',
     notSet: 'Sin definir',
@@ -867,7 +867,7 @@ export const es: Translation = {
       },
       questions: 'Preguntas',
       questionOption: (count: number, minutes: number) =>
-        `${count} ${n(count, 'pregunta', 'preguntas')}, unos ${minutes} min`,
+        `${count} ${n(count, 'pregunta', 'preguntas')}, ~${minutes} min`,
       difficulty: 'Dificultad',
       difficultyOptions: {
         easy: {
@@ -912,6 +912,19 @@ export const es: Translation = {
       hintsOnHint: 'Muestra lo que respondería el asistente en directo',
       hintsOffHint: 'Practica sin pistas',
       endInterview: 'Terminar entrevista',
+      howTo: (done: string) =>
+        `Responde en voz alta, como en una entrevista real. Pulsa «${done}» cuando termines. Una pausa larga también envía tu respuesta.`,
+      pausing: 'Sigue hablando o tu respuesta se enviará en',
+      nothingHeard: 'No se oye nada, revisa tu micrófono. Se omitirá en',
+      notHearing: 'Conexión perdida - reconectando. Puede que no se oiga lo que digas ahora.',
+      microphoneLost: 'Tu micrófono ha dejado de funcionar. Comprueba que esté conectado.',
+      endTitle: '¿Terminar la entrevista?',
+      endScored:
+        'Se puntuarán ahora las respuestas que has dado. No podrás volver a las preguntas restantes.',
+      endEmpty: 'Aún no has respondido nada, así que no habrá informe.',
+      endWhileScoring:
+        'Tu informe aún se está escribiendo. Si terminas ahora, conservas tus respuestas pero sin puntuación.',
+      keepGoing: 'Seguir',
       startFailed: 'No se pudo iniciar la entrevista de práctica',
       startingPage: 'Iniciando la entrevista de práctica…',
     },

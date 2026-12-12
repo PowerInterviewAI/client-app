@@ -37,10 +37,13 @@ export async function run() {
   check('the language under test really has no voice', !TTS_LANGUAGES.has(Language.Thai));
 
   const originalFetch = globalThis.fetch;
-  const originalLanguage = configStore.getConfig().language;
+  const { language: originalLanguage, mockLiveHintsEnabled: originalHints } =
+    configStore.getConfig();
 
+  let hintRequests = 0;
   globalThis.fetch = async (url) => {
     const path = String(url);
+    if (path.includes('/api/llm/live-suggestion')) hintRequests += 1;
     if (path.includes('/mock-interview/question')) {
       return jsonResponse({ text: 'Opisz swoje doświadczenie.', kind: 'technical' });
     }
@@ -54,7 +57,7 @@ export async function run() {
   };
 
   try {
-    configStore.updateConfig({ language: Language.Thai });
+    configStore.updateConfig({ language: Language.Thai, mockLiveHintsEnabled: true });
     await mockInterviewService.start({
       role: '',
       seniority: 'mid',
@@ -77,6 +80,9 @@ export async function run() {
       mockInterviewService.getState().currentAnswerText === ''
     );
 
+    await new Promise((resolve) => setTimeout(resolve, 2300));
+    check('no hint while the question is still being read', hintRequests === 0);
+
     mockInterviewService.answerReady();
     mockInterviewService.ingestAnswer('final', 'Pracowałem nad tym przez trzy lata.');
     check(
@@ -87,6 +93,9 @@ export async function run() {
       'with nothing carried over from before the gate opened',
       !mockInterviewService.getState().currentAnswerText.includes('chwileczkę')
     );
+
+    await new Promise((resolve) => setTimeout(resolve, 2300));
+    check('a hint is asked for once the candidate is ready', hintRequests > 0);
 
     // The gate belongs to one turn. It is cleared when the turn is submitted, so the *next*
     // question installs its own - a gate left standing would silently discard the whole of the
@@ -101,7 +110,7 @@ export async function run() {
     );
   } finally {
     mockInterviewService.clear();
-    configStore.updateConfig({ language: originalLanguage });
+    configStore.updateConfig({ language: originalLanguage, mockLiveHintsEnabled: originalHints });
     globalThis.fetch = originalFetch;
   }
 

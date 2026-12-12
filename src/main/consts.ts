@@ -223,3 +223,8 @@ export const MOCK_ANSWER_SILENCE_MS = 8_000;
 // waiting forever with no automatic recovery, recoverable only by the candidate noticing and
 // clicking "Skip question" by hand.
 export const MOCK_LISTENING_SILENCE_MS = 60_000;
+
+// How long after a mock question has been asked in full its hint is requested. In a real interview
+// the answer cannot come before the question is over, and a candidate who is shown one at once reads
+// it instead of thinking.
+export const MOCK_HINT_DELAY_MS = 2_000;

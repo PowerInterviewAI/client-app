@@ -793,7 +793,7 @@ export const de: Translation = {
     proceed: 'Trotzdem starten',
     setTitle: 'Ist dein Kontext aktuell?',
     setDescription:
-      'Vorschläge richten sich nach dem Kontext in deinem Konto. Beschreibt er noch ein früheres Interview, passen die Antworten zur falschen Stelle.',
+      'Vorschläge und Fragen im Probeinterview richten sich nach dem Kontext in deinem Konto. Beschreibt er noch ein früheres Interview, passen sie zur falschen Stelle.',
     review: 'Kontext prüfen',
     confirm: 'Er ist aktuell',
     notSet: 'Nicht hinterlegt',
@@ -870,7 +870,7 @@ export const de: Translation = {
       },
       questions: 'Fragen',
       questionOption: (count: number, minutes: number) =>
-        `${count} ${n(count, 'Frage', 'Fragen')}, etwa ${minutes} Min.`,
+        `${count} ${n(count, 'Frage', 'Fragen')}, ~${minutes} Min.`,
       difficulty: 'Schwierigkeit',
       difficultyOptions: {
         easy: {
@@ -916,6 +916,20 @@ export const de: Translation = {
       hintsOnHint: 'Zeigt, was der Live-Assistent antworten würde',
       hintsOffHint: 'Ohne Hinweis üben',
       endInterview: 'Interview beenden',
+      howTo: (done: string) =>
+        `Antworte laut, wie im echten Gespräch. Drücke „${done}“, wenn du fertig bist. Auch eine lange Pause schickt deine Antwort ab.`,
+      pausing: 'Sprich weiter, sonst wird deine Antwort gesendet in',
+      nothingHeard: 'Nichts zu hören - prüfe dein Mikrofon. Weiter in',
+      notHearing:
+        'Verbindung verloren - wird wiederhergestellt. Was du jetzt sagst, geht vielleicht verloren.',
+      microphoneLost: 'Dein Mikrofon liefert nichts mehr. Prüfe, ob es angeschlossen ist.',
+      endTitle: 'Interview beenden?',
+      endScored:
+        'Deine bisherigen Antworten werden jetzt bewertet. Zu den restlichen Fragen kannst du nicht zurück.',
+      endEmpty: 'Du hast noch nichts beantwortet, deshalb gibt es keinen Bericht.',
+      endWhileScoring:
+        'Dein Bericht wird noch geschrieben. Wenn du jetzt beendest, bleiben deine Antworten erhalten, aber ohne Bewertung.',
+      keepGoing: 'Weitermachen',
       startFailed: 'Probeinterview konnte nicht gestartet werden',
       startingPage: 'Probeinterview wird gestartet…',
     },

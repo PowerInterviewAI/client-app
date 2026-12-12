@@ -95,6 +95,10 @@ export interface MockInterviewSessionState {
   questionNumber: number;
   answers: MockAnswer[];
   currentAnswerText: string;
+  /** When silence ends this turn (epoch ms) - see the main-process mirror. */
+  answerDeadline: number | null;
+  /** A written question is being read: nothing said counts as the answer until "I'm ready". */
+  awaitingAnswerReady: boolean;
   /** What the live assistant would have suggested for each question, on by default. */
   liveHints: LiveSuggestion[];
   report: MockReport | null;

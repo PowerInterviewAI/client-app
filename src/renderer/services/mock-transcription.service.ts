@@ -23,9 +23,14 @@ import {
  * `electron.mockInterview.ingestAnswer`, so a mock session never touches `transcriptService`,
  * never writes `appState.transcripts`, and never fires a live suggestion for a practice answer.
  */
+/** Whether the answer can be heard, and what is in the way when it cannot. */
+export type MockHearing = 'ok' | 'disconnected' | 'no-microphone';
+
 class MockTranscriptionService {
   private micStream: MediaStream | null = null;
   private channel: AudioWsStream | null = null;
+  private audioInputDeviceName = '';
+  private onMicTrack: ((track: MediaStreamTrack | null) => void) | undefined;
   private outOfCreditsListeners = new Set<() => void>();
 
   /** Subscribe to the running session being closed for credits. Returns the unsubscribe. */
@@ -42,24 +47,17 @@ class MockTranscriptionService {
   async start(
     audioInputDeviceName: string,
     sessionToken: string,
-    language: Language
+    language: Language,
+    /** Told of the track in use, now and whenever a lost microphone is replaced. */
+    onMicTrack?: (track: MediaStreamTrack | null) => void
   ): Promise<void> {
     const electron = getElectron();
     if (!electron) throw new Error('Electron API not available');
     await electron.transcription.setSessionToken(sessionToken);
 
-    const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
-    this.micStream = await navigator.mediaDevices.getUserMedia({
-      audio: micDeviceId
-        ? {
-            deviceId: { exact: micDeviceId },
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          }
-        : { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      video: false,
-    });
+    this.audioInputDeviceName = audioInputDeviceName;
+    this.onMicTrack = onMicTrack;
+    this.micStream = await this.openMicrophone();
 
     const onTranscript = async (payload: { type: 'partial' | 'final'; text: string }) => {
       await electron.mockInterview.ingestAnswer(payload);
@@ -73,9 +71,11 @@ class MockTranscriptionService {
         channels: MOCK_STREAM_CHANNELS,
         kind: 'mock',
         clientSessionId: crypto.randomUUID(),
+        onCaptureLost: () => this.reacquireMicrophone(),
         onOutOfCredits: () => this.outOfCreditsListeners.forEach((listener) => listener()),
       });
       await this.channel.start();
+      this.onMicTrack?.(this.micStream?.getAudioTracks()[0] ?? null);
     } catch (error) {
       // The microphone is already open by this point, and a caller that never saw `start()`
       // return has no reason to think it needs stopping - `useMockInterview` only arms its own
@@ -86,12 +86,52 @@ class MockTranscriptionService {
     }
   }
 
+  private async openMicrophone(): Promise<MediaStream> {
+    const deviceId = await resolveMicDeviceId(this.audioInputDeviceName);
+    return navigator.mediaDevices.getUserMedia({
+      audio: {
+        ...(deviceId && { deviceId: { exact: deviceId } }),
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+      video: false,
+    });
+  }
+
+  /** Unplugged, or taken by another app. The channel retries this for as long as it is lost. */
+  private async reacquireMicrophone(): Promise<void> {
+    const channel = this.channel;
+    if (!channel) return;
+    const next = await this.openMicrophone();
+    // Stopped while it was opening: nothing else would release it.
+    if (this.channel !== channel) {
+      next.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    this.onMicTrack?.(next.getAudioTracks()[0] ?? null);
+    try {
+      await channel.setStream(next);
+    } catch (error) {
+      next.getTracks().forEach((track) => track.stop());
+      throw error;
+    }
+    this.micStream?.getTracks().forEach((track) => track.stop());
+    this.micStream = next;
+  }
+
   async stop(): Promise<void> {
     await this.channel?.stop();
     this.channel = null;
 
     this.micStream?.getTracks().forEach((track) => track.stop());
     this.micStream = null;
+  }
+
+  hearing(): MockHearing {
+    if (this.channel === null) return 'ok';
+    if (this.channel.stalled) return 'no-microphone';
+    return this.channel.connected ? 'ok' : 'disconnected';
   }
 
   /** The live mic stream, for the transmit gate and the level meter to attach to. */

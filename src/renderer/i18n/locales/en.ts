@@ -144,7 +144,7 @@ export const en = {
       submit: 'Sign in',
       submitting: 'Signing in…',
       rememberMe: 'Remember me',
-      noAccount: 'Don’t have account? Create a new one.',
+      noAccount: 'Don’t have an account? Create one',
       forgotPassword: 'Forgot your password?',
     },
 
@@ -153,7 +153,7 @@ export const en = {
       description: (appName: string) => `Register a new account for ${appName}`,
       sendCode: 'Send code',
       sending: 'Sending…',
-      haveAccount: 'Already have account? Just login',
+      haveAccount: 'Already have an account? Sign in',
       /**
        * Conditional on purpose. The backend answers the same whether or not the address already
        * has an account, so a flat "we sent you a code" is wrong half the time - and saying which
@@ -171,7 +171,7 @@ export const en = {
       creating: 'Creating…',
       sendCodeFailed: 'Failed to send verification code. Please try again.',
       invalidCode: 'Invalid or expired verification code.',
-      succeeded: 'Signup successful! Please login.',
+      succeeded: 'Account created. Please sign in.',
       failed: 'Signup failed. Please try again.',
     },
 
@@ -809,7 +809,7 @@ export const en = {
     proceed: 'Start anyway',
     setTitle: 'Is your context up to date?',
     setDescription:
-      'Suggestions are tailored to the context saved on your account. If it still describes an earlier interview, answers will be written for the wrong role.',
+      'Suggestions and mock questions are tailored to the context saved on your account. If it still describes an earlier interview, they will be for the wrong role.',
     review: 'Review context',
     confirm: 'It is up to date',
     notSet: 'Not set',
@@ -884,8 +884,7 @@ export const en = {
       },
       questions: 'Questions',
       /** `about 8 minutes` is the shape; the count drives the plural in both columns. */
-      questionOption: (count: number, minutes: number) =>
-        `${count} questions, about ${minutes} minutes`,
+      questionOption: (count: number, minutes: number) => `${count} questions, ~${minutes} min`,
       difficulty: 'Difficulty',
       difficultyOptions: {
         easy: {
@@ -934,6 +933,21 @@ export const en = {
       hintsOnHint: 'Shows what the live assistant would answer',
       hintsOffHint: 'Practise without a hint',
       endInterview: 'End interview',
+      /** `done` is the label of the button that ends an answer. */
+      howTo: (done: string) =>
+        `Answer out loud, as you would in the room. Press “${done}” when you finish. A long pause sends your answer too.`,
+      /** The seconds left follow both of these, so each ends where a number fits. */
+      pausing: 'Go on, or your answer is sent in',
+      nothingHeard: 'Nothing heard - check your microphone. Skipping in',
+      notHearing: 'Connection lost - reconnecting. What you say now may not be heard.',
+      microphoneLost: 'Your microphone stopped. Check that it is connected.',
+      endTitle: 'End the interview?',
+      endScored:
+        'Your answers so far will be scored now. You cannot come back to the remaining questions.',
+      endEmpty: 'You have not answered anything yet, so there will be no report.',
+      endWhileScoring:
+        'Your report is still being written. Ending now keeps your answers but leaves them without a score.',
+      keepGoing: 'Keep going',
       startFailed: 'Failed to start the mock interview',
       startingPage: 'Starting mock interview…',
     },

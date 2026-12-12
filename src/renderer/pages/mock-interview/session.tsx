@@ -2,13 +2,24 @@ import { Check, Lightbulb, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { BAR_ACTIVE, BAR_GHOST, BAR_ICON_BUTTON } from '@/components/custom/control-panel/bar';
+import { SuggestionModeGroup } from '@/components/custom/control-panel/suggestion-mode-group';
 import LiveSuggestionsPanel from '@/components/custom/panels/live-suggestions-panel';
 import MockTranscriptPanel from '@/components/custom/panels/mock-transcript-panel';
 import ZoomControl from '@/components/custom/zoom-control';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMicLevel } from '@/hooks/use-mic-level';
 import { useMockLiveSuggestions } from '@/hooks/use-mock-live-suggestions';
+import { useNow } from '@/hooks/use-now';
+import { useSuggestionMode } from '@/hooks/use-suggestion-mode';
 import { type Translation, useT } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { mockTranscriptionService } from '@/services/mock-transcription.service';
@@ -31,6 +42,13 @@ interface SessionScreenProps {
  * spinner nor a line: the screen sat unchanged with a dead control bar while the session was
  * being wound up.
  */
+/**
+ * The silence deadline is announced only when it is near. Counting from the first pause would put a
+ * clock in front of someone thinking.
+ */
+const PAUSE_NOTICE_MS = 5_000;
+const NOTHING_HEARD_NOTICE_MS = 20_000;
+
 const thinkingLabels = (t: Translation): Partial<Record<MockInterviewState, string>> => ({
   [MockInterviewState.Starting]: t.mock.session.starting,
   [MockInterviewState.Generating]: t.mock.session.generating,
@@ -43,8 +61,13 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
   const t = useT();
   const THINKING_LABEL = thinkingLabels(t);
   const { state, currentQuestion } = session;
-  const [busy, setBusy] = useState<'done' | 'end' | null>(null);
-  const [answerReady, setAnswerReady] = useState(currentQuestion?.hasAudio ?? true);
+  const [busy, setBusy] = useState(false);
+  const [questionBottom, setQuestionBottom] = useState(0);
+  const [confirmingEnd, setConfirmingEnd] = useState(false);
+  const endButtonRef = useRef<HTMLButtonElement>(null);
+  // The dialog stays clickable while it fades out, and a second End while the report is being
+  // written means doing without one.
+  const endSentRef = useRef(false);
   const levelRingRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Only while Listening, which is the only state the ring below ever reads this for: the stream
@@ -55,6 +78,13 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
     state === MockInterviewState.Listening ? mockTranscriptionService.getStream() : null
   );
   const { enabled: hintsEnabled, toggle: toggleHints } = useMockLiveSuggestions();
+  const { toggle: toggleMode } = useSuggestionMode();
+
+  // The same hotkey as the live screen, which the mode button's tooltip names.
+  useEffect(() => {
+    if (!hintsEnabled) return;
+    return window.electronAPI?.onHotkeyToggleSuggestionMode?.(toggleMode);
+  }, [hintsEnabled, toggleMode]);
 
   // This screen mounts once a session actually starts (the auto-start loading state on
   // mock-interview/index.tsx unmounts, this replaces it) and stays mounted across every question
@@ -66,12 +96,6 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
-
-  // Reset the "I'm ready" gate whenever the on-screen question actually changes.
-  const questionKey = currentQuestion?.text ?? '';
-  useEffect(() => {
-    setAnswerReady(currentQuestion?.hasAudio ?? true);
-  }, [questionKey, currentQuestion?.hasAudio]);
 
   // Live level ring, written directly to the DOM so this does not re-render at animation-frame
   // rate - see use-mic-level.ts.
@@ -97,34 +121,37 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
     return () => cancelAnimationFrame(raf);
   }, [state, levelRef]);
 
-  const withBusy = (key: typeof busy, action: () => Promise<void>) => async () => {
-    setBusy(key);
+  const submitAnswer = async () => {
+    setBusy(true);
     try {
-      await action();
+      await onDone();
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   };
 
-  const showReadyPrompt =
-    state === MockInterviewState.Listening &&
-    currentQuestion &&
-    !currentQuestion.hasAudio &&
-    !answerReady;
+  // Main's word for it, not whether the question had a voice: one whose voice failed part-way is
+  // being answered already.
+  const showReadyPrompt = state === MockInterviewState.Listening && session.awaitingAnswerReady;
   const isThinking = state in THINKING_LABEL;
+  // The first question has nothing before it, so "the next question" would be wrong.
+  const isFirstQuestion = session.questionNumber === 0;
+  const answerCanBeScored =
+    session.currentAnswerText.trim() !== '' ||
+    session.answers.some((a) => !a.skipped && a.answer.trim() !== '');
   // Shown for the whole active session once hints are on, not just once the first one arrives -
   // otherwise the panel would pop in mid-question the moment the first hint request resolves,
   // shifting the transcript panel it sits beside.
   const showHintsPanel = hintsEnabled && isMockInterviewSessionActive(session);
 
   const statusText = isThinking
-    ? THINKING_LABEL[state]
+    ? state === MockInterviewState.Generating && isFirstQuestion
+      ? t.panels.preparingFirstQuestion
+      : THINKING_LABEL[state]
     : state === MockInterviewState.Speaking
       ? t.mock.session.speaking
-      : state === MockInterviewState.Listening
-        ? showReadyPrompt
-          ? t.mock.session.readThenReady
-          : t.mock.session.listening
+      : showReadyPrompt
+        ? t.mock.session.readThenReady
         : '';
 
   return (
@@ -164,7 +191,7 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
             place. */}
         <div className="flex-1 min-h-0 flex gap-1">
           <div className="flex-1 min-w-0 min-h-0">
-            <MockTranscriptPanel session={session} />
+            <MockTranscriptPanel session={session} onQuestionBottom={setQuestionBottom} />
           </div>
           {showHintsPanel && (
             <div className="flex-1 min-w-0 min-h-0">
@@ -172,6 +199,11 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
                 suggestions={session.liveHints}
                 isRunning={state === MockInterviewState.Listening}
                 showQuestions={false}
+                answerTop={questionBottom}
+                awaitingAnswer={
+                  currentQuestion !== null &&
+                  session.liveHints.at(-1)?.last_question !== currentQuestion.text
+                }
               />
             </div>
           )}
@@ -211,22 +243,24 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
               the row wide instead of clipping. `title` carries the whole message for the narrow
               window where it does clip - the row is a fixed height, so the alternative is
               wrapping, which is the thing that was moving the panels. */}
-          {statusText && (
-            <span className="min-w-0 truncate" title={statusText}>
-              {statusText}
-            </span>
+          {state === MockInterviewState.Listening && !showReadyPrompt ? (
+            <ListeningStatus
+              deadline={session.answerDeadline}
+              answering={session.currentAnswerText.trim() !== ''}
+            />
+          ) : (
+            statusText && (
+              <span className="min-w-0 truncate" title={statusText}>
+                {statusText}
+              </span>
+            )
           )}
           {showReadyPrompt && (
             <Button
               size="sm"
               variant="outline"
               className="h-6 text-xs"
-              onClick={() => {
-                setAnswerReady(true);
-                // Arms the silence backstop in main - see mockInterviewService.answerReady for
-                // why it isn't armed until now rather than when the question was installed.
-                void onAnswerReady();
-              }}
+              onClick={() => void onAnswerReady()}
             >
               {t.mock.session.ready}
             </Button>
@@ -250,12 +284,8 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
             <Button
               size="sm"
               className="h-8 gap-1.5 rounded-lg px-4 text-xs font-semibold"
-              disabled={
-                state !== MockInterviewState.Listening ||
-                busy !== null ||
-                (showReadyPrompt ?? false)
-              }
-              onClick={withBusy('done', onDone)}
+              disabled={state !== MockInterviewState.Listening || busy || showReadyPrompt}
+              onClick={() => void submitAnswer()}
             >
               <Check className="h-3.5 w-3.5" />
               {t.mock.session.doneAnswering}
@@ -300,39 +330,120 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
             </TooltipContent>
           </Tooltip>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className={cn(
-                  BAR_ICON_BUTTON,
-                  'text-destructive hover:text-destructive hover:bg-destructive/10'
-                )}
-                // Only while ending is itself in flight, never while another action is. `withBusy`
-                // holds `busy` for the whole main-side transition - an evaluate plus a generate,
-                // each with its own retry and timeout, or the entire playback for a repeat - and
-                // this is the one way out of a session that has stopped responding. Disabling it
-                // exactly then took the escape hatch away at the moment it is reached for. Main's
-                // `sessionSeq` is what makes ending mid-transition safe: the call already running
-                // sees the generation move and abandons its own result.
-                disabled={busy === 'end'}
-                aria-label={t.mock.session.endInterview}
-                onClick={withBusy('end', onEnd)}
-              >
-                <Square className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{t.mock.session.endInterview}</p>
-            </TooltipContent>
-          </Tooltip>
+          {/* The live bar's own control: practising means reading answers in the style the real
+              interview will use. Disabled rather than removed with the hints, or End would slide
+              under the pointer. */}
+          <SuggestionModeGroup disabled={!hintsEnabled} />
+
+          {/* Named, and confirmed: it sits beside the hints toggle, and pressing it by mistake
+              ended the interview with no way back. */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 gap-1.5 rounded-lg px-3 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+            // Never disabled by another action, and not by its own call either: ending waits for
+            // the whole report, and a report that hangs is one of the things this is the way
+            // out of. Main's `sessionSeq` makes ending mid-transition safe.
+            disabled={state === MockInterviewState.Stopping}
+            ref={endButtonRef}
+            onClick={() => {
+              endSentRef.current = false;
+              setConfirmingEnd(true);
+            }}
+          >
+            <Square className="h-3 w-3 fill-current" />
+            {t.mock.session.endInterview}
+          </Button>
         </div>
 
         <div className="ml-auto">
           <ZoomControl />
         </div>
       </div>
+
+      <Dialog open={confirmingEnd} onOpenChange={setConfirmingEnd}>
+        <DialogContent
+          className="max-w-sm"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            endButtonRef.current?.focus();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{t.mock.session.endTitle}</DialogTitle>
+            <DialogDescription>
+              {state === MockInterviewState.Scoring
+                ? t.mock.session.endWhileScoring
+                : answerCanBeScored
+                  ? t.mock.session.endScored
+                  : t.mock.session.endEmpty}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmingEnd(false)}>
+              {t.mock.session.keepGoing}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setConfirmingEnd(false);
+                if (endSentRef.current) return;
+                endSentRef.current = true;
+                void onEnd();
+              }}
+            >
+              {t.mock.session.endInterview}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+/**
+ * What is true while the candidate may answer: heard, not heard, or about to be moved on.
+ *
+ * Its own component so the clock re-renders one line and not the panels.
+ */
+function ListeningStatus({ deadline, answering }: { deadline: number | null; answering: boolean }) {
+  const t = useT();
+  const now = useNow(250);
+  const hearing = mockTranscriptionService.hearing();
+
+  // Reported on arrival as well: what main last heard may be from an earlier question.
+  useEffect(() => {
+    void window.electronAPI?.mockInterview.setHearing(hearing === 'ok');
+  }, [hearing]);
+
+  if (hearing !== 'ok') {
+    const lost =
+      hearing === 'no-microphone' ? t.mock.session.microphoneLost : t.mock.session.notHearing;
+    return (
+      <span className="min-w-0 truncate text-destructive" title={lost}>
+        {lost}
+      </span>
+    );
+  }
+
+  const left = deadline === null ? Infinity : deadline - now;
+  if (left > (answering ? PAUSE_NOTICE_MS : NOTHING_HEARD_NOTICE_MS)) {
+    return <span className="min-w-0 truncate">{t.mock.session.listening}</span>;
+  }
+
+  const text = answering ? t.mock.session.pausing : t.mock.session.nothingHeard;
+  return (
+    <>
+      <span className="min-w-0 truncate text-foreground" title={text}>
+        {text}
+      </span>
+      {/* Not announced: a screen reader would read out every second. */}
+      <span
+        aria-hidden="true"
+        className="w-5 shrink-0 text-center font-semibold tabular-nums text-foreground"
+      >
+        {Math.max(0, Math.ceil(left / 1000))}
+      </span>
+    </>
   );
 }

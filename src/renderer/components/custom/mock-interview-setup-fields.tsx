@@ -59,7 +59,7 @@ export function MockInterviewSetupFields({ form }: { form: MockInterviewSetupFor
     subscribed || credits === undefined ? null : minutesCovered(credits, creditsPerMinute);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           {/* A Radix Select trigger is a button, not a form control, so htmlFor does not reach
