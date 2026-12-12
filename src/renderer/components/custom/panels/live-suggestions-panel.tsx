@@ -332,6 +332,9 @@ function LiveSuggestionsPanel({
   // the end of the list is followed instead, for that answer only: they have said where they are
   // reading, and holding the start would leave new text arriving below the fold.
   const readPastStartRef = useRef<number | null>(null);
+  // Whether they went all the way to the end. Someone part-way down is reading there, and taking
+  // them to the end skipped everything in between.
+  const atEndRef = useRef(false);
 
   // Where following holds a long answer: its question at the top, or, when that question is too long
   // to leave room, the answer's first line part-way down with the end of the question above it. The
@@ -369,7 +372,10 @@ function LiveSuggestionsPanel({
   const followTarget = (container: HTMLDivElement) => {
     const bottom = container.scrollHeight - container.clientHeight;
     const held = heldTop(container);
-    if (held === null || readPastStartRef.current === anchorKeyRef.current) return bottom;
+    if (held === null) return bottom;
+    if (readPastStartRef.current === anchorKeyRef.current) {
+      return atEndRef.current ? bottom : Math.min(bottom, container.scrollTop);
+    }
     return Math.min(bottom, held);
   };
 
@@ -419,6 +425,7 @@ function LiveSuggestionsPanel({
     let target = followTarget(container);
     if (toEnd || container.scrollTop >= target - 1) {
       readPastStartRef.current = anchorKeyRef.current;
+      atEndRef.current = true;
       target = bottom;
     }
     container.scrollTo({ top: target, behavior: 'smooth' });
@@ -446,6 +453,7 @@ function LiveSuggestionsPanel({
     const held = heldTop(container);
     if (held !== null && top > held + 1 && followingRef.current && !shrank) {
       readPastStartRef.current = anchorKeyRef.current;
+      atEndRef.current = distance <= NEAR_BOTTOM_PX;
     }
     updateInView(container);
     lastScrollTopRef.current = top;
