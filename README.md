@@ -123,7 +123,7 @@ Practise the conversation, not just the answers. Choose your seniority (junior t
 
 ## Never get stuck on a question
 
-<img src="docs/images/live-interview.jpg" alt="The live assistant: the interviewer's questions, each with a hint-only suggested answer" width="820" />
+<img src="docs/images/live-interview.jpg" alt="The live assistant over a video call: the interviewer's questions, each with a hint-only suggested answer" width="820" />
 
 During the real call, Power Interview listens to both sides and puts a short, personalised hint on screen as soon as the interviewer finishes asking.
 
@@ -135,7 +135,7 @@ During the real call, Power Interview listens to both sides and puts a short, pe
 
 ## Solve coding problems with confidence
 
-<img src="docs/images/coding-help.webp" alt="A coding suggestion: approach, syntax-highlighted solution, complexity and what to say out loud" width="820" />
+<img src="docs/images/coding-help.webp" alt="A coding suggestion over the exercise it answers: approach, syntax-highlighted solution, complexity and what to say out loud" width="820" />
 
 Screenshot a problem (up to six images per question, with earlier screenshots from the session carried along, up to twelve) and get the approach, clean code, its complexity, and how to explain it out loud. Ideal for practising, and for interviews that allow AI tools.
 
@@ -143,7 +143,7 @@ Screenshot a problem (up to six images per question, with earlier screenshots fr
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/language-menu.png" alt="The searchable interview language menu" /></td>
+    <td width="50%"><img src="docs/images/language-menu.png" alt="The searchable interview language menu, open during a live call" /></td>
     <td width="50%"><img src="docs/images/first-run-setup.png" alt="The first-run setup wizard" /></td>
   </tr>
   <tr>
