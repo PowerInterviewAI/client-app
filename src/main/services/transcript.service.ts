@@ -36,6 +36,11 @@ interface HeldQuestion extends QuestionSpan {
   readyAt: number;
 }
 
+// A word or two, and never a question. Scripts written without spaces fit a whole one in as much, so
+// there it is a few characters.
+const WITHDRAWABLE =
+  /^(?!.*[?？؟])(?:[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]{1,3}|(?!.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])(?=.{1,12}$)\S+(?:\s+\S+)?)$/u;
+
 // The question the candidate is stalling on, and the last thing said since.
 const MAX_HELD = 2;
 
@@ -272,7 +277,7 @@ class TranscriptService {
     this.partialTimers.delete(speaker);
     const partial =
       speaker === Speaker.Self ? this.selfPartialTranscript : this.otherPartialTranscript;
-    if (!partial || partial.text.length > 12 || partial.text.split(/\s+/).length > 2) return;
+    if (!partial || !WITHDRAWABLE.test(partial.text)) return;
     this.partialTimers.set(
       speaker,
       setTimeout(() => {

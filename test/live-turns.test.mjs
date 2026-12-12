@@ -730,6 +730,14 @@ async function runServices(check) {
     transcriptService.handleChannelDisconnected('ch_0');
     await pass(1000);
     check('but speech cut off by a dead connection is kept and asked about', requests === 1);
+    for (const short of ['Why Kafka?', '自己紹介をお願いします']) {
+      await reset();
+      await say('ch_0', 'partial', short);
+      await pass(6000);
+      transcriptService.handleChannelDisconnected('ch_0');
+      await pass(1000);
+      check(`however short: ${short}`, requests === 1);
+    }
 
     await reset();
     await asks('How did you scale it?');
