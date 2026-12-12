@@ -148,11 +148,10 @@ function ActionSuggestionsPanel({
   const scrollToLatest = useCallback((behavior: ScrollBehavior = 'smooth') => {
     const container = containerRef.current;
     if (!container) return;
-    jumpingRef.current = behavior === 'smooth';
-    container.scrollTo({
-      top: container.scrollTop + offsetOf(latestRef.current, container),
-      behavior,
-    });
+    const offset = offsetOf(latestRef.current, container);
+    // Already there, no scroll comes to say that it has arrived.
+    jumpingRef.current = behavior === 'smooth' && Math.abs(offset) > HELD_PX;
+    container.scrollTo({ top: container.scrollTop + offset, behavior });
   }, []);
 
   // Once per answer, when it is asked for, and never per chunk: the answer is read from its first
@@ -163,6 +162,7 @@ function ActionSuggestionsPanel({
     const returning = scrolledToRef.current === 0;
     if (newest > scrolledToRef.current) {
       scrolledToRef.current = newest;
+      jumpingRef.current = false;
       if (autoScroll || returning) scrollToLatest('auto');
     }
     notePosition();
@@ -174,9 +174,17 @@ function ActionSuggestionsPanel({
     const container = containerRef.current;
     if (!container) return;
     const observer = new ResizeObserver(() => {
-      const toLatest = heldRef.current || jumpingRef.current;
+      const jumping = jumpingRef.current;
+      const toLatest = heldRef.current || jumping;
       placeRef.current.resized(container, !toLatest);
       if (toLatest) scrollToLatest('auto');
+      // A frame of the smooth scroll it cut short can still land after it.
+      if (jumping) {
+        requestAnimationFrame(() => {
+          scrollToLatest('auto');
+          requestAnimationFrame(() => scrollToLatest('auto'));
+        });
+      }
       notePosition();
     });
     observer.observe(container);

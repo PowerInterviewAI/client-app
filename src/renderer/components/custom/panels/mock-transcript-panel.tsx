@@ -69,7 +69,8 @@ function buildTurns(session: MockInterviewSessionState): Turn[] {
 
   if (session.currentQuestion && questionIsLive) {
     turns.push({
-      key: 'current-q',
+      // What it will be once it is in `answers`.
+      key: `q-${session.answers.length}`,
       speaker: 'interviewer',
       text: session.currentQuestion.text,
       isFollowUp: session.currentQuestion.isFollowUp,
@@ -81,7 +82,11 @@ function buildTurns(session: MockInterviewSessionState): Turn[] {
     // it was a row carrying the candidate's name and nothing else for as long as they were still
     // thinking - and the status line below the panel already says the microphone is open.
     if (session.currentAnswerText) {
-      turns.push({ key: 'current-a', speaker: 'candidate', text: session.currentAnswerText });
+      turns.push({
+        key: `a-${session.answers.length}`,
+        speaker: 'candidate',
+        text: session.currentAnswerText,
+      });
     }
   }
 
@@ -172,7 +177,7 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
     movedRef.current = true;
   };
   const lastScrollRef = useRef({ top: 0, range: 0 });
-  const placeRef = useRef(new PlaceKeeper());
+  const placeRef = useRef(new PlaceKeeper(true));
   const [atEnd, setAtEnd] = useState(true);
 
   const noteScroll = useCallback(() => {
@@ -312,9 +317,13 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
     follow();
   }, [asking, askedCount, autoScroll, follow]);
 
-  const newestAt = turns.map((turn) => turn.speaker).lastIndexOf('interviewer');
-  const earlier = turns.slice(0, newestAt);
-  const newest = turns.slice(newestAt);
+  // Each keeps its elements when the next question makes it an earlier one, so a reader looking back
+  // at it can be kept on their line.
+  const exchanges: Turn[][] = [];
+  for (const turn of turns) {
+    if (turn.speaker === 'interviewer') exchanges.push([turn]);
+    else exchanges.at(-1)?.push(turn);
+  }
 
   return (
     <Card className="relative flex flex-col w-full h-full bg-card p-0 rounded-lg gap-0">
@@ -371,8 +380,7 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
         onWheel={noteReader}
         onPointerDown={noteReader}
         onKeyDown={noteReader}
-        // No scroll anchoring: the newest exchange keeps its elements from one question to the next,
-        // and the browser carried a reader of the last answer along with them to the new question.
+        // `PlaceKeeper` does this here; the browser's own lets go when a question is asked.
         className="flex-1 overflow-y-auto overflow-x-hidden px-2 isolate [container-type:size] [overflow-anchor:none]"
       >
         {turns.length === 0 ? (
@@ -384,26 +392,31 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
           </div>
         ) : (
           <div ref={setContentEl} className="mx-auto flex max-w-3xl flex-col gap-3">
-            {earlier.length > 0 && (
-              <div className="flex flex-col gap-3 pt-2">
-                {earlier.map((turn) => (
-                  <TurnBubble key={turn.key} turn={turn} current={false} />
-                ))}
-              </div>
-            )}
-            {/* As tall as the view, so the end of the list puts the question at its top with room
-                for the answer below. It stays there when the answer is handed in. */}
-            <div className="flex min-h-[100cqh] flex-col gap-1.5 pb-2">
-              {newest.map((turn) => (
-                <TurnBubble
-                  key={turn.speaker}
-                  turn={turn}
-                  current
-                  answered={newest.length > 1}
-                  questionRef={setQuestionEl}
-                />
-              ))}
-            </div>
+            {/* The newest is as tall as the view, so the end of the list puts the question at its top
+                with room for the answer below. It stays there when the answer is handed in. */}
+            {exchanges.map((exchange, i) => {
+              const current = i === exchanges.length - 1;
+              return (
+                <div
+                  key={exchange[0].key}
+                  className={cn(
+                    'flex flex-col',
+                    current ? 'min-h-[100cqh] gap-1.5 pb-2' : 'gap-3',
+                    !current && i === 0 && 'pt-2'
+                  )}
+                >
+                  {exchange.map((turn) => (
+                    <TurnBubble
+                      key={turn.key}
+                      turn={turn}
+                      current={current}
+                      answered={exchange.length > 1}
+                      questionRef={setQuestionEl}
+                    />
+                  ))}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

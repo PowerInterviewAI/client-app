@@ -9,6 +9,8 @@ export interface ReadingPlace {
 
 const BLOCKS = 'li, p, pre, tr, h1, h2, h3, h4, [dir]';
 const SCAN_STEP_PX = 8;
+/** How much of a line may be above the view before the one under it is taken as the first. */
+const CUT_OFF_PX = 4;
 
 function lineTop(node: Node, offset: number): number | null {
   const length = node.nodeValue?.length ?? 0;
@@ -43,6 +45,7 @@ function lineAt(block: Element, y: number, viewTop: number): ReadingPlace['line'
 export function readingPlaceOf(container: HTMLElement): ReadingPlace | null {
   const view = container.getBoundingClientRect();
   let pinned: ReadingPlace | null = null;
+  let cutOff: ReadingPlace | null = null;
   let lineless: ReadingPlace | null = null;
   // The first rows can fall in the gap between two blocks.
   for (let y = view.top + 4; y < view.bottom; y += SCAN_STEP_PX) {
@@ -54,10 +57,11 @@ export function readingPlaceOf(container: HTMLElement): ReadingPlace | null {
     const line = lineAt(block, y, view.top);
     const place = { block, into: view.top - box.top, width: box.width, line };
     if (isPinned) pinned = place;
-    else if (line) return place;
+    else if (line && line.top >= -CUT_OFF_PX) return place;
+    else if (line) cutOff ??= place;
     else lineless ??= place;
   }
-  return lineless ?? pinned;
+  return cutOff ?? lineless ?? pinned;
 }
 
 /** How far that line is now from where it was in the view. Null when it is no longer there. */
@@ -79,6 +83,12 @@ export function driftFrom(container: HTMLElement, place: ReadingPlace | null): n
  * browser's own scroll anchoring lets go of it there.
  */
 export class PlaceKeeper {
+  /**
+   * `unanchored` where the browser's anchoring is off, so that a change of height above the reader is
+   * made up for here as well.
+   */
+  constructor(private readonly unanchored = false) {}
+
   private place: ReadingPlace | null = null;
   private width = 0;
   private restoredTop = -1;
@@ -100,7 +110,7 @@ export class PlaceKeeper {
     const rewrapped = this.width > 0 && container.clientWidth !== this.width;
     this.width = container.clientWidth;
     if (!keep) this.restoredTop = -1;
-    if (!rewrapped || !keep) return;
+    if (!keep || !(rewrapped || this.unanchored)) return;
     const drift = driftFrom(container, this.place);
     if (drift === null) return;
     if (Math.abs(drift) > 1) container.scrollTop += drift;
