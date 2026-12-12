@@ -452,6 +452,7 @@ function LiveSuggestionsPanel({
       container.scrollHeight < lastScrollHeightRef.current ||
       container.clientHeight > lastClientHeightRef.current;
     shrankRef.current = false;
+    const wasFollowing = followingRef.current;
     // Coming back down to the end resumes following; the first frames of a smooth scroll up are
     // near the end too, and must not.
     if (distance <= NEAR_BOTTOM_PX && (top > lastScrollTopRef.current || shrank)) {
@@ -464,7 +465,8 @@ function LiveSuggestionsPanel({
     // Following only ever stops at the held start or the end, so a position below the held start
     // with room still under it is somewhere the reader scrolled to themselves.
     const held = heldTop(container);
-    if (held !== null && top > held + 1 && followingRef.current && !shrank) {
+    // Following again from here is theirs too, even when it was the list that shrank to its end.
+    if (held !== null && top > held + 1 && followingRef.current && (!shrank || !wasFollowing)) {
       readPastStartRef.current = anchorKeyRef.current;
       atEndRef.current = distance <= NEAR_BOTTOM_PX || jumpingRef.current;
     }
