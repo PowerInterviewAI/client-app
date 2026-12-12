@@ -221,9 +221,30 @@ export async function run() {
     );
     check('and says so in words', !/terminated/.test(answers()[0].error));
     await trigger();
+    check(
+      'asking again is about the same screenshot',
+      requests[3].body.image_names.join() === 'a.png'
+    );
+    check('and the text that arrived stays', answers()[0].answer === 'Use a hash map.');
     requests[3].fail(new ApiRequestError('slow down', 429));
     await settle();
     check('a rate limit is not retried', requests.length === 4);
+    await service.clearImages();
+    check('clear takes a failure with no text away', answers().length === 1);
+
+    await reset();
+    await capture('a.png');
+    await trigger();
+    requests[0].open();
+    await requests[0].write('Use a');
+    await requests[0].drop();
+    await capture('b.png');
+    await trigger();
+    check(
+      'a new screenshot after a cut answer is the question',
+      requests[1].body.image_names.join() === 'b.png' &&
+        requests[1].body.previous_image_names.join() === 'a.png'
+    );
 
     // Clear, stop and a new session.
     await reset();
