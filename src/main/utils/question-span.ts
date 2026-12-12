@@ -36,6 +36,11 @@ export function replyEnds(selfFinals: Transcript[]): number[] {
 const PARAGRAPH_CHARS = 240;
 const SENTENCE_END = /[.!?\u3002\uff01\uff1f\u061f\u0964]["'\u2019\u201d)\]]*$/;
 
+/** Whether the words read as finished, in any language whose ASR punctuates. */
+export function endsSentence(text: string): boolean {
+  return SENTENCE_END.test(text);
+}
+
 function isLongPause(before: Transcript, after: Transcript): boolean {
   return after.timestamp - before.endTimestamp > TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS;
 }
@@ -79,12 +84,15 @@ export function isFiller(text: string): boolean {
  * `answeredEnds` is every position an answer ended at and not just the furthest, because a pause
  * inside a question that was then answered as a whole must not split it afterwards.
  *
+ * `splits` are starts decided elsewhere: words added after a question that has already been asked.
+ *
  * Replies are tested against each piece's end, not its start: see `interviewerSpan`.
  */
 export function turnStarts(
   pieces: Transcript[],
   replies: readonly number[],
-  answeredEnds: ReadonlySet<number>
+  answeredEnds: ReadonlySet<number>,
+  splits: ReadonlySet<number> = new Set()
 ): number[] {
   const starts: number[] = [];
   let reply = 0;
@@ -96,7 +104,7 @@ export function turnStarts(
       replied = true;
     }
     if (answeredEnds.has(i)) answered = i;
-    if (i === 0 || replied) {
+    if (i === 0 || replied || splits.has(i)) {
       starts.push(i);
       return;
     }
@@ -112,13 +120,14 @@ export function turnStart(
   otherFinals: Transcript[],
   replies: readonly number[],
   answeredEnds: ReadonlySet<number>,
+  splits: ReadonlySet<number> = new Set(),
   partial: Transcript | null = null
 ): number {
   const pieces = partial ? [...otherFinals, partial] : otherFinals;
   const last = pieces[pieces.length - 1];
   const lastReply = replies[replies.length - 1] ?? 0;
   if (!last || last.endTimestamp <= lastReply) return otherFinals.length;
-  return turnStarts(pieces, replies, answeredEnds).pop() ?? otherFinals.length;
+  return turnStarts(pieces, replies, answeredEnds, splits).pop() ?? otherFinals.length;
 }
 
 /**
@@ -134,13 +143,15 @@ export function uncoveredTurns(input: {
   partial: Transcript | null;
   replies: readonly number[];
   answeredEnds: ReadonlySet<number>;
+  splits: ReadonlySet<number>;
   answeredThrough: number;
   shown: ReadonlyMap<number, number>;
   active: boolean;
 }): InterviewerTurn[] {
-  const { otherFinals, partial, replies, answeredEnds, answeredThrough, shown, active } = input;
+  const { otherFinals, partial, replies, answeredEnds, splits, answeredThrough, shown, active } =
+    input;
   const pieces = partial ? [...otherFinals, partial] : otherFinals;
-  const starts = turnStarts(pieces, replies, answeredEnds);
+  const starts = turnStarts(pieces, replies, answeredEnds, splits);
   const lastReply = replies[replies.length - 1] ?? 0;
 
   const turns: InterviewerTurn[] = [];

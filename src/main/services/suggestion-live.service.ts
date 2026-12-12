@@ -30,11 +30,6 @@ import { appStateService } from './app-state.service.js';
 export interface QuestionSpan {
   /** The turn these words are the whole of, so far. See `turnStart`. */
   turn: number;
-  /**
-   * Where the words that were asked about start, in the same positions as `through`. Later than
-   * `turn` for a remark added to a question that has already been sent.
-   */
-  from: number;
   text: string;
   /** Exclusive end, as a position in the transcript service's interviewer finals. */
   through: number;
@@ -54,7 +49,6 @@ interface RunningTask {
   controller: AbortController;
   timestamp: number;
   turn?: number;
-  from?: number;
   /** Something to read has arrived. */
   hasText: boolean;
 }
@@ -85,6 +79,11 @@ class LiveSuggestionService {
     this.questionByTimestamp.clear();
     // Update app state
     appStateService.updateState({ liveSuggestions: [] });
+  }
+
+  /** Whether a card for this turn has something to read on it. */
+  hasAnswerTo(turn: number): boolean {
+    return [...this.suggestions.values()].some((s) => s.turn === turn && s.answer.trim() !== '');
   }
 
   private appendSuggestion(timestamp: number, suggestion: LiveSuggestion, epoch: number): void {
@@ -331,7 +330,9 @@ class LiveSuggestionService {
   async startGenerateSuggestion(
     transcripts: Transcript[],
     turnVerdict: RequestTurnVerdict = RequestTurnVerdict.Uncertain,
-    question: QuestionSpan | null = null
+    question: QuestionSpan | null = null,
+    // Sent together with the one before it, which it must not stop.
+    alongside = false
   ): Promise<void> {
     // Remove trailing SELF transcripts (same logic as Python)
     const filteredTranscripts = [...transcripts];
@@ -349,20 +350,16 @@ class LiveSuggestionService {
     // An answer that has started to appear is always finished: the candidate may be reading it out,
     // and it used to be cut off mid-sentence by whatever the interviewer said next. Only requests
     // with nothing to show yet give way - all of them to a question, and to words that may be no
-    // more than a remark just one for the same words, which are asked about again here in full.
-    const { turn, from } = question ?? {};
-    this.stopTasks(
-      (t) =>
-        !t.hasText &&
-        (turnVerdict === RequestTurnVerdict.Answer || (t.turn === turn && t.from === from))
-    );
+    // more than a remark just the one for this same turn, which is asked again here in full.
+    const turn = question?.turn;
+    const replacesAll = turnVerdict === RequestTurnVerdict.Answer && !alongside;
+    this.stopTasks((t) => !t.hasText && (replacesAll || t.turn === turn));
 
     this.lastTimestamp = Math.max(DateTimeUtil.now(), this.lastTimestamp + 1);
     const task: RunningTask = {
       controller: new AbortController(),
       timestamp: this.lastTimestamp,
       turn,
-      from,
       hasText: false,
     };
     this.tasks.add(task);

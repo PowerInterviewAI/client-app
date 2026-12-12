@@ -77,7 +77,7 @@ export async function run() {
   );
   check(
     'the id holds from partial to final',
-    turnStart([finals[0]], [], ends(1), later[1]) === turnStart(later, [], ends(1))
+    turnStart([finals[0]], [], ends(1), ends(), later[1]) === turnStart(later, [], ends(1))
   );
 
   // A question split by a pause longer than the merge window, with no candidate turn between.
@@ -676,9 +676,106 @@ async function runServices(check) {
     await answers('NO_SUGGESTION_NEEDED');
     await ends(streams[0]);
     check('nor replace it', cards().length === 1 && cards()[0].state === 'success');
+    check('but stays as a bubble of its own', turns()[0]?.text === 'Take your time.');
+
+    const shown = () =>
+      cards()
+        .map((c) => `${c.last_question} ${c.answer}`)
+        .join(' | ');
+    await reset();
+    await asks('How did you scale the database?');
+    await answers('Sharding.');
+    await asks('And the message queue.', 1500);
+    await pass(1000);
+    await answers('Kafka.');
     check(
-      'but shows on the question',
-      turns()[0]?.text === 'How did you scale it? Take your time.'
+      'words added to an answered question get an answer beside it, not instead of it',
+      cards()[0].turn !== cards()[1]?.turn &&
+        shown() === 'How did you scale the database? Sharding. | And the message queue. Kafka.'
+    );
+
+    // No question mark, so not certainly a question.
+    await reset();
+    await asks('規模をどう拡張しましたか。');
+    await pass(1000);
+    await answers('シャーディング。');
+    await asks('はい、どうぞ。', 1500);
+    await pass(1000);
+    check('the same without a question mark', lastHeard(1) === 'はい、どうぞ。');
+    await answers('NO_SUGGESTION_NEEDED');
+    check('and its answer stands', shown() === '規模をどう拡張しましたか。 シャーディング。');
+
+    await reset();
+    for (const line of [
+      'We are a fintech.',
+      'We process card payments.',
+      'The team is in Berlin.',
+    ]) {
+      await asks(line, 1500);
+      await pass(1000);
+      await answers('NO_SUGGESTION_NEEDED');
+    }
+    check(
+      'statements that need no answer stay one introduction',
+      turns().length === 1 &&
+        turns()[0].text === 'We are a fintech. We process card payments. The team is in Berlin.'
+    );
+
+    const stall = async (question, ...exchange) => {
+      await reset();
+      await say('ch_1', 'final', 'That was the whole project.');
+      await asks(question, 500);
+      for (const [i, text] of exchange.entries()) {
+        await say(i % 2 ? 'ch_0' : 'ch_1', 'final', text, 800);
+      }
+      await pass(5000);
+    };
+    await stall(
+      '規模をどう拡張しましたか。',
+      'いい質問ですね。',
+      'はい、どうぞ。',
+      '少し考えます。',
+      '大丈夫です。'
+    );
+    check(
+      'two remarks do not push out a waiting question',
+      lastHeard(0) === '規模をどう拡張しましたか。'
+    );
+    await stall('How did you scale it?', 'Let me think.', 'Take your time, okay?');
+    check(
+      'nor does a remark that ends like a question',
+      requests === 2 && lastHeard(0) === 'How did you scale it?'
+    );
+    await writes(streams[0], 'Sharding.');
+    check('and both get their answers', cards()[0]?.answer === 'Sharding.');
+
+    await stall(
+      'How did you scale it?',
+      'Let me think.',
+      'Or what broke first?',
+      'That one is harder.',
+      'No rush.'
+    );
+    check(
+      'a remark makes room for the questions, not the other way round',
+      bodies.map((b) => b.transcripts.at(-1).text).join() ===
+        'How did you scale it?,Or what broke first?'
+    );
+
+    // The first answer begins, and so ends its turn, while later words wait to be sent.
+    await reset();
+    await asks('We run everything on AWS.');
+    await pass(1000);
+    await asks('We have five teams', 8000);
+    await writes(streams[0], 'Good to know.');
+    await pass(1000);
+    await say('ch_0', 'partial', 'and');
+    check(
+      'words waiting while an earlier answer begins are shown once',
+      cards()
+        .map((c) => c.last_question)
+        .concat(turns().map((t) => t.text))
+        .filter((text) => text.includes('five teams')).length === 1
     );
 
     // The ASR finalises on a short pause, so a final can be half a sentence still being spoken.
@@ -697,7 +794,8 @@ async function runServices(check) {
     await reset();
     await asks('So tell me about the pipeline');
     await say('ch_0', 'partial', 'and', 400);
-    await say('ch_0', 'partial', 'and its', 100);
+    await pass(600);
+    check('a continuation opening on a filler word counts', requests === 0);
     await pass(3000);
     check('but words that stop arriving do not hold it', requests === 1);
 

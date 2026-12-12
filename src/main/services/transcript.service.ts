@@ -12,6 +12,7 @@ import { InterviewerTurn, Speaker, Transcript } from '../types/app-state.js';
 import { RequestTurnVerdict } from '../types/llm.js';
 import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
 import {
+  endsSentence,
   type InterviewerSpan,
   interviewerSpan,
   isFiller,
@@ -35,7 +36,7 @@ interface HeldQuestion extends QuestionSpan {
   readyAt: number;
 }
 
-// A question, and one later turn that may be no more than a remark on it.
+// The question the candidate is stalling on, and the last thing said since.
 const MAX_HELD = 2;
 
 /**
@@ -95,8 +96,10 @@ class TranscriptService {
   private answeredEnds = new Set<number>();
   // Where the last request's question ended, whatever became of that request.
   private requestedThrough = 0;
-  // The same, for the last one that was a complete question rather than something that might be.
-  private completeThrough = 0;
+  // Whether that was certainly a question, rather than words that might be one.
+  private requestedQuestion = false;
+  // Turns started by words added to a question already asked: see `scheduleSuggestion`.
+  private splits = new Set<number>();
   // The ends of the cards on screen, by turn. Several per turn: a superseded card coming off must
   // not take words off that an earlier one still shows.
   private shownEnds = new Map<number, Set<number>>();
@@ -132,6 +135,7 @@ class TranscriptService {
       partial: this.otherPartialTranscript,
       replies: this.replies,
       answeredEnds: this.answeredEnds,
+      splits: this.splits,
       answeredThrough: this.answeredThrough,
       shown,
       active: this.isActive,
@@ -139,12 +143,12 @@ class TranscriptService {
   }
 
   private currentTurnStart(): number {
-    return turnStart(this.otherTranscripts, this.replies, this.answeredEnds);
+    return turnStart(this.otherTranscripts, this.replies, this.answeredEnds, this.splits);
   }
 
   /** The last thing the interviewer said that was more than a filler, as the whole turn. */
   currentQuestion(): string {
-    const starts = turnStarts(this.otherTranscripts, this.replies, this.answeredEnds);
+    const starts = turnStarts(this.otherTranscripts, this.replies, this.answeredEnds, this.splits);
     let end = this.otherTranscripts.length;
     for (const start of starts.reverse()) {
       const text = joinTranscriptText(this.otherTranscripts.slice(start, end));
@@ -258,20 +262,27 @@ class TranscriptService {
    * end at all. Either one dropped a real question with no request, no card and no error.
    */
   private scheduleSuggestion(): void {
-    // A filler after a question that has already been sent changes nothing about it. Classified
-    // together with that question it read as a question again, and its new answer replaced the one
-    // the candidate was reading.
-    const start = this.currentTurnStart();
+    let start = this.currentTurnStart();
     if (this.requestedThrough > start) {
       const added = this.spanFrom(this.requestedThrough);
+      // A filler after a question that has already been sent changes nothing about it. Classified
+      // together with that question it read as a question again, and its new answer replaced the one
+      // the candidate was reading.
       if (added && isFiller(added.text)) {
         console.info('[TranscriptService] filler after a requested question, ignored');
         return;
       }
+      // So did any other remark: "Take your time." asked the question again. Words added to a
+      // question that has been asked are a turn of their own, with an answer of their own if they
+      // need one, unless they are a question too.
+      if (added && this.isAskedAndComplete(start) && !this.isQuestion(added.text)) {
+        start = this.requestedThrough;
+        this.splits.add(start);
+      }
     }
 
     const span = this.spanFrom(start);
-    let verdict = classifyInterviewerTurn(span?.text ?? '');
+    const verdict = classifyInterviewerTurn(span?.text ?? '');
 
     console.info(`[TranscriptService] turn verdict=${verdict}`);
 
@@ -281,38 +292,48 @@ class TranscriptService {
     // "Sure." is what an interviewer says to a candidate who asked for a moment to think.
     if (verdict === TurnVerdict.Skip || !span) return;
 
-    // "How did you scale it?" has been sent and "Take your time." follows. Read together they are
-    // that question again, so it was asked twice and the second answer replaced the first. What was
-    // added is judged on its own unless it is a question itself.
-    let from = start;
-    if (this.completeThrough > start) {
-      const added = classifyInterviewerTurn(this.spanFrom(this.completeThrough)?.text ?? '');
-      if (added !== TurnVerdict.Answer) {
-        from = this.completeThrough;
-        verdict = TurnVerdict.Uncertain;
-      }
-    }
-
-    const same = this.held.find((h) => h.turn === start && h.from === from);
+    const same = this.held.find((h) => h.turn === start);
     // Words added to a complete question do not make it less of one.
     const answer = verdict === TurnVerdict.Answer || same?.verdict === RequestTurnVerdict.Answer;
-    const question: HeldQuestion = {
-      turn: start,
-      from,
-      text: span.text,
-      through: span.through,
-      verdict: answer ? RequestTurnVerdict.Answer : RequestTurnVerdict.Uncertain,
-      askedAt: span.endTimestamp,
-      readyAt: answer ? 0 : Date.now() + INTERVIEWER_TURN_SETTLE_MS,
-    };
-    // A newer question takes the place of everything waiting. What may be no more than a remark
-    // waits behind it: "take your time" used to cost the candidate the question it was about.
-    this.held = answer ? [question] : [...this.held.filter((h) => h !== same), question];
+    this.held = [
+      ...this.held.filter((h) => h !== same),
+      {
+        turn: start,
+        text: span.text,
+        through: span.through,
+        verdict: answer ? RequestTurnVerdict.Answer : RequestTurnVerdict.Uncertain,
+        askedAt: span.endTimestamp,
+        readyAt: answer ? 0 : Date.now() + INTERVIEWER_TURN_SETTLE_MS,
+      },
+    ];
+    // The first is what the candidate is thinking about, and the last is what was just said. "Take
+    // your time, okay?" reads as a question, so not even a question takes the first one's place. Remarks make room before questions do.
     if (this.held.length > MAX_HELD) {
-      const oldest = this.held.findIndex((h) => h.verdict !== RequestTurnVerdict.Answer);
-      this.held.splice(oldest, 1);
+      const remark = this.held.findIndex(
+        (h, i) => i > 0 && h.verdict !== RequestTurnVerdict.Answer
+      );
+      this.held.splice(remark > 0 ? remark : 1, 1);
     }
     this.sendHeldWhenReady();
+  }
+
+  private isQuestion(text: string): boolean {
+    return classifyInterviewerTurn(text) === TurnVerdict.Answer;
+  }
+
+  /**
+   * Whether what was last asked about was whole, so that words after it are not the rest of it. A
+   * turn that was only possibly a question is judged so once it has an answer on screen to lose:
+   * before that, a run of statements is one introduction and stays one turn.
+   */
+  private isAskedAndComplete(turn: number): boolean {
+    if (this.requestedQuestion) return true;
+    if (!liveSuggestionService.hasAnswerTo(turn)) return false;
+    const last = this.otherTranscripts[this.requestedThrough - 1];
+    const next = this.otherTranscripts[this.requestedThrough];
+    return (
+      endsSentence(last.text) || next.timestamp - last.endTimestamp > INTERVIEWER_PARTIAL_FRESH_MS
+    );
   }
 
   /**
@@ -368,8 +389,7 @@ class TranscriptService {
 
     // Words still arriving are very likely the rest of a sentence the ASR finalised on a pause.
     const more = this.otherPartialTranscript;
-    const unfinishedUntil =
-      more && !isFiller(more.text) ? more.endTimestamp + INTERVIEWER_PARTIAL_FRESH_MS : 0;
+    const unfinishedUntil = more ? more.endTimestamp + INTERVIEWER_PARTIAL_FRESH_MS : 0;
     const readyAt = (h: HeldQuestion): number =>
       h.verdict === RequestTurnVerdict.Answer ? 0 : Math.max(h.readyAt, unfinishedUntil);
 
@@ -377,23 +397,36 @@ class TranscriptService {
     this.held = this.held.filter((h) => readyAt(h) > now);
     if (this.held.length > 0) lookAgainIn(Math.min(...this.held.map(readyAt)) - now);
 
-    for (const h of ready) {
-      this.markRequested(h);
-      const { turn, from, text, through } = h;
-      void liveSuggestionService.startGenerateSuggestion(this.conversationUpTo(h), h.verdict, {
-        turn,
-        from,
-        text,
-        through,
+    ready
+      .map((h) => this.asItStands(h))
+      .forEach((h, i) => {
+        this.markRequested(h);
+        const { turn, text, through } = h;
+        void liveSuggestionService.startGenerateSuggestion(
+          this.conversationUpTo(h),
+          h.verdict,
+          { turn, text, through },
+          i > 0
+        );
       });
-    }
+  }
+
+  /**
+   * An answer that began while these words waited can have ended the turn they were the rest of. Sent
+   * as that turn they would be on screen twice: under it, and as the new turn they now are.
+   */
+  private asItStands(h: HeldQuestion): HeldQuestion {
+    const turn = turnStarts(this.otherTranscripts, this.replies, this.answeredEnds, this.splits)
+      .filter((start) => start > h.turn && start < h.through)
+      .pop();
+    if (turn === undefined) return h;
+    return { ...h, turn, text: joinTranscriptText(this.otherTranscripts.slice(turn, h.through)) };
   }
 
   private markRequested(h: HeldQuestion): void {
-    this.requestedThrough = Math.max(this.requestedThrough, h.through);
-    if (h.verdict === RequestTurnVerdict.Answer) {
-      this.completeThrough = Math.max(this.completeThrough, h.through);
-    }
+    if (h.through < this.requestedThrough) return;
+    this.requestedThrough = h.through;
+    this.requestedQuestion = h.verdict === RequestTurnVerdict.Answer;
   }
 
   /**
@@ -401,13 +434,13 @@ class TranscriptService {
    * judges the last interviewer message, so a "Sure." said while the question waited, or split off it
    * by a pause, would be what it answered - with nothing.
    */
-  private conversationUpTo({ from, through, askedAt }: HeldQuestion): Transcript[] {
-    const asked = this.otherTranscripts.slice(from, through);
+  private conversationUpTo({ turn, through, askedAt }: HeldQuestion): Transcript[] {
+    const asked = this.otherTranscripts.slice(turn, through);
     const self = this.selfPartialTranscript
       ? [...this.selfTranscripts, this.selfPartialTranscript]
       : this.selfTranscripts;
     const before = [
-      ...this.otherTranscripts.slice(0, from),
+      ...this.otherTranscripts.slice(0, turn),
       ...self.filter((t) => t.timestamp <= askedAt),
     ].sort((a, b) => a.timestamp - b.timestamp);
     return [
@@ -489,7 +522,8 @@ class TranscriptService {
     this.answeredThrough = 0;
     this.answeredEnds.clear();
     this.requestedThrough = 0;
-    this.completeThrough = 0;
+    this.requestedQuestion = false;
+    this.splits.clear();
     this.shownEnds.clear();
     appStateService.updateState({
       transcripts: [],
