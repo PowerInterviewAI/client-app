@@ -18,9 +18,11 @@ import { useInterviewNavigationLock } from '@/hooks/use-interview-lock';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useSuggestionMode } from '@/hooks/use-suggestion-mode';
 import { useT } from '@/i18n';
+import { isPendingPrompt } from '@/lib/action-suggestions';
 import { isMac } from '@/lib/consts';
 import { visibleLiveSuggestions } from '@/lib/live-turns';
 import { subscriptionOf } from '@/lib/subscription';
+import { newestTimestamp } from '@/lib/suggestions';
 import { getElectron } from '@/lib/utils';
 import { RunningState, UserRole } from '@/types/app-state';
 
@@ -105,6 +107,7 @@ export default function MainPage() {
   if (isRunning && hasLiveContent && !liveShownWhileRunning) setLiveShownWhileRunning(true);
   if (!isRunning && liveShownWhileRunning) setLiveShownWhileRunning(false);
   const hasActionSuggestions = actionSuggestions.length > 0;
+  const askedAt = newestTimestamp(actionSuggestions.filter((s) => !isPendingPrompt(s)));
   // With nothing else to show it stays up, empty, rather than leaving the screen blank.
   const showLivePanel = hasLiveContent || liveShownWhileRunning || !hasActionSuggestions;
 
@@ -178,6 +181,7 @@ export default function MainPage() {
                   suggestions={liveSuggestions}
                   interviewerTurns={interviewerTurns}
                   isRunning={isRunning}
+                  askedAt={askedAt}
                 />
               </div>
             )}

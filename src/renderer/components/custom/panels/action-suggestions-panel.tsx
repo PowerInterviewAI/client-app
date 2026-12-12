@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { useConfigStore } from '@/hooks/use-config-store';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useT } from '@/i18n';
+import { isPendingPrompt } from '@/lib/action-suggestions';
 import { formatCombo } from '@/lib/hotkeys';
 import { newestTimestamp, truncateMiddle } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
@@ -22,11 +23,6 @@ const MAX_QUESTION_LENGTH = 256;
 
 // within this distance of the top the reader counts as being at the newest answer
 const NEAR_TOP_PX = 32;
-
-// The captures waiting for the next trigger travel as one entry among the answers.
-function isPendingPrompt(s: ActionSuggestion): boolean {
-  return s.state === SuggestionState.Idle || s.state === SuggestionState.Uploading;
-}
 
 function Thumbnails({ urls, className }: { urls: (string | null)[]; className: string }) {
   return (

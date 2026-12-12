@@ -278,6 +278,8 @@ interface LiveSuggestionsPanelProps {
   /** The interviewer's turns with words no card shows, spoken now or never answered. */
   interviewerTurns?: InterviewerTurn[];
   isRunning?: boolean;
+  /** When an answer was last asked for by hand, which is what a failure tells them to do. */
+  askedAt?: number;
   /**
    * Off in the mock interview, whose transcript panel already shows each question, revealed in
    * step with the voice. A hint starts as soon as its question is installed, so a question bubble
@@ -294,6 +296,7 @@ function LiveSuggestionsPanel({
   suggestions = NO_SUGGESTIONS,
   interviewerTurns = NO_TURNS,
   isRunning = false,
+  askedAt = 0,
   showQuestions = true,
 }: LiveSuggestionsPanelProps) {
   const t = useT();
@@ -312,7 +315,9 @@ function LiveSuggestionsPanel({
 
   const { active: latest, open } = useMemo(() => focusOf(turns), [turns]);
   const openTurn = showQuestions ? open : undefined;
-  const failed = latest?.cards[1]?.state === SuggestionState.Error ? latest.cards[1] : undefined;
+  const attempt = latest?.cards[1];
+  const failed =
+    attempt?.state === SuggestionState.Error && attempt.timestamp > askedAt ? attempt : undefined;
   // Which answer following is anchored on; the read-past flag belongs to one answer and lapses with
   // it. The one being read, not an attempt still waiting under it.
   const anchorKey = latest?.cards[0].timestamp ?? null;
@@ -364,8 +369,9 @@ function LiveSuggestionsPanel({
   // Whether they went all the way to the end. Someone part-way down is reading there, and taking
   // them to the end skipped everything in between.
   const atEndRef = useRef(false);
-  // The block at the top of the view and how far into it the view starts, as of the last scroll.
-  const readingRef = useRef<{ block: Element; into: number } | null>(null);
+  // The block at the top of the view, how far into it the view starts and how wide it was, as of the
+  // last scroll.
+  const readingRef = useRef<{ block: Element; into: number; width: number } | null>(null);
 
   // Where following holds a long answer: its question at the top, or, when that question is too long
   // to leave room, the answer's first line part-way down with the end of the question above it. The
@@ -424,7 +430,7 @@ function LiveSuggestionsPanel({
         ?.closest('li, p, pre, h1, h2, h3, h4, [dir]');
       if (!block || !container.contains(block)) continue;
       const box = block.getBoundingClientRect();
-      readingRef.current = { block, into: (view.top - box.top) / box.height };
+      readingRef.current = { block, into: view.top - box.top, width: box.width };
       return;
     }
   };
@@ -440,7 +446,9 @@ function LiveSuggestionsPanel({
     const reading = readingRef.current;
     if (!partWay || !reading?.block.isConnected) return false;
     const box = reading.block.getBoundingClientRect();
-    const off = box.top + reading.into * box.height - container.getBoundingClientRect().top;
+    // By the change in width, not the share of its height: a block still being written has grown since.
+    const into = reading.into > 0 ? (reading.into * reading.width) / box.width : reading.into;
+    const off = box.top + into - container.getBoundingClientRect().top;
     if (Math.abs(off) > 1) {
       shrankRef.current = true;
       container.scrollTop += off;
