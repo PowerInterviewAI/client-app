@@ -643,6 +643,9 @@ export const de: Translation = {
     triggeredSuggestions: 'Vorschläge auf Abruf',
     noTriggeredSuggestions: 'Noch keine Vorschläge auf Abruf',
     suggestionCanceled: 'Vorschlag abgebrochen',
+    sendingCapture: 'Screenshot wird gesendet…',
+    captureReady: (combo: string) => `${combo} drücken für eine Antwort`,
+    askAgain: (combo: string) => `${combo} drücken, um erneut zu fragen`,
 
     mockInterview: 'Probeinterview',
     questionProgress: (current: number, total: number) => `Frage ${current} von ${total}`,

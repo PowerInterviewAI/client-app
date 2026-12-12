@@ -619,6 +619,9 @@ export const ko: Translation = {
     triggeredSuggestions: '요청형 제안',
     noTriggeredSuggestions: '아직 요청형 제안이 없습니다',
     suggestionCanceled: '제안이 취소되었습니다',
+    sendingCapture: '스크린샷 전송 중…',
+    captureReady: (combo: string) => `${combo} 키를 누르면 답변을 받습니다`,
+    askAgain: (combo: string) => `${combo} 키를 누르면 다시 질문합니다`,
 
     mockInterview: '모의 면접',
     questionProgress: (current: number, total: number) => `질문 ${current}/${total}`,

@@ -646,6 +646,9 @@ export const fr: Translation = {
     triggeredSuggestions: 'Suggestions à la demande',
     noTriggeredSuggestions: 'Aucune suggestion à la demande pour l’instant',
     suggestionCanceled: 'Suggestion annulée',
+    sendingCapture: 'Envoi de la capture…',
+    captureReady: (combo: string) => `Appuyez sur ${combo} pour obtenir une réponse`,
+    askAgain: (combo: string) => `Appuyez sur ${combo} pour redemander`,
 
     mockInterview: 'Entretien d’entraînement',
     questionProgress: (current: number, total: number) => `Question ${current} sur ${total}`,

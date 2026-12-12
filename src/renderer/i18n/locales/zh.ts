@@ -597,6 +597,9 @@ export const zh: Translation = {
     triggeredSuggestions: '按需建议',
     noTriggeredSuggestions: '暂无按需建议',
     suggestionCanceled: '建议已取消',
+    sendingCapture: '正在发送截图…',
+    captureReady: (combo: string) => `按 ${combo} 获取回答`,
+    askAgain: (combo: string) => `按 ${combo} 重新提问`,
 
     mockInterview: '模拟面试',
     questionProgress: (current: number, total: number) => `第 ${current} 题，共 ${total} 题`,

@@ -2,22 +2,24 @@ import { ApiRequestError } from '../api/client.js';
 import { uiStrings } from './ui-strings.js';
 
 /**
- * What to put on a suggestion card that failed.
- *
- * The two messages this writes itself follow the chrome language - they are rendered verbatim on
- * the card the candidate is reading. Anything else is the error's own message, passed through:
- * for an `ApiRequestError` that is the backend's text, and for everything else it is a fault
- * whose wording is more useful to whoever is debugging it than to the candidate.
+ * What to put on a suggestion card that failed. Always one of our own sentences, in the chrome
+ * language: the error's own text is for the log, and on a dropped connection it is "terminated".
  */
 export function getSuggestionErrorMessage(error: unknown): string {
+  const strings = uiStrings().suggestionErrors;
   if (error instanceof ApiRequestError) {
-    const strings = uiStrings();
-    if (error.status === 429) {
-      return strings.suggestionErrors.tooManyRequests;
-    }
-    return strings.suggestionErrors.generateFailed;
+    if (error.status === 429) return strings.tooManyRequests;
+    if (error.status === 0) return strings.cannotReachServer;
   }
-  return error instanceof Error ? error.message : String(error);
+  return strings.generateFailed;
+}
+
+/**
+ * Failures worth one more try. Not a 4xx or a 429, which would only be refused again, and not a
+ * server that could not be reached (status 0): the same connection will not reach it either.
+ */
+export function isTransientError(error: unknown): boolean {
+  return !(error instanceof ApiRequestError) || error.status >= 500;
 }
 
 /**

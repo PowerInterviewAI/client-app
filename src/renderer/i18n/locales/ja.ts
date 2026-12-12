@@ -627,6 +627,9 @@ export const ja: Translation = {
     triggeredSuggestions: 'オンデマンド提案',
     noTriggeredSuggestions: 'オンデマンド提案はまだありません',
     suggestionCanceled: '提案をキャンセルしました',
+    sendingCapture: 'スクリーンショットを送信中…',
+    captureReady: (combo: string) => `${combo} で回答を作成`,
+    askAgain: (combo: string) => `${combo} でもう一度質問`,
 
     mockInterview: '模擬面接',
     questionProgress: (current: number, total: number) => `質問 ${current}/${total}`,

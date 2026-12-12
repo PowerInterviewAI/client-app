@@ -137,6 +137,7 @@ export interface UiStrings {
   maxCaptures: (max: number) => string;
   captureFailed: string;
   cannotGenerateSuggestion: string;
+  nothingToAnswer: string;
 }
 
 const STRINGS: Record<UiLanguage, UiStrings> = {
@@ -227,6 +228,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       `Maximum of ${max} screenshots reached. Please clear images and try again.`,
     captureFailed: 'Screenshot capture failed. Please try again.',
     cannotGenerateSuggestion: 'Cannot generate suggestion when assistant is not running',
+    nothingToAnswer:
+      'Nothing to answer yet. Capture the screen, or wait for the interviewer to speak.',
   },
 
   [UiLanguage.Russian]: {
@@ -316,6 +319,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       `Достигнут предел снимков экрана (${max}). Очистите их и попробуйте снова.`,
     captureFailed: 'Не удалось сделать снимок экрана. Попробуйте ещё раз.',
     cannotGenerateSuggestion: 'Нельзя создать подсказку, пока ассистент не запущен',
+    nothingToAnswer:
+      'Пока не на что отвечать. Сделайте снимок экрана или дождитесь слов интервьюера.',
   },
 
   [UiLanguage.Spanish]: {
@@ -408,6 +413,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     captureFailed: 'No se pudo hacer la captura de pantalla. Inténtalo de nuevo.',
     cannotGenerateSuggestion:
       'No se puede generar una sugerencia si el asistente no está en marcha',
+    nothingToAnswer:
+      'Aún no hay nada que responder. Captura la pantalla o espera a que hable el entrevistador.',
   },
 
   [UiLanguage.Portuguese]: {
@@ -498,6 +505,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       `Limite de ${max} capturas atingido. Apague as imagens e tente de novo.`,
     captureFailed: 'Não foi possível tirar a captura de tela. Tente de novo.',
     cannotGenerateSuggestion: 'Não é possível gerar sugestão com o assistente parado',
+    nothingToAnswer:
+      'Ainda não há nada para responder. Capture a tela ou espere o entrevistador falar.',
   },
 
   [UiLanguage.German]: {
@@ -587,6 +596,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       `Maximal ${max} Screenshots erreicht. Lösche die Bilder und versuche es erneut.`,
     captureFailed: 'Screenshot fehlgeschlagen. Bitte versuche es erneut.',
     cannotGenerateSuggestion: 'Vorschläge sind nur möglich, wenn der Assistent läuft',
+    nothingToAnswer:
+      'Noch nichts zu beantworten. Mach einen Screenshot oder warte, bis der Interviewer spricht.',
   },
 
   [UiLanguage.French]: {
@@ -679,6 +690,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     captureFailed: 'Échec de la capture d’écran. Veuillez réessayer.',
     cannotGenerateSuggestion:
       'Impossible de générer une suggestion tant que l’assistant n’est pas lancé',
+    nothingToAnswer:
+      'Rien à quoi répondre pour l’instant. Capturez l’écran ou attendez que le recruteur parle.',
   },
 
   [UiLanguage.Chinese]: {
@@ -763,6 +776,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     maxCaptures: (max: number) => `已达到 ${max} 张截图的上限。请清除图片后重试。`,
     captureFailed: '截图失败，请重试。',
     cannotGenerateSuggestion: '助手未运行时无法生成建议',
+    nothingToAnswer:
+      '还没有可回答的内容。请截图，或等面试官开口。',
   },
 
   [UiLanguage.Japanese]: {
@@ -851,6 +866,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       `スクリーンショットの上限（${max} 枚）に達しました。画像を消去してからもう一度お試しください。`,
     captureFailed: 'スクリーンショットを撮れませんでした。もう一度お試しください。',
     cannotGenerateSuggestion: 'アシスタントが実行されていないため、提案を生成できません',
+    nothingToAnswer:
+      'まだ回答する内容がありません。画面を撮影するか、面接官が話すのをお待ちください。',
   },
 
   [UiLanguage.Korean]: {
@@ -939,6 +956,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       `스크린샷 최대 개수(${max}개)에 도달했습니다. 이미지를 지운 뒤 다시 시도하세요.`,
     captureFailed: '스크린샷을 찍지 못했습니다. 다시 시도하세요.',
     cannotGenerateSuggestion: '어시스턴트가 실행 중이 아니어서 제안을 생성할 수 없습니다',
+    nothingToAnswer:
+      '아직 답변할 내용이 없습니다. 화면을 캡처하거나 면접관이 말할 때까지 기다리세요.',
   },
 };
 

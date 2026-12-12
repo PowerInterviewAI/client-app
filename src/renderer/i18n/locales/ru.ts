@@ -667,6 +667,9 @@ export const ru: Translation = {
     triggeredSuggestions: 'Подсказки по запросу',
     noTriggeredSuggestions: 'Подсказок по запросу пока нет',
     suggestionCanceled: 'Подсказка отменена',
+    sendingCapture: 'Отправка снимка…',
+    captureReady: (combo: string) => `Нажмите ${combo}, чтобы получить ответ`,
+    askAgain: (combo: string) => `Нажмите ${combo}, чтобы спросить ещё раз`,
 
     mockInterview: 'Пробное собеседование',
     questionProgress: (current: number, total: number) => `Вопрос ${current} из ${total}`,

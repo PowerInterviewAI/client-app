@@ -652,6 +652,9 @@ export const en = {
     triggeredSuggestions: 'Triggered Suggestions',
     noTriggeredSuggestions: 'No action suggestions yet',
     suggestionCanceled: 'Suggestion canceled',
+    sendingCapture: 'Sending screenshot…',
+    captureReady: (combo: string) => `Press ${combo} to get an answer`,
+    askAgain: (combo: string) => `Press ${combo} to ask again`,
 
     mockInterview: 'Mock Interview',
     questionProgress: (current: number, total: number) => `Question ${current} of ${total}`,
