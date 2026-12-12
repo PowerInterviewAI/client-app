@@ -67,7 +67,7 @@ export const de: Translation = {
       },
       mockHints: {
         label: 'Probeinterview',
-        title: 'Hinweise im Probeinterview?',
+        title: 'Live-Vorschläge im Probeinterview?',
       },
       zoom: {
         label: 'Größe',
@@ -336,7 +336,7 @@ export const de: Translation = {
     current: (value: string) => `Deckkraft im Live-Interview: ${value}`,
   },
   mockHintsField: {
-    label: 'Hinweise in Probeinterviews anzeigen',
+    label: 'Live-Vorschläge in Probeinterviews anzeigen',
     description: 'Zeigt die Antwort des Assistenten neben jeder Frage, zum Vergleich mit deiner.',
   },
 
@@ -567,19 +567,8 @@ export const de: Translation = {
     clearCapturesTooltip: 'Aufnahmen löschen',
     clearCapturesFailed: 'Aufnahmen konnten nicht gelöscht werden',
     generateSuggestion: 'Vorschlag auf Abruf erzeugen',
-    generateSuggestionTooltip: 'Vorschlag erzeugen',
+    generateSuggestionTooltip: 'Vorschlag abrufen',
     generateSuggestionFailed: 'Vorschlag konnte nicht erzeugt werden',
-    clear: 'Leeren',
-    clearInterview: 'Interview leeren',
-    clearFailed: 'Leeren fehlgeschlagen',
-    exportInterview: 'Interview exportieren',
-    exportTheInterview: 'Das Interview exportieren',
-    nothingToExport: 'Noch nichts zu exportieren',
-    nothingToExportDescription:
-      'Führe zuerst ein Interview und exportiere dann Transkript und Vorschläge.',
-    exportFailed: 'Interview konnte nicht exportiert werden',
-    exportDocx: 'Word-Dokument (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
@@ -633,7 +622,7 @@ export const de: Translation = {
     scrollToBottom: 'Nach unten scrollen',
     goToNewest: 'Zum neuesten Vorschlag',
 
-    interviewer: 'Interviewer:in',
+    interviewer: 'Interviewer',
     suggestedAnswer: 'Antwortvorschlag',
 
     liveSuggestions: 'Live-Vorschläge',
@@ -664,11 +653,6 @@ export const de: Translation = {
     exportFailed: 'Interview konnte nicht exportiert werden',
 
     live: {
-      clear: {
-        title: 'Interview vor dem Leeren speichern?',
-        body: 'Transkript und Vorschläge gehen verloren.',
-        discard: 'Leeren ohne Speichern',
-      },
       start: {
         title: 'Interview speichern, bevor ein neues beginnt?',
         body: 'Transkript und Vorschläge gehen verloren.',
@@ -712,11 +696,6 @@ export const de: Translation = {
     },
 
     mock: {
-      clear: {
-        title: 'Zuerst den Bericht des Probeinterviews speichern?',
-        body: 'Dieser Bericht und deine Antworten gehen verloren.',
-        discard: 'Leeren ohne Speichern',
-      },
       start: {
         title: 'Zuerst den Bericht des Probeinterviews speichern?',
         body: 'Dieser Bericht und deine Antworten gehen verloren.',
@@ -738,7 +717,7 @@ export const de: Translation = {
         discard: 'Abmelden ohne Speichern',
       },
       'web-account': {
-        title: 'Deinen Bericht zum Übungsinterview speichern, bevor du dein Konto öffnest?',
+        title: 'Deinen Bericht zum Probeinterview speichern, bevor du dein Konto öffnest?',
         body: 'Wenn du dein Passwort auf der Website änderst, wirst du in dieser App abgemeldet, und dieser Bericht und deine Antworten gehen verloren.',
         discard: 'Ohne Speichern öffnen',
       },
@@ -914,7 +893,7 @@ export const de: Translation = {
       hintsOn: 'Live-Vorschläge: an',
       hintsOff: 'Live-Vorschläge: aus',
       hintsOnHint: 'Zeigt, was der Live-Assistent antworten würde',
-      hintsOffHint: 'Ohne Hinweis üben',
+      hintsOffHint: 'Ohne Vorschläge üben',
       endInterview: 'Interview beenden',
       howTo: (done: string) =>
         `Antworte laut, wie im echten Gespräch. Drücke „${done}“, wenn du fertig bist. Auch eine lange Pause schickt deine Antwort ab.`,
@@ -1022,7 +1001,7 @@ export const de: Translation = {
       configurationLabel: 'Einstellungen',
       configurationBody:
         ' enthalten, wie das Interview läuft - die App-Sprache, dein Mikrofon (mit Test), die Interviewsprache und den Stil der Vorschläge. Speichern ist nicht nötig; jede Änderung wirkt sofort.',
-      both: 'Beides erreichst du über die Startseite, das Menü in der Titelleiste und die Cmd/Strg+K-Palette. Eine neue Installation führt beim ersten Start einmal durch alles.',
+      both: 'Beides erreichst du über die Navigationsleiste links und die Cmd/Strg+K-Palette. Eine neue Installation führt beim ersten Start einmal durch alles.',
     },
 
     hotkeys: 'Tastenkürzel',
@@ -1038,7 +1017,7 @@ export const de: Translation = {
       checkoutOnWeb: 'Der Kauf öffnet sich im Browser, wo du dein Konto bestätigst.',
       openFailed: 'Der Browser konnte nicht geöffnet werden.',
       features: {
-        unlimited: 'Unbegrenzte Live- und Übungsinterviews',
+        unlimited: 'Unbegrenzte Live- und Probeinterviews',
         model: 'Unser leistungsstärkstes KI-Modell',
         noRenewal: 'Vorausbezahlt - keine automatische Verlängerung',
       },
@@ -1112,7 +1091,7 @@ export const de: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `Audio-Eingabegerät „${deviceName}“ nicht gefunden. Wähle in den Audio-Einstellungen auf dem Hauptbildschirm ein anderes.`,
+      `Audio-Eingabegerät „${deviceName}“ nicht gefunden. Wähle in den Einstellungen ein anderes.`,
   },
 
   creditGate: {

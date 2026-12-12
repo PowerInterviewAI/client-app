@@ -16,7 +16,7 @@ export const HANDOFF_TIMEOUT_MS = 8000;
 
 // GitHub repo the release/publish workflow ships to. macOS reads releases from here directly
 // (see mac-update.util.ts) since Squirrel.Mac's silent update needs real Developer ID signing,
-// which this app does not have yet.
+// which installs from before v1.9.5 do not have.
 export const GITHUB_RELEASES_OWNER = 'PowerInterviewAI';
 export const GITHUB_RELEASES_REPO = 'client-app';
 
@@ -221,7 +221,7 @@ export const MOCK_ANSWER_SILENCE_MS = 8_000;
 // trigger it: this only fires when nothing at all - not one partial transcript - arrives while
 // Listening. Without it, a mic that dies before the candidate says anything left the session
 // waiting forever with no automatic recovery, recoverable only by the candidate noticing and
-// clicking "Skip question" by hand.
+// ending the interview by hand.
 export const MOCK_LISTENING_SILENCE_MS = 60_000;
 
 // How long after a mock question has been asked in full its hint is requested. In a real interview

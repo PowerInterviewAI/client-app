@@ -225,6 +225,7 @@ export default function ForgotPasswordPage() {
                 id="reset-password"
                 name="new-password"
                 autoComplete="new-password"
+                autoFocus
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={MIN_PASSWORD_LENGTH}

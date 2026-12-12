@@ -65,7 +65,7 @@ export const ko: Translation = {
       },
       mockHints: {
         label: '모의 면접',
-        title: '모의 면접에서 힌트를 볼까요?',
+        title: '모의 면접에서 실시간 제안을 볼까요?',
       },
       zoom: {
         label: '크기',
@@ -323,7 +323,7 @@ export const ko: Translation = {
     current: (value: string) => `실시간 면접 불투명도: ${value}`,
   },
   mockHintsField: {
-    label: '모의 면접에서 힌트 표시',
+    label: '모의 면접에서 실시간 제안 표시',
     description: '각 질문 옆에 어시스턴트의 답변을 보여 주어 내 답변과 비교할 수 있습니다.',
   },
 
@@ -359,8 +359,8 @@ export const ko: Translation = {
           '실시간 면접 중 창을 클릭이 통과하는 오버레이로 바꾸고 작업 표시줄에서 숨깁니다. 같은 키를 누르면 다시 나타납니다.',
       },
       StealthOpacity: {
-        title: '스텔스 모드 투명도',
-        description: '스텔스 모드에서 창 투명도를 전환합니다',
+        title: '스텔스 모드 불투명도',
+        description: '스텔스 모드에서 창 불투명도를 전환합니다',
       },
       ToggleSuggestionMode: {
         title: '힌트만 / 완전한 문장',
@@ -544,18 +544,8 @@ export const ko: Translation = {
     clearCapturesTooltip: '캡처 지우기',
     clearCapturesFailed: '캡처를 지우지 못했습니다',
     generateSuggestion: '요청형 제안 생성',
-    generateSuggestionTooltip: '제안 생성',
+    generateSuggestionTooltip: '제안 요청',
     generateSuggestionFailed: '제안을 생성하지 못했습니다',
-    clear: '지우기',
-    clearInterview: '면접 지우기',
-    clearFailed: '지우지 못했습니다',
-    exportInterview: '면접 내보내기',
-    exportTheInterview: '이 면접 내보내기',
-    nothingToExport: '아직 내보낼 내용이 없습니다',
-    nothingToExportDescription: '먼저 면접을 진행한 뒤 전사와 제안을 내보내세요.',
-    exportFailed: '면접을 내보내지 못했습니다',
-    exportDocx: 'Word 문서 (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
@@ -640,11 +630,6 @@ export const ko: Translation = {
     exportFailed: '면접을 내보내지 못했습니다',
 
     live: {
-      clear: {
-        title: '지우기 전에 이 면접을 저장할까요?',
-        body: '전사와 제안이 사라집니다.',
-        discard: '저장하지 않고 지우기',
-      },
       start: {
         title: '새 면접을 시작하기 전에 이 면접을 저장할까요?',
         body: '전사와 제안이 사라집니다.',
@@ -667,7 +652,7 @@ export const ko: Translation = {
       },
       'web-account': {
         title: '계정을 열기 전에 이 면접을 저장할까요?',
-        body: '웹사이트에서 비밀번호를 변경하면 이 앱에서 로그아웃되어 녹취록과 제안이 사라집니다.',
+        body: '웹사이트에서 비밀번호를 변경하면 이 앱에서 로그아웃되어 전사 내용과 제안이 사라집니다.',
         discard: '저장하지 않고 열기',
       },
       stop: {
@@ -688,11 +673,6 @@ export const ko: Translation = {
     },
 
     mock: {
-      clear: {
-        title: '모의 면접 리포트를 먼저 저장할까요?',
-        body: '이 리포트와 답변이 사라집니다.',
-        discard: '저장하지 않고 지우기',
-      },
       start: {
         title: '모의 면접 리포트를 먼저 저장할까요?',
         body: '이 리포트와 답변이 사라집니다.',
@@ -760,15 +740,15 @@ export const ko: Translation = {
   },
 
   contextReminder: {
-    title: '면접 컨텍스트가 설정되지 않았습니다',
+    title: '면접 배경 정보가 설정되지 않았습니다',
     description: '지원하는 직무를 모른 채 프로필만으로 제안이 작성됩니다.',
     hint: '채용 공고, 이전 면접 메모, 자기소개서 등 이번 면접에 관한 정보를 추가하면 더 잘 맞는 답변을 받을 수 있습니다.',
-    edit: '컨텍스트 추가',
+    edit: '배경 정보 추가',
     proceed: '그냥 시작',
-    setTitle: '컨텍스트가 최신인가요?',
+    setTitle: '배경 정보가 최신인가요?',
     setDescription:
-      '제안과 모의 면접 질문은 계정에 저장된 컨텍스트에 맞춰 작성됩니다. 이전 면접 내용이 그대로라면 다른 직무에 맞춰집니다.',
-    review: '컨텍스트 확인',
+      '제안과 모의 면접 질문은 계정에 저장된 배경 정보에 맞춰 작성됩니다. 이전 면접 내용이 그대로라면 다른 직무에 맞춰집니다.',
+    review: '배경 정보 확인',
     confirm: '최신입니다',
     notSet: '설정 안 됨',
   },
@@ -883,7 +863,7 @@ export const ko: Translation = {
       hintsOn: '실시간 제안: 켜짐',
       hintsOff: '실시간 제안: 꺼짐',
       hintsOnHint: '실시간 어시스턴트라면 어떻게 답할지 보여 줍니다',
-      hintsOffHint: '힌트 없이 연습',
+      hintsOffHint: '제안 없이 연습',
       endInterview: '면접 끝내기',
       howTo: (done: string) =>
         `실제 면접처럼 소리 내어 답하세요. 다 말했으면 “${done}” 버튼을 누르세요. 오래 멈춰도 답변이 전송됩니다.`,
@@ -935,7 +915,7 @@ export const ko: Translation = {
       title: '첫 질문을 기다리는 중…',
       description: '면접관이 질문하면 바로 여기에 제안이 표시됩니다. 면접 중 유용한 단축키:',
       interviewerUnheard:
-        '지원자님의 목소리는 들리지만 면접관의 목소리는 아직 들리지 않습니다. 통화 소리가 이 컴퓨터에서 나오는지 확인하세요.',
+        '회원님의 목소리는 들리지만 면접관의 목소리는 아직 들리지 않습니다. 통화 소리가 이 컴퓨터에서 나오는지 확인하세요.',
     },
   },
 
@@ -988,7 +968,7 @@ export const ko: Translation = {
       configurationLabel: '설정',
       configurationBody:
         '에는 면접 진행 방식이 있습니다 - 앱 언어, 마이크(테스트 포함), 면접 언어, 제안 스타일. 따로 저장할 필요 없이 바꾸는 즉시 적용됩니다.',
-      both: '두 화면 모두 홈 화면, 제목 표시줄 메뉴, Cmd/Ctrl+K 팔레트에서 열 수 있습니다. 새로 설치하면 처음 실행할 때 한 번 전체를 안내합니다.',
+      both: '두 화면 모두 왼쪽 탐색 막대와 Cmd/Ctrl+K 팔레트에서 열 수 있습니다. 새로 설치하면 처음 실행할 때 한 번 전체를 안내합니다.',
     },
 
     hotkeys: '단축키',
@@ -1004,7 +984,7 @@ export const ko: Translation = {
       checkoutOnWeb: '결제는 브라우저에서 열리며, 그곳에서 계정을 확인한 뒤 계속합니다.',
       openFailed: '브라우저를 열 수 없습니다.',
       features: {
-        unlimited: '라이브 및 모의 면접 무제한',
+        unlimited: '실시간 및 모의 면접 무제한',
         model: '가장 뛰어난 AI 모델',
         noRenewal: '선불 - 자동 갱신 없음',
       },
@@ -1070,7 +1050,7 @@ export const ko: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `오디오 입력 장치 “${deviceName}”을(를) 찾을 수 없습니다. 메인 화면의 오디오 설정에서 다른 장치를 고르세요.`,
+      `오디오 입력 장치 “${deviceName}”을(를) 찾을 수 없습니다. 설정에서 다른 장치를 고르세요.`,
   },
 
   creditGate: {

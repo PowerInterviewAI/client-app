@@ -51,7 +51,7 @@ Handler registration lives in [src/main/ipc/](src/main/ipc/) - one file per doma
 
 **AppState** ([src/renderer/hooks/use-app-state.tsx](src/renderer/hooks/use-app-state.tsx)) is read-only in the renderer. An `AppStateManager` singleton (pinned to `globalThis` to survive HMR) subscribes to `app-state-updated` push events from main; it falls back to 1-second polling when that API is unavailable. Never mutate AppState from the renderer - call the appropriate IPC method on main instead.
 
-`AppState` and what the renderer receives are not the same object. `appStateService.getRendererState()` reduces `interviewConfig` to a `{ fullName, hasProfileData }` summary, because the whole state is broadcast on every change and the profile and context can each run to 128,000 characters. Never put the full CV back into the broadcast - `test/app-state.test.mjs` pins this. The configuration dialog fetches the real values on demand over `account:get`.
+`AppState` and what the renderer receives are not the same object. `appStateService.getRendererState()` reduces `interviewConfig` to a `{ fullName, hasProfileData, hasContextData }` summary, because the whole state is broadcast on every change and the profile and context can each run to 128,000 characters. Never put the full CV back into the broadcast - `test/app-state.test.mjs` pins this. The configuration dialog fetches the real values on demand over `account:get`.
 
 **ConfigStore** ([src/renderer/hooks/use-config-store.ts](src/renderer/hooks/use-config-store.ts)) is a Zustand store backed by the main-process Electron Store ([src/main/store/config.store.ts](src/main/store/config.store.ts)). Mutations call `window.electronAPI.config.update(...)` via IPC. A runtime migration IIFE at the bottom of the main store backfills newly-added keys on first launch.
 
@@ -114,7 +114,7 @@ A card's `turn` and the `turn` of an `AppState.interviewerTurns` entry are the s
 
 **An uncertain turn is not sent while its words are still arriving.** An ASR final comes after about 300 ms of silence, well inside a sentence, so the settle window stays open while the interviewer's partial is fresher than `INTERVIEWER_PARTIAL_FRESH_MS`.
 
-**An answer that has started to appear is never cut off by what is said next.** A new request stops only requests with nothing on screen yet: all of them when it is a question, and only the one for its own turn when it may be no more than a remark (`Uncertain`), so a "take your time" costs neither the answer being written nor the question still waiting for one. Two can therefore stream at once, and cards are ordered by when they were asked.
+**An answer that has started to appear is never cut off by what is said next.** A new request stops only requests with nothing on screen yet: the one for its own turn at once, and when it is a question (`Answer`) the others too, but only once its own answer has words. "Can you hear me?" reads as a question and gets no answer, and it used to take the one still on its way with it. Two can therefore stream at once, and cards are ordered by when they were asked.
 
 A connection lost part-way keeps the text, with the error under it (`hasReadableText`), and the error names Ctrl+Shift+F11. Error text is always one of our own sentences: a dropped connection's own message is "terminated".
 
@@ -178,6 +178,8 @@ one this dialog offers.) All of them ask first, through one dialog:
 mode, the close prompt arrives from main with no component of its own, and the stop prompt
 outlives the screen that raised it.
 
+**Signing out mid-interview also stops it.** A 401 on a ping signs out with the session running: `logout()` stops the three services before it clears them, and `MainFrame` calls `stopAssistant()`, since `/main` and its Stop go with the redirect.
+
 **Signing out destroys it too, and main is what actually drops it.** `authService.logout()` clears
 the transcript, the suggestions and the mock session along with the token - including a mock
 session still running, which `clearAll` will not touch unless the caller opts in. Without that,
@@ -190,10 +192,10 @@ export. Sign-out is also refused while a *mock* session is active: a mock delibe
 and can be answered with "not now", which leaves the interview alone. `useEndLiveSession`
 ([use-end-live-session.ts](src/renderer/hooks/use-end-live-session.ts)) stops the assistant, asks,
 then clears and goes home whatever the answer was - so the dialog drops its Cancel and refuses Esc
-for that reason, because an Esc that read as backing out would silently be the discard. It is
-deliberately not what the stop *hotkey* does: that one fires while the app is hidden mid-screen-
-share, where a modal dialog and a navigation to the dashboard are the opposite of what was asked
-for, and the next Start still asks about the transcript it left behind.
+for that reason, because an Esc that read as backing out would silently be the discard. The
+stop hotkey does the same, in stealth too: `stopAssistant` drops stealth first, so the dialog lands
+on a window that can be clicked. A question raised over this one (closing the app, an update) waits
+for its answer and goes ahead on it; settling this one with a "no" dropped the interview unasked.
 
 **The question is only worth asking about a real interview, and length cannot tell you that.**
 `setPlaceholderState()` seeds the panels with two suggestions so an empty app
@@ -696,7 +698,7 @@ moment the voice cuts out is answering. `test/mock-text-only-turn.test.mjs` pins
 
 **An answer is every word on screen, not only the finished ones.** Done, End and the silence timer all take `spokenAnswer()`, partials included: a candidate who pressed Done as they stopped talking lost their last sentence. `answerDeadline` is when the timer will act, broadcast so the status line can count down to it - the last seconds of a pause, or of nothing being heard - because an answer sent while someone was thinking looked like a fault. While the connection or the microphone is lost (`setHearing`, reported by the status line) the words so far are kept as final and no deadline runs, so nothing is sent or skipped that nobody could hear; a lost microphone is re-acquired the way the live one is.
 
-**End asks first**, since it has no way back, and says what will happen: scored, nothing to score, or a report that is still being written. It is never disabled by another call, that report included; a request that hangs is what it is the way out of.
+**End asks first**, the button and Ctrl+Shift+Q alike, since it has no way back, and says what will happen: scored, nothing to score, or a report that is still being written. It is never disabled by another call, that report included; a request that hangs is what it is the way out of.
 
 The session bar carries the live bar's hint-only / full-sentence switch (and Ctrl+Shift+F7), so practice reads the way the real interview will.
 
@@ -786,8 +788,8 @@ trip later. Live reports it once per session (both channels close), and only onc
 started - a refusal during start is `start()` rejecting, not a stop. A report that lands while
 `runningState` is still `Starting` is held until `Running`: `startAssistant` writes `Running` a few
 seconds after the sockets are up, and a stop inside that window was overwritten by it. Out of stealth it ends through
-`useEndLiveSession`, so the transcript can still be saved; in stealth it only stops, like the stop
-hotkey, because a save prompt and a jump to the dashboard do not belong on a screen share. The
+`useEndLiveSession`, so the transcript can still be saved; in stealth it only stops, because
+nobody asked for it and a save prompt and a jump to the dashboard do not belong on a screen share. The
 subscription is in the control panel because its hooks run in stealth mode too. Mock ends through `endSession()`, keeping the
 answer in progress, and ignores it once scoring has begun. Its socket opens before main is asked
 to start, so a refusal that lands while the session still reads Idle is held and acted on once

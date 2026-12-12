@@ -64,7 +64,7 @@ export const ja: Translation = {
       },
       mockHints: {
         label: '模擬面接',
-        title: '模擬面接でヒントを表示しますか？',
+        title: '模擬面接でライブ提案を表示しますか？',
       },
       zoom: {
         label: 'サイズ',
@@ -327,7 +327,7 @@ export const ja: Translation = {
     current: (value: string) => `ライブ面接中の不透明度: ${value}`,
   },
   mockHintsField: {
-    label: '模擬面接でヒントを表示',
+    label: '模擬面接でライブ提案を表示',
     description: '各質問の横にアシスタントの回答を表示し、自分の回答と比べられます。',
   },
 
@@ -363,8 +363,8 @@ export const ja: Translation = {
           'ライブ面接中、ウィンドウをクリックが透過するオーバーレイにし、タスクバーから隠します。同じキーで元に戻ります。',
       },
       StealthOpacity: {
-        title: 'ステルスモードの透明度',
-        description: 'ステルスモードでウィンドウの透明度を切り替えます',
+        title: 'ステルスモードの不透明度',
+        description: 'ステルスモードでウィンドウの不透明度を切り替えます',
       },
       ToggleSuggestionMode: {
         title: 'ヒントのみ / 完全な文章',
@@ -551,19 +551,8 @@ export const ja: Translation = {
     clearCapturesTooltip: 'キャプチャを消去',
     clearCapturesFailed: 'キャプチャを消去できませんでした',
     generateSuggestion: 'オンデマンド提案を生成',
-    generateSuggestionTooltip: '提案を生成',
+    generateSuggestionTooltip: '提案をリクエスト',
     generateSuggestionFailed: '提案を生成できませんでした',
-    clear: 'クリア',
-    clearInterview: '面接をクリア',
-    clearFailed: 'クリアできませんでした',
-    exportInterview: '面接をエクスポート',
-    exportTheInterview: 'この面接をエクスポート',
-    nothingToExport: 'エクスポートできるものはまだありません',
-    nothingToExportDescription:
-      '先に面接を行ってから、文字起こしと提案をエクスポートしてください。',
-    exportFailed: '面接をエクスポートできませんでした',
-    exportDocx: 'Word 文書 (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
@@ -648,11 +637,6 @@ export const ja: Translation = {
     exportFailed: '面接をエクスポートできませんでした',
 
     live: {
-      clear: {
-        title: 'クリアする前にこの面接を保存しますか？',
-        body: '文字起こしと提案は失われます。',
-        discard: '保存せずにクリア',
-      },
       start: {
         title: '新しい面接を始める前にこの面接を保存しますか？',
         body: '文字起こしと提案は失われます。',
@@ -675,7 +659,7 @@ export const ja: Translation = {
       },
       'web-account': {
         title: 'アカウントを開く前に、この面接を保存しますか？',
-        body: 'ウェブサイトでパスワードを変更するとこのアプリはサインアウトされ、文字起こしと提案は失われます。',
+        body: 'ウェブサイトでパスワードを変更するとこのアプリはログアウトされ、文字起こしと提案は失われます。',
         discard: '保存せずに開く',
       },
       stop: {
@@ -696,11 +680,6 @@ export const ja: Translation = {
     },
 
     mock: {
-      clear: {
-        title: '先に模擬面接のレポートを保存しますか？',
-        body: 'このレポートと回答は失われます。',
-        discard: '保存せずにクリア',
-      },
       start: {
         title: '先に模擬面接のレポートを保存しますか？',
         body: 'このレポートと回答は失われます。',
@@ -723,7 +702,7 @@ export const ja: Translation = {
       },
       'web-account': {
         title: 'アカウントを開く前に、模擬面接のレポートを保存しますか？',
-        body: 'ウェブサイトでパスワードを変更するとこのアプリはサインアウトされ、このレポートと回答は失われます。',
+        body: 'ウェブサイトでパスワードを変更するとこのアプリはログアウトされ、このレポートと回答は失われます。',
         discard: '保存せずに開く',
       },
       stop: {
@@ -769,15 +748,15 @@ export const ja: Translation = {
   },
 
   contextReminder: {
-    title: '面接のコンテキストが未設定です',
+    title: '面接の背景情報が未設定です',
     description: '応募する職種がわからないまま、プロフィールだけを元に提案が作成されます。',
     hint: '求人票、これまでの面接のメモ、カバーレターなど、この面接に関する情報を追加すると、より的確な回答になります。',
-    edit: 'コンテキストを追加',
+    edit: '背景情報を追加',
     proceed: 'このまま開始',
-    setTitle: 'コンテキストは最新ですか？',
+    setTitle: '背景情報は最新ですか？',
     setDescription:
-      '提案と模擬面接の質問は、アカウントに保存されたコンテキストに合わせて作成されます。以前の面接の内容のままだと、別の職種向けになります。',
-    review: 'コンテキストを確認',
+      '提案と模擬面接の質問は、アカウントに保存された背景情報に合わせて作成されます。以前の面接の内容のままだと、別の職種向けになります。',
+    review: '背景情報を確認',
     confirm: '最新です',
     notSet: '未設定',
   },
@@ -892,7 +871,7 @@ export const ja: Translation = {
       hintsOn: 'ライブ提案：オン',
       hintsOff: 'ライブ提案：オフ',
       hintsOnHint: 'ライブアシスタントならどう答えるかを表示します',
-      hintsOffHint: 'ヒントなしで練習',
+      hintsOffHint: '提案なしで練習',
       endInterview: '面接を終了',
       howTo: (done: string) =>
         `本番と同じように声に出して答えてください。終わったら「${done}」を押します。長く黙っていても回答は送信されます。`,
@@ -997,7 +976,7 @@ export const ja: Translation = {
       configurationLabel: '設定',
       configurationBody:
         ' には面接の進め方があります - アプリの言語、マイク（テスト付き）、面接の言語、提案のスタイルです。保存は不要で、変更はすぐに反映されます。',
-      both: 'どちらもホーム画面、タイトルバーのメニュー、Cmd/Ctrl+K パレットから開けます。新しくインストールした場合は、初回起動時にひととおり案内されます。',
+      both: 'どちらも左のナビゲーションバーと Cmd/Ctrl+K パレットから開けます。新しくインストールした場合は、初回起動時にひととおり案内されます。',
     },
 
     hotkeys: 'ショートカット',
@@ -1081,7 +1060,7 @@ export const ja: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `音声入力デバイス「${deviceName}」が見つかりません。メイン画面のオーディオ設定で別のデバイスを選んでください。`,
+      `音声入力デバイス「${deviceName}」が見つかりません。「設定」で別のデバイスを選んでください。`,
   },
 
   creditGate: {

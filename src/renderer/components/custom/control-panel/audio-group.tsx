@@ -164,7 +164,7 @@ export function AudioGroup({
                 `''` rather than as undefined, so passing it straight through would hand Select a
                 value it treats specially rather than the "nothing chosen yet" it means here. */}
             <Select
-              value={deviceName || undefined}
+              value={deviceName}
               disabled={switching}
               onValueChange={(v) => void setDevice(v)}
             >

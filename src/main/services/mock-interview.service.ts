@@ -379,8 +379,8 @@ class MockInterviewService {
    *   `speechFinished`/`speechFailed` for a voiced one), with the far longer
    *   `MOCK_LISTENING_SILENCE_MS` - a dead microphone that produces no transcript at all, not a
    *   candidate who is merely thinking. Without this half, a mic that failed before the candidate
-   *   said a word left the session waiting forever, recoverable only by noticing and clicking
-   *   "Skip question" by hand.
+   *   said a word left the session waiting forever, recoverable only by noticing and ending
+   *   the interview by hand.
    */
   private clearSilenceTimer(): void {
     if (this.silenceTimer !== null) {

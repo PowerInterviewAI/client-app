@@ -13,8 +13,8 @@ import { BAR_GHOST } from './bar';
 
 /**
  * The live opacity on the control bar, where it is wanted: the right level depends on the call
- * behind the window, which is only on screen once the interview has started. Always enabled, like
- * the transcript toggle - it is a view preference, and setting it before Start is how the window
+ * behind the window, which is only on screen once the interview has started. Always enabled: it
+ * is a view preference, and setting it before Start is how the window
  * opens at the right level. The value sits beside the icon so the current level reads at a
  * glance, the same way the language control shows its code.
  */

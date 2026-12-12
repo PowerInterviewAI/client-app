@@ -24,24 +24,27 @@ interface ScreenCaptureBadgeProps {
 export function ScreenCaptureBadge({ variant, className }: ScreenCaptureBadgeProps) {
   const t = useT();
   const status = useScreenCaptureStatus();
-  const { label, hint, Icon, tone } = {
+  const { label, hint, Icon, iconTone, tone } = {
     capturable: {
       label: t.screenCapture.capturableLabel,
       hint: t.screenCapture.capturableHint,
       Icon: ScreenShare,
-      tone: 'border-destructive/40 bg-destructive/15 text-destructive',
+      iconTone: 'text-destructive',
+      tone: 'border-destructive/40 bg-destructive/15 text-foreground',
     },
     limited: {
       label: t.screenCapture.limitedLabel,
       hint: t.screenCapture.limitedHint,
       Icon: ShieldAlert,
-      tone: 'border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400',
+      iconTone: 'text-amber-700 dark:text-amber-400',
+      tone: 'border-amber-500/40 bg-amber-500/15 text-foreground',
     },
     protected: {
       label: t.screenCapture.protectedLabel,
       hint: t.screenCapture.protectedHint,
       Icon: ShieldCheck,
-      tone: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+      iconTone: 'text-emerald-700 dark:text-emerald-400',
+      tone: 'border-emerald-500/40 bg-emerald-500/15 text-foreground',
     },
   }[status];
 
@@ -58,7 +61,7 @@ export function ScreenCaptureBadge({ variant, className }: ScreenCaptureBadgePro
             className
           )}
         >
-          <Icon className="h-3.5 w-3.5 shrink-0" />
+          <Icon className={cn('h-3.5 w-3.5 shrink-0', iconTone)} />
           {variant === 'status' && <span className="hidden min-[1000px]:inline">{label}</span>}
         </div>
       </TooltipTrigger>

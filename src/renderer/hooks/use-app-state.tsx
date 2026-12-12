@@ -56,7 +56,7 @@ class AppStateManager {
       onboardingCompleted: raw.onboardingCompleted ?? false,
       accountEmail: raw.accountEmail ?? '',
       // Defaults false, which is the safe direction: an older main that does not send it makes
-      // the save prompt silent rather than making it fire on every Clear with nothing to save.
+      // the save prompt silent rather than making it fire on every Start with nothing to save.
       hasHistory: raw.hasHistory ?? false,
       mockInterview: raw.mockInterview ?? null,
       hasMockContent: raw.hasMockContent ?? false,

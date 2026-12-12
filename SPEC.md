@@ -57,7 +57,7 @@ Screenshot-based problem solving. Accepts up to 6 new images per trigger, plus u
 
 ### Leaving a Mock Interview
 
-Navigating away from `/mock-interview` mid-session is refused, the same as for a live interview, so ending is only ever the *End interview* button: it asks first, says what will be scored, and stays available while the report is being written. Signing out is not blocked - `isLoggedIn` going false is the backend saying the session is over - and closing the app is covered separately by the window-close guard.
+Navigating away from `/mock-interview` mid-session is refused, the same as for a live interview, so the candidate ends it with the *End interview* button or Ctrl+Shift+Q: either asks first, says what will be scored, and stays available while the report is being written. Signing out is not blocked - `isLoggedIn` going false is the backend saying the session is over - and closing the app is covered separately by the window-close guard.
 
 ### Mock Interview Question Delivery
 
@@ -75,7 +75,7 @@ The setup dialog gives an estimate in minutes. For a free user it adds how far t
 
 ### Hint-Only Mode
 
-The default. Restructures both live and triggered suggestions into a bold one-line core answer plus one bullet per point, however many the answer needs - the same answer full-sentence mode would give, reorganised so the eye finds each point in one pass and stripped of its padding. Bullets stay full speakable sentences rather than keywords, so the candidate can read one out loud as it stands. Switched from the control panel, the configuration page, or with `Ctrl+Shift+F7`, which keeps it reachable in stealth mode. Persisted locally as `hintOnlyMode`; sent to the backend as `mode` on the suggestion request, whose wire values are still `normal` / `professional`.
+The default. Restructures both live and triggered suggestions into a bold one-line core answer plus one bullet per point, however many the answer needs - the same answer full-sentence mode would give, reorganised so the eye finds each point in one pass and stripped of its padding. Bullets are keywords to speak from, not sentences to read out. Switched from the control panel, the configuration page, or with `Ctrl+Shift+F7`, which keeps it reachable in stealth mode. Persisted locally as `hintOnlyMode`; sent to the backend as `mode` on the suggestion request, whose wire values are still `normal` / `professional`.
 
 ### Interface Language
 
@@ -97,9 +97,9 @@ Nothing in it is a trap: Skip is on every step, every setting has a working defa
 
 ### Navigation
 
-`/` is a launch hub naming the five things a user comes to the app to do: start a mock interview, start the live assistant, open Account (`/account` - sign-in identity, profile, context, and links to the website for the password and billing), open Configuration (`/configuration` - app language, microphone, interview language, suggestion style, interface size), or manage the subscription.
+`/` is a launch hub with two cards, start the live assistant and start a mock interview, and the plan as a chip. The navigation rail beside it opens Account (`/account` - sign-in identity, profile, context, and links to the website for the password and billing), Configuration (`/configuration` - app language, microphone, interview language, suggestion style, interface size), Subscription and Documentation.
 
-**It is the only place a session begins.** Both launch buttons start one; neither implements starting one. Live hands off to `/main` through router state, because `/main`'s control panel owns the whole start sequence; mock hands off to `/mock-interview` with the setup its dialog collected. `/main` itself carries only Stop - it is the live assistant, not a place to choose one - and shows a way back to `/` on the rare idle visit (a start cancelled at the headphone notice, or the route opened directly). Stopping asks whether to save the interview, clears it, and returns to `/`. See [docs/ux-conventions.md](docs/ux-conventions.md) for where a new capability belongs.
+**It is the only place a session begins.** Both launch buttons start one; neither implements starting one. Live hands off to `/main` through router state, because `/main`'s control panel owns the whole start sequence; mock hands off to `/mock-interview` with the setup its dialog collected. `/main` itself carries only Stop - it is the live assistant, not a place to choose one - and shows a way back to `/` on the rare idle visit (the route opened directly). Stopping asks whether to save the interview, clears it, and returns to `/`. See [docs/ux-conventions.md](docs/ux-conventions.md) for where a new capability belongs.
 
 ### Session Window Behaviour
 
@@ -107,7 +107,7 @@ While stealth mode is on - or while the assistant is running with the opt-in "Hi
 
 ### Interview Config Sync
 
-Full name, profile/CV, and context are stored on the user's backend account and pulled on login or a remembered session, so the setup follows the user across devices. Service: [src/main/services/account.service.ts](src/main/services/account.service.ts). The full values are kept in the main process and fetched on demand over `account:get`; the app-state broadcast carries only a `{ fullName, hasProfileData }` summary, since the profile and context can each run to 128,000 characters.
+Full name, profile/CV, and context are stored on the user's backend account and pulled on login or a remembered session, so the setup follows the user across devices. Service: [src/main/services/account.service.ts](src/main/services/account.service.ts). The full values are kept in the main process and fetched on demand over `account:get`; the app-state broadcast carries only a `{ fullName, hasProfileData, hasContextData }` summary, since the profile and context can each run to 128,000 characters.
 
 ### Subscription and Payments
 
@@ -117,7 +117,7 @@ Route: `/payment`. The page shows the account's plan (the active pass and its en
 
 ### Auto-Updates
 
-electron-updater publishes to GitHub Releases under `PowerInterviewAI/client` (configured in `package.json` build.publish).
+electron-updater publishes to GitHub Releases under `PowerInterviewAI/client-app` (configured in `package.json` build.publish).
 
 ## Backend Communication
 
@@ -132,7 +132,7 @@ electron-updater publishes to GitHub Releases under `PowerInterviewAI/client` (c
 - Device-specific settings (audio device, window bounds, scroll preferences) stay on the device
 - Only the minimum data needed for AI suggestions is sent to the backend
 - No transcript storage on external servers - transcripts stay in memory for the session
-- Credentials are stored locally by Electron Store in the OS user-data directory. No encryption key is configured, so the file is plain JSON protected by filesystem permissions
+- Settings and the session token are stored by Electron Store in the OS user-data directory, as plain JSON protected by filesystem permissions. A remembered password is kept there encrypted with the OS key store (safeStorage), and not kept at all where there is none
 
 ## Platform Support
 

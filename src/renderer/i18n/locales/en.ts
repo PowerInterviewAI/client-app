@@ -77,7 +77,7 @@ export const en = {
       },
       mockHints: {
         label: 'Mock interview',
-        title: 'Hints in a mock interview?',
+        title: 'Live suggestions in a mock interview?',
       },
       zoom: {
         label: 'Size',
@@ -347,7 +347,7 @@ export const en = {
     current: (value: string) => `Live interview opacity: ${value}`,
   },
   mockHintsField: {
-    label: 'Show hints in mock interviews',
+    label: 'Show live suggestions in mock interviews',
     description: "Shows the assistant's answer beside each mock question, to compare with yours.",
   },
 
@@ -573,19 +573,8 @@ export const en = {
     clearCapturesTooltip: 'Clear Captures',
     clearCapturesFailed: 'Failed to clear captures',
     generateSuggestion: 'Generate triggered suggestion',
-    generateSuggestionTooltip: 'Generate Suggestion',
+    generateSuggestionTooltip: 'Ask for a Suggestion',
     generateSuggestionFailed: 'Failed to generate suggestion',
-    clear: 'Clear',
-    clearInterview: 'Clear the interview',
-    clearFailed: 'Failed to clear',
-    exportInterview: 'Export Interview',
-    exportTheInterview: 'Export the interview',
-    nothingToExport: 'There is nothing to export yet',
-    nothingToExportDescription:
-      'Run an interview first, then export the transcript and suggestions.',
-    exportFailed: 'Failed to export interview',
-    exportDocx: 'Word Document (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
@@ -678,11 +667,6 @@ export const en = {
      * "Discard" alone is the same word for four different losses.
      */
     live: {
-      clear: {
-        title: 'Save this interview before clearing?',
-        body: 'The transcript and suggestions will be lost.',
-        discard: 'Clear without saving',
-      },
       start: {
         title: 'Save this interview before starting a new one?',
         body: 'The transcript and suggestions will be lost.',
@@ -727,11 +711,6 @@ export const en = {
 
     /** What the same reasons say when the thing at risk is a mock report. */
     mock: {
-      clear: {
-        title: 'Save your mock interview report first?',
-        body: 'This report and your answers will be lost.',
-        discard: 'Clear without saving',
-      },
       start: {
         title: 'Save your mock interview report first?',
         body: 'This report and your answers will be lost.',
@@ -931,7 +910,7 @@ export const en = {
       hintsOn: 'Live Suggestions: On',
       hintsOff: 'Live Suggestions: Off',
       hintsOnHint: 'Shows what the live assistant would answer',
-      hintsOffHint: 'Practise without a hint',
+      hintsOffHint: 'Practise without suggestions',
       endInterview: 'End interview',
       /** `done` is the label of the button that ends an answer. */
       howTo: (done: string) =>
@@ -1044,7 +1023,7 @@ export const en = {
       configurationLabel: 'Configuration',
       configurationBody:
         ' holds how the interview runs - the app language, your microphone (with a test), the interview language, and the suggestion style. Nothing there needs saving; each change takes effect as you make it.',
-      both: 'Both are on the home screen, in the titlebar menu, and in the Cmd/Ctrl+K palette. A new install is walked through all of it once on first launch.',
+      both: 'Both are in the navigation bar on the left and in the Cmd/Ctrl+K palette. A new install is walked through all of it once on first launch.',
     },
 
     hotkeys: 'Hotkeys',
@@ -1126,7 +1105,7 @@ export const en = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `Audio input device "${deviceName}" is not found. Choose a different one from the main screen's audio settings.`,
+      `Audio input device "${deviceName}" is not found. Choose a different one in Configuration.`,
   },
 
   /** The one start rule live and mock share: subscribed, or at least a minute of free time. */

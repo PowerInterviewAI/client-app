@@ -67,7 +67,7 @@ export const pt: Translation = {
       },
       mockHints: {
         label: 'Entrevista simulada',
-        title: 'Dicas numa entrevista simulada?',
+        title: 'Sugestões ao vivo numa entrevista simulada?',
       },
       zoom: {
         label: 'Tamanho',
@@ -330,7 +330,7 @@ export const pt: Translation = {
     current: (value: string) => `Opacidade na entrevista ao vivo: ${value}`,
   },
   mockHintsField: {
-    label: 'Mostrar dicas nas entrevistas simuladas',
+    label: 'Mostrar sugestões ao vivo nas entrevistas simuladas',
     description:
       'Mostra a resposta do assistente ao lado de cada pergunta, para comparar com a sua.',
   },
@@ -552,19 +552,8 @@ export const pt: Translation = {
     clearCapturesTooltip: 'Limpar capturas',
     clearCapturesFailed: 'Não foi possível apagar as capturas',
     generateSuggestion: 'Gerar sugestão sob demanda',
-    generateSuggestionTooltip: 'Gerar sugestão',
+    generateSuggestionTooltip: 'Pedir uma sugestão',
     generateSuggestionFailed: 'Não foi possível gerar a sugestão',
-    clear: 'Limpar',
-    clearInterview: 'Limpar a entrevista',
-    clearFailed: 'Não foi possível limpar',
-    exportInterview: 'Exportar entrevista',
-    exportTheInterview: 'Exportar a entrevista',
-    nothingToExport: 'Ainda não há nada para exportar',
-    nothingToExportDescription:
-      'Faça uma entrevista primeiro e depois exporte a transcrição e as sugestões.',
-    exportFailed: 'Não foi possível exportar a entrevista',
-    exportDocx: 'Documento do Word (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
@@ -650,11 +639,6 @@ export const pt: Translation = {
     exportFailed: 'Não foi possível exportar a entrevista',
 
     live: {
-      clear: {
-        title: 'Salvar esta entrevista antes de limpar?',
-        body: 'A transcrição e as sugestões serão perdidas.',
-        discard: 'Limpar sem salvar',
-      },
       start: {
         title: 'Salvar esta entrevista antes de começar outra?',
         body: 'A transcrição e as sugestões serão perdidas.',
@@ -698,11 +682,6 @@ export const pt: Translation = {
     },
 
     mock: {
-      clear: {
-        title: 'Salvar primeiro o relatório da entrevista simulada?',
-        body: 'Este relatório e suas respostas serão perdidos.',
-        discard: 'Limpar sem salvar',
-      },
       start: {
         title: 'Salvar primeiro o relatório da entrevista simulada?',
         body: 'Este relatório e suas respostas serão perdidos.',
@@ -900,7 +879,7 @@ export const pt: Translation = {
       hintsOn: 'Sugestões ao vivo: ativadas',
       hintsOff: 'Sugestões ao vivo: desativadas',
       hintsOnHint: 'Mostra o que o assistente ao vivo responderia',
-      hintsOffHint: 'Treine sem dicas',
+      hintsOffHint: 'Treine sem sugestões',
       endInterview: 'Encerrar entrevista',
       howTo: (done: string) =>
         `Responda em voz alta, como numa entrevista real. Pressione “${done}” quando terminar. Uma pausa longa também envia sua resposta.`,
@@ -1007,7 +986,7 @@ export const pt: Translation = {
       configurationLabel: 'Configurações',
       configurationBody:
         ' guarda como a entrevista funciona: o idioma do app, seu microfone (com teste), o idioma da entrevista e o estilo das sugestões. Nada precisa ser salvo; cada mudança vale na hora.',
-      both: 'As duas estão na tela inicial, no menu da barra de título e na paleta Cmd/Ctrl+K. Uma instalação nova passa por tudo isso uma vez na primeira abertura.',
+      both: 'As duas estão na barra de navegação à esquerda e na paleta Cmd/Ctrl+K. Uma instalação nova passa por tudo isso uma vez na primeira abertura.',
     },
 
     hotkeys: 'Atalhos',
@@ -1023,7 +1002,7 @@ export const pt: Translation = {
       checkoutOnWeb: 'O pagamento abre no navegador, onde você confirma sua conta para continuar.',
       openFailed: 'Não foi possível abrir o navegador.',
       features: {
-        unlimited: 'Entrevistas ao vivo e de prática ilimitadas',
+        unlimited: 'Entrevistas ao vivo e simuladas ilimitadas',
         model: 'Nosso modelo de IA mais avançado',
         noRenewal: 'Pré-pago - sem renovação automática',
       },
@@ -1093,7 +1072,7 @@ export const pt: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `O dispositivo de entrada de áudio "${deviceName}" não foi encontrado. Escolha outro nas opções de áudio da tela principal.`,
+      `O dispositivo de entrada de áudio "${deviceName}" não foi encontrado. Escolha outro em Configurações.`,
   },
 
   creditGate: {

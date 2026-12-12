@@ -63,7 +63,7 @@ export const zh: Translation = {
       },
       mockHints: {
         label: '模拟面试',
-        title: '模拟面试时显示提示吗？',
+        title: '模拟面试时显示实时建议吗？',
       },
       zoom: {
         label: '大小',
@@ -315,7 +315,7 @@ export const zh: Translation = {
     current: (value: string) => `实时面试不透明度：${value}`,
   },
   mockHintsField: {
-    label: '模拟面试中显示提示',
+    label: '模拟面试中显示实时建议',
     description: '在每道题旁显示助手的回答，方便与你的回答对比。',
   },
 
@@ -345,7 +345,7 @@ export const zh: Translation = {
         description:
           '实时面试期间将窗口变为可点击穿透的悬浮层，并从任务栏隐藏。再按一次相同按键即可恢复。',
       },
-      StealthOpacity: { title: '隐身模式透明度', description: '在隐身模式下切换窗口透明度' },
+      StealthOpacity: { title: '隐身模式不透明度', description: '在隐身模式下切换窗口不透明度' },
       ToggleSuggestionMode: {
         title: '仅要点 / 完整句子',
         description:
@@ -522,18 +522,8 @@ export const zh: Translation = {
     clearCapturesTooltip: '清除截图',
     clearCapturesFailed: '清除截图失败',
     generateSuggestion: '生成按需建议',
-    generateSuggestionTooltip: '生成建议',
+    generateSuggestionTooltip: '请求建议',
     generateSuggestionFailed: '生成建议失败',
-    clear: '清空',
-    clearInterview: '清空本次面试',
-    clearFailed: '清空失败',
-    exportInterview: '导出面试',
-    exportTheInterview: '导出本次面试',
-    nothingToExport: '暂无可导出的内容',
-    nothingToExportDescription: '请先进行一次面试，然后再导出转录和建议。',
-    exportFailed: '导出面试失败',
-    exportDocx: 'Word 文档 (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
@@ -618,11 +608,6 @@ export const zh: Translation = {
     exportFailed: '导出面试失败',
 
     live: {
-      clear: {
-        title: '清空前保存本次面试？',
-        body: '转录和建议将会丢失。',
-        discard: '不保存，直接清空',
-      },
       start: {
         title: '开始新面试前保存本次面试？',
         body: '转录和建议将会丢失。',
@@ -666,11 +651,6 @@ export const zh: Translation = {
     },
 
     mock: {
-      clear: {
-        title: '先保存模拟面试报告？',
-        body: '这份报告和你的回答将会丢失。',
-        discard: '不保存，直接清空',
-      },
       start: {
         title: '先保存模拟面试报告？',
         body: '这份报告和你的回答将会丢失。',
@@ -855,7 +835,7 @@ export const zh: Translation = {
       hintsOn: '实时建议：开',
       hintsOff: '实时建议：关',
       hintsOnHint: '显示实时助手会怎么回答',
-      hintsOffHint: '不看提示练习',
+      hintsOffHint: '不看建议练习',
       endInterview: '结束面试',
       howTo: (done: string) =>
         `像真实面试一样大声回答。答完后点击“${done}”。停顿较久也会提交回答。`,
@@ -958,7 +938,7 @@ export const zh: Translation = {
       configurationLabel: '设置',
       configurationBody:
         '中保存的是面试如何进行 - 应用语言、麦克风（含测试）、面试语言和建议样式。无需保存，每项修改即时生效。',
-      both: '两者都可以从首页、标题栏菜单和 Cmd/Ctrl+K 命令面板进入。新安装的应用会在首次启动时带你完整设置一遍。',
+      both: '两者都可以从左侧导航栏和 Cmd/Ctrl+K 命令面板进入。新安装的应用会在首次启动时带你完整设置一遍。',
     },
 
     hotkeys: '快捷键',
@@ -1038,7 +1018,7 @@ export const zh: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `找不到音频输入设备“${deviceName}”。请在主界面的音频设置中选择其他设备。`,
+      `找不到音频输入设备“${deviceName}”。请在“设置”中选择其他设备。`,
   },
 
   creditGate: {

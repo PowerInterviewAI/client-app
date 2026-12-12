@@ -15,9 +15,9 @@ const comboClass = (hk: Hotkey) =>
   cn(
     'flex items-center justify-center px-2 py-1 rounded text-[11px] font-semibold whitespace-nowrap',
     hk === Hotkey.StopAll
-      ? 'bg-destructive/80 text-destructive-foreground'
+      ? 'bg-destructive text-destructive-foreground'
       : hk === Hotkey.ToggleStealth
-        ? 'bg-primary/80 text-primary-foreground'
+        ? 'bg-primary text-primary-foreground'
         : 'bg-muted text-foreground'
   );
 

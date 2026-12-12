@@ -66,7 +66,7 @@ export const es: Translation = {
       },
       mockHints: {
         label: 'Entrevista de práctica',
-        title: '¿Pistas en una entrevista de práctica?',
+        title: '¿Sugerencias en directo en una entrevista de práctica?',
       },
       zoom: {
         label: 'Tamaño',
@@ -320,7 +320,7 @@ export const es: Translation = {
   },
 
   hideTaskbarField: {
-    label: 'Ocultar el icono de la barra de tareas durante las entrevistas',
+    label: 'Ocultar el icono de la barra de tareas durante las entrevistas en directo',
     description:
       'Mantiene la ventana por encima de todo (en macOS también se oculta el icono del Dock). No se puede minimizar: si la pierdes, vuelve a abrir la aplicación.',
   },
@@ -338,7 +338,7 @@ export const es: Translation = {
     current: (value: string) => `Opacidad en la entrevista en directo: ${value}`,
   },
   mockHintsField: {
-    label: 'Mostrar pistas en las entrevistas de práctica',
+    label: 'Mostrar sugerencias en directo en las entrevistas de práctica',
     description:
       'Muestra la respuesta del asistente junto a cada pregunta, para compararla con la tuya.',
   },
@@ -563,19 +563,8 @@ export const es: Translation = {
     clearCapturesTooltip: 'Borrar capturas',
     clearCapturesFailed: 'No se pudieron borrar las capturas',
     generateSuggestion: 'Generar sugerencia a petición',
-    generateSuggestionTooltip: 'Generar sugerencia',
+    generateSuggestionTooltip: 'Pedir una sugerencia',
     generateSuggestionFailed: 'No se pudo generar la sugerencia',
-    clear: 'Borrar',
-    clearInterview: 'Borrar la entrevista',
-    clearFailed: 'No se pudo borrar',
-    exportInterview: 'Exportar entrevista',
-    exportTheInterview: 'Exportar la entrevista',
-    nothingToExport: 'Todavía no hay nada que exportar',
-    nothingToExportDescription:
-      'Haz primero una entrevista y luego exporta la transcripción y las sugerencias.',
-    exportFailed: 'No se pudo exportar la entrevista',
-    exportDocx: 'Documento de Word (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
@@ -660,11 +649,6 @@ export const es: Translation = {
     exportFailed: 'No se pudo exportar la entrevista',
 
     live: {
-      clear: {
-        title: '¿Guardar esta entrevista antes de borrarla?',
-        body: 'Se perderán la transcripción y las sugerencias.',
-        discard: 'Borrar sin guardar',
-      },
       start: {
         title: '¿Guardar esta entrevista antes de empezar otra?',
         body: 'Se perderán la transcripción y las sugerencias.',
@@ -708,11 +692,6 @@ export const es: Translation = {
     },
 
     mock: {
-      clear: {
-        title: '¿Guardar primero el informe de la entrevista de práctica?',
-        body: 'Se perderán este informe y tus respuestas.',
-        discard: 'Borrar sin guardar',
-      },
       start: {
         title: '¿Guardar primero el informe de la entrevista de práctica?',
         body: 'Se perderán este informe y tus respuestas.',
@@ -910,7 +889,7 @@ export const es: Translation = {
       hintsOn: 'Sugerencias en directo: activadas',
       hintsOff: 'Sugerencias en directo: desactivadas',
       hintsOnHint: 'Muestra lo que respondería el asistente en directo',
-      hintsOffHint: 'Practica sin pistas',
+      hintsOffHint: 'Practica sin sugerencias',
       endInterview: 'Terminar entrevista',
       howTo: (done: string) =>
         `Responde en voz alta, como en una entrevista real. Pulsa «${done}» cuando termines. Una pausa larga también envía tu respuesta.`,
@@ -978,7 +957,7 @@ export const es: Translation = {
     lostWindow: {
       title: '¿Has perdido la ventana?',
       body: (appName: string) =>
-        `En modo sigiloso ${appName} sale de la barra de tareas y del Dock de macOS para no verse al compartir pantalla, lo que también significa que una ventana minimizada no tiene botón en el que hacer clic. Abre ${appName} de nuevo: no se inicia una segunda copia, se recupera esta ventana. Fuera del modo sigiloso tienes el botón de la barra de tareas y el icono del Dock de siempre, salvo que hayas activado "Ocultar el icono de la barra de tareas durante las entrevistas".`,
+        `En modo sigiloso ${appName} sale de la barra de tareas y del Dock de macOS para no verse al compartir pantalla, lo que también significa que una ventana minimizada no tiene botón en el que hacer clic. Abre ${appName} de nuevo: no se inicia una segunda copia, se recupera esta ventana. Fuera del modo sigiloso tienes el botón de la barra de tareas y el icono del Dock de siempre, salvo que hayas activado "Ocultar el icono de la barra de tareas durante las entrevistas en directo".`,
     },
 
     language: {
@@ -1017,7 +996,7 @@ export const es: Translation = {
       configurationLabel: 'Configuración',
       configurationBody:
         ' guarda cómo funciona la entrevista: el idioma de la aplicación, tu micrófono (con prueba), el idioma de la entrevista y el estilo de las sugerencias. No hay que guardar nada; cada cambio se aplica al momento.',
-      both: 'Ambas están en la pantalla de inicio, en el menú de la barra de título y en la paleta de Cmd/Ctrl+K. Una instalación nueva las recorre todas una vez en el primer inicio.',
+      both: 'Ambas están en la barra de navegación de la izquierda y en la paleta de Cmd/Ctrl+K. Una instalación nueva las recorre todas una vez en el primer inicio.',
     },
 
     hotkeys: 'Atajos',
@@ -1033,7 +1012,7 @@ export const es: Translation = {
       checkoutOnWeb: 'El pago se abre en tu navegador, donde confirmas tu cuenta para continuar.',
       openFailed: 'No se pudo abrir el navegador.',
       features: {
-        unlimited: 'Entrevistas en vivo y de práctica ilimitadas',
+        unlimited: 'Entrevistas en directo y de práctica ilimitadas',
         model: 'Nuestro modelo de IA más capaz',
         noRenewal: 'Prepago - sin renovación automática',
       },
@@ -1105,7 +1084,7 @@ export const es: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `No se encuentra el dispositivo de entrada de audio "${deviceName}". Elige otro en los ajustes de audio de la pantalla principal.`,
+      `No se encuentra el dispositivo de entrada de audio "${deviceName}". Elige otro en Configuración.`,
   },
 
   creditGate: {

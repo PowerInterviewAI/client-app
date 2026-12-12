@@ -106,7 +106,7 @@ export function LiveSignal({
             variant === 'bar' ? 'h-8 rounded-lg px-2.5' : 'h-6 rounded px-2',
             healthy
               ? 'border-border text-muted-foreground'
-              : 'border-destructive/40 bg-destructive/10 text-destructive',
+              : 'border-destructive/40 bg-destructive/10 text-foreground',
             className
           )}
         >

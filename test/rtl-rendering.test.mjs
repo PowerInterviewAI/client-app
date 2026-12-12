@@ -64,11 +64,15 @@ export async function run() {
 
   // Both panels render the interviewer's question above the answer, and it is the interviewer who
   // is most likely to be the one speaking the interview language.
+  const questionLines = {
+    live: /function QuestionBubble[\s\S]*?<p key=\{i\} dir="auto">[\s\S]*?\n\}\n/,
+    action: /dir="auto"/,
+  };
   for (const panel of ['live', 'action']) {
     const source = read(`../src/renderer/components/custom/panels/${panel}-suggestions-panel.tsx`);
     check(
       `the ${panel} panel's question line resolves its own direction`,
-      /dir="auto"/.test(source) &&
+      questionLines[panel].test(source) &&
         /title=\{s\.last_question\}|question=\{turn\.question\}/.test(source)
     );
   }

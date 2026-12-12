@@ -184,7 +184,7 @@ export default function SubscriptionTab({
                         {t.payment.buy.perMonth}
                       </span>
                       {saving > 0 && (
-                        <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                        <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                           {t.payment.buy.save(saving)}
                         </span>
                       )}

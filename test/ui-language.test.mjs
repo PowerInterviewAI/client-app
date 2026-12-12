@@ -89,7 +89,7 @@ const NATIVE_SCRIPT = {
  */
 const SAME_AS_ENGLISH = {
   // `Lite` and `Max` are the model tiers' product names in every locale (see `LATIN_BY_DESIGN`).
-  de: new Set(['Lite', 'Max']),
+  de: new Set(['Interviewer', 'Lite', 'Max']),
   // `min` is the Spanish abbreviation for minutes as well.
   es: new Set(['Plan', 'General', ' min', 'Lite', 'Max']),
   pt: new Set([' min', 'Lite', 'Max']),
@@ -310,7 +310,7 @@ export async function run() {
   const { uiStrings } = await loadMain('utils/ui-strings.js');
   check(
     'uiStrings follows the stored language',
-    /\p{Script=Latin}/u.test(uiStrings().placeholderQuestion)
+    mainEnLiterals.has(uiStrings().placeholderQuestion)
   );
   configStore.updateConfig({ uiLanguage: 'ru' });
   check(

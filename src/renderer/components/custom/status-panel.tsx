@@ -28,7 +28,7 @@ interface StatusPanelProps {
 const badgeClass = (active: boolean) =>
   cn(
     'h-6 flex items-center gap-1 rounded px-2 text-xs font-medium',
-    active ? 'bg-primary/80 text-primary-foreground' : 'text-muted-foreground'
+    active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
   );
 
 export default function StatusPanel({

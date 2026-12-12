@@ -15,7 +15,7 @@ tells you which surface it belongs on.
 |---|---|---|
 | **T0 — Always-visible** | Part of the primary loop, or changed multiple times per session | The control bar (`components/custom/control-panel/*-group.tsx`, styled via `control-panel/bar.ts`) |
 | **T1 — Discoverable-on-demand** | Used occasionally per session or per week, not moment-to-moment | The command palette and/or the matching settings page — never a bar icon |
-| **T2 — Configure-once** | Set rarely, persists across sessions | Account (`pages/account/index.tsx`) if it is *who the user is*, Configuration (`pages/configuration/index.tsx`) if it is *how the interview runs* — see §6 |
+| **T2 — Configure-once** | Set rarely, persists across sessions | Account (`pages/account/index.tsx`) if it is *who the user is*, Configuration (`pages/configuration/index.tsx`) if it is *how the interview runs* — see §5 |
 | **T3 — Power-user / hotkey** | Frequent during a live session but must not cost bar space | A hotkey (`lib/hotkeys.ts`), listed in the hotkey cheat-sheet (`hotkey-cheatsheet.tsx`) and, if it has a real renderer-callable action, the command palette (`command-palette.tsx`) — hotkey-only with zero on-screen affordance anywhere is not an acceptable end state |
 
 If a PR adds a new setting or action, its description should say which tier it is and name the

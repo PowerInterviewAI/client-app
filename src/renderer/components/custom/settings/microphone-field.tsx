@@ -127,7 +127,7 @@ export function MicrophoneField() {
             {/* `|| undefined` rather than the raw value: Radix reserves the empty string for
                 clearing a selection, and an unset device is reported as ''. */}
             <Select
-              value={deviceName || undefined}
+              value={deviceName}
               disabled={switching || !ready}
               onValueChange={(v) => void setDevice(v)}
             >

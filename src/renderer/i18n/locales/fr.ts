@@ -68,7 +68,7 @@ export const fr: Translation = {
       },
       mockHints: {
         label: 'Entretien d’entraînement',
-        title: 'Des indices pendant un entretien d’entraînement ?',
+        title: 'Des suggestions en direct pendant un entretien d’entraînement ?',
       },
       zoom: {
         label: 'Taille',
@@ -324,7 +324,7 @@ export const fr: Translation = {
   },
 
   hideTaskbarField: {
-    label: 'Masquer l’icône de la barre des tâches pendant les entretiens',
+    label: 'Masquer l’icône de la barre des tâches pendant les entretiens en direct',
     description:
       'Garde la fenêtre au premier plan (sur macOS, l’icône du Dock est aussi masquée). Elle ne peut pas être réduite : relancez l’application si vous la perdez.',
   },
@@ -342,7 +342,7 @@ export const fr: Translation = {
     current: (value: string) => `Opacité en entretien en direct : ${value}`,
   },
   mockHintsField: {
-    label: 'Afficher des indices pendant les entretiens d’entraînement',
+    label: 'Afficher les suggestions en direct pendant les entretiens d’entraînement',
     description:
       'Affiche la réponse de l’assistant à côté de chaque question, pour la comparer à la vôtre.',
   },
@@ -570,19 +570,8 @@ export const fr: Translation = {
     clearCapturesTooltip: 'Effacer les captures',
     clearCapturesFailed: 'Impossible d’effacer les captures',
     generateSuggestion: 'Générer une suggestion à la demande',
-    generateSuggestionTooltip: 'Générer une suggestion',
+    generateSuggestionTooltip: 'Demander une suggestion',
     generateSuggestionFailed: 'Impossible de générer la suggestion',
-    clear: 'Effacer',
-    clearInterview: 'Effacer l’entretien',
-    clearFailed: 'Impossible d’effacer',
-    exportInterview: 'Exporter l’entretien',
-    exportTheInterview: 'Exporter cet entretien',
-    nothingToExport: 'Rien à exporter pour l’instant',
-    nothingToExportDescription:
-      'Faites d’abord un entretien, puis exportez la transcription et les suggestions.',
-    exportFailed: 'Impossible d’exporter l’entretien',
-    exportDocx: 'Document Word (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
@@ -667,11 +656,6 @@ export const fr: Translation = {
     exportFailed: 'Impossible d’exporter l’entretien',
 
     live: {
-      clear: {
-        title: 'Enregistrer cet entretien avant de l’effacer ?',
-        body: 'La transcription et les suggestions seront perdues.',
-        discard: 'Effacer sans enregistrer',
-      },
       start: {
         title: 'Enregistrer cet entretien avant d’en commencer un autre ?',
         body: 'La transcription et les suggestions seront perdues.',
@@ -715,11 +699,6 @@ export const fr: Translation = {
     },
 
     mock: {
-      clear: {
-        title: 'Enregistrer d’abord le rapport de l’entretien d’entraînement ?',
-        body: 'Ce rapport et vos réponses seront perdus.',
-        discard: 'Effacer sans enregistrer',
-      },
       start: {
         title: 'Enregistrer d’abord le rapport de l’entretien d’entraînement ?',
         body: 'Ce rapport et vos réponses seront perdus.',
@@ -758,7 +737,7 @@ export const fr: Translation = {
   screenCapture: {
     capturableLabel: 'Visible en capture',
     capturableHint:
-      'Les partages d’écran et les enregistrements voient cette fenêtre. Désactivez « Autoriser la capture d’écran » dans la configuration pour la masquer.',
+      'Les partages d’écran et les enregistrements voient cette fenêtre. Désactivez « Autoriser la capture d’écran » dans les Réglages pour la masquer.',
     limitedLabel: 'Protection limitée',
     limitedHint:
       'Masquée de la plupart des captures, mais sur macOS les enregistreurs récents et certaines applications de réunion peuvent encore la voir.',
@@ -920,7 +899,7 @@ export const fr: Translation = {
       hintsOn: 'Suggestions en direct : activées',
       hintsOff: 'Suggestions en direct : désactivées',
       hintsOnHint: 'Affiche ce que répondrait l’assistant en direct',
-      hintsOffHint: 'S’entraîner sans indice',
+      hintsOffHint: 'S’entraîner sans suggestions',
       endInterview: 'Terminer l’entretien',
       howTo: (done: string) =>
         `Répondez à voix haute, comme en entretien réel. Appuyez sur « ${done} » quand vous avez fini. Une longue pause envoie aussi votre réponse.`,
@@ -990,7 +969,7 @@ export const fr: Translation = {
     lostWindow: {
       title: 'Fenêtre perdue ?',
       body: (appName: string) =>
-        `En mode furtif, ${appName} quitte la barre des tâches et le Dock de macOS pour rester invisible lorsque vous partagez votre écran, ce qui signifie aussi qu’une fenêtre réduite n’a aucun bouton sur lequel cliquer. Relancez simplement ${appName} : il ne démarre pas une deuxième copie, il fait revenir cette fenêtre. Hors du mode furtif, le bouton de la barre des tâches et l’icône du Dock sont là comme d’habitude, sauf si vous avez activé « Masquer l’icône de la barre des tâches pendant les entretiens ».`,
+        `En mode furtif, ${appName} quitte la barre des tâches et le Dock de macOS pour rester invisible lorsque vous partagez votre écran, ce qui signifie aussi qu’une fenêtre réduite n’a aucun bouton sur lequel cliquer. Relancez simplement ${appName} : il ne démarre pas une deuxième copie, il fait revenir cette fenêtre. Hors du mode furtif, le bouton de la barre des tâches et l’icône du Dock sont là comme d’habitude, sauf si vous avez activé « Masquer l’icône de la barre des tâches pendant les entretiens en direct ».`,
     },
 
     language: {
@@ -1029,7 +1008,7 @@ export const fr: Translation = {
       configurationLabel: 'Réglages',
       configurationBody:
         ' contient le déroulement de l’entretien : la langue de l’application, votre micro (avec un test), la langue de l’entretien et le style des suggestions. Rien n’est à enregistrer ; chaque modification s’applique aussitôt.',
-      both: 'Les deux sont accessibles depuis l’accueil, le menu de la barre de titre et la palette Cmd/Ctrl+K. Une nouvelle installation les parcourt toutes une fois au premier lancement.',
+      both: 'Les deux sont accessibles depuis la barre de navigation à gauche et la palette Cmd/Ctrl+K. Une nouvelle installation les parcourt toutes une fois au premier lancement.',
     },
 
     hotkeys: 'Raccourcis',
@@ -1117,7 +1096,7 @@ export const fr: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `Périphérique d’entrée audio « ${deviceName} » introuvable. Choisissez-en un autre dans les réglages audio de l’écran principal.`,
+      `Périphérique d’entrée audio « ${deviceName} » introuvable. Choisissez-en un autre dans les Réglages.`,
   },
 
   creditGate: {
