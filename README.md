@@ -143,7 +143,7 @@ Screenshot a problem (up to six images per question, with earlier screenshots fr
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/language-menu.png" alt="The searchable interview language menu, open during a live call" /></td>
+    <td width="50%"><img src="docs/images/language-menu.jpg" alt="The searchable interview language menu, open during a live call" /></td>
     <td width="50%"><img src="docs/images/first-run-setup.png" alt="The first-run setup wizard" /></td>
   </tr>
   <tr>
