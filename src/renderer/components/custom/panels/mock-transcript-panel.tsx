@@ -165,6 +165,11 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
   // Off while the reader is looking back at an earlier turn. Every word they speak grows the list,
   // and following it then would take away what they scrolled up for.
   const followingRef = useRef(true);
+  // They have moved this question themselves, so it is not put back at its first line.
+  const movedRef = useRef(false);
+  const noteReader = () => {
+    movedRef.current = true;
+  };
   const lastScrollRef = useRef({ top: 0, range: 0 });
   const [atEnd, setAtEnd] = useState(true);
 
@@ -212,7 +217,7 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
     if (!el || !reading || !exchange) return scrollToEnd('auto');
     const top =
       el.scrollTop + exchange.getBoundingClientRect().top - el.getBoundingClientRect().top;
-    if (top > el.scrollTop) el.scrollTo({ top, behavior: 'auto' });
+    if (top > el.scrollTop || !movedRef.current) el.scrollTo({ top, behavior: 'auto' });
   }, [questionEl, reading, scrollToEnd]);
 
   useEffect(() => {
@@ -282,6 +287,11 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
     return () => observer.disconnect();
   }, [autoScroll, contentEl, follow, noteScroll]);
 
+  const askedCount = session.answers.length;
+  useEffect(() => {
+    movedRef.current = false;
+  }, [askedCount]);
+
   // Covers what the observer cannot see: a turn swapped for one of the same height, and the first
   // render after the list appears, before the observer above is attached to it.
   useEffect(() => {
@@ -289,7 +299,6 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
   }, [turns, autoScroll, follow]);
 
   // A question being asked is always shown, read aloud or waiting to be read: it is what comes next.
-  const askedCount = session.answers.length;
   const asking =
     session.state === MockInterviewState.Speaking ||
     (session.state === MockInterviewState.Listening && session.awaitingAnswerReady);
@@ -355,7 +364,14 @@ function MockTranscriptPanel({ session }: MockTranscriptPanelProps) {
       <div
         ref={scrollerRef}
         onScroll={noteScroll}
-        className="flex-1 overflow-y-auto overflow-x-hidden px-2 isolate [container-type:size]"
+        onWheel={noteReader}
+        onPointerDown={noteReader}
+        onKeyDown={noteReader}
+        className={cn(
+          'flex-1 overflow-y-auto overflow-x-hidden px-2 isolate [container-type:size]',
+          // Anchoring keeps the view at the end as the question above it lays out.
+          reading && '[overflow-anchor:none]'
+        )}
       >
         {turns.length === 0 ? (
           // What to do once it arrives. That it is on its way is the status line's to say.
