@@ -722,6 +722,7 @@ async function runServices(check) {
     check('a word is shown as it is heard', live()?.text === 'the');
     for (const [heard, said] of [
       ['That makes', 'That makes sense.'],
+      ["That's a really good", "That's a really good point."],
       ['Sure, take', 'Sure, take your time.'],
       ['はい、ありがとう', 'はい、ありがとうございます。'],
     ]) {
@@ -731,7 +732,7 @@ async function runServices(check) {
       await say('ch_0', 'final', said);
       check(`nor once it is: ${said}`, turns().length === 0);
     }
-    for (const heard of ['That makes three', 'So tell', 'はい、次', 'I see you']) {
+    for (const heard of ['That makes three', 'So tell', 'はい、次', 'I see you worked']) {
       await reset();
       await say('ch_0', 'partial', heard);
       check(`shown as soon as it is more: ${heard}`, live()?.text === heard);
@@ -844,7 +845,7 @@ async function runServices(check) {
       'two remarks do not push out a waiting question',
       lastHeard(0) === '規模をどう拡張しましたか。'
     );
-    await stall('How did you scale it?', 'Let me think.', 'Take your time, okay?');
+    await stall('How did you scale it?', 'Let me think.', 'Take a minute for that, okay?');
     check(
       'nor does a remark that ends like a question',
       requests === 2 && lastHeard(0) === 'How did you scale it?'

@@ -166,18 +166,18 @@ const ACKNOWLEDGEMENTS = new Set(
     'aha ah ahh eh ehm em euh äh ähm öh öhm hmhm mhm hm hmm mm ' +
     // German, Dutch, Scandinavian
     'ja jaja jap jo joa genau gut sehr klar alles richtig stimmt verstehe super danke vielen dank ' +
-    'prima schön goed precies duidelijk prima bedankt jeg jep nå okej precis bra tack tak takk ' +
+    'wirklich echt interessant spannend toll oder prima schön goed precies duidelijk prima bedankt jeg jep nå okej precis bra tack tak takk ' +
     'selvfølgelig ach so in ordnung heel ' +
     // French, Spanish, Portuguese, Italian, Romanian, Catalan
-    "oui ouais d'accord voilà bien très parfait merci beaucoup exactement bon " +
-    'sí si claro vale bueno muy perfecto exacto gracias muchas entiendo de acuerdo está ' +
-    'sim certo tá tudo bem muito ótimo perfeito obrigado obrigada entendi isso exato ' +
-    'sì va bene certo capito perfetto esatto grazie molto da bine desigur perfect ' +
+    "oui ouais d'accord vraiment intéressant génial excellent voilà bien très parfait merci beaucoup exactement bon " +
+    'sí si verdad interesante genial excelente claro vale bueno muy perfecto exacto gracias muchas entiendo de acuerdo está ' +
+    'sim certo verdade interessante né tá tudo bem muito ótimo perfeito obrigado obrigada entendi isso exato ' +
+    'sì vero davvero ottimo va bene certo capito perfetto esatto grazie molto da bine desigur perfect ' +
     // Polish, Czech, Slovak, Hungarian, Finnish, Turkish, Indonesian, Vietnamese
     'tak dobrze jasne rozumiem dziękuję dobra ano jasně dobře rozumím děkuji áno dobre igen értem ' +
     'joo juu niin kyllä kiitos evet tamam anladım peki teşekkürler iya ya baik oke vâng dạ ừ ' +
     // Russian, Ukrainian, Bulgarian, Greek
-    'всё все очень ладно да ага угу так хорошо понятно ясно конечно спасибо верно точно отлично понял поняла добре ' +
+    'правда интересно здорово прекрасно всё все очень ладно да ага угу так хорошо понятно ясно конечно спасибо верно точно отлично понял поняла добре ' +
     'дякую зрозуміло добър ναι εντάξει ωραία ευχαριστώ μάλιστα ' +
     // Arabic, Persian, Hebrew, Hindi
     'نعم أجل طيب تمام حسنا شكرا بله خوب ممنون כן בסדר תודה נכון אוקיי हाँ हां जी अच्छा ठीक है धन्यवाद'
@@ -187,16 +187,15 @@ const ACKNOWLEDGEMENTS = new Set(
 // Written without spaces between words, so a run of them is one "word". No entry may be a run of
 // others: the ASR can repeat itself, and an ambiguous list takes exponential time on that.
 const UNSPACED_UNITS = (
-  'はい|ええ|うん|そう|なん|です|ね|なるほど|承知しました|わかりました|分かりました|ありがとう|ございます|オッケー|' +
+  'はい|ええ|うん|そう|なん|です|ね|なるほど|そうですか|そうなんですか|本当ですか|へえ|へー|確かに|いい|素晴らしい|面白い|承知しました|わかりました|分かりました|ありがとう|ございます|オッケー|' +
   '네|예|응|음|아|그렇군요|그렇죠|맞아요|맞습니다|알겠습니다|좋습니다|좋아요|감사합니다|' +
-  '对|對|嗯|哦|啊|好|好的|是的|是|没错|沒錯|没问题|沒問題|明白|明白了|了解|谢谢|謝謝|' +
+  '对|對|嗯|哦|啊|好|好的|是的|是|是吗|是嗎|对吗|對嗎|好吗|好嗎|真的|真的吗|真的嗎|很好|不错|不錯|有意思|没错|沒錯|没问题|沒問題|明白|明白了|了解|谢谢|謝謝|' +
   'ใช่|ครับ|ค่ะ|คะ|อืม|โอเค|ขอบคุณ'
 ).split('|');
 const UNSPACED_ACKNOWLEDGEMENTS = new RegExp(`^(?:${UNSPACED_UNITS.join('|')})+$`);
 const LEADING_UNSPACED = new RegExp(`^(?:${UNSPACED_UNITS.join('|')})*`);
 
 function isOnlyAcknowledgement(text: string): boolean {
-  if (/[?？؟;]/.test(text)) return false;
   const words = text
     .normalize('NFC')
     .replace(/[\u064b-\u0652]/g, '') // Arabic vowel marks, written or not at will
@@ -218,6 +217,10 @@ function isOnlyAcknowledgement(text: string): boolean {
  */
 const BACKCHANNEL_PHRASES = [
   'that makes a lot of sense',
+  'that makes total sense',
+  'that makes perfect sense',
+  'makes total sense',
+  'makes perfect sense',
   'that makes sense',
   "that's great",
   "that's good",
@@ -230,6 +233,46 @@ const BACKCHANNEL_PHRASES = [
   'no rush',
   'no hurry',
   'go ahead',
+  'go on',
+  'carry on',
+  'keep going',
+  'please go ahead',
+  'please go on',
+  'please carry on',
+  'please continue',
+  'sorry go ahead',
+  'sorry go on',
+  'sorry carry on',
+  "that's it",
+  'all good',
+  'good to know',
+  'for sure',
+  'totally',
+  'certainly',
+  'agreed',
+  'i agree',
+  'i hear you',
+  'i like that',
+  'i love that',
+  'i love it',
+  'love that',
+  'love it',
+  'i see what you mean',
+  'i know what you mean',
+  'got you',
+  'i gotcha',
+  'thanks for that',
+  'thanks for sharing',
+  'thanks for sharing that',
+  'thanks for explaining that',
+  'thank you for that',
+  'thank you for sharing',
+  'thank you for sharing that',
+  'thank you for explaining that',
+  'no worries at all',
+  'really',
+  'you know',
+  'ooh',
   'fantastic',
   'brilliant',
   'amazing',
@@ -317,6 +360,28 @@ const BACKCHANNEL_PHRASES = [
   'also',
 ] as const;
 
+// Said back at an answer: "That's a really good point.", "Sounds interesting.", "No, that's fine."
+const REMARK_OPENING =
+  "(?:(?:no )?(?:that's|that is|that was|it's|that sounds|sounds)(?: actually)?)";
+const REMARK_DEGREE = '(?:really|very|pretty|quite|super|so)';
+const REMARK_PRAISE =
+  '(?:great|good|nice|cool|awesome|amazing|fantastic|excellent|perfect|wonderful|lovely|brilliant' +
+  '|interesting|impressive|helpful|fair|fine|okay|ok|alright|right|correct|true)';
+const REMARK_ABOUT =
+  '(?:answer|point|example|question|explanation|one|stuff|job|enough|idea|way to put it)';
+const REMARK = new RegExp(
+  // With "a" it is whole only once it says a good what.
+  `^(?:${REMARK_OPENING} an? (?:${REMARK_DEGREE} )*${REMARK_PRAISE} ${REMARK_ABOUT}` +
+    `|(?:${REMARK_OPENING} )?(?:${REMARK_DEGREE} )*${REMARK_PRAISE}(?: ${REMARK_ABOUT})?)(?= |$)`
+);
+const REMARK_BEGUN = new RegExp(
+  `^(?:(?:no )?that|${REMARK_OPENING}(?: an?(?= |$))?(?: ${REMARK_DEGREE})*(?: ${REMARK_PRAISE})?` +
+    `|${REMARK_DEGREE}(?: ${REMARK_DEGREE})*)$`
+);
+
+// "And then?" asks for more. "Right?" and "Really?" ask for a nod.
+const ASKS_FOR_MORE = /(?:^| )(?:so|and|but|then|now|also|well)$/;
+
 // Longest first, so "got it" is never consumed one word at a time by a shorter entry.
 const BACKCHANNEL_WORDS: string[][] = BACKCHANNEL_PHRASES.map((phrase) => phrase.split(' ')).sort(
   (a, b) => b.length - a.length
@@ -354,8 +419,10 @@ function stripLeadingBackchannel(words: string[]): string[] {
         index + candidate.length <= words.length &&
         candidate.every((word, offset) => words[index + offset] === word)
     );
-    if (!phrase) break;
-    index += phrase.length;
+    const remark = REMARK.exec(words.slice(index).join(' '))?.[0].split(' ').length ?? 0;
+    const length = Math.max(phrase?.length ?? 0, remark);
+    if (!length) break;
+    index += length;
   }
 
   return words.slice(index);
@@ -382,7 +449,9 @@ export function mayBecomeBackchannel(partial: string): boolean {
   }
 
   const rest = stripLeadingBackchannel(normalize(partial).split(' ')).join(' ');
-  return BACKCHANNEL_PHRASES.some((phrase) => phrase.startsWith(`${rest} `));
+  return (
+    REMARK_BEGUN.test(rest) || BACKCHANNEL_PHRASES.some((phrase) => phrase.startsWith(`${rest} `))
+  );
 }
 
 /**
@@ -398,9 +467,12 @@ export function classifyInterviewerTurn(rawText: string): TurnVerdict {
   // and `(inaudible)` are not speech in any language, and their letters must not read as content.
   const withoutNonSpeech = raw.replace(NON_LEXICAL, ' ');
 
+  const normalized = normalize(raw);
+  const unasked = normalized.replace(/\?/g, '').trim();
+  if (normalized.endsWith('?') && ASKS_FOR_MORE.test(unasked)) return TurnVerdict.Answer;
+
   if (isOnlyAcknowledgement(withoutNonSpeech)) return TurnVerdict.Skip;
 
-  const normalized = normalize(raw);
   if (!normalized) {
     // Empty means one of two very different things, and the lexicon cannot tell them apart on
     // its own. `[laugh]` and `(inaudible)` really were non-speech and are correctly dropped. A
@@ -433,6 +505,15 @@ export function classifyInterviewerTurn(rawText: string): TurnVerdict {
   }
 
   const coreText = core.join(' ');
+
+  // Nothing but a nod asked for. Answered, it replaced what the candidate was reading.
+  if (
+    unasked !== normalized &&
+    !NON_LATIN_LETTER.test(withoutNonSpeech) &&
+    stripLeadingBackchannel(unasked.split(' ').filter(Boolean)).length === 0
+  ) {
+    return TurnVerdict.Skip;
+  }
 
   if (coreText.endsWith('?')) return TurnVerdict.Answer;
 

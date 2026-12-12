@@ -49,7 +49,7 @@ export async function run() {
   check('punctuated directive', answers('Tell me about your Kafka work.'));
   check('directive behind a connective', answers('So walk me through the migration.'));
   check('polite request', answers('Could you describe the architecture?'));
-  check('backchannel that is really a prompt', answers('Okay?'));
+  check('a statement put to the candidate', answers('We would start in May. Okay?'));
 
   // The critical half: a real question must never be read as filler, however it opens.
   check('question opening on praise is not skipped', !skips('Nice, and how did you test it?'));
@@ -123,15 +123,7 @@ export async function run() {
     'OK, ja.',
   ])
     check(`only listening: ${text}`, skips(text));
-  for (const text of [
-    'Ja?',
-    'はい？',
-    'Warum.',
-    'なぜですか。',
-    '是不是',
-    'Ja, und Sie.',
-    'Sí, cuéntame.',
-  ])
+  for (const text of ['Warum.', 'なぜですか。', '是不是', 'Ja, und Sie.', 'Sí, cuéntame.'])
     check(`more than listening: ${text}`, !skips(text));
 
   for (const text of [
@@ -142,6 +134,27 @@ export async function run() {
     "That's great.",
   ])
     check(`also only listening: ${text}`, skips(text));
+  // Said over the candidate's answer. Read as a question, each replaced the answer being read.
+  for (const text of [
+    'Right?',
+    'Okay?',
+    'Really?',
+    'そうなんですか？',
+    "That's a really good point.",
+    'Sounds interesting.',
+    "Yeah, no, that's fine.",
+    'Thanks for sharing that.',
+  ])
+    check(`asks for a nod at most: ${text}`, skips(text));
+  for (const text of ['And then?', 'Okay, so?', 'Really? How?', 'なんですか？', 'Good, why Kafka?'])
+    check(`asks for more: ${text}`, classifyInterviewerTurn(text) === TurnVerdict.Answer);
+  for (const text of [
+    "That's a great team.",
+    "That's a good",
+    'Interesting problem, we had it too.',
+  ])
+    check(`opens like a remark and is not one: ${text}`, !skips(text));
+
   const started = performance.now();
   classifyInterviewerTurn('そうですね'.repeat(60) + '何');
   check('an ASR stuck repeating itself costs no time', performance.now() - started < 50);

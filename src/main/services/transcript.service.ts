@@ -352,7 +352,7 @@ class TranscriptService {
       },
     ];
     // The first is what the candidate is thinking about, and the last is what was just said. "Take
-    // your time, okay?" reads as a question, so not even a question takes the first one's place. Remarks make room before questions do.
+    // a minute, okay?" reads as a question, so not even a question takes the first one's place. Remarks make room before questions do.
     if (this.held.length > MAX_HELD) {
       const remark = this.held.findIndex(
         (h, i) => i > 0 && h.verdict !== RequestTurnVerdict.Answer
