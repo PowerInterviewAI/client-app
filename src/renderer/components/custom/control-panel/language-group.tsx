@@ -111,6 +111,8 @@ export function LanguageGroup({ getDisabled }: LanguageGroupProps) {
         <PopoverContent
           align="start"
           side="top"
+          // Focus going back to the button reopens its tooltip, over the answer, until the next click.
+          onCloseAutoFocus={(e) => e.preventDefault()}
           className="flex max-h-[min(60vh,20rem)] w-64 flex-col p-0"
         >
           <div className="px-3 pt-2 pb-1 text-xs text-muted-foreground">

@@ -44,7 +44,13 @@ export function OpacityControl() {
       </Tooltip>
       {/* Upward, for the same reason as the language list: the bar is the bottom-most thing in an
           overflow-hidden <main>, so a downward popover is clipped rather than flipped. */}
-      <PopoverContent align="end" side="top" className="w-auto space-y-2 p-3">
+      <PopoverContent
+        align="end"
+        side="top"
+        // Focus going back to the button reopens its tooltip, over the answer, until the next click.
+        onCloseAutoFocus={(e) => e.preventDefault()}
+        className="w-auto space-y-2 p-3"
+      >
         <p id="live-opacity-popover-label" className="text-xs font-medium">
           {t.liveOpacityField.label}
         </p>
