@@ -18,6 +18,7 @@ import { GenerateActionSuggestionRequest, SuggestionMode } from '../types/llm.js
 import { isMockInterviewSessionActive } from '../types/mock-interview.js';
 import { appendActionHistory, selectActionImages } from '../utils/action-images.js';
 import { DateTimeUtil } from '../utils/datetime.js';
+import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
 import {
   getStallMessage,
   getSuggestionErrorMessage,
@@ -44,6 +45,17 @@ class EmptyAnswerError extends Error {}
 interface Capture {
   name: string | null;
   upload?: Promise<void>;
+}
+
+/**
+ * Whether the interviewer has moved on from `before`. Their turn grows with everything they add to it,
+ * and "Okay." or "You can use any language." is still about the same screenshot.
+ */
+function asksSomethingElse(now: string, before: string): boolean {
+  if (now.startsWith(before)) {
+    return classifyInterviewerTurn(now.slice(before.length)) === TurnVerdict.Answer;
+  }
+  return classifyInterviewerTurn(now) !== TurnVerdict.Skip;
 }
 
 interface RunningTask {
@@ -327,7 +339,8 @@ export class ActionSuggestionService {
     if (previous && !previous.cutShort) this.suggestions.delete(previous.timestamp);
     // After a cut answer, a new capture or a new question is what is being asked about.
     const movedOn =
-      previous?.cutShort && (captured.length > 0 || previous.cutShort.question !== task.question);
+      previous?.cutShort &&
+      (captured.length > 0 || asksSomethingElse(task.question, previous.cutShort.question));
     const carried = movedOn ? [] : (previous?.imageNames ?? []);
     const imageNames = [...carried, ...captured];
 

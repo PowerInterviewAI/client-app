@@ -261,6 +261,19 @@ export async function run() {
       requests[1].body.image_names.length === 0 &&
         requests[1].body.previous_image_names.join() === 'a.png'
     );
+    await reset();
+    await transcriptService.ingest('ch_0', 'final', 'Can you solve this one?');
+    await capture('a.png');
+    await trigger();
+    requests[0].open();
+    await requests[0].write('Use a');
+    await requests[0].drop();
+    await transcriptService.ingest('ch_0', 'final', 'You can use any language you like.');
+    await trigger();
+    check(
+      'words added to the same question are still about the screenshot',
+      requests[1].body.image_names.join() === 'a.png'
+    );
     await cutAnswer();
     await service.clearImages();
     await requests[0].drop();
