@@ -1,4 +1,4 @@
-import { Camera, EyeOff, ImageOff, Sparkles } from 'lucide-react';
+import { Camera, EyeOff, Sparkles, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -118,33 +118,6 @@ export function ToolsGroup() {
             variant="ghost"
             onClick={() =>
               void runActionSuggestion(
-                () => getElectron()?.actionSuggestion.clearImages(),
-                t.toolsGroup.clearCapturesFailed
-              )
-            }
-            size="sm"
-            className={cn(BAR_ICON_BUTTON, BAR_GHOST)}
-            disabled={actionDisabled}
-            aria-label={t.toolsGroup.clearCaptures}
-          >
-            <ImageOff className="h-4 w-4" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>
-            {t.common.withCombo(
-              t.toolsGroup.clearCapturesTooltip,
-              HOTKEYS[Hotkey.ClearCaptures].combo
-            )}
-          </p>
-        </TooltipContent>
-      </Tooltip>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            onClick={() =>
-              void runActionSuggestion(
                 () => getElectron()?.actionSuggestion.trigger(),
                 t.toolsGroup.generateSuggestionFailed
               )
@@ -162,6 +135,33 @@ export function ToolsGroup() {
             {t.common.withCombo(
               t.toolsGroup.generateSuggestionTooltip,
               HOTKEYS[Hotkey.TriggerWithoutCaptures].combo
+            )}
+          </p>
+        </TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            onClick={() =>
+              void runActionSuggestion(
+                () => getElectron()?.actionSuggestion.clearImages(),
+                t.toolsGroup.clearCapturesFailed
+              )
+            }
+            size="sm"
+            className={cn(BAR_ICON_BUTTON, BAR_GHOST)}
+            disabled={actionDisabled}
+            aria-label={t.toolsGroup.clearCaptures}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>
+            {t.common.withCombo(
+              t.toolsGroup.clearCapturesTooltip,
+              HOTKEYS[Hotkey.ClearCaptures].combo
             )}
           </p>
         </TooltipContent>

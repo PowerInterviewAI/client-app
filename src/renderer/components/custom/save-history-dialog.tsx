@@ -1,4 +1,4 @@
-import { FileText, Hash, Loader } from 'lucide-react';
+import { FileCode, FileText, Loader } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -136,9 +136,9 @@ export default function SaveHistoryDialog() {
               aria-busy={saving === 'docx'}
             >
               {saving === 'docx' ? (
-                <Loader className="mr-2 h-4 w-4 animate-spin" />
+                <Loader className="h-4 w-4 animate-spin" />
               ) : (
-                <FileText className="mr-2 h-4 w-4" />
+                <FileText className="h-4 w-4" />
               )}
               {t.saveHistory.saveAsWord}
             </Button>
@@ -151,9 +151,9 @@ export default function SaveHistoryDialog() {
               aria-busy={saving === 'md'}
             >
               {saving === 'md' ? (
-                <Loader className="mr-2 h-4 w-4 animate-spin" />
+                <Loader className="h-4 w-4 animate-spin" />
               ) : (
-                <Hash className="mr-2 h-4 w-4" />
+                <FileCode className="h-4 w-4" />
               )}
               {t.saveHistory.saveAsMarkdown}
             </Button>

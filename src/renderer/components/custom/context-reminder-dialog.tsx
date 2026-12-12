@@ -1,4 +1,4 @@
-import { FileText, Play } from 'lucide-react';
+import { Briefcase, PenLine, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -122,7 +122,7 @@ export default function ContextReminderDialog({
       <DialogContent className="max-w-md">
         <DialogHeader className="items-center text-center sm:text-center">
           <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary ring-4 ring-primary/10">
-            <FileText className="h-6 w-6" />
+            <Briefcase className="h-6 w-6" />
           </div>
           <DialogTitle className="text-lg">{copy.title}</DialogTitle>
           <DialogDescription className="text-sm text-foreground">
@@ -161,7 +161,7 @@ export default function ContextReminderDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={handleEdit}>
-            <FileText className="h-4 w-4" />
+            <PenLine className="h-4 w-4" />
             {copy.edit}
           </Button>
           <Button onClick={handleProceed}>

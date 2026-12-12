@@ -1,4 +1,4 @@
-import { Keyboard, Wand2 } from 'lucide-react';
+import { Keyboard, ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -77,7 +77,7 @@ export default function ConfigurationPage() {
               </p>
             </div>
             <Button variant="outline" size="sm" onClick={() => navigate('/onboarding')}>
-              <Wand2 className="h-4 w-4" aria-hidden="true" />
+              <ListChecks className="h-4 w-4" aria-hidden="true" />
               {t.configuration.setupGuide.action}
             </Button>
           </div>

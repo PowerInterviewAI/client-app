@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, Crown, Mic, Radio, Search } from 'lucide-react';
+import { ArrowRight, Clock, Crown, MessagesSquare, Radio, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -292,7 +292,7 @@ export default function HomePage() {
                 disabled={!liveSessionActive && mockSessionActive}
               />
               <LaunchCard
-                icon={<Mic className="h-5 w-5" aria-hidden="true" />}
+                icon={<MessagesSquare className="h-5 w-5" aria-hidden="true" />}
                 title={t.home.mock.title}
                 description={
                   mockUnsupported

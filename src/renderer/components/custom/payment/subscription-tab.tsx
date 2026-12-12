@@ -1,4 +1,4 @@
-import { Check, ExternalLink as ExternalLinkIcon, Loader2 } from 'lucide-react';
+import { Check, ExternalLink as ExternalLinkIcon, Loader } from 'lucide-react';
 
 import ExternalLink from '@/components/custom/external-link';
 import { Button } from '@/components/ui/button';
@@ -204,7 +204,7 @@ export default function SubscriptionTab({
                     >
                       {isOpening ? (
                         <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader className="h-3.5 w-3.5 animate-spin" />
                           {t.payment.buy.opening}
                         </>
                       ) : (

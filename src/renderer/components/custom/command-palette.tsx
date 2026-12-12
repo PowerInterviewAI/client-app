@@ -1,14 +1,14 @@
 import {
+  AlignLeft,
   BookOpen,
   CreditCard,
   Home,
   Keyboard,
-  ListChecks,
+  List,
   LogOut,
-  Mic,
+  MessagesSquare,
   Moon,
-  Play,
-  Route,
+  Radio,
   SettingsIcon,
   Sun,
   UserRound,
@@ -184,7 +184,7 @@ export function CommandPalette() {
               <CommandItem
                 onSelect={() => run(() => navigate('/', { state: { openMockSetup: true } }))}
               >
-                <Mic />
+                <MessagesSquare />
                 {t.commandPalette.startMock}
               </CommandItem>
             )}
@@ -193,11 +193,12 @@ export function CommandPalette() {
             <CommandItem
               onSelect={() => run(() => navigate('/', { state: { openLiveStart: true } }))}
             >
-              <Play />
+              <Radio />
               {t.commandPalette.startLive}
             </CommandItem>
             <CommandItem onSelect={() => run(toggleSuggestionMode)}>
-              {hintOnly ? <ListChecks /> : <Route className="-scale-y-100" />}
+              {/* The mode it switches to, like the theme entry below. */}
+              {hintOnly ? <AlignLeft /> : <List />}
               {hintOnly ? t.commandPalette.switchToFullSentence : t.commandPalette.switchToHintOnly}
             </CommandItem>
           </CommandGroup>

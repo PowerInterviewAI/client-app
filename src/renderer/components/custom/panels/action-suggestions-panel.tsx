@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Loader, PauseCircle, ScanText, Zap } from 'lucide-react';
+import { ArrowDown, ArrowUp, CircleStop, Loader, ScanText, Sparkles } from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Card } from '@/components/ui/card';
@@ -290,9 +290,9 @@ function ActionSuggestionsPanel({
                         {inFlight ? (
                           <Loader className="h-4 w-4 mt-px text-primary shrink-0 animate-spin" />
                         ) : s.state === SuggestionState.Stopped ? (
-                          <PauseCircle className="h-4 w-4 mt-px text-muted-foreground shrink-0" />
+                          <CircleStop className="h-4 w-4 mt-px text-muted-foreground shrink-0" />
                         ) : (
-                          <Zap className="h-4 w-4 mt-px text-primary shrink-0" />
+                          <Sparkles className="h-4 w-4 mt-px text-primary shrink-0" />
                         )}
 
                         {/* min-w-0: a flex item defaults to min-width:auto, so one long unbroken
@@ -325,7 +325,7 @@ function ActionSuggestionsPanel({
 
                         {s.state === SuggestionState.Stopped && (
                           <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <PauseCircle className="h-4 w-4" aria-hidden="true" />
+                            <CircleStop className="h-4 w-4" aria-hidden="true" />
                             {t.panels.suggestionCanceled}
                           </p>
                         )}

@@ -1,4 +1,4 @@
-import { Keyboard, ListChecks, Route } from 'lucide-react';
+import { AlignLeft, Keyboard, List } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -54,11 +54,7 @@ export default function StatusPanel({
       <Tooltip>
         <TooltipTrigger asChild>
           <div className={cn('ml-2', badgeClass(hintOnly))}>
-            {hintOnly ? (
-              <ListChecks className="h-3.5 w-3.5" />
-            ) : (
-              <Route className="h-3.5 w-3.5 -scale-y-100" />
-            )}
+            {hintOnly ? <List className="h-3.5 w-3.5" /> : <AlignLeft className="h-3.5 w-3.5" />}
             {hintOnly ? t.suggestionMode.hintOnlyBadge : t.suggestionMode.fullSentencesBadge}
           </div>
         </TooltipTrigger>
