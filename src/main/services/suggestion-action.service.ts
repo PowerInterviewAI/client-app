@@ -49,6 +49,8 @@ interface Capture {
 interface RunningTask {
   controller: AbortController;
   question: string;
+  /** Clear was pressed while it ran, so its captures are not to be sent again. */
+  cleared?: boolean;
 }
 
 export class ActionSuggestionService {
@@ -69,9 +71,13 @@ export class ActionSuggestionService {
 
   // The newest trigger, for as long as it has produced no text. A trigger that fails or is replaced
   // before that has answered nothing, so the next one takes its captures over and its card away.
-  // Or one whose answer was cut short by an error: asking again is about the same captures, but the
-  // text that did arrive stays.
-  private unanswered: { timestamp: number; imageNames: string[]; cutShort?: boolean } | null = null;
+  // Or one whose answer was cut short by an error, with the question it was asked under: asking
+  // again under the same one is about the same captures, but the text that did arrive stays.
+  private unanswered: {
+    timestamp: number;
+    imageNames: string[];
+    cutShort?: { question: string };
+  } | null = null;
 
   // Bumped by clear(), so an aborted task's last write cannot land in the state that replaced it.
   private epoch = 0;
@@ -145,6 +151,7 @@ export class ActionSuggestionService {
     // upload still going finds its capture gone and drops what it gets back.
     this.dropCaptures();
     this.sentImageNames = [];
+    if (this.running) this.running.cleared = true;
     if (this.unanswered) {
       this.unanswered.imageNames = [];
       // A failure with nothing to read goes too: the key it names would have nothing to ask about.
@@ -318,8 +325,10 @@ export class ActionSuggestionService {
     const captured = this.captures.flatMap((c) => c.name ?? []);
     const previous = this.unanswered;
     if (previous && !previous.cutShort) this.suggestions.delete(previous.timestamp);
-    // With a new capture after a cut answer, the question is the new capture.
-    const carried = previous?.cutShort && captured.length > 0 ? [] : (previous?.imageNames ?? []);
+    // After a cut answer, a new capture or a new question is what is being asked about.
+    const movedOn =
+      previous?.cutShort && (captured.length > 0 || previous.cutShort.question !== task.question);
+    const carried = movedOn ? [] : (previous?.imageNames ?? []);
     const imageNames = [...carried, ...captured];
 
     const payload: GenerateActionSuggestionRequest = {
@@ -388,7 +397,11 @@ export class ActionSuggestionService {
               ? uiStrings().suggestionErrors.emptyResponse
               : getSuggestionErrorMessage(error);
         if (suggestion.answer.trim() && this.running === task) {
-          this.unanswered = { timestamp, imageNames: payload.image_names, cutShort: true };
+          this.unanswered = {
+            timestamp,
+            imageNames: task.cleared ? [] : payload.image_names,
+            cutShort: { question: task.question },
+          };
         }
       }
     } finally {

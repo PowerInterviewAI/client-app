@@ -240,10 +240,36 @@ export async function run() {
     await requests[0].drop();
     await capture('b.png');
     await trigger();
+    const cutAnswer = async () => {
+      await reset();
+      await capture('a.png');
+      await trigger();
+      requests[0].open();
+      await requests[0].write('Use a');
+    };
     check(
       'a new screenshot after a cut answer is the question',
       requests[1].body.image_names.join() === 'b.png' &&
         requests[1].body.previous_image_names.join() === 'a.png'
+    );
+    await cutAnswer();
+    await requests[0].drop();
+    await transcriptService.ingest('ch_0', 'final', 'How do you handle conflict?');
+    await trigger();
+    check(
+      'and so is a new question, with the old screenshot marked as answered',
+      requests[1].body.image_names.length === 0 &&
+        requests[1].body.previous_image_names.join() === 'a.png'
+    );
+    await cutAnswer();
+    await service.clearImages();
+    await requests[0].drop();
+    await transcriptService.ingest('ch_0', 'final', 'How do you handle conflict?');
+    await trigger();
+    check(
+      'a cleared screenshot does not come back when its answer is cut',
+      requests[1].body.image_names.length === 0 &&
+        requests[1].body.previous_image_names.length === 0
     );
 
     // Clear, stop and a new session.
