@@ -1,4 +1,4 @@
-import { ArrowDown, CircleAlert, Loader, Sparkles, Zap } from 'lucide-react';
+import { ArrowDown, Loader, Sparkles, Zap } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useConfigStore } from '@/hooks/use-config-store';
@@ -20,7 +20,7 @@ import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useNow } from '@/hooks/use-now';
 import { useT } from '@/i18n';
 import { formatCombo } from '@/lib/hotkeys';
-import { groupLiveTurns } from '@/lib/live-turns';
+import { focusOf, groupLiveTurns, hasReadableText } from '@/lib/live-turns';
 import { stripDanglingEmphasis, withHardBreaks } from '@/lib/suggestions';
 import { cn } from '@/lib/utils';
 import { type InterviewerTurn } from '@/types/app-state';
@@ -31,6 +31,7 @@ import { Switch } from '../../ui/switch';
 import { SafeMarkdown } from '../safe-markdown';
 import { PanelEmpty } from './panel-empty';
 import { ScrollJumpButton } from './scroll-jump-button';
+import { SuggestionError, TypingDots } from './suggestion-status';
 
 /**
  * Render one answer in the format it was generated in.
@@ -135,10 +136,10 @@ function QuestionBubble({
 }
 
 /**
- * What the interviewer is saying, in a fixed row under the list, while their bubble is out of view:
- * a long answer is held at its first line, or the reader has scrolled up. Outside the scroller, so
- * it never moves what is being read. Anchored to its end, since the newest words are the ones
- * wanted.
+ * What the interviewer is saying, or has just asked, in a fixed row under the list, while their
+ * bubble is out of view: a long answer is held at its first line, or the reader has scrolled up.
+ * Outside the scroller, so it never moves what is being read. Anchored to its end, since the newest
+ * words are the ones wanted.
  */
 function LiveLine({
   text,
@@ -146,7 +147,8 @@ function LiveLine({
   onClick,
 }: {
   text: string;
-  speakingSince: number;
+  /** Absent once the question has gone off to be answered. */
+  speakingSince?: number;
   onClick: () => void;
 }) {
   const t = useT();
@@ -158,7 +160,11 @@ function LiveLine({
     >
       <span className="flex items-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         {t.panels.interviewer}
-        <SpeakingDot endTimestamp={speakingSince} />
+        {speakingSince === undefined ? (
+          <Loader className="ms-1.5 size-3 animate-spin text-primary" aria-hidden="true" />
+        ) : (
+          <SpeakingDot endTimestamp={speakingSince} />
+        )}
       </span>
       {/* Two lines whatever it holds, so the list above does not change height word by word */}
       <span className="block h-8">
@@ -172,20 +178,6 @@ function LiveLine({
   );
 }
 
-function TypingDots() {
-  return (
-    <span className="flex items-center gap-1 py-1" aria-hidden="true">
-      {[0, 150, 300].map((delay) => (
-        <span
-          key={delay}
-          className="size-1.5 rounded-full bg-primary/70 animate-bounce motion-reduce:animate-none"
-          style={{ animationDelay: `${delay}ms` }}
-        />
-      ))}
-    </span>
-  );
-}
-
 /**
  * The answer sits on the right, the side a conversation puts "you" on: it is what the candidate is
  * about to say. Only the newest turn carries the brand tint, so a glance lands on the current
@@ -195,6 +187,7 @@ function AnswerBubble({
   suggestion: s,
   latest,
   alone,
+  errorHint,
   bubbleRef,
 }: {
   suggestion: LiveSuggestion;
@@ -202,10 +195,13 @@ function AnswerBubble({
   bubbleRef?: React.Ref<HTMLDivElement>;
   /** No question bubble beside it, so there is nothing to indent away from. */
   alone: boolean;
+  /** How to ask again, when a failure leaves the candidate with nothing to read. */
+  errorHint?: string;
 }) {
   const t = useT();
   const inFlight = s.state === SuggestionState.Pending || s.state === SuggestionState.Loading;
   const isError = s.state === SuggestionState.Error;
+  const readable = hasReadableText(s);
 
   return (
     <div
@@ -216,7 +212,7 @@ function AnswerBubble({
       )}
     >
       <span className="flex items-center gap-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {latest && inFlight ? (
+        {inFlight ? (
           <Loader className="size-3 text-primary animate-spin" />
         ) : (
           <Zap className="size-3 text-primary" />
@@ -226,26 +222,21 @@ function AnswerBubble({
       <div
         className={cn(
           'w-full min-w-0 rounded-2xl rounded-tr-sm border px-3 py-2',
-          isError
+          isError && !readable
             ? 'border-destructive/20 bg-destructive/10'
             : latest
               ? 'border-primary/25 bg-primary/8'
               : 'border-border/60 bg-muted/40'
         )}
       >
-        {inFlight && !s.answer && <TypingDots />}
+        {inFlight && !readable && <TypingDots />}
 
-        {(s.state === SuggestionState.Success ||
-          s.state === SuggestionState.Stopped ||
-          (inFlight && s.answer)) && <SuggestionAnswer suggestion={s} />}
+        {readable && <SuggestionAnswer suggestion={s} />}
 
-        {/* The red is carried by the icon and the bubble; the message itself is body text, since
-            destructive red on its own tint is below 4.5:1 in the dark theme. */}
         {isError && (
-          <p className="flex items-start gap-1.5 text-xs text-foreground">
-            <CircleAlert className="size-3.5 mt-px shrink-0 text-destructive" aria-hidden="true" />
-            <span>{s.error}</span>
-          </p>
+          <div className={cn(readable && 'mt-2 border-t border-border/60 pt-2')}>
+            <SuggestionError message={s.error} hint={errorHint} />
+          </div>
         )}
 
         {s.state === SuggestionState.Idle && (
@@ -292,10 +283,8 @@ function LiveSuggestionsPanel({
   const activeAnswerRef = useRef<HTMLDivElement | null>(null);
   const openBubbleRef = useRef<HTMLDivElement | null>(null);
 
-  const latest = turns.filter((turn) => turn.cards.length > 0).pop();
-  const openTurn = showQuestions
-    ? turns.find((turn) => turn.speakingSince !== undefined)
-    : undefined;
+  const { active: latest, open } = useMemo(() => focusOf(turns), [turns]);
+  const openTurn = showQuestions ? open : undefined;
   // Which answer following is anchored on; the read-past flag belongs to one answer and lapses with
   // it. The one being read, not an attempt still waiting under it.
   const anchorKey = latest?.cards[0].timestamp ?? null;
@@ -330,8 +319,10 @@ function LiveSuggestionsPanel({
   const autoScrollRef = useRef(autoScroll);
   const lastScrollTopRef = useRef(0);
   const lastScrollHeightRef = useRef(0);
-  // A shorter answer taking a longer one's place clamps the scroll position upward. The resize is
-  // seen before the scroll event it causes, so it is noted here until that event reads it.
+  const lastClientHeightRef = useRef(0);
+  // A shorter answer taking a longer one's place clamps the scroll position upward, and so does the
+  // panel getting taller: entering stealth, or the live line under it closing. The resize is seen
+  // before the scroll event it causes, so it is noted here until that event reads it.
   const shrankRef = useRef(false);
   const [atBottom, setAtBottom] = useState(true);
   const [openInView, setOpenInView] = useState(true);
@@ -387,8 +378,14 @@ function LiveSuggestionsPanel({
     const container = containerRef.current;
     if (container) {
       updateInView(container);
-      if (container.scrollHeight < lastScrollHeightRef.current) shrankRef.current = true;
+      if (
+        container.scrollHeight < lastScrollHeightRef.current ||
+        (lastClientHeightRef.current > 0 && container.clientHeight > lastClientHeightRef.current)
+      ) {
+        shrankRef.current = true;
+      }
       lastScrollHeightRef.current = container.scrollHeight;
+      lastClientHeightRef.current = container.clientHeight;
     }
     if (!container || !autoScrollRef.current || !followingRef.current) return;
     const target = followTarget(container);
@@ -564,10 +561,10 @@ function LiveSuggestionsPanel({
               const isActive = turn === latest;
               const answered = turn.cards.length > 0;
               return (
-                // Skip style, layout and paint for turns scrolled out of view. Never the active one:
-                // a turn given containment as its answer arrives is laid out at the placeholder
-                // size for a frame, which pulls the scroll position up and reads as the reader's
-                // own scroll. The size is remembered from the start, so it holds once it applies.
+                // Skip style, layout and paint for turns scrolled out of view. Never the
+                // active one or the one about to be: a turn given containment as its answer arrives
+                // is laid out at the placeholder size for a frame, which pulls the scroll position
+                // up and reads as the reader's own scroll. The size is remembered from the start, so it holds once it applies.
                 <div
                   key={turn.key}
                   ref={isActive ? activeTurnRef : undefined}
@@ -577,6 +574,7 @@ function LiveSuggestionsPanel({
                     answered ? 'transition-opacity duration-300' : 'turn-enter',
                     answered &&
                       !isActive &&
+                      turn !== open &&
                       '[content-visibility:auto] opacity-85 hover:opacity-100 focus-within:opacity-100'
                   )}
                 >
@@ -601,6 +599,11 @@ function LiveSuggestionsPanel({
                       suggestion={s}
                       latest={isActive}
                       alone={!showQuestions}
+                      errorHint={
+                        isActive && isRunning && showQuestions
+                          ? t.panels.askAgain(formatCombo('F11'))
+                          : undefined
+                      }
                     />
                   ))}
                 </div>
@@ -610,7 +613,7 @@ function LiveSuggestionsPanel({
         )}
       </div>
 
-      {openTurn?.speakingSince !== undefined && !openInView && (
+      {openTurn && !openInView && (
         <LiveLine
           text={openTurn.question}
           speakingSince={openTurn.speakingSince}

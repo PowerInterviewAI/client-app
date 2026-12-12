@@ -33,27 +33,35 @@ export interface LiveTurnGroup {
   continued: boolean;
 }
 
-const hasText = (s: LiveSuggestion) =>
-  s.state !== SuggestionState.Error && s.answer.trim().length > 0;
-
 // Text without a line break long enough to read as a first line.
 const FIRST_LINE_CHARS = 80;
+
+function hasFirstLine(s: LiveSuggestion): boolean {
+  const answer = s.answer.trimStart();
+  return answer.includes('\n') || answer.length >= FIRST_LINE_CHARS;
+}
+
+/**
+ * Whether a card has something to read. A failed one does when the connection dropped part-way
+ * through an answer that had got going: taking that text away would cost more than the failure did.
+ */
+export function hasReadableText(s: LiveSuggestion): boolean {
+  if (s.state === SuggestionState.Error) return hasFirstLine(s);
+  return s.answer.trim().length > 0;
+}
 
 /**
  * Whether a newer answer can take an earlier one's place. Not on its first word: that blanked the
  * answer the candidate may be reading and put "So" where it was.
  */
 function canReplace(s: LiveSuggestion): boolean {
-  if (!hasText(s)) return false;
-  if (s.state === SuggestionState.Success) return true;
-  const answer = s.answer.trimStart();
-  return answer.includes('\n') || answer.length >= FIRST_LINE_CHARS;
+  return hasReadableText(s) && (s.state === SuggestionState.Success || hasFirstLine(s));
 }
 
 /** The answer to read, then any newer attempt still waiting, failed or barely started. */
 function cardsToShow(run: LiveSuggestion[]): LiveSuggestion[] {
   const newest = run[run.length - 1];
-  const standing = run.filter(canReplace).pop() ?? run.find(hasText);
+  const standing = run.filter(canReplace).pop() ?? run.find(hasReadableText);
   if (!standing || standing === newest) return [newest];
   // Cut off before it was ready: nothing on it is worth putting under a whole answer.
   if (newest.state === SuggestionState.Stopped) return [standing];
@@ -109,4 +117,29 @@ export function groupLiveTurns(
   }
 
   return groups.map((g, i) => ({ ...g, continued: i > 0 && groups[i - 1].cards.length === 0 }));
+}
+
+export interface LiveFocus {
+  /** The turn to read, highlighted and held in view. */
+  active?: LiveTurnGroup;
+  /** The turn whose question should stay in sight: being spoken, or waiting on its first answer. */
+  open?: LiveTurnGroup;
+}
+
+/**
+ * A turn still waiting on its answer does not take the focus off the one being read: the words may
+ * turn out to need no answer, and the view would have moved off a long answer for nothing.
+ */
+export function focusOf(groups: LiveTurnGroup[]): LiveFocus {
+  const withCards = groups.filter((g) => g.cards.length > 0);
+  const newest = withCards[withCards.length - 1];
+  const ready = withCards
+    .filter(({ cards }) => hasReadableText(cards[0]) || cards[0].state === SuggestionState.Error)
+    .pop();
+  return {
+    active: ready ?? newest,
+    open:
+      groups.find((g) => g.speakingSince !== undefined) ??
+      (ready && newest !== ready ? newest : undefined),
+  };
 }

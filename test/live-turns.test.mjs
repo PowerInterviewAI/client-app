@@ -192,7 +192,9 @@ export async function run() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pia-live-turns-'));
   const file = path.join(dir, 'live-turns.mjs');
   fs.writeFileSync(file, outputText);
-  const { visibleLiveSuggestions, groupLiveTurns } = await import(pathToFileURL(file).href);
+  const { visibleLiveSuggestions, groupLiveTurns, focusOf } = await import(
+    pathToFileURL(file).href
+  );
 
   const card = (state, answer = 'An answer.') => ({ state, answer });
   const done = card('success');
@@ -224,8 +226,13 @@ export async function run() {
     shape(groupLiveTurns([a1, answerTo(2, 0, 'pending', '')])) === 'turn-0:1,2'
   );
   check(
-    'so does a failed one, even with text streamed before it failed',
+    'so does one that failed after a word or two',
     shape(groupLiveTurns([a1, answerTo(2, 0, 'error', 'Half')])) === 'turn-0:1,2'
+  );
+  const lost = answerTo(2, 0, 'error', '**Sharding**\n- by cus');
+  check(
+    'one that failed part-way through is kept',
+    shape(groupLiveTurns([a1, lost])) === 'turn-0:2'
   );
   const barely = groupLiveTurns([a1, answerTo(2, 0, 'loading', 'So')]);
   check('its first word does not replace the earlier answer', shape(barely) === 'turn-0:1,2');
@@ -270,6 +277,20 @@ export async function run() {
     mixed.map((g) => g.continued).join() === 'false,false,true,true,false'
   );
   check('only the open one is live', mixed.filter((g) => g.speakingSince).length === 1);
+
+  // What is highlighted and held in view.
+  const key = (g) => g?.key;
+  const waiting = focusOf(groupLiveTurns([a1, answerTo(2, 1, 'pending', '')]));
+  check('a turn waiting for its answer does not take the focus', key(waiting.active) === 'turn-0');
+  check('but its question is kept in sight', key(waiting.open) === 'turn-1');
+  const begun = focusOf(groupLiveTurns([a1, answerTo(2, 1, 'loading', 'So')]));
+  check('it does with its first word', key(begun.active) === 'turn-1' && !begun.open);
+  check(
+    'a failure takes it too',
+    key(focusOf(groupLiveTurns([a1, answerTo(2, 1, 'error', '')])).active) === 'turn-1'
+  );
+  const opening = focusOf(groupLiveTurns([answerTo(1, 0, 'pending', '')]));
+  check('the first turn has it from the start', key(opening.active) === 'turn-0' && !opening.open);
 
   fs.rmSync(dir, { recursive: true, force: true });
   return failures;
@@ -469,19 +490,86 @@ async function runServices(check) {
     await say('ch_0', 'partial', 'Okay so tell me', 300);
     check('until it turns out to be a question', live()?.text === 'Okay so tell me');
 
-    // A card cut off by the next question is dropped by the panel, so it cannot be what keeps its
-    // question on screen.
+    // An answer that has started to appear is finished, whatever is said meanwhile.
+    const writes = async (stream, text) => {
+      stream.enqueue(new TextEncoder().encode(text));
+      await settle();
+    };
+    const ends = async (stream) => {
+      stream.close();
+      await settle();
+    };
     await reset();
     await asks('How did you scale it?');
-    streams.at(-1).enqueue(new TextEncoder().encode('I shar'));
+    await writes(streams[0], 'I shar');
+    await say('ch_1', 'final', 'I sharded it across three regions.', 3000);
+    await asks('We did that as well.', 3000);
+    await pass(1000);
+    check('a remark is sent', requests === 2);
+    await writes(streams[0], 'ded it.');
+    check('and does not cut off the answer', cards()[0].answer === 'I sharded it.');
+    await answers('NO_SUGGESTION_NEEDED');
+    await ends(streams[0]);
+    check('which finishes', cards().length === 1 && cards()[0].state === 'success');
+
+    await reset();
+    await asks('How did you scale it?');
+    await writes(streams[0], 'I shar');
     await say('ch_1', 'final', 'I sharded it across three regions.', 3000);
     await asks('What broke?', 3000);
     await answers('The network.');
+    await writes(streams[0], 'ded it.');
+    await ends(streams[0]);
     check(
-      'a question whose answer was cut off stays',
-      turns()
-        .map((t) => t.text)
-        .join() === 'How did you scale it?'
+      'nor does the next question: both are answered, in order',
+      cards()
+        .map((c) => c.answer)
+        .join() === 'I sharded it.,The network.'
+    );
+
+    // With nothing on screen yet there is nothing to keep.
+    await reset();
+    await asks('How did you scale it?');
+    await say('ch_1', 'final', 'Sorry, could you say that again please?', 1000);
+    await asks('What broke?', 3000);
+    await answers('The network.');
+    check(
+      'a question replaced before its answer began stays on screen without one',
+      cards()
+        .map((c) => c.answer)
+        .join() === ',The network.' &&
+        turns()
+          .map((t) => t.text)
+          .join() === 'How did you scale it?'
+    );
+
+    // A remark straight after a question must not cost the question its answer.
+    await reset();
+    await asks('How did you scale it?');
+    await say('ch_1', 'final', 'Sure, so let me think about it.', 1000);
+    await asks('Take all the time you need.', 3000);
+    await pass(1000);
+    check('a remark leaves a waiting question alone', requests === 2);
+    await answers('NO_SUGGESTION_NEEDED');
+    await writes(streams[0], 'I sharded it.');
+    await ends(streams[0]);
+    check('which still gets its answer', cards()[0]?.answer === 'I sharded it.');
+
+    await reset();
+    await asks('How did you scale it?');
+    await writes(streams[0], 'I shar');
+    await liveSuggestionService.stop();
+    await settle();
+    check('stopping the session does cut it off', cards()[0].state === 'stopped');
+
+    await reset();
+    await asks('How did you scale it?');
+    await writes(streams[0], 'I sharded');
+    streams[0].error(new TypeError('terminated'));
+    await settle();
+    check(
+      'a connection lost part-way keeps the text and explains itself in words',
+      cards()[0].answer === 'I sharded' && !/terminated/.test(cards()[0].error) && requests === 1
     );
 
     // The candidate stalling.

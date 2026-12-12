@@ -1,4 +1,3 @@
-import { ApiRequestError } from '../api/client.js';
 import { LLMApi } from '../api/llm.js';
 import {
   LIVE_SUGGESTION_RENDER_DELAY_MS,
@@ -20,11 +19,11 @@ import { DateTimeUtil } from '../utils/datetime.js';
 import {
   getStallMessage,
   getSuggestionErrorMessage,
+  isTransientError,
   type SuggestionStallStage,
 } from '../utils/suggestion-error.js';
 import { isNoSuggestionSentinel } from '../utils/suggestion-sentinel.js';
 import { uiStrings } from '../utils/ui-strings.js';
-import { UuidUtil } from '../utils/uuid.js';
 import { appStateService } from './app-state.service.js';
 
 /** The interviewer words a request answers, from `utils/question-span.ts`. */
@@ -46,16 +45,18 @@ export interface QuestionTracker {
   covered(question: QuestionSpan, answered: boolean, visible: boolean): InterviewerTurn[];
 }
 
-// Failures worth one more try. Not a 4xx or a 429, which would only be refused again, and not a
-// server that could not be reached (status 0): the same connection will not reach it either.
-function isTransient(error: unknown): boolean {
-  return !(error instanceof ApiRequestError) || error.status >= 500;
+interface RunningTask {
+  controller: AbortController;
+  timestamp: number;
+  turn?: number;
+  /** Something to read has arrived. */
+  hasText: boolean;
 }
 
 class LiveSuggestionService {
   private llmApi: LLMApi = new LLMApi();
   private suggestions: Map<number, LiveSuggestion> = new Map();
-  private abortMap: Map<string, AbortController> = new Map();
+  private tasks: Set<RunningTask> = new Set();
   private questionByTimestamp: Map<number, QuestionSpan> = new Map();
   private tracker: QuestionTracker | null = null;
 
@@ -109,25 +110,26 @@ class LiveSuggestionService {
         : undefined;
 
     appStateService.updateState({
-      liveSuggestions: Array.from(this.suggestions.values()),
+      // By when each was asked, not when its card appeared: two can be running at once.
+      liveSuggestions: Array.from(this.suggestions.values()).sort(
+        (a, b) => a.timestamp - b.timestamp
+      ),
       ...(interviewerTurns ? { interviewerTurns } : {}),
     });
   }
 
   private async generateSuggestion(
-    taskId: string,
-    controller: AbortController,
+    task: RunningTask,
     transcripts: Transcript[],
     turnVerdict: RequestTurnVerdict,
     question: QuestionSpan | null,
-    /** Set on the one automatic retry: the card the first attempt may already have on screen. */
-    retryOf?: number
+    isRetry = false
   ): Promise<void> {
     // No empty-transcript guard here on purpose. startGenerateSuggestion already returns
     // before registering a task, and a second check would return ahead of the finally that
-    // clears the abort map entry, leaking it.
+    // drops the task, leaking it.
     const epoch = this.epoch;
-    const timestamp = retryOf ?? DateTimeUtil.now();
+    const { controller, timestamp } = task;
     if (question) this.questionByTimestamp.set(timestamp, question);
 
     // Read once, up front. The card and the request must agree on the mode even if the user
@@ -185,16 +187,17 @@ class LiveSuggestionService {
     // which is the one case where trying again on the same connection cannot help.
     let stallStage: SuggestionStallStage = 'connect';
     // One automatic retry, and only while nothing has streamed: the candidate is waiting on this
-    // answer with no hands free to ask again. The stall abort spent this controller, so the retry
-    // gets its own under the same task, where a newer question still finds it.
-    const canRetry = () => retryOf === undefined && epoch === this.epoch && !suggestion.answer;
+    // answer with no hands free to ask again. Never for a task that is no longer registered: it was
+    // superseded or stopped while its failure was on the way here.
+    const canRetry = () =>
+      !isRetry && epoch === this.epoch && this.tasks.has(task) && !suggestion.answer;
     const retry = async (): Promise<void> => {
       if (stallTimer) clearTimeout(stallTimer);
       if (renderTimer) clearTimeout(renderTimer);
       console.warn('[LiveSuggestionService] no answer arrived, trying once more');
-      const next = new AbortController();
-      this.abortMap.set(taskId, next);
-      await this.generateSuggestion(taskId, next, transcripts, turnVerdict, question, timestamp);
+      // The stall abort spent this controller. The same task, so a newer question still finds it.
+      task.controller = new AbortController();
+      await this.generateSuggestion(task, transcripts, turnVerdict, question, true);
     };
     const armStallTimer = (ms: number, stage: SuggestionStallStage): void => {
       stallStage = stage;
@@ -251,7 +254,8 @@ class LiveSuggestionService {
             const chunk = decoder.decode(value, { stream: true });
             suggestion.answer += chunk;
 
-            // Update the suggestion
+            task.hasText ||=
+              suggestion.answer.trim() !== '' && !isNoSuggestionSentinel(suggestion.answer);
             publish();
           }
         }
@@ -291,7 +295,7 @@ class LiveSuggestionService {
         // Refresh: a card superseded before it was ever shown has no partial answer on it, and
         // a Stopped ghost appearing for a question the candidate never saw asked reads as a bug.
         refresh();
-      } else if (canRetry() && (stalled ? stallStage !== 'connect' : isTransient(error))) {
+      } else if (canRetry() && (stalled ? stallStage !== 'connect' : isTransientError(error))) {
         await retry();
       } else {
         if (!aborted) {
@@ -308,7 +312,7 @@ class LiveSuggestionService {
     } finally {
       if (stallTimer) clearTimeout(stallTimer);
       if (renderTimer) clearTimeout(renderTimer);
-      this.abortMap.delete(taskId);
+      this.tasks.delete(task);
     }
   }
 
@@ -330,30 +334,43 @@ class LiveSuggestionService {
       return;
     }
 
-    // Cancel current task if running
-    this.stopRunningTasks();
-
-    // Start the background task
-    const taskId = UuidUtil.generate();
-    const controller = new AbortController();
-    this.abortMap.set(taskId, controller);
-
-    // generateSuggestion owns the abort-map cleanup in its own finally, but it can throw before
-    // reaching the try that guards it - the config and state reads sit above it. Deleting the
-    // entry here on a synchronous rejection keeps a dead controller from being aborted forever.
-    this.generateSuggestion(taskId, controller, filteredTranscripts, turnVerdict, question).catch(
-      (error) => {
-        console.error('[LiveSuggestionService] generateSuggestion rejected:', error);
-        this.abortMap.delete(taskId);
-      }
+    // An answer that has started to appear is always finished: the candidate may be reading it out,
+    // and it used to be cut off mid-sentence by whatever the interviewer said next. Only requests
+    // with nothing to show yet give way - all of them to a question, and to words that may be no
+    // more than a remark just the one for this same turn, which is asked again here in full.
+    const turn = question?.turn;
+    this.stopTasks(
+      (t) => !t.hasText && (turnVerdict === RequestTurnVerdict.Answer || t.turn === turn)
     );
+
+    const task: RunningTask = {
+      controller: new AbortController(),
+      timestamp: DateTimeUtil.now(),
+      turn,
+      hasText: false,
+    };
+    this.tasks.add(task);
+
+    // generateSuggestion drops its task in its own finally, but it can throw before reaching the
+    // try that guards it - the config and state reads sit above it.
+    this.generateSuggestion(task, filteredTranscripts, turnVerdict, question).catch((error) => {
+      console.error('[LiveSuggestionService] generateSuggestion rejected:', error);
+      this.tasks.delete(task);
+    });
+  }
+
+  private stopTasks(which: (task: RunningTask) => boolean): void {
+    // Aborting tears down the HTTP request itself, so a parked reader.read() rejects
+    // immediately instead of waiting for a chunk that may never arrive.
+    for (const task of [...this.tasks]) {
+      if (!which(task)) continue;
+      this.tasks.delete(task);
+      task.controller.abort();
+    }
   }
 
   stopRunningTasks(): void {
-    // Aborting tears down the HTTP request itself, so a parked reader.read() rejects
-    // immediately instead of waiting for a chunk that may never arrive.
-    this.abortMap.forEach((controller) => controller.abort());
-    this.abortMap.clear();
+    this.stopTasks(() => true);
   }
 
   async stop(): Promise<void> {
