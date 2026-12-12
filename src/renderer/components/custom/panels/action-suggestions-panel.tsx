@@ -1,5 +1,5 @@
-import { ArrowUp, Loader, PauseCircle, ScanText, Zap } from 'lucide-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Loader, PauseCircle, ScanText, Zap } from 'lucide-react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Card } from '@/components/ui/card';
 import { useConfigStore } from '@/hooks/use-config-store';
@@ -15,14 +15,16 @@ import { Switch } from '../../ui/switch';
 import { SafeMarkdown } from '../safe-markdown';
 import { PanelEmpty } from './panel-empty';
 import { ScrollJumpButton } from './scroll-jump-button';
-import SuggestionReveal from './suggestion-reveal';
 import { SuggestionError, TypingDots } from './suggestion-status';
 
 // when a question is too long we truncate it in the middle to keep the UI compact
 const MAX_QUESTION_LENGTH = 256;
 
-// within this distance of the top the reader counts as being at the newest answer
-const NEAR_TOP_PX = 32;
+// within this distance of its question the reader counts as being at the newest answer
+const NEAR_LATEST_PX = 32;
+
+// and within this one the question is still where it was put, and is kept there through a resize
+const HELD_PX = 4;
 
 function Thumbnails({ urls, className }: { urls: (string | null)[]; className: string }) {
   return (
@@ -57,8 +59,8 @@ function Thumbnails({ urls, className }: { urls: (string | null)[]; className: s
 
 /**
  * The screenshots taken for the next answer, and the key that asks for it. Under the list rather
- * than in it: at the top of the list it pushed down the answer being read on every capture, and
- * the next page is usually captured while the last answer is still on screen.
+ * than in it, where every capture moved the answer being read: the next page is usually captured
+ * while the last answer is still on screen.
  */
 function CaptureTray({ prompt }: { prompt: ActionSuggestion }) {
   const t = useT();
@@ -79,6 +81,14 @@ interface ActionSuggestionsPanelProps {
   isRunning?: boolean;
 }
 
+/**
+ * How far the newest question is below the top of the view. By layout and not by its box on screen,
+ * which is a few pixels lower while the card is entering.
+ */
+function offsetOf(latest: HTMLElement | null, container: HTMLElement): number {
+  return latest ? latest.offsetTop - container.scrollTop : 0;
+}
+
 function ActionSuggestionsPanel({
   actionSuggestions = [],
   isRunning = false,
@@ -90,20 +100,10 @@ function ActionSuggestionsPanel({
     [actionSuggestions]
   );
   const hasItems = answers.length > 0;
-
-  // newest first: the incoming array is chronological, the panel renders it reversed
-  const orderedSuggestions = useMemo(() => [...answers].reverse(), [answers]);
   const newest = newestTimestamp(answers);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
-
-  // anything newer than this reveals itself on arrival; whatever was already on screen when the
-  // panel mounted does not. Bumped after commit so the entering item gets one render as "new".
-  const [lastRevealedAt, setLastRevealedAt] = useState(newest);
-
-  useEffect(() => {
-    setLastRevealedAt((prev) => (newest > prev ? newest : prev));
-  }, [newest]);
+  const latestRef = useRef<HTMLDivElement | null>(null);
 
   const { config, updateConfig } = useConfigStore();
 
@@ -123,23 +123,53 @@ function ActionSuggestionsPanel({
   const lastHotkeyAtRef = useRef<number>(0);
   const HOTKEY_SMOOTH_THRESHOLD = 150; // ms
 
-  const [atTop, setAtTop] = useState(true);
+  // Where the newest question is from the top of the view: above it, at it, or below it.
+  const [latestIs, setLatestIs] = useState<'above' | 'here' | 'below'>('here');
+  const heldRef = useRef(false);
 
-  // the newest suggestion sits at the top of the list
-  const scrollToLatest = (behavior: ScrollBehavior = 'smooth') => {
+  const notePosition = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
-    container.scrollTo({ top: 0, behavior });
-  };
+    const offset = offsetOf(latestRef.current, container);
+    heldRef.current = Math.abs(offset) <= HELD_PX;
+    setLatestIs(Math.abs(offset) <= NEAR_LATEST_PX ? 'here' : offset < 0 ? 'above' : 'below');
+  }, []);
 
-  // Once per answer, when it is asked for. An answer is read from its first line down while the rest
-  // of it arrives below, and following every chunk here pulled the reader back up to the top of it.
-  const scrolledToRef = useRef(newest);
+  // The newest question to the top of the view, with its answer under it.
+  const scrollToLatest = useCallback((behavior: ScrollBehavior = 'smooth') => {
+    const container = containerRef.current;
+    if (!container) return;
+    container.scrollTo({
+      top: container.scrollTop + offsetOf(latestRef.current, container),
+      behavior,
+    });
+  }, []);
+
+  // Once per answer, when it is asked for, and never per chunk: the answer is read from its first
+  // line down while the rest of it arrives below. At once, so nothing is still moving when its first
+  // words land. Also when the panel comes back with answers in it, whatever the setting.
+  const scrolledToRef = useRef(0);
+  useLayoutEffect(() => {
+    const returning = scrolledToRef.current === 0;
+    if (newest > scrolledToRef.current) {
+      scrolledToRef.current = newest;
+      if (autoScroll || returning) scrollToLatest('auto');
+    }
+    notePosition();
+  }, [newest, autoScroll, notePosition, scrollToLatest]);
+
+  // A change of width or zoom reflows the answers above, and moves the question off its place with
+  // no scroll by anyone.
   useEffect(() => {
-    if (newest <= scrolledToRef.current) return;
-    scrolledToRef.current = newest;
-    if (autoScroll) scrollToLatest();
-  }, [newest, autoScroll]);
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver(() => {
+      if (heldRef.current) scrollToLatest('auto');
+      notePosition();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [notePosition, scrollToLatest]);
 
   // Listen for hotkey scroll events from Electron main process
   useEffect(() => {
@@ -154,7 +184,6 @@ function ActionSuggestionsPanel({
 
         // choose scroll behavior based on direction
         if (direction === 'end') {
-          // jump to top where the most recent element lives
           scrollToLatest('smooth');
           return;
         }
@@ -178,7 +207,7 @@ function ActionSuggestionsPanel({
         console.error('Failed to unsubscribe from hotkey scroll events', e);
       }
     };
-  }, [containerRef]);
+  }, [scrollToLatest]);
 
   return (
     <Card className="relative flex flex-col w-full h-full bg-card p-0 rounded-lg gap-0">
@@ -219,31 +248,38 @@ function ActionSuggestionsPanel({
       <div className="relative flex-1 min-h-0">
         <div
           ref={containerRef}
-          onScroll={(e) => setAtTop(e.currentTarget.scrollTop <= NEAR_TOP_PX)}
-          className="h-full overflow-y-auto"
+          onScroll={notePosition}
+          className="relative h-full overflow-y-auto [container-type:size]"
         >
           {!hasItems && <PanelEmpty icon={ScanText} text={t.panels.noTriggeredSuggestions} />}
 
           {hasItems && (
             // Capped and centred like the live panel, one step wider: these answers carry code
             // blocks and screenshots, which want the room that prose does not.
-            <div className="mx-auto w-full max-w-4xl px-2 pb-2">
-              {orderedSuggestions.map((s, idx) => {
+            <div className="mx-auto w-full max-w-4xl px-2">
+              {answers.map((s, idx) => {
+                const isLatest = idx === answers.length - 1;
                 const inFlight =
                   s.state === SuggestionState.Pending || s.state === SuggestionState.Loading;
                 const hasText = s.answer.trim().length > 0;
                 return (
-                  <SuggestionReveal
+                  // The newest is never shorter than the view, which is what lets its question reach
+                  // the top while there is only a line of answer under it.
+                  <div
                     key={s.timestamp}
-                    animate={s.timestamp > lastRevealedAt}
-                    className="border-b border-border/40 last:border-0"
+                    ref={isLatest ? latestRef : undefined}
+                    className={cn(
+                      'turn-enter border-b border-border/40 last:border-0',
+                      isLatest && idx > 0 && 'min-h-[100cqh]'
+                    )}
                   >
                     {/* Skip off-screen work, as in the live panel. Worth more per card here, since
                         these carry screenshots and markdown with code blocks. */}
                     <div
                       className={cn(
-                        'py-3 transition-opacity duration-300 [content-visibility:auto] [contain-intrinsic-size:auto_8rem]',
-                        idx > 0 && 'opacity-85 hover:opacity-100 focus-within:opacity-100'
+                        'py-3 transition-opacity duration-300 [contain-intrinsic-size:auto_8rem]',
+                        !isLatest &&
+                          '[content-visibility:auto] opacity-85 hover:opacity-100 focus-within:opacity-100'
                       )}
                     >
                       {/* The prompt stays pinned while its own card is in view, so a long answer
@@ -299,7 +335,7 @@ function ActionSuggestionsPanel({
                             <SuggestionError
                               message={s.error}
                               hint={
-                                idx === 0 && isRunning
+                                isLatest && isRunning
                                   ? t.panels.askAgain(formatCombo('F11'))
                                   : undefined
                               }
@@ -308,17 +344,17 @@ function ActionSuggestionsPanel({
                         )}
                       </div>
                     </div>
-                  </SuggestionReveal>
+                  </div>
                 );
               })}
             </div>
           )}
         </div>
 
-        {hasItems && !atTop && (
+        {hasItems && latestIs !== 'here' && (
           <ScrollJumpButton
-            label={t.panels.scrollToTop}
-            icon={ArrowUp}
+            label={t.panels.goToNewest}
+            icon={latestIs === 'above' ? ArrowUp : ArrowDown}
             onClick={() => scrollToLatest('smooth')}
             combo={formatCombo('O')}
           />

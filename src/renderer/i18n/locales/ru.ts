@@ -655,7 +655,7 @@ export const ru: Translation = {
     autoScroll: 'Автопрокрутка',
     enableAutoScroll: 'Включить автопрокрутку',
     scrollToBottom: 'Прокрутить вниз',
-    scrollToTop: 'Прокрутить вверх',
+    goToNewest: 'К последней подсказке',
 
     interviewer: 'Интервьюер',
     suggestedAnswer: 'Предлагаемый ответ',

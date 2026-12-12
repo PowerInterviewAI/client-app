@@ -616,7 +616,7 @@ export const pt: Translation = {
     autoScroll: 'Rolagem automática',
     enableAutoScroll: 'Ativar a rolagem automática',
     scrollToBottom: 'Ir para o fim',
-    scrollToTop: 'Ir para o início',
+    goToNewest: 'Ir para a sugestão mais recente',
 
     interviewer: 'Entrevistador',
     suggestedAnswer: 'Resposta sugerida',

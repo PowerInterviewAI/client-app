@@ -236,37 +236,7 @@
   background: rgba(0, 0, 0, 0.03);
 }
 
-/* newest suggestion tints briefly as it expands, so the eye lands on the top of the list */
-@keyframes suggestion-flash {
-  from {
-    background-color: color-mix(in oklch, var(--primary) 14%, transparent);
-  }
-  to {
-    background-color: transparent;
-  }
-}
-/* Over the card rather than behind it: the pinned question has a background of its own, and would
-   cut a stripe out of the tint. */
-.suggestion-flash {
-  position: relative;
-}
-.suggestion-flash::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  animation: suggestion-flash 1.4s ease-out both;
-  border-radius: var(--radius-md);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .suggestion-flash::after {
-    animation: none;
-  }
-}
-
-/* A live-panel turn arriving. A short fade and lift, not a height animation: a turn that grew
+/* A turn or an answer arriving. A short fade and lift, not a height animation: a turn that grew
    from zero would move the scroll position under the reader on every frame of it. */
 @keyframes turn-enter {
   from {

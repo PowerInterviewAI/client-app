@@ -607,7 +607,7 @@ export const ko: Translation = {
     autoScroll: '자동 스크롤',
     enableAutoScroll: '자동 스크롤 켜기',
     scrollToBottom: '맨 아래로 스크롤',
-    scrollToTop: '맨 위로 스크롤',
+    goToNewest: '최신 제안으로 이동',
 
     interviewer: '면접관',
     suggestedAnswer: '추천 답변',

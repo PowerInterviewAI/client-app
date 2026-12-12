@@ -634,7 +634,7 @@ export const fr: Translation = {
     autoScroll: 'Défilement auto',
     enableAutoScroll: 'Activer le défilement automatique',
     scrollToBottom: 'Aller en bas',
-    scrollToTop: 'Aller en haut',
+    goToNewest: 'Aller à la suggestion la plus récente',
 
     interviewer: 'Recruteur',
     suggestedAnswer: 'Réponse suggérée',

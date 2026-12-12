@@ -640,7 +640,7 @@ export const en = {
     autoScroll: 'Auto-scroll',
     enableAutoScroll: 'Enable auto-scroll',
     scrollToBottom: 'Scroll to bottom',
-    scrollToTop: 'Scroll to top',
+    goToNewest: 'Go to the newest suggestion',
 
     interviewer: 'Interviewer',
     suggestedAnswer: 'Suggested answer',

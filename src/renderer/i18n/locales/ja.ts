@@ -615,7 +615,7 @@ export const ja: Translation = {
     autoScroll: '自動スクロール',
     enableAutoScroll: '自動スクロールを有効にする',
     scrollToBottom: '一番下へスクロール',
-    scrollToTop: '一番上へスクロール',
+    goToNewest: '最新の提案へ移動',
 
     interviewer: '面接官',
     suggestedAnswer: '回答案',

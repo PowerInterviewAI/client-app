@@ -631,7 +631,7 @@ export const de: Translation = {
     autoScroll: 'Automatisch scrollen',
     enableAutoScroll: 'Automatisches Scrollen aktivieren',
     scrollToBottom: 'Nach unten scrollen',
-    scrollToTop: 'Nach oben scrollen',
+    goToNewest: 'Zum neuesten Vorschlag',
 
     interviewer: 'Interviewer:in',
     suggestedAnswer: 'Antwortvorschlag',

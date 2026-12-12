@@ -627,7 +627,7 @@ export const es: Translation = {
     autoScroll: 'Desplazamiento automático',
     enableAutoScroll: 'Activar el desplazamiento automático',
     scrollToBottom: 'Ir al final',
-    scrollToTop: 'Ir al principio',
+    goToNewest: 'Ir a la sugerencia más reciente',
 
     interviewer: 'Entrevistador',
     suggestedAnswer: 'Respuesta sugerida',

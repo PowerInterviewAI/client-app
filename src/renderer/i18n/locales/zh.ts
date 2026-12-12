@@ -585,7 +585,7 @@ export const zh: Translation = {
     autoScroll: '自动滚动',
     enableAutoScroll: '开启自动滚动',
     scrollToBottom: '滚动到底部',
-    scrollToTop: '滚动到顶部',
+    goToNewest: '转到最新建议',
 
     interviewer: '面试官',
     suggestedAnswer: '建议回答',
