@@ -75,6 +75,11 @@ export async function run() {
     "I'd love to hear about your team.",
     'Why Kafka.',
     'Implement an LRU cache.',
+    'That was a great explanation, tell me about the team.',
+    'When you are ready, describe the design.',
+    "Why don't you tell me about yourself.",
+    'Maybe you can walk me through it.',
+    'What happens when you type a URL in the browser.',
   ])
     check(`asks: ${text}`, answers(text));
 
@@ -97,6 +102,11 @@ export async function run() {
     'The approach you describe makes sense.',
     "Let's discuss that later.",
     'What is important to us is ownership.',
+    "Today we'll do introductions, talk about your background, and finish with a coding exercise.",
+    "You'll meet with clients, design the solution, and build the prototype.",
+    'Use any language you like, explain your thinking as you go.',
+    'What impressed us was your work at Stripe.',
+    'The role requires you to explain technical ideas to customers.',
   ])
     check(`may not ask: ${text}`, waits(text));
 

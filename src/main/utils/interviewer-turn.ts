@@ -86,7 +86,8 @@ const SENTENCE_CUES = [
   /^why(?: \S+){1,3}$/,
   /^how (?:many|much)(?: \S+){0,3} (?:do|does|did|is|are|was|were|have|has|had)\b/,
   /^what (?:made|makes|brings|brought|interests|interested|motivates|motivated|attracted|drew) you\b/,
-  /^what (?:happened|went)\b/,
+  /^what (?:happens|happened|went)\b/,
+  /^why don't you\b/,
   /^any questions for (?:me|us)\b/,
 ];
 
@@ -94,21 +95,34 @@ const ASK =
   '(?:(?:tell|walk|talk|show|teach|run) (?:me|us)|take (?:me|us) through|walk through' +
   '|give (?:me|us)(?! (?:\\S+ ){0,3}?(?:minutes?|seconds?|secs?|moments?)\\b)|give an example' +
   '|talk (?:to (?:me|us) )?about|describe|explain|elaborate|expand on|help (?:me|us) understand' +
-  '|share (?:a|an|one|some|your)|introduce yourself|(?:design|implement|write|build) (?:a|an|the)' +
+  '|share (?:a|an|one|some|your)|introduce yourself|define' +
+  '|(?:design|implement|write|build|reverse) (?:a|an|the)' +
   "|compare|discuss|let's (?:talk|hear|discuss|start with your)(?!.* (?:later|after|first|at the end)\\b)" +
   '|go ahead and)';
 
-// From the start of any clause: "If you could, walk us through it."
+const OPENS_WITH_ASK = new RegExp(`^${ASK}\\b`);
+
+// What can stand before one: "If you could, explain it." Anything longer is more likely the start of
+// a list, and "We'll meet the team, discuss the role, and finish early." asks for nothing.
+const BEFORE_ASK =
+  /^(?:(?!.*(?:'ll| will)\b)(?:if|when|for|in|on|at|with|given|suppose|imagine|assuming|after|before|since|as)\b.*|\S+(?: \S+)?)$/;
+
+// From the start of any clause, whatever is before it.
 const CLAUSE_CUES = [
-  new RegExp(`^${ASK}\\b`),
-  new RegExp(`^(?!which is )${WH} (?:\\S+ ){0,4}?${AUX} (?:you|your)\\b`),
+  /^(?:tell|walk|talk|take) (?:me|us)\b/,
+  /^you can (?:tell|walk|talk|take) (?:me|us) (?:about|through)\b/,
+  // Not "What impressed us was your work".
+  new RegExp(
+    `^(?!which is |what (?:\\S+ ){1,4}?(?:is|was) your\\b)${WH} (?:\\S+ ){0,4}?${AUX} (?:you|your)\\b`
+  ),
   new RegExp(`^(?!should )${AUX} (?:you|your)\\b`),
-  /^i(?:'d| would) (?:like|love) to (?:hear|know|understand)\b/,
+  /^(?:i|we)(?:'d| would) (?:like|love) to (?:hear|know|understand)\b/,
 ];
 
-// Anywhere: "I'd like you to describe a conflict." Not "I like how you explain things".
+// Anywhere: "I'd like you to describe a conflict." Not "I like how you explain things", nor "The role
+// requires you to explain ideas".
 const REQUEST = new RegExp(
-  `\\byou (?:(?:to|could|just|briefly|please|quickly) )+${ASK}\\b` +
+  `\\b(?:(?:like|love|want|ask|asking) (?:for )?you to|you (?:could|just|please)) (?:(?:just|briefly|please|quickly) )*${ASK}\\b` +
     `|\\b(?:start|begin) (?:off )?(?:by|with) telling (?:me|us)\\b`
 );
 
@@ -129,6 +143,10 @@ function asksSomething(raw: string): boolean {
       (sentence.endsWith('?') && OPENS_WITH_WH.test(whole)) ||
       SENTENCE_CUES.some((cue) => cue.test(whole)) ||
       clauses.some((c) => CLAUSE_CUES.some((cue) => cue.test(c))) ||
+      clauses.some(
+        (c, i) =>
+          OPENS_WITH_ASK.test(c) && clauses.slice(0, i).every((before) => BEFORE_ASK.test(before))
+      ) ||
       REQUEST.test(whole)
     );
   });
