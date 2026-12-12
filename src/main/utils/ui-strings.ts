@@ -202,7 +202,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     actionNames: {
       screenshotCapture: 'Screenshot capture',
-      captureSuggestion: 'Action suggestion generation',
+      captureSuggestion: 'Triggered suggestion generation',
     },
     actionBlocked: (runningAction: string) =>
       `${runningAction} is in progress. Try again a bit later.`,
@@ -221,7 +221,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     wordFilter: 'Word Document',
     pngFilter: 'PNG Image',
 
-    actionDuringMock: 'Action suggestions are unavailable during a mock interview.',
+    actionDuringMock: 'Triggered suggestions are unavailable during a mock interview.',
     cannotClearImages: 'Cannot clear images when assistant is not running',
     cannotCaptureScreenshot: 'Cannot capture screenshot when assistant is not running',
     maxCaptures: (max: number) =>

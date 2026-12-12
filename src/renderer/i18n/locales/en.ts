@@ -650,7 +650,7 @@ export const en = {
     idleNoGeneration: 'Idle - no generation yet',
 
     triggeredSuggestions: 'Triggered Suggestions',
-    noTriggeredSuggestions: 'No action suggestions yet',
+    noTriggeredSuggestions: 'No triggered suggestions yet',
     suggestionCanceled: 'Suggestion canceled',
     sendingCapture: 'Sending screenshot…',
     captureReady: (combo: string) => `Press ${combo} to get an answer`,
