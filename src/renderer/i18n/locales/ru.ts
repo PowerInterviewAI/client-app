@@ -522,7 +522,7 @@ export const ru: Translation = {
     /** The live connection and microphone indicator on the control bar. */
     signal: {
       listening: 'Слушаю',
-      reconnecting: 'Переподключение…',
+      reconnecting: 'Подключение…',
       listeningHint: 'Микрофон и распознавание подключены',
       reconnectingHint: 'Соединение распознавания прервано - переподключаемся автоматически',
       audioLost: 'Звук потерян - восстанавливаем…',

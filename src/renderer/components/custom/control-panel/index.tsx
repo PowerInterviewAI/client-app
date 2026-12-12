@@ -372,7 +372,7 @@ export default function ControlPanel() {
         {/* Zoomed in, the row no longer fits and the zoom control was what went off the edge. Two rows
             below the width it needs with "Reconnecting" showing, so a dropped connection does not
             change the number of them. */}
-        <div className="ml-auto flex items-center justify-end gap-2 max-[835px]:basis-full">
+        <div className="ml-auto flex items-center justify-end gap-2 max-[815px]:basis-full">
           {runningState === RunningState.Running && <ScreenCaptureBadge variant="bar" />}
           <LiveSignal />
           <ZoomControl />
