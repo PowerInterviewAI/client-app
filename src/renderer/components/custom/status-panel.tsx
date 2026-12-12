@@ -43,13 +43,18 @@ export default function StatusPanel({
   const [hotkeysOpen, setHotkeysOpen] = useState(false);
 
   return (
-    <div id="status-panel" className="flex items-center justify-between text-muted-foreground p-1">
+    // One height whatever it says, or a dropped connection moves the answer above. The plan is what
+    // gives way, a whole item at a time.
+    <div
+      id="status-panel"
+      className="flex h-8 shrink-0 items-center justify-between whitespace-nowrap text-muted-foreground p-1"
+    >
       <RunningIndicator runningState={runningState} />
       <CreditsDisplay
         credits={credits}
         subscription={subscription}
         creditsPerMinute={creditsPerMinute}
-        className="ml-2"
+        className="ml-2 h-4 min-w-0 flex-wrap overflow-hidden"
       />
       <Tooltip>
         <TooltipTrigger asChild>

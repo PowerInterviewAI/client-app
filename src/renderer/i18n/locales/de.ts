@@ -498,7 +498,7 @@ export const de: Translation = {
     /** The live connection and microphone indicator on the control bar. */
     signal: {
       listening: 'Hört zu',
-      reconnecting: 'Verbindung wird wiederhergestellt…',
+      reconnecting: 'Verbindet neu…',
       listeningHint: 'Mikrofon und Transkription sind verbunden',
       reconnectingHint:
         'Transkriptionsverbindung unterbrochen - wird automatisch wiederhergestellt',

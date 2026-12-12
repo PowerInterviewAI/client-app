@@ -566,7 +566,7 @@ export const ru: Translation = {
 
   suggestionMode: {
     // The one place the short form is kept rather than the mode's full name: this is a pill on
-    // the stealth-mode status row, beside the credits readout and the transcript badge.
+    // the stealth-mode status row, beside the credits readout and the connection badge.
     hintOnlyBadge: 'Кратко',
     fullSentencesBadge: 'Полные фразы',
     hintOnlyMode: 'Краткие подсказки',

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useLiveOpacity } from '@/hooks/use-live-opacity';
+import { useQuietFocusReturn } from '@/hooks/use-quiet-focus-return';
 import { useT } from '@/i18n';
 import { formatOpacity } from '@/lib/opacity';
 import { cn } from '@/lib/utils';
@@ -20,12 +21,13 @@ import { BAR_GHOST } from './bar';
  */
 export function OpacityControl() {
   const t = useT();
+  const { onCloseAutoFocus, onTriggerFocus } = useQuietFocusReturn();
   const { opacity } = useLiveOpacity();
 
   return (
     <Popover>
       <Tooltip>
-        <TooltipTrigger asChild>
+        <TooltipTrigger asChild onFocus={onTriggerFocus}>
           <PopoverTrigger asChild>
             <Button
               variant="ghost"
@@ -47,8 +49,7 @@ export function OpacityControl() {
       <PopoverContent
         align="end"
         side="top"
-        // Focus going back to the button reopens its tooltip, over the answer, until the next click.
-        onCloseAutoFocus={(e) => e.preventDefault()}
+        onCloseAutoFocus={onCloseAutoFocus}
         className="w-auto space-y-2 p-3"
       >
         <p id="live-opacity-popover-label" className="text-xs font-medium">

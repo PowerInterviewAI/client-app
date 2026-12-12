@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAppState } from '@/hooks/use-app-state';
 import { useInterviewLanguage } from '@/hooks/use-interview-language';
+import { useQuietFocusReturn } from '@/hooks/use-quiet-focus-return';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { RunningState } from '@/types/app-state';
@@ -35,6 +36,7 @@ interface LanguageGroupProps {
  */
 export function LanguageGroup({ getDisabled }: LanguageGroupProps) {
   const t = useT();
+  const { onCloseAutoFocus, onTriggerFocus } = useQuietFocusReturn();
   const { runningState } = useAppState();
   const { language, option, switching, reconnectFailed, setLanguage, clearReconnectFailed } =
     useInterviewLanguage();
@@ -59,7 +61,7 @@ export function LanguageGroup({ getDisabled }: LanguageGroupProps) {
           unmounts it before it releases the lock. */}
       <Popover open={open} onOpenChange={setOpen}>
         <Tooltip>
-          <TooltipTrigger asChild>
+          <TooltipTrigger asChild onFocus={onTriggerFocus}>
             <PopoverTrigger asChild>
               <Button
                 variant="ghost"
@@ -111,8 +113,7 @@ export function LanguageGroup({ getDisabled }: LanguageGroupProps) {
         <PopoverContent
           align="start"
           side="top"
-          // Focus going back to the button reopens its tooltip, over the answer, until the next click.
-          onCloseAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={onCloseAutoFocus}
           className="flex max-h-[min(60vh,20rem)] w-64 flex-col p-0"
         >
           <div className="px-3 pt-2 pb-1 text-xs text-muted-foreground">

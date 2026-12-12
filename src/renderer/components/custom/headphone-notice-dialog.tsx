@@ -28,7 +28,7 @@ interface HeadphoneNoticeDialogProps {
    *
    * `live` (default) - the interviewer is captured over loopback of the system's render endpoint,
    * so on speakers the microphone hears the same words a fraction of a second later. That echo
-   * arrives as `Self` speech, and `sendHeldWhenQuiet` in `transcript.service.ts` takes it for the
+   * arrives as `Self` speech, and `sendHeldWhenReady` in `transcript.service.ts` takes it for the
    * candidate answering and holds back or drops the suggestion for the question that was just
    * asked - silently, at the moment the candidate needs it. See #111.
    *
