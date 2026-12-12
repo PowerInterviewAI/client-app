@@ -156,7 +156,11 @@ function FittedTable({ children, ...props }: React.TableHTMLAttributes<HTMLTable
     // Held while it is measured: a shorter list would pull a reader at its end back up.
     box.style.minHeight = `${box.offsetHeight}px`;
     box.removeAttribute('data-tight');
-    if (box.scrollWidth > box.clientWidth) box.setAttribute('data-tight', '');
+    // Short words kept whole if there is room for that, and broken too if there is not.
+    for (const tight of ['roomy', 'full']) {
+      if (box.scrollWidth <= box.clientWidth) break;
+      box.setAttribute('data-tight', tight);
+    }
     box.style.minHeight = '';
   }, []);
 
@@ -171,7 +175,7 @@ function FittedTable({ children, ...props }: React.TableHTMLAttributes<HTMLTable
   return (
     <div
       ref={boxRef}
-      className="my-2 max-w-full overflow-x-auto data-tight:wrap-anywhere data-tight:[&_code]:wrap-anywhere data-tight:[&_table]:text-xs data-tight:[&_:is(td,th)]:min-w-12 data-tight:[&_:is(td,th)]:px-1"
+      className="my-2 max-w-full overflow-x-auto data-tight:wrap-anywhere data-tight:[&_code]:wrap-anywhere data-tight:[&_table]:text-xs data-[tight=roomy]:[&_:is(td,th)]:min-w-12 data-tight:[&_:is(td,th)]:px-1"
     >
       <table className="w-full border-collapse text-left text-[0.8125rem]" {...props}>
         {children}
