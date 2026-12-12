@@ -145,7 +145,14 @@ class TranscriptService {
     // Anything more than an "okay" since then has been placed already, and these words go with it.
     const since = this.otherTranscripts.slice(at);
     if (since.length > 0 && !isFiller(joinTranscriptText(since))) return this.splits;
-    const start = this.currentTurnStart(this.replies);
+    // With the words in flight: a long pause may have ended the turn already.
+    const start = turnStart(
+      this.otherTranscripts,
+      this.replies,
+      this.answeredEnds,
+      this.splits,
+      partial
+    );
     if (at <= start || !liveSuggestionService.hasAnswerTo(start)) return this.splits;
     return this.isAskedAndComplete(start, since[0] ?? partial)
       ? new Set([...this.splits, at])

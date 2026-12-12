@@ -457,6 +457,18 @@ async function runServices(check) {
       cards().at(-1).turn === 0 && turns().every((turn) => turn.turn === 2)
     );
 
+    await reset();
+    await asks('How did you scale it?');
+    await answers('I sharded it.');
+    await asks('Okay.', 1000);
+    await say('ch_0', 'partial', 'Tell me about a', 8000);
+    const arriving = live();
+    await asks('Tell me about a failure.', 500);
+    check(
+      'a new question after a long pause is drawn once, the same from its first word',
+      arriving?.text === 'Tell me about a' && arriving.turn === live()?.turn
+    );
+
     // A remark while the answer is read aloud: in the question it pushed the answer down, then back.
     await reset();
     await asks('How would you design a rate limiter?');
