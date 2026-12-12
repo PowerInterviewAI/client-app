@@ -343,8 +343,11 @@ const components: Components = {
  *
  * It is a no-op for the languages that shipped before the picker: `auto` on Latin text resolves
  * to the `ltr` those blocks already inherited.
+ *
+ * Memoized because the app state arrives as new objects up to twenty times a second, and every past
+ * answer was parsed again each time: 80 of them took longer than the gap between two updates.
  */
-export function SafeMarkdown({ content }: { content?: string }) {
+export const SafeMarkdown = React.memo(function SafeMarkdown({ content }: { content?: string }) {
   if (!content) return null;
 
   type MarkdownProps = React.ComponentProps<typeof ReactMarkdown>;
@@ -362,4 +365,4 @@ export function SafeMarkdown({ content }: { content?: string }) {
       {content}
     </ReactMarkdown>
   );
-}
+});

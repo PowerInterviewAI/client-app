@@ -320,6 +320,7 @@ function LiveSuggestionsPanel({
   const lastScrollTopRef = useRef(0);
   const lastScrollHeightRef = useRef(0);
   const lastClientHeightRef = useRef(0);
+  const lastClientWidthRef = useRef(0);
   // A shorter answer taking a longer one's place clamps the scroll position upward, and so does the
   // panel getting taller: entering stealth, or the live line under it closing. The resize is seen
   // before the scroll event it causes, so it is noted here until that event reads it.
@@ -373,11 +374,17 @@ function LiveSuggestionsPanel({
   };
 
   // Only ever moves down, and instantly: a smooth scroll restarted on every streamed chunk is what
-  // makes a panel drift, and moving up would undo whatever the reader scrolled to.
+  // makes a panel drift, and moving up would undo whatever the reader scrolled to. The exception is
+  // the list shrinking above the line being held, or a change of width, which reflows all of it: the
+  // line went out of view with no scroll by anyone. A reader past that line is followed at the end.
   const follow = () => {
     const container = containerRef.current;
+    let reflowed = false;
     if (container) {
       updateInView(container);
+      reflowed =
+        container.scrollHeight < lastScrollHeightRef.current ||
+        (lastClientWidthRef.current > 0 && container.clientWidth !== lastClientWidthRef.current);
       if (
         container.scrollHeight < lastScrollHeightRef.current ||
         (lastClientHeightRef.current > 0 && container.clientHeight > lastClientHeightRef.current)
@@ -386,10 +393,14 @@ function LiveSuggestionsPanel({
       }
       lastScrollHeightRef.current = container.scrollHeight;
       lastClientHeightRef.current = container.clientHeight;
+      lastClientWidthRef.current = container.clientWidth;
     }
     if (!container || !autoScrollRef.current || !followingRef.current) return;
     const target = followTarget(container);
-    if (target > container.scrollTop + 1) {
+    const movesUp = target < container.scrollTop - 1;
+    if (target > container.scrollTop + 1 || (reflowed && movesUp)) {
+      // Not the reader's scroll, so it must not stop following.
+      if (movesUp) shrankRef.current = true;
       container.scrollTo({ top: target, behavior: 'auto' });
       updateInView(container);
     }
@@ -423,8 +434,13 @@ function LiveSuggestionsPanel({
     const distance = container.scrollHeight - container.clientHeight - top;
     const shrank = shrankRef.current || container.scrollHeight < lastScrollHeightRef.current;
     shrankRef.current = false;
-    if (distance <= NEAR_BOTTOM_PX) followingRef.current = true;
-    else if (top < lastScrollTopRef.current - 1 && !shrank) followingRef.current = false;
+    // Coming back down to the end resumes following; the first frames of a smooth scroll up are
+    // near the end too, and must not.
+    if (distance <= NEAR_BOTTOM_PX && (top > lastScrollTopRef.current || shrank)) {
+      followingRef.current = true;
+    } else if (top < lastScrollTopRef.current && !shrank) {
+      followingRef.current = false;
+    }
     // Following only ever stops at the held start or the end, so a position below the held start
     // with room still under it is somewhere the reader scrolled to themselves.
     const held = heldTop(container);
@@ -481,6 +497,12 @@ function LiveSuggestionsPanel({
         if (direction === 'end') {
           jumpToLatest();
           return;
+        }
+
+        // Now, not once the scroll has got going: a chunk landing before that followed it back down.
+        if (direction === 'up' && container.scrollTop > 0) {
+          followingRef.current = false;
+          setDetached(true);
         }
 
         const distance = Math.max(Math.round(container.clientHeight * 0.5), 100);
