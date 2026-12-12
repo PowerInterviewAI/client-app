@@ -604,7 +604,13 @@ async function runServices(check) {
     await reset();
     await say('ch_1', 'partial', 'And that was');
     await asks('Why?', 500);
-    await say('ch_1', 'final', 'And that was how we did it because the old one fell over.', 6000);
+    for (const more of [
+      'And that was how',
+      'And that was how we did it',
+      'And that was how we did it because',
+    ])
+      await say('ch_1', 'partial', more, 1500);
+    await say('ch_1', 'final', 'And that was how we did it because the old one fell over.', 1500);
     await pass(5000);
     check('a candidate already answering gets no late answer', requests === 0);
     check(
@@ -637,7 +643,7 @@ async function runServices(check) {
 
     // What a request ends on is what the backend judges, so it has to be the words it is about.
     const lastHeard = (i) => bodies[i]?.transcripts.at(-1).text;
-    for (const remark of ['Take your time.', 'はい、どうぞ。', 'Vale.']) {
+    for (const remark of ['Take your time.', 'はい、どうぞ。', 'Vale, sin prisa.']) {
       await reset();
       await say('ch_1', 'final', 'That was the whole project.');
       await asks('How did you scale it?', 500);
@@ -655,16 +661,69 @@ async function runServices(check) {
       check('the question gets its answer', cards().length === 1 && cards()[0].turn === 0);
     }
 
+    for (const filler of ['Sure.', 'Vale.', 'はい。']) {
+      await reset();
+      await say('ch_1', 'final', 'That was the whole project.');
+      await asks('How did you scale it?', 500);
+      await say('ch_1', 'final', 'Good question, let me think.', 1000);
+      await asks(filler, 500);
+      await pass(4000);
+      check(
+        `"${filler}" while it waits is not what the request ends on`,
+        requests === 1 && lastHeard(0) === 'How did you scale it?'
+      );
+    }
+
+    // A listening noise is one in every language.
     await reset();
-    await say('ch_1', 'final', 'That was the whole project.');
-    await asks('How did you scale it?', 500);
-    await say('ch_1', 'final', 'Good question, let me think.', 1000);
-    await asks('Sure.', 500);
-    await pass(4000);
+    await asks('Erzählen Sie mir, wie Sie in Ihrem letzten Projekt');
+    await say('ch_1', 'final', 'Ja.', 300);
+    await asks('die Datenbank skaliert haben.', 300);
+    await pass(1000);
     check(
-      'a filler while it waits is not what the request ends on',
-      requests === 1 && lastHeard(0) === 'How did you scale it?'
+      'a "Ja." inside a question does not cut it in two',
+      requests === 1 &&
+        lastHeard(0) ===
+          'Erzählen Sie mir, wie Sie in Ihrem letzten Projekt die Datenbank skaliert haben.'
     );
+
+    // A statement is not a question for having a "what" in it.
+    await reset();
+    await asks('How did you scale it?');
+    await say('ch_1', 'final', 'Let me think for a second.', 500);
+    await asks("Sure, I know what it's like.", 500);
+    await pass(4000);
+    check('a kind word does not cancel the question', !cards().some((c) => c.state === 'stopped'));
+    await writes(streams[0], 'Sharding.');
+    check('whose answer arrives', cards()[0]?.answer === 'Sharding.');
+
+    // A cough heard as a word, then taken back: no final ever comes.
+    await reset();
+    await say('ch_1', 'partial', 'the');
+    await asks('How did you scale it?', 3000);
+    await pass(1100);
+    check('a withdrawn word does not hold a question for long', requests === 1);
+    await reset();
+    await say('ch_1', 'partial', 'the');
+    await asks('How did you scale it?', 8000);
+    check('nor at all once it is old', requests === 1);
+    await asks('And what broke?', 9000);
+    await say('ch_1', 'partial', 'Well,', 100);
+    await say('ch_1', 'final', 'Well, let me think.', 900);
+    await pass(2500);
+    check(
+      'and lends its age to nothing said later',
+      lastHeard(requests - 1).endsWith('And what broke?')
+    );
+
+    await reset();
+    await asks('How did you scale it?');
+    await writes(streams[0], ' \n');
+    await ends(streams[0]);
+    check('an answer with nothing in it is asked for again', requests === 2);
+    await writes(streams[1], ' ');
+    await ends(streams[1]);
+    check('and then reported', cards()[0]?.state === 'error');
 
     await reset();
     await asks('How did you scale it?');
@@ -844,8 +903,9 @@ async function runServices(check) {
     await reset();
     await say('ch_1', 'partial', 'And that was');
     await asks('Why?', 500);
-    await say('ch_1', 'partial', 'And that was how we did it because the old one', 6000);
-    await asks('はい。', 500);
+    await say('ch_1', 'partial', 'And that was how we did it', 3000);
+    await say('ch_1', 'partial', 'And that was how we did it because the old one', 3000);
+    await asks('大丈夫です。', 500);
     await say('ch_1', 'final', 'And that was how we did it because the old one fell over.', 1000);
     await pass(6000);
     check(

@@ -3,7 +3,7 @@ import {
   INTERVIEWER_TURN_SETTLE_MS,
   INTERVIEWER_UNHEARD_MS,
   LIVE_SUGGESTION_GAP_MS,
-  SELF_PARTIAL_STALE_MS,
+  PARTIAL_STALE_MS,
   SELF_STALL_MAX_MS,
   TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS,
 } from '../consts.js';
@@ -204,6 +204,15 @@ class TranscriptService {
       language,
     };
 
+    // Left behind by words the ASR took back. What arrives now is something else, said now.
+    const abandoned = (partial: Transcript | null): boolean =>
+      partial !== null && now - partial.endTimestamp > PARTIAL_STALE_MS;
+    if (transcript.speaker === Speaker.Self) {
+      if (abandoned(this.selfPartialTranscript)) this.selfPartialTranscript = null;
+    } else if (abandoned(this.otherPartialTranscript)) {
+      this.otherPartialTranscript = null;
+    }
+
     if (transcript.speaker === Speaker.Self) {
       if (isFinal) {
         transcript.timestamp = this.selfPartialTranscript?.timestamp ?? transcript.timestamp;
@@ -350,11 +359,10 @@ class TranscriptService {
     if (!this.isActive) return;
 
     const now = Date.now();
-    // A partial that has gone quiet is almost certainly orphaned by a dropped ASR socket whose
-    // final never arrived. Treat it as absent rather than waiting on it indefinitely.
+    // A partial that has gone quiet is treated as absent: see PARTIAL_STALE_MS.
     const partial = this.selfPartialTranscript;
     const speaking =
-      partial && isReply(partial) && now - partial.endTimestamp <= SELF_PARTIAL_STALE_MS
+      partial && isReply(partial) && now - partial.endTimestamp <= PARTIAL_STALE_MS
         ? partial
         : null;
     const replies = (speaking ? [...this.selfTranscripts, speaking] : this.selfTranscripts).filter(
@@ -379,7 +387,7 @@ class TranscriptService {
     };
 
     const waitMs = speaking
-      ? speaking.endTimestamp + SELF_PARTIAL_STALE_MS - now + 1
+      ? speaking.endTimestamp + PARTIAL_STALE_MS - now + 1
       : (replies[replies.length - 1]?.endTimestamp ?? 0) + LIVE_SUGGESTION_GAP_MS - now;
     if (waitMs > 0) {
       console.info(`[TranscriptService] question waits for the candidate, ${waitMs}ms`);

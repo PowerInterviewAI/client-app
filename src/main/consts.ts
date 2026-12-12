@@ -33,12 +33,11 @@ export const DEFAULT_HEIGHT = 768;
 // Transcript constants
 export const TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS = 5000;
 
-// An in-flight mic partial gates live suggestions, and it is only cleared by a matching final.
-// An ASR websocket that drops mid-utterance never sends that final, so the partial is orphaned
-// and suppresses suggestions until the candidate next finishes speaking - which can span
-// several interviewer questions if they stay quiet. Generous on purpose: the gate exists to
-// stop suggestions firing over someone mid-answer, so a short value would regress that.
-export const SELF_PARTIAL_STALE_MS = 15_000;
+// How long a partial stands with nothing more arriving. The ASR sends one about every second while
+// someone speaks and a final soon after they stop, but not always: a dropped socket never sends it,
+// and neither does a cough heard as a word and then withdrawn. The candidate's would otherwise hold
+// back the next answer (it did, for 15 seconds), and lend its start time to whatever is said next.
+export const PARTIAL_STALE_MS = 4000;
 
 // Most recent transcript entries sent with a suggestion request. The backend already slices to
 // its own MAX_TRANSCRIPTS_NUM before building the prompt, so everything beyond this was upload

@@ -331,7 +331,7 @@ export class ActionSuggestionService {
     const publish = (): void => {
       if (epoch !== this.epoch) return;
       // Cancelled before a word of it arrived: an empty card saying so is nothing to read.
-      if (suggestion.state === SuggestionState.Stopped && !suggestion.answer) {
+      if (suggestion.state === SuggestionState.Stopped && !suggestion.answer.trim()) {
         this.suggestions.delete(timestamp);
       } else {
         this.suggestions.set(timestamp, suggestion);
@@ -352,7 +352,7 @@ export class ActionSuggestionService {
         // One quiet retry, for a failure another try can fix and only before any text.
         const worthRetrying =
           !controller.signal.aborted &&
-          !suggestion.answer &&
+          !suggestion.answer.trim() &&
           // A deadline has already cost the candidate most of a minute.
           !(error instanceof StallError) &&
           isTransientError(error);
@@ -429,7 +429,9 @@ export class ActionSuggestionService {
           if (value) {
             armStallTimer(SUGGESTION_STALL_MS, 'stream');
             suggestion.answer += decoder.decode(value, { stream: true });
-            if (this.unanswered?.timestamp === suggestion.timestamp) this.unanswered = null;
+            if (suggestion.answer.trim() && this.unanswered?.timestamp === suggestion.timestamp) {
+              this.unanswered = null;
+            }
             publish();
           }
         }
@@ -438,7 +440,7 @@ export class ActionSuggestionService {
         await reader.cancel().catch(() => {});
         reader.releaseLock();
       }
-      if (!suggestion.answer) throw new EmptyAnswerError();
+      if (!suggestion.answer.trim()) throw new EmptyAnswerError();
     } catch (error) {
       if (attempt.signal.aborted && !task.signal.aborted) throw new StallError(stage);
       throw error;

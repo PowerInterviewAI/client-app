@@ -201,7 +201,7 @@ class LiveSuggestionService {
     // answer with no hands free to ask again. Never for a task that is no longer registered: it was
     // superseded or stopped while its failure was on the way here.
     const canRetry = () =>
-      !isRetry && epoch === this.epoch && this.tasks.has(task) && !suggestion.answer;
+      !isRetry && epoch === this.epoch && this.tasks.has(task) && !suggestion.answer.trim();
     const retry = async (): Promise<void> => {
       if (stallTimer) clearTimeout(stallTimer);
       if (renderTimer) clearTimeout(renderTimer);
@@ -272,7 +272,7 @@ class LiveSuggestionService {
         }
 
         if (suggestion.state === SuggestionState.Loading) {
-          if (suggestion.answer.length === 0) {
+          if (suggestion.answer.trim() === '') {
             if (canRetry()) return await retry();
             // Indistinguishable from a provider failure, and a stated error beats a card
             // that never resolves.
