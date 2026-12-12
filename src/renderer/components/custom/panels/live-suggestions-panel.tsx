@@ -335,6 +335,8 @@ function LiveSuggestionsPanel({
   // Whether they went all the way to the end. Someone part-way down is reading there, and taking
   // them to the end skipped everything in between.
   const atEndRef = useRef(false);
+  // The block at the top of the view and how far into it the view starts, as of the last scroll.
+  const readingRef = useRef<{ block: Element; into: number } | null>(null);
 
   // Where following holds a long answer: its question at the top, or, when that question is too long
   // to leave room, the answer's first line part-way down with the end of the question above it. The
@@ -379,6 +381,42 @@ function LiveSuggestionsPanel({
     return Math.min(bottom, held);
   };
 
+  const noteReading = (container: HTMLDivElement) => {
+    const view = container.getBoundingClientRect();
+    readingRef.current = null;
+    // The first rows can fall in the gap between two blocks.
+    for (let y = 4; y < 60; y += 8) {
+      const block = document
+        .elementFromPoint(view.left + view.width / 2, view.top + y)
+        ?.closest('li, p, pre, h1, h2, h3, h4, [dir]');
+      if (!block || !container.contains(block)) continue;
+      const box = block.getBoundingClientRect();
+      readingRef.current = { block, into: (view.top - box.top) / box.height };
+      return;
+    }
+  };
+
+  // For a reader who is neither held at the first line nor following the end. The first screenshot
+  // of a session brings the triggered panel up beside this one, and at half the width the same
+  // scroll position is a different answer.
+  const keepReadersPlace = (container: HTMLDivElement): boolean => {
+    const partWay =
+      !autoScrollRef.current ||
+      !followingRef.current ||
+      (readPastStartRef.current === anchorKeyRef.current && !atEndRef.current);
+    const reading = readingRef.current;
+    if (!partWay || !reading?.block.isConnected) return false;
+    const box = reading.block.getBoundingClientRect();
+    const off = box.top + reading.into * box.height - container.getBoundingClientRect().top;
+    if (Math.abs(off) > 1) {
+      shrankRef.current = true;
+      container.scrollTop += off;
+      updateInView(container);
+    }
+    lastScrollTopRef.current = container.scrollTop;
+    return true;
+  };
+
   // Only ever moves down, and instantly: a smooth scroll restarted on every streamed chunk is what
   // makes a panel drift, and moving up would undo whatever the reader scrolled to. The exception is
   // the list shrinking above the line being held, or a change of width, which reflows all of it: the
@@ -401,6 +439,7 @@ function LiveSuggestionsPanel({
       lastClientHeightRef.current = container.clientHeight;
       lastClientWidthRef.current = container.clientWidth;
     }
+    if (container && reflowed && keepReadersPlace(container)) return;
     if (!container || !autoScrollRef.current || !followingRef.current) return;
     const target = followTarget(container);
     const movesUp = target < container.scrollTop - 1;
@@ -461,6 +500,8 @@ function LiveSuggestionsPanel({
     }
     updateInView(container);
     lastScrollTopRef.current = top;
+    // Not once the width has changed: by then another block is at the top.
+    if (container.clientWidth === lastClientWidthRef.current) noteReading(container);
     lastScrollHeightRef.current = container.scrollHeight;
     setDetached(!followingRef.current);
   };
