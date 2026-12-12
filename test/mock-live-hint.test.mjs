@@ -184,6 +184,15 @@ export async function run() {
     check('the toggle makes no live-suggestion request at all', hintRequests.length === 0);
     check('and leaves the session with no hints', hints().length === 0);
 
+    configStore.updateConfig({ mockLiveHintsEnabled: true });
+    mockInterviewService.hintsTurnedOn();
+    check(
+      'turning it on part-way through a question asks for that one',
+      await waitFor(() => hints()[0]?.state === 'success' && hints().length === 1)
+    );
+    mockInterviewService.hintsTurnedOn();
+    check('once', hints().length === 1);
+
     // --- clearing a session drops its hints ------------------------------------------------
     configStore.updateConfig({ mockLiveHintsEnabled: true });
     mockInterviewService.clear();

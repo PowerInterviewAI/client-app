@@ -210,6 +210,11 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
               <MockHintPanel
                 hint={latestHint?.last_question === currentQuestion?.text ? latestHint : undefined}
                 isRunning={state === MockInterviewState.Listening}
+                expected={
+                  state === MockInterviewState.Generating ||
+                  state === MockInterviewState.Speaking ||
+                  state === MockInterviewState.Listening
+                }
                 answerTop={questionBottom}
               />
             </div>

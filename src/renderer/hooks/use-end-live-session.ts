@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { currentTranslation } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 
 import { useAppState } from './use-app-state';
 import { useAssistantService } from './use-assistant-service';
@@ -76,4 +77,3 @@ export function useEndLiveSession() {
     navigate('/');
   }, [clearAll, hasContent, navigate, setPlaceholderData, stopAssistant]);
 }
-import { errorText } from '@/lib/error-text';

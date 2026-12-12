@@ -1011,6 +1011,15 @@ class MockInterviewService {
     }, MOCK_HINT_DELAY_MS);
   }
 
+  /** Turned on part-way through a question, which is when a candidate who is stuck reaches for it. */
+  hintsTurnedOn(): void {
+    const question = this.session.currentQuestion;
+    if (!question || this.session.state !== MockInterviewState.Listening) return;
+    if (this.awaitingAnswerReady || this.hintTimer) return;
+    if (this.session.liveHints.at(-1)?.last_question === question.text) return;
+    void this.generateLiveHint(this.sessionSeq, question.text);
+  }
+
   private stopLiveHint(): void {
     if (this.hintTimer) clearTimeout(this.hintTimer);
     this.hintTimer = null;

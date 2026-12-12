@@ -15,6 +15,8 @@ interface MockHintPanelProps {
   /** The hint for the question on screen, absent until it has been asked for. */
   hint: LiveSuggestion | undefined;
   isRunning: boolean;
+  /** A hint is on its way, or will be once the question has been asked. */
+  expected: boolean;
   /** Where the hint starts, below the header: level with the end of its question beside it. */
   answerTop: number;
 }
@@ -24,7 +26,12 @@ interface MockHintPanelProps {
  * beside it here, and the report has a stronger answer for each. Plain text rather than a bubble,
  * since nobody has said it.
  */
-export default function MockHintPanel({ hint, isRunning, answerTop }: MockHintPanelProps) {
+export default function MockHintPanel({
+  hint: latest,
+  isRunning,
+  expected,
+  answerTop,
+}: MockHintPanelProps) {
   const t = useT();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
@@ -41,6 +48,9 @@ export default function MockHintPanel({ hint, isRunning, answerTop }: MockHintPa
     });
   }, []);
 
+  // Cut off by the end of the interview before its first word.
+  const hint =
+    latest?.state === SuggestionState.Stopped && !hasReadableText(latest) ? undefined : latest;
   const inFlight =
     hint?.state === SuggestionState.Pending || hint?.state === SuggestionState.Loading;
   const readable = hint !== undefined && hasReadableText(hint);
@@ -69,7 +79,10 @@ export default function MockHintPanel({ hint, isRunning, answerTop }: MockHintPa
         className="flex-1 min-h-0 overflow-y-auto [container-type:size]"
       >
         {!hint ? (
-          <PanelEmpty icon={Sparkles} text={t.panels.hintAfterQuestion} />
+          <PanelEmpty
+            icon={Sparkles}
+            text={expected ? t.panels.hintAfterQuestion : t.panels.noSuggestions}
+          />
         ) : (
           <div
             className="turn-enter mx-auto flex w-full max-w-3xl gap-2 px-3 pb-3"

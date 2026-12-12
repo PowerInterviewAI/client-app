@@ -2,6 +2,7 @@ import { ipcMain } from 'electron';
 
 import { appStateService } from '../services/app-state.service.js';
 import { clearPassword } from '../services/credential-store.js';
+import { mockInterviewService } from '../services/mock-interview.service.js';
 import {
   setAllowScreenCapture,
   setHideTaskbarWhileRunning,
@@ -41,6 +42,8 @@ export function registerConfigHandlers(): void {
       if (updates.allowScreenCapture !== undefined) {
         setAllowScreenCapture(config.allowScreenCapture);
       }
+
+      if (updates.mockLiveHintsEnabled) mockInterviewService.hintsTurnedOn();
 
       // The resolved value, not the one sent: `getConfig` snaps it onto the nearest level.
       if (updates.liveOpacity !== undefined) setLiveOpacity(config.liveOpacity);
