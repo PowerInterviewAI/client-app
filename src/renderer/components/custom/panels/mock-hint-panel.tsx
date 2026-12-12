@@ -1,6 +1,7 @@
 import { Loader, Sparkles } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useT } from '@/i18n';
 import { hasReadableText } from '@/lib/live-turns';
@@ -111,6 +112,16 @@ export default function MockHintPanel({
                 <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2">
                   <SuggestionError message={hint.error} />
                 </div>
+              )}
+              {isError && isRunning && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs"
+                  onClick={() => void window.electronAPI?.mockInterview.requestHint()}
+                >
+                  {t.common.retry}
+                </Button>
               )}
             </div>
           </div>

@@ -39,6 +39,7 @@ import { splitIntoSpeechChunks } from '../utils/speech-chunks.js';
 import {
   getStallMessage,
   getSuggestionErrorMessage,
+  isTransientError,
   type SuggestionStallStage,
 } from '../utils/suggestion-error.js';
 import { transcriptSeparator } from '../utils/transcript-join.js';
@@ -1011,12 +1012,19 @@ class MockInterviewService {
     }, MOCK_HINT_DELAY_MS);
   }
 
-  /** Turned on part-way through a question, which is when a candidate who is stuck reaches for it. */
-  hintsTurnedOn(): void {
+  /**
+   * Ask for the current question's hint unless there is one: hints turned on part-way through it,
+   * or another try at one that failed.
+   */
+  requestHint(): void {
     const question = this.session.currentQuestion;
     if (!question || this.session.state !== MockInterviewState.Listening) return;
     if (this.awaitingAnswerReady || this.hintTimer) return;
-    if (this.session.liveHints.at(-1)?.last_question === question.text) return;
+    const latest = this.session.liveHints.at(-1);
+    if (latest?.last_question === question.text) {
+      if (latest.state !== SuggestionState.Error) return;
+      this.hintsByTimestamp.delete(latest.timestamp);
+    }
     void this.generateLiveHint(this.sessionSeq, question.text);
   }
 
@@ -1087,7 +1095,11 @@ class MockInterviewService {
    * only to be retracted when the backend's speculative classifier suppresses the turn a moment
    * later - `Answer` skips that classifier entirely, so there is nothing here to be retracted.
    */
-  private async generateLiveHint(seq: number, question: string): Promise<void> {
+  private async generateLiveHint(
+    seq: number,
+    question: string,
+    retryOf: number | null = null
+  ): Promise<void> {
     const conf = configStore.getConfig();
     if (!conf.mockLiveHintsEnabled) return;
 
@@ -1095,7 +1107,7 @@ class MockInterviewService {
     this.hintAbortController = controller;
 
     const mode = conf.hintOnlyMode ? SuggestionMode.HintOnly : SuggestionMode.FullSentence;
-    const timestamp = Date.now();
+    const timestamp = retryOf ?? Date.now();
     const hint: LiveSuggestion = {
       timestamp,
       last_question: question,
@@ -1107,6 +1119,10 @@ class MockInterviewService {
     this.hintsByTimestamp.set(timestamp, hint);
     this.publishHints(seq);
 
+    // Once, and only while nothing has streamed, as on the live path.
+    const canRetry = () =>
+      retryOf === null && !hint.answer.trim() && this.hintAbortController === controller;
+    let retry = false;
     let stallTimer: NodeJS.Timeout | null = null;
     // Which of the three deadlines is currently armed, so a stall can say what actually failed.
     // All three abort the same controller with the same `TimeoutError`, and reporting them with
@@ -1155,7 +1171,8 @@ class MockInterviewService {
             this.publishHints(seq);
           }
         }
-        if (hint.answer.length === 0) {
+        if (!hint.answer.trim()) {
+          retry = canRetry();
           hint.state = SuggestionState.Error;
           hint.error = uiStrings().suggestionErrors.emptyResponse;
         } else {
@@ -1181,6 +1198,7 @@ class MockInterviewService {
         // renders (`visibleLiveSuggestions`), so this mostly decides what the session record holds.
         hint.state = SuggestionState.Stopped;
       } else {
+        retry = canRetry() && (stalled ? stallStage !== 'connect' : isTransientError(error));
         hint.state = SuggestionState.Error;
         if (stalled) {
           console.warn(`[MockInterviewService] hint stalled at the ${stallStage} deadline`);
@@ -1191,6 +1209,7 @@ class MockInterviewService {
       if (stallTimer) clearTimeout(stallTimer);
       if (this.hintAbortController === controller) this.hintAbortController = null;
     }
+    if (retry) return this.generateLiveHint(seq, question, timestamp);
     this.publishHints(seq);
   }
 }

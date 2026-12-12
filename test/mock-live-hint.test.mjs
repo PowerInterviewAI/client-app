@@ -70,6 +70,7 @@ export async function run() {
   const hintRequests = [];
   let hintChunks = ['Talk about the migration you led.'];
   let hintHangs = false;
+  let hintFailures = [];
   let questionNumber = 0;
 
   globalThis.fetch = async (url, init = {}) => {
@@ -92,6 +93,8 @@ export async function run() {
     }
     if (path.includes('/api/llm/live-suggestion')) {
       hintRequests.push(JSON.parse(init.body));
+      const failure = hintFailures.shift();
+      if (failure) return jsonResponse({ detail: 'no' }, failure);
       return streamResponse(hintChunks, { hang: hintHangs, signal: init.signal });
     }
     return new Response(null, { status: 404 });
@@ -185,13 +188,38 @@ export async function run() {
     check('and leaves the session with no hints', hints().length === 0);
 
     configStore.updateConfig({ mockLiveHintsEnabled: true });
-    mockInterviewService.hintsTurnedOn();
+    mockInterviewService.requestHint();
     check(
       'turning it on part-way through a question asks for that one',
       await waitFor(() => hints()[0]?.state === 'success' && hints().length === 1)
     );
-    mockInterviewService.hintsTurnedOn();
+    mockInterviewService.requestHint();
     check('once', hints().length === 1);
+
+    // --- a failure ------------------------------------------------------------------------
+    const failing = async (statuses) => {
+      mockInterviewService.clear();
+      hintRequests.length = 0;
+      questionNumber = 0;
+      hintFailures = statuses;
+      await mockInterviewService.start(setup);
+      await toListening();
+      await waitFor(() => ['success', 'error'].includes(hints()[0]?.state));
+    };
+    await failing([503]);
+    check(
+      'a hint that fails is tried once more by itself',
+      hintRequests.length === 2 && hints().length === 1 && hints()[0].state === 'success'
+    );
+    await failing([503, 503]);
+    check('and only once', hintRequests.length === 2 && hints()[0].state === 'error');
+    mockInterviewService.requestHint();
+    check(
+      'the candidate can ask for a failed one again',
+      (await waitFor(() => hints()[0]?.state === 'success')) && hints().length === 1
+    );
+    await failing([429]);
+    check('a refusal is not retried', hintRequests.length === 1 && hints()[0].state === 'error');
 
     // --- clearing a session drops its hints ------------------------------------------------
     configStore.updateConfig({ mockLiveHintsEnabled: true });

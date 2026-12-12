@@ -43,7 +43,7 @@ export function registerConfigHandlers(): void {
         setAllowScreenCapture(config.allowScreenCapture);
       }
 
-      if (updates.mockLiveHintsEnabled) mockInterviewService.hintsTurnedOn();
+      if (updates.mockLiveHintsEnabled) mockInterviewService.requestHint();
 
       // The resolved value, not the one sent: `getConfig` snaps it onto the nearest level.
       if (updates.liveOpacity !== undefined) setLiveOpacity(config.liveOpacity);

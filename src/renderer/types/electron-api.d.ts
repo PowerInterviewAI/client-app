@@ -136,6 +136,7 @@ declare global {
       ingestAnswer: (payload: { type: 'partial' | 'final'; text: string }) => Promise<void>;
       answerFinished: () => Promise<void>;
       answerReady: () => Promise<void>;
+      requestHint: () => Promise<void>;
       setHearing: (hearing: import('./mock-interview').MockHearing) => Promise<void>;
       retryScoring: () => Promise<void>;
       endSession: () => Promise<void>;

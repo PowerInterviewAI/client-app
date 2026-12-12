@@ -203,6 +203,21 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
     el.scrollTo({ top: el.scrollHeight, behavior });
   }, []);
 
+  // A question that is read rather than heard is read from its first line, so one taller than the
+  // view opens there and not at its end.
+  const reading =
+    session.state === MockInterviewState.Listening &&
+    session.currentQuestion?.hasAudio === false &&
+    !session.currentAnswerText;
+  const follow = useCallback(() => {
+    const el = scrollerRef.current;
+    const exchange = questionEl?.parentElement;
+    if (!el || !reading || !exchange) return scrollToEnd('auto');
+    const top =
+      el.scrollTop + exchange.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    if (top > el.scrollTop) el.scrollTo({ top, behavior: 'auto' });
+  }, [questionEl, reading, scrollToEnd]);
+
   useEffect(() => {
     if (typeof config?.autoScrollTranscript === 'boolean') {
       setAutoScroll(config.autoScrollTranscript);
@@ -263,18 +278,18 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
     if (!contentEl || typeof ResizeObserver === 'undefined') return;
 
     const observer = new ResizeObserver(() => {
-      if (autoScroll && followingRef.current) scrollToEnd('auto');
+      if (autoScroll && followingRef.current) follow();
       noteScroll();
     });
     observer.observe(contentEl);
     return () => observer.disconnect();
-  }, [autoScroll, contentEl, noteScroll, scrollToEnd]);
+  }, [autoScroll, contentEl, follow, noteScroll]);
 
   // Covers what the observer cannot see: a turn swapped for one of the same height, and the first
   // render after the list appears, before the observer above is attached to it.
   useEffect(() => {
-    if (autoScroll && followingRef.current) scrollToEnd('auto');
-  }, [turns, autoScroll, scrollToEnd]);
+    if (autoScroll && followingRef.current) follow();
+  }, [turns, autoScroll, follow]);
 
   // A question being asked is always shown, read aloud or waiting to be read: it is what comes next.
   const askedCount = session.answers.length;
@@ -284,8 +299,8 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
   useEffect(() => {
     if (!asking || !autoScroll) return;
     followingRef.current = true;
-    scrollToEnd('auto');
-  }, [asking, askedCount, autoScroll, scrollToEnd]);
+    follow();
+  }, [asking, askedCount, autoScroll, follow]);
 
   const newestAt = turns.map((turn) => turn.speaker).lastIndexOf('interviewer');
   const earlier = turns.slice(0, newestAt);

@@ -31,6 +31,10 @@ export function registerMockInterviewHandlers(): void {
     await mockInterviewService.answerFinished();
   });
 
+  ipcMain.handle('mock-interview:request-hint', async () => {
+    mockInterviewService.requestHint();
+  });
+
   ipcMain.handle('mock-interview:answer-ready', async () => {
     mockInterviewService.answerReady();
   });
