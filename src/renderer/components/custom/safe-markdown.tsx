@@ -171,7 +171,7 @@ function FittedTable({ children, ...props }: React.TableHTMLAttributes<HTMLTable
   return (
     <div
       ref={boxRef}
-      className="my-2 max-w-full overflow-x-auto data-tight:wrap-anywhere data-tight:[&_code]:wrap-anywhere"
+      className="my-2 max-w-full overflow-x-auto data-tight:wrap-anywhere data-tight:[&_code]:wrap-anywhere data-tight:[&_table]:text-xs data-tight:[&_:is(td,th)]:min-w-12 data-tight:[&_:is(td,th)]:px-1"
     >
       <table className="w-full border-collapse text-left text-[0.8125rem]" {...props}>
         {children}
