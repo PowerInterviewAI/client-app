@@ -179,6 +179,30 @@ function LiveLine({
 }
 
 /**
+ * A follow-up that failed is reported under the answer still standing above it, which can be a long
+ * way below what is in view. Said here instead while it is, in the live line's place.
+ */
+function FailedLine({
+  message,
+  hint,
+  onClick,
+}: {
+  message: string;
+  hint?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full shrink-0 border-t border-destructive/20 bg-destructive/10 px-3 py-1.5 pr-14 text-left"
+    >
+      <SuggestionError message={message} hint={hint} />
+    </button>
+  );
+}
+
+/**
  * The answer sits on the right, the side a conversation puts "you" on: it is what the candidate is
  * about to say. Only the newest turn carries the brand tint, so a glance lands on the current
  * answer without reading which bubble is last.
@@ -284,9 +308,11 @@ function LiveSuggestionsPanel({
   const activeTurnRef = useRef<HTMLDivElement | null>(null);
   const activeAnswerRef = useRef<HTMLDivElement | null>(null);
   const openBubbleRef = useRef<HTMLDivElement | null>(null);
+  const failedRef = useRef<HTMLDivElement | null>(null);
 
   const { active: latest, open } = useMemo(() => focusOf(turns), [turns]);
   const openTurn = showQuestions ? open : undefined;
+  const failed = latest?.cards[1]?.state === SuggestionState.Error ? latest.cards[1] : undefined;
   // Which answer following is anchored on; the read-past flag belongs to one answer and lapses with
   // it. The one being read, not an attempt still waiting under it.
   const anchorKey = latest?.cards[0].timestamp ?? null;
@@ -329,6 +355,7 @@ function LiveSuggestionsPanel({
   const shrankRef = useRef(false);
   const [atBottom, setAtBottom] = useState(true);
   const [openInView, setOpenInView] = useState(true);
+  const [failedInView, setFailedInView] = useState(true);
 
   // Set when the reader scrolls on past a long answer's held start to keep up with it. From then
   // the end of the list is followed instead, for that answer only: they have said where they are
@@ -368,6 +395,10 @@ function LiveSuggestionsPanel({
     const bubble = openBubbleRef.current?.getBoundingClientRect();
     const view = container.getBoundingClientRect();
     setOpenInView(!bubble || (bubble.bottom <= view.bottom + 1 && bubble.bottom >= view.top + 20));
+    // By its middle, so that the row taking its place cannot push it straight back out of view.
+    const error = failedRef.current?.getBoundingClientRect();
+    const middle = error && (error.top + error.bottom) / 2;
+    setFailedInView(middle === undefined || (middle <= view.bottom && middle >= view.top));
   };
 
   // The end of the list, except that a long answer is never followed past its own start: the
@@ -524,9 +555,10 @@ function LiveSuggestionsPanel({
 
   // A turn opening or closing can leave the list's height as it was.
   const openKey = openTurn?.key;
+  const failedKey = failed?.timestamp;
   useLayoutEffect(() => {
     if (containerRef.current) updateInView(containerRef.current);
-  }, [openKey]);
+  }, [openKey, failedKey]);
 
   // Turning the setting back on is a request to catch up.
   useEffect(() => {
@@ -672,7 +704,9 @@ function LiveSuggestionsPanel({
                   {turn.cards.map((s, i) => (
                     <AnswerBubble
                       key={s.timestamp}
-                      bubbleRef={isActive && i === 0 ? activeAnswerRef : undefined}
+                      bubbleRef={
+                        isActive && i === 0 ? activeAnswerRef : s === failed ? failedRef : undefined
+                      }
                       suggestion={s}
                       latest={isActive}
                       alone={!showQuestions}
@@ -689,6 +723,14 @@ function LiveSuggestionsPanel({
           </div>
         )}
       </div>
+
+      {failed && !failedInView && !(openTurn && !openInView) && (
+        <FailedLine
+          message={failed.error}
+          hint={isRunning && showQuestions ? t.panels.askAgain(formatCombo('F11')) : undefined}
+          onClick={() => jumpToLatest(true)}
+        />
+      )}
 
       {openTurn && !openInView && (
         <LiveLine
