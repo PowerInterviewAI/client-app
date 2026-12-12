@@ -208,7 +208,9 @@ function AnswerBubble({
       ref={bubbleRef}
       className={cn(
         'turn-enter flex flex-col items-end gap-0.5 self-end',
-        alone ? 'w-full' : 'max-w-[94%]'
+        // A fixed width, not a maximum: sized to its text and held to the right, every streamed word
+        // moved the start of the line being read to the left.
+        alone ? 'w-full' : 'w-[94%]'
       )}
     >
       <span className="flex items-center gap-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
