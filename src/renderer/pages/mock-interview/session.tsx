@@ -21,6 +21,7 @@ import { useMockLiveSuggestions } from '@/hooks/use-mock-live-suggestions';
 import { useNow } from '@/hooks/use-now';
 import { useSuggestionMode } from '@/hooks/use-suggestion-mode';
 import { type Translation, useT } from '@/i18n';
+import { Hotkey, HOTKEYS } from '@/lib/hotkeys';
 import { cn } from '@/lib/utils';
 import { mockTranscriptionService } from '@/services/mock-transcription.service';
 import type { MockInterviewSessionState } from '@/types/mock-interview';
@@ -34,6 +35,13 @@ interface SessionScreenProps {
 }
 
 /**
+ * The silence deadline is announced only when it is near. Counting from the first pause would put a
+ * clock in front of someone thinking.
+ */
+const PAUSE_NOTICE_MS = 5_000;
+const NOTHING_HEARD_NOTICE_MS = 20_000;
+
+/**
  * The states that show a spinner and a line about what is happening, each naming the locale key
  * that says it. Built from `t` rather than held as a constant, so a language change reaches a
  * screen that is already waiting on one of them.
@@ -42,13 +50,6 @@ interface SessionScreenProps {
  * spinner nor a line: the screen sat unchanged with a dead control bar while the session was
  * being wound up.
  */
-/**
- * The silence deadline is announced only when it is near. Counting from the first pause would put a
- * clock in front of someone thinking.
- */
-const PAUSE_NOTICE_MS = 5_000;
-const NOTHING_HEARD_NOTICE_MS = 20_000;
-
 const thinkingLabels = (t: Translation): Partial<Record<MockInterviewState, string>> => ({
   [MockInterviewState.Starting]: t.mock.session.starting,
   [MockInterviewState.Generating]: t.mock.session.generating,
@@ -85,6 +86,16 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
     if (!hintsEnabled) return;
     return window.electronAPI?.onHotkeyToggleSuggestionMode?.(toggleMode);
   }, [hintsEnabled, toggleMode]);
+
+  // Opens the question rather than answering it, like the button.
+  const canEnd = state !== MockInterviewState.Stopping;
+  useEffect(() => {
+    if (!canEnd) return;
+    return window.electronAPI?.onHotkeyStopAssistant?.(() => {
+      endSentRef.current = false;
+      setConfirmingEnd(true);
+    });
+  }, [canEnd]);
 
   // This screen mounts once a session actually starts (the auto-start loading state on
   // mock-interview/index.tsx unmounts, this replaces it) and stays mounted across every question
@@ -344,7 +355,8 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
             // Never disabled by another action, and not by its own call either: ending waits for
             // the whole report, and a report that hangs is one of the things this is the way
             // out of. Main's `sessionSeq` makes ending mid-transition safe.
-            disabled={state === MockInterviewState.Stopping}
+            disabled={!canEnd}
+            title={t.common.withCombo(t.mock.session.endInterview, HOTKEYS[Hotkey.StopAll].combo)}
             ref={endButtonRef}
             onClick={() => {
               endSentRef.current = false;

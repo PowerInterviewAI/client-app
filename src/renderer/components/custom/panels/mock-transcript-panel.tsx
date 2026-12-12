@@ -165,6 +165,25 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
   const [questionEl, setQuestionEl] = useState<HTMLDivElement | null>(null);
   const [contentEl, setContentEl] = useState<HTMLDivElement | null>(null);
 
+  // Off while the reader is looking back at an earlier turn. Every word they speak grows the list,
+  // and following it then would take away what they scrolled up for.
+  const followingRef = useRef(true);
+  const lastScrollRef = useRef({ top: 0, range: 0 });
+  const [atEnd, setAtEnd] = useState(true);
+
+  const noteScroll = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const range = el.scrollHeight - el.clientHeight;
+    const last = lastScrollRef.current;
+    const end = range - el.scrollTop <= 8;
+    if (end) followingRef.current = true;
+    // A list that shrank moves the position up too, and that is not the reader.
+    else if (el.scrollTop < last.top - 1 && range >= last.range) followingRef.current = false;
+    lastScrollRef.current = { top: el.scrollTop, range };
+    setAtEnd(end);
+  }, []);
+
   /**
    * Scrolls this panel's own scroller, and nothing else.
    *
@@ -241,19 +260,30 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
    * showing. Smooth is kept for the button, where the reader asked for one long jump.
    */
   useEffect(() => {
-    if (!autoScroll || !contentEl || typeof ResizeObserver === 'undefined') return;
+    if (!contentEl || typeof ResizeObserver === 'undefined') return;
 
-    const observer = new ResizeObserver(() => scrollToEnd('auto'));
+    const observer = new ResizeObserver(() => {
+      if (autoScroll && followingRef.current) scrollToEnd('auto');
+      noteScroll();
+    });
     observer.observe(contentEl);
     return () => observer.disconnect();
-  }, [autoScroll, contentEl, scrollToEnd]);
+  }, [autoScroll, contentEl, noteScroll, scrollToEnd]);
 
   // Covers what the observer cannot see: a turn swapped for one of the same height, and the first
   // render after the list appears, before the observer above is attached to it.
   useEffect(() => {
-    if (!autoScroll) return;
-    scrollToEnd('auto');
+    if (autoScroll && followingRef.current) scrollToEnd('auto');
   }, [turns, autoScroll, scrollToEnd]);
+
+  // A question being asked is always shown: it is being read aloud, and it is what comes next.
+  const askedCount = session.answers.length;
+  const asking = session.state === MockInterviewState.Speaking;
+  useEffect(() => {
+    if (!asking || !autoScroll) return;
+    followingRef.current = true;
+    scrollToEnd('auto');
+  }, [asking, askedCount, autoScroll, scrollToEnd]);
 
   const newestAt = turns.map((turn) => turn.speaker).lastIndexOf('interviewer');
   const earlier = turns.slice(0, newestAt);
@@ -302,6 +332,7 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
               checked={autoScroll}
               onCheckedChange={(v) => {
                 const enabled = v === true;
+                if (enabled) followingRef.current = true;
                 setAutoScroll(enabled);
                 updateConfig({ autoScrollTranscript: enabled }).catch((e) =>
                   console.error('Failed to persist auto-scroll setting', e)
@@ -325,6 +356,7 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
           (`wrap-break-word`), so there is nothing here that horizontal scrolling would reach. */}
       <div
         ref={scrollerRef}
+        onScroll={noteScroll}
         className="flex-1 overflow-y-auto overflow-x-hidden px-2 isolate [container-type:size]"
       >
         {turns.length === 0 ? (
@@ -361,11 +393,14 @@ function MockTranscriptPanel({ session, onQuestionBottom }: MockTranscriptPanelP
         )}
       </div>
 
-      {!autoScroll && (
+      {!atEnd && turns.length > 0 && (
         <ScrollJumpButton
           label={t.panels.scrollToBottom}
           icon={ArrowDown}
-          onClick={() => scrollToEnd()}
+          onClick={() => {
+            followingRef.current = true;
+            scrollToEnd();
+          }}
         />
       )}
     </Card>
