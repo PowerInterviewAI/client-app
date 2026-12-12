@@ -172,17 +172,15 @@ export async function run() {
     /interviewerTurns: raw\.interviewerTurns/.test(reader) &&
       /onlyCandidateHeard: raw\.onlyCandidateHeard/.test(reader)
   );
-  // The conversation panel beside it already shows each question.
+  // Earlier hints have no question beside them, and the last one answers the question that left.
   const mock = readSource(
     new URL('../src/renderer/pages/mock-interview/session.tsx', import.meta.url)
   );
-  const panel = readSource(
-    new URL('../src/renderer/components/custom/panels/live-suggestions-panel.tsx', import.meta.url)
-  );
   check(
-    'the mock hints panel shows no question bubbles',
-    /showQuestions=\{false\}/.test(mock) &&
-      /showQuestions && [\s\S]{0,80}<QuestionBubble/.test(panel)
+    'the mock interview shows the hint for the question on screen and no other',
+    /<MockHintPanel\s+hint=\{latestHint\?\.last_question === currentQuestion\?\.text \? latestHint : undefined\}/.test(
+      mock
+    )
   );
 
   await runServices(check);
@@ -415,14 +413,13 @@ async function runServices(check) {
 
     await say('ch_0', 'partial', 'And what about', 2000);
     check(
-      'a follow-up grows the answered question',
-      live()?.turn === cards()[0].turn &&
-        live()?.text === 'How did you scale it? Okay. And what about'
+      'words after an answer are drawn below it while they arrive, so it does not move',
+      live()?.turn > cards()[0].turn && live()?.text === 'Okay. And what about'
     );
     await asks('And what about the database?', 500);
     await answers('Both.');
     check(
-      'its answer is for the same turn and the whole question',
+      'a follow-up question then joins the one it adds to, and its answer is for both',
       streams.length === 2 &&
         cards().at(-1).turn === cards()[0].turn &&
         cards().at(-1).last_question === 'How did you scale it? Okay. And what about the database?'
@@ -455,7 +452,26 @@ async function runServices(check) {
       cards().at(-1).last_question === 'How did you scale the Kafka pipeline?\nAnd what broke?'
     );
     await say('ch_0', 'partial', 'And how', 2000);
-    check('and answering it does not split it', live()?.turn === cards().at(-1).turn);
+    check(
+      'and answering it does not split it',
+      cards().at(-1).turn === 0 && turns().every((turn) => turn.turn === 2)
+    );
+
+    // A remark while the answer is read aloud: in the question it pushed the answer down, then back.
+    await reset();
+    await asks('How would you design a rate limiter?');
+    await answers('Start with a token bucket.');
+    const questions = [];
+    for (const heard of ['You can', 'You can assume a single', 'You can assume a single region']) {
+      await say('ch_0', 'partial', heard, 300);
+      questions.push(turns().some((turn) => turn.turn === cards()[0].turn));
+    }
+    const remark = live()?.turn;
+    await asks('You can assume a single region to start.', 300);
+    check(
+      'a remark after an answer never touches its question, and keeps its place when it is whole',
+      !questions.includes(true) && remark === 1 && turns().at(-1)?.turn !== cards()[0].turn
+    );
 
     await reset();
     await say('ch_0', 'partial', 'So tell me how you');

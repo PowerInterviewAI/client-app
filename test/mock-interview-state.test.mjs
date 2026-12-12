@@ -380,6 +380,11 @@ export async function run() {
       'and keeps what had been heard',
       mockInterviewService.getState().currentAnswerText === 'Before the drop. During it and after'
     );
+    mockInterviewService.setHearing('ending');
+    check(
+      'nothing is sent behind the End question',
+      mockInterviewService.getState().answerDeadline === null
+    );
     mockInterviewService.setHearing('no-microphone');
     mockInterviewService.ingestAnswer('final', 'and after that');
     check(

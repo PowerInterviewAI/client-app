@@ -53,7 +53,7 @@ Streaming AI responses generated from the user's CV and job description, trigger
 
 ### Action Suggestions
 
-Screenshot-based problem solving. Accepts up to 6 new images per trigger, plus up to 6 earlier ones from the same session (12 in all), sends them to the LLM backend, returns syntax-highlighted code output. Service: [src/main/services/suggestion-action.service.ts](src/main/services/suggestion-action.service.ts).
+Screenshot-based problem solving. Accepts up to 6 new images per trigger, plus earlier ones from the same session (12 in all), sends them to the LLM backend, returns syntax-highlighted code output. Service: [src/main/services/suggestion-action.service.ts](src/main/services/suggestion-action.service.ts).
 
 ### Leaving a Mock Interview
 
