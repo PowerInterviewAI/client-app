@@ -117,4 +117,4 @@ export function isMockInterviewSessionActive(session: MockInterviewSessionState 
 }
 
 /** Whether the answer can be heard, and what is in the way when it cannot. */
-export type MockHearing = 'ok' | 'disconnected' | 'no-microphone';
+export type MockHearing = 'ok' | 'disconnected' | 'no-microphone' | 'ending';

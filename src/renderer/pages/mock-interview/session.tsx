@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { BAR_ACTIVE, BAR_GHOST, BAR_ICON_BUTTON } from '@/components/custom/control-panel/bar';
 import { SuggestionModeGroup } from '@/components/custom/control-panel/suggestion-mode-group';
-import LiveSuggestionsPanel from '@/components/custom/panels/live-suggestions-panel';
+import MockHintPanel from '@/components/custom/panels/mock-hint-panel';
 import MockTranscriptPanel from '@/components/custom/panels/mock-transcript-panel';
 import ZoomControl from '@/components/custom/zoom-control';
 import { Button } from '@/components/ui/button';
@@ -153,6 +153,7 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
   // Shown for the whole active session once hints are on, not just once the first one arrives -
   // otherwise the panel would pop in mid-question the moment the first hint request resolves,
   // shifting the transcript panel it sits beside.
+  const latestHint = session.liveHints.at(-1);
   const showHintsPanel = hintsEnabled && isMockInterviewSessionActive(session);
 
   const statusText = isThinking
@@ -206,15 +207,10 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
           </div>
           {showHintsPanel && (
             <div className="flex-1 min-w-0 min-h-0">
-              <LiveSuggestionsPanel
-                suggestions={session.liveHints}
+              <MockHintPanel
+                hint={latestHint?.last_question === currentQuestion?.text ? latestHint : undefined}
                 isRunning={state === MockInterviewState.Listening}
-                showQuestions={false}
                 answerTop={questionBottom}
-                awaitingAnswer={
-                  currentQuestion !== null &&
-                  session.liveHints.at(-1)?.last_question !== currentQuestion.text
-                }
               />
             </div>
           )}
@@ -258,6 +254,7 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
             <ListeningStatus
               deadline={session.answerDeadline}
               answering={session.currentAnswerText.trim() !== ''}
+              ending={confirmingEnd}
             />
           ) : (
             statusText && (
@@ -418,15 +415,26 @@ export function SessionScreen({ session, onDone, onEnd, onAnswerReady }: Session
  *
  * Its own component so the clock re-renders one line and not the panels.
  */
-function ListeningStatus({ deadline, answering }: { deadline: number | null; answering: boolean }) {
+function ListeningStatus({
+  deadline,
+  answering,
+  ending,
+}: {
+  deadline: number | null;
+  answering: boolean;
+  /** The End question is open, over the countdown. */
+  ending: boolean;
+}) {
   const t = useT();
   const now = useNow(250);
   const hearing = mockTranscriptionService.hearing();
 
   // Reported on arrival as well: what main last heard may be from an earlier question.
   useEffect(() => {
-    void window.electronAPI?.mockInterview.setHearing(hearing);
-  }, [hearing]);
+    void window.electronAPI?.mockInterview.setHearing(
+      hearing === 'ok' && ending ? 'ending' : hearing
+    );
+  }, [hearing, ending]);
 
   if (hearing !== 'ok') {
     const lost =

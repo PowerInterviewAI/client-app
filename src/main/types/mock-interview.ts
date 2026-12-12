@@ -237,5 +237,8 @@ export function isMockInterviewSessionActive(session: MockInterviewSessionState 
   return session.state !== MockInterviewState.Idle && session.state !== MockInterviewState.Finished;
 }
 
-/** Whether the answer can be heard, and what is in the way when it cannot. */
-export type MockHearing = 'ok' | 'disconnected' | 'no-microphone';
+/**
+ * Whether the answer can be heard, and what is in the way when it cannot. `ending` is heard, but the
+ * End question is open over the countdown: nothing is sent while the candidate decides.
+ */
+export type MockHearing = 'ok' | 'disconnected' | 'no-microphone' | 'ending';
