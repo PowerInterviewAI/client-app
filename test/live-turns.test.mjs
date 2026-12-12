@@ -11,7 +11,8 @@
  * - matching the question by text failed whenever the ASR revised a word;
  * - any candidate "mm-hmm" ended the interviewer's turn and cut the bubble in two;
  * - an interviewer "okay" after a question asked for a new answer to it;
- * - a turn that got no answer left the screen when the candidate spoke, or when the next was answered.
+ * - a turn that got no answer left the screen when the candidate spoke, or when the next was answered;
+ * - a candidate stalling with "Good question, let me think" lost the answer altogether.
  *
  * `utils/question-span.ts` keeps positions in the raw finals instead. The rest of this file drives
  * the real services through those cases, and pins `visibleLiveSuggestions` and `groupLiveTurns`.
@@ -482,6 +483,81 @@ async function runServices(check) {
         .map((t) => t.text)
         .join() === 'How did you scale it?'
     );
+
+    // The candidate stalling.
+    await reset();
+    await say('ch_0', 'partial', 'How did you');
+    await say('ch_1', 'partial', 'That is a good', 500);
+    await asks('How did you scale it?', 200);
+    check('a question asked over the candidate waits', requests === 0);
+    await say('ch_1', 'final', 'That is a good question, let me think.', 1500);
+    check('and keeps its words on screen', turns()[0]?.text === 'How did you scale it?');
+    await pass(1900);
+    check('until they have been quiet', requests === 0);
+    await pass(200);
+    check('then it is sent', requests === 1);
+    await answers('I sharded it.');
+    check(
+      'and its answer lands on the question',
+      cards()[0]?.turn === 0 && cards()[0]?.last_question === 'How did you scale it?'
+    );
+
+    await reset();
+    await say('ch_1', 'partial', 'And that was');
+    await asks('Why?', 500);
+    await say('ch_1', 'final', 'And that was how we did it because the old one fell over.', 6000);
+    await pass(5000);
+    check('a candidate already answering gets no late answer', requests === 0);
+    check(
+      'but still sees the question',
+      turns()
+        .map((t) => t.text)
+        .join() === 'Why?'
+    );
+
+    await reset();
+    await say('ch_1', 'final', 'Mm-hmm.');
+    await asks('How did you scale it?', 500);
+    check('a candidate filler holds nothing back', requests === 1);
+
+    await reset();
+    await say('ch_1', 'final', 'That was the whole project.');
+    await asks('Why Kafka?', 500);
+    await asks('Or rather, why not Redis?', 500);
+    await pass(3000);
+    check('a question that grows while waiting is sent once', requests === 1);
+
+    await reset();
+    await say('ch_1', 'final', 'That was the whole project.');
+    await asks('Why Kafka?', 500);
+    await transcriptService.stop();
+    await pass(5000);
+    check('stopping cancels a waiting question', requests === 0);
+    check('and leaves it on screen, closed', turns().length === 1 && live() === null);
+    await transcriptService.start();
+
+    // One automatic retry, for failures that another try can fix.
+    const { ApiRequestError } = await loadMain('api/client.js');
+    const failsWith = async (...errors) => {
+      await reset();
+      failures.push(...errors);
+      await asks('How did you scale it?');
+      await settle();
+    };
+    await failsWith(new ApiRequestError('busy', 503));
+    check('a server error is tried once more', requests === 2);
+    await answers('I sharded it.');
+    check('on the same card', cards().length === 1 && cards()[0].state === 'success');
+    await failsWith(new ApiRequestError('busy', 503), new ApiRequestError('busy', 503));
+    check('and only once', requests === 2 && cards()[0]?.state === 'error');
+    check(
+      'with the question above the error',
+      cards()[0]?.last_question === 'How did you scale it?'
+    );
+    await failsWith(new ApiRequestError('slow down', 429));
+    check('a rate limit is not', requests === 1 && cards()[0]?.state === 'error');
+    await failsWith(new ApiRequestError('offline', 0));
+    check('nor an unreachable server', requests === 1 && cards()[0]?.state === 'error');
 
     // A dropped socket never sends the final.
     await reset();

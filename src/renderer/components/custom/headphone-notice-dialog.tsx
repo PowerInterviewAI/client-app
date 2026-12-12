@@ -28,9 +28,9 @@ interface HeadphoneNoticeDialogProps {
    *
    * `live` (default) - the interviewer is captured over loopback of the system's render endpoint,
    * so on speakers the microphone hears the same words a fraction of a second later. That echo
-   * arrives as a `Self` final, and `skipDueToRecentSelf` in `transcript.service.ts` then
-   * suppresses the live suggestion for the question that was just asked - silently, at the moment
-   * the candidate needs it. See #111.
+   * arrives as `Self` speech, and `sendHeldWhenQuiet` in `transcript.service.ts` takes it for the
+   * candidate answering and holds back or drops the suggestion for the question that was just
+   * asked - silently, at the moment the candidate needs it. See #111.
    *
    * `mock` - a mock interview never captures loopback at all (see
    * `mock-transcription.service.ts`); the AI's own question comes out of the speakers instead,

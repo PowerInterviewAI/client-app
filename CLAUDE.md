@@ -59,7 +59,7 @@ Handler registration lives in [src/main/ipc/](src/main/ipc/) - one file per doma
 
 ### Transcription and Suggestion Flow
 
-[src/main/services/transcript.service.ts](src/main/services/transcript.service.ts) is the central orchestrator. `transcriptService.ingest(channel, type, text)` merges both audio channels, deduplicates overlapping segments, and decides whether a final `Other` transcript is worth answering - with a `LIVE_SUGGESTION_GAP_MS` guard that suppresses the call if Self spoke recently.
+[src/main/services/transcript.service.ts](src/main/services/transcript.service.ts) is the central orchestrator. `transcriptService.ingest(channel, type, text)` merges both audio channels, deduplicates overlapping segments, and decides whether a final `Other` transcript is worth answering - and holds the call until Self has been quiet for `LIVE_SUGGESTION_GAP_MS`.
 
 - `ch_0` = `Speaker.Other` (interviewer, captured via loopback audio)
 - `ch_1` = `Speaker.Self` (candidate, captured via microphone)
@@ -99,6 +99,10 @@ A card's `turn` and the `turn` of an `AppState.interviewerTurns` entry are the s
 **The verdict is taken on that same turn**, not on the last merged block. A question followed by a pause and "Okay?" ends in a block of pure backchannel, and a candidate "mm-hmm" inside a question sorts after it in the merged list (the question's timestamp is its first partial's), leaving no interviewer turn at the end at all: both read as `Skip` and dropped a real question with no request, no card and no error. An interviewer filler *after* a question that has been sent is the reverse: classified with the question it asked again and replaced the answer being read, so `requestedThrough` marks what has been sent and a filler past it is ignored.
 
 `interviewerTurns` lists the turns with words no card shows (`uncoveredTurns`). What is shown is recorded per turn (`shownEnds`), not as one position for the session, which would hide an unanswered turn 2 as soon as turn 3 is answered. Words that are only filler are never listed, so an "Okay" does not appear and then vanish. A `Stopped` card does not count as showing its question, because the panel drops that card once a newer one appears and the question would go with it. A long run of speech also breaks into a new line at a sentence end (`joinTranscriptText`), so an introduction reads as paragraphs. The candidate's reply is tested against each interviewer final's *end*: a candidate final arrives after the speech it ends, so an interviewer who starts as the candidate finishes has a start before it. Speaker echo of a whole question still reads as a reply, which is #111. Only the card that put words on screen takes them off again, so a superseded request that never rendered cannot pull back words a card above it still shows. `test/live-turns.test.mjs` pins it through the real services.
+
+**A question asked while the candidate is talking waits; it is not dropped.** It used to be dropped, which lost the answer to anyone who says "Good question, let me think" - the moment it is wanted most. `sendHeldWhenQuiet` in the transcript service sends the held question once they have been quiet for `LIVE_SUGGESTION_GAP_MS`, and drops it only after `SELF_STALL_MAX_MS` of real speech since it was asked, which means they are answering it themselves. That is measured in time rather than words so it holds in every language. A candidate filler holds nothing back, a newer question replaces the held one, an interviewer filler leaves it waiting, and stop and clear cancel it.
+
+A request that fails before any text is retried once, on the same card. Not on a 4xx or 429, nor when the server cannot be reached: a second try there fails the same way or makes it worse.
 
 `onlyCandidateHeard` is the failure the transcript used to reveal by showing one speaker: the candidate has spoken and nothing has come from the interviewer for `INTERVIEWER_UNHEARD_MS` after the start, so the call is probably playing on another device. The waiting screen says so. In stealth, where the control bar is hidden, the status panel carries `LiveSignal` for dropped connections.
 
@@ -389,8 +393,9 @@ The new locales were written by Claude and want a native-speaker pass before the
 `ch_0` is a loopback of the system's render endpoint, which is the same sound the speakers are
 playing. So on speakers the microphone hears the interviewer a fraction of a second after the
 loopback does, and the same words arrive on **both** channels. The exported transcript duplicates;
-the damaging half is the suggestion. The echo lands as `Self` speech, so `sendHeld` in
-[transcript.service.ts](src/main/services/transcript.service.ts) drops the suggestion **for the question that
+the damaging half is the suggestion. The echo lands as `Self` speech, so `sendHeldWhenQuiet` in
+[transcript.service.ts](src/main/services/transcript.service.ts) waits on it, and an echo longer than
+`SELF_STALL_MAX_MS` reads as the candidate answering and drops the suggestion **for the question that
 was just asked**, with no error anywhere. The question itself stays on screen.
 See #111 for the measurements and the longer-term suppression work.
 

@@ -3,6 +3,7 @@ import {
   INTERVIEWER_UNHEARD_MS,
   LIVE_SUGGESTION_GAP_MS,
   SELF_PARTIAL_STALE_MS,
+  SELF_STALL_MAX_MS,
   TRANSCRIPT_INTER_TRANSCRIPT_GAP_MS,
 } from '../consts.js';
 import { configStore } from '../store/config.store.js';
@@ -217,6 +218,8 @@ class TranscriptService {
 
     if (transcript.speaker === Speaker.Other && transcript.isFinal) {
       this.scheduleSuggestion();
+    } else if (transcript.speaker === Speaker.Self && this.held && !this.settling) {
+      this.sendHeldWhenQuiet();
     }
 
     appStateService.updateState({
@@ -273,18 +276,25 @@ class TranscriptService {
       askedAt: span.endTimestamp,
     };
     if (answer) {
-      this.sendHeld();
+      this.sendHeldWhenQuiet();
       return;
     }
     this.settling = true;
     this.heldTimer = setTimeout(() => {
       this.settling = false;
-      this.sendHeld();
+      this.sendHeldWhenQuiet();
     }, INTERVIEWER_TURN_SETTLE_MS);
   }
 
-  /** Send the held question, unless the candidate is speaking or has just spoken. */
-  private sendHeld(): void {
+  /**
+   * Send the held question, or look again once the candidate has been quiet long enough.
+   *
+   * Waiting rather than dropping is the point. Dropping a question because the candidate was mid-word
+   * lost the answer to everyone who says "Good question, let me think" - the moment it is wanted
+   * most - and nothing on screen said why. It is dropped only when they have spoken long enough to
+   * be answering it themselves.
+   */
+  private sendHeldWhenQuiet(): void {
     if (this.heldTimer) clearTimeout(this.heldTimer);
     this.heldTimer = null;
 
@@ -300,10 +310,26 @@ class TranscriptService {
         ? partial
         : null;
 
-    const lastReplyEnd = this.replies[this.replies.length - 1] ?? 0;
-    if (speaking || now - lastReplyEnd < LIVE_SUGGESTION_GAP_MS) {
-      console.info('[TranscriptService] question dropped, the candidate has just spoken');
+    let spokenMs = 0;
+    let lastReplyEnd = 0;
+    for (const t of speaking ? [...this.selfTranscripts, speaking] : this.selfTranscripts) {
+      if (!isReply(t)) continue;
+      lastReplyEnd = t.endTimestamp;
+      spokenMs += Math.max(0, t.endTimestamp - Math.max(t.timestamp, held.askedAt));
+    }
+
+    if (spokenMs > SELF_STALL_MAX_MS) {
+      console.info('[TranscriptService] question dropped, the candidate is answering it');
       this.held = null;
+      return;
+    }
+
+    const waitMs = speaking
+      ? speaking.endTimestamp + SELF_PARTIAL_STALE_MS - now + 1
+      : lastReplyEnd + LIVE_SUGGESTION_GAP_MS - now;
+    if (waitMs > 0) {
+      console.info(`[TranscriptService] question waits for the candidate, ${waitMs}ms`);
+      this.heldTimer = setTimeout(() => this.sendHeldWhenQuiet(), waitMs);
       return;
     }
 

@@ -1,3 +1,4 @@
+import { ApiRequestError } from '../api/client.js';
 import { LLMApi } from '../api/llm.js';
 import {
   LIVE_SUGGESTION_RENDER_DELAY_MS,
@@ -43,6 +44,12 @@ export interface QuestionSpan {
  */
 export interface QuestionTracker {
   covered(question: QuestionSpan, answered: boolean, visible: boolean): InterviewerTurn[];
+}
+
+// Failures worth one more try. Not a 4xx or a 429, which would only be refused again, and not a
+// server that could not be reached (status 0): the same connection will not reach it either.
+function isTransient(error: unknown): boolean {
+  return !(error instanceof ApiRequestError) || error.status >= 500;
 }
 
 class LiveSuggestionService {
@@ -112,13 +119,15 @@ class LiveSuggestionService {
     controller: AbortController,
     transcripts: Transcript[],
     turnVerdict: RequestTurnVerdict,
-    question: QuestionSpan | null
+    question: QuestionSpan | null,
+    /** Set on the one automatic retry: the card the first attempt may already have on screen. */
+    retryOf?: number
   ): Promise<void> {
     // No empty-transcript guard here on purpose. startGenerateSuggestion already returns
     // before registering a task, and a second check would return ahead of the finally that
     // clears the abort map entry, leaking it.
     const epoch = this.epoch;
-    const timestamp = DateTimeUtil.now();
+    const timestamp = retryOf ?? DateTimeUtil.now();
     if (question) this.questionByTimestamp.set(timestamp, question);
 
     // Read once, up front. The card and the request must agree on the mode even if the user
@@ -175,6 +184,18 @@ class LiveSuggestionService {
     // one message asked the candidate to "try again" for a request that never left the machine -
     // which is the one case where trying again on the same connection cannot help.
     let stallStage: SuggestionStallStage = 'connect';
+    // One automatic retry, and only while nothing has streamed: the candidate is waiting on this
+    // answer with no hands free to ask again. The stall abort spent this controller, so the retry
+    // gets its own under the same task, where a newer question still finds it.
+    const canRetry = () => retryOf === undefined && epoch === this.epoch && !suggestion.answer;
+    const retry = async (): Promise<void> => {
+      if (stallTimer) clearTimeout(stallTimer);
+      if (renderTimer) clearTimeout(renderTimer);
+      console.warn('[LiveSuggestionService] no answer arrived, trying once more');
+      const next = new AbortController();
+      this.abortMap.set(taskId, next);
+      await this.generateSuggestion(taskId, next, transcripts, turnVerdict, question, timestamp);
+    };
     const armStallTimer = (ms: number, stage: SuggestionStallStage): void => {
       stallStage = stage;
       if (stallTimer) clearTimeout(stallTimer);
@@ -237,6 +258,7 @@ class LiveSuggestionService {
 
         if (suggestion.state === SuggestionState.Loading) {
           if (suggestion.answer.length === 0) {
+            if (canRetry()) return await retry();
             // Indistinguishable from a provider failure, and a stated error beats a card
             // that never resolves.
             suggestion.state = SuggestionState.Error;
@@ -269,6 +291,8 @@ class LiveSuggestionService {
         // Refresh: a card superseded before it was ever shown has no partial answer on it, and
         // a Stopped ghost appearing for a question the candidate never saw asked reads as a bug.
         refresh();
+      } else if (canRetry() && (stalled ? stallStage !== 'connect' : isTransient(error))) {
+        await retry();
       } else {
         if (!aborted) {
           console.error('[LiveSuggestionService] Failed to generate suggestion:', error);

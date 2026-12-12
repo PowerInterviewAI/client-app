@@ -69,6 +69,12 @@ export const INTERVIEWER_TURN_SETTLE_MS = 700;
 // Suggestion constants
 export const LIVE_SUGGESTION_GAP_MS = 2000;
 
+// A question waits for the candidate to go quiet before it is sent. More speech than this since it
+// was asked means they are answering it themselves, and it is dropped. Measured in time rather than
+// words so it holds in languages written without spaces. Long enough for "That's a great question,
+// let me think about that for a second".
+export const SELF_STALL_MAX_MS = 4000;
+
 // How far into a session with the candidate heard and the interviewer not, the waiting screen says
 // so: the call is probably playing through another device.
 export const INTERVIEWER_UNHEARD_MS = 30_000;
