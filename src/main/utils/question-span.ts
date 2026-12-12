@@ -23,11 +23,41 @@ export function isReply(t: Transcript): boolean {
   return classifyInterviewerTurn(t.text) !== TurnVerdict.Skip;
 }
 
-/** When each of the candidate's real replies ended, oldest first. */
-export function replyEnds(selfFinals: Transcript[]): number[] {
+// A candidate's final lands this soon after the interviewer's when they were only finishing off.
+const REPLY_TAIL_MS = 1500;
+
+/**
+ * When each of the candidate's real replies ended, oldest first.
+ *
+ * One the interviewer started talking over is a reply to what came before that, so it ends where
+ * they began. Its final lands after their first one, and taken as it stands it cut the question in
+ * two. Only a tail: someone who talked on past the question did take the floor.
+ */
+export function replyEnds(selfFinals: Transcript[], otherFinals: Transcript[] = []): number[] {
+  let heard = 0;
   return selfFinals
     .filter(isReply)
-    .map((t) => t.endTimestamp)
+    .map((t) => {
+      while (heard < otherFinals.length && otherFinals[heard].endTimestamp < t.endTimestamp)
+        heard++;
+      let first = heard - 1;
+      const last = otherFinals[first];
+      if (
+        !last ||
+        last.timestamp <= t.timestamp ||
+        t.endTimestamp - last.endTimestamp > REPLY_TAIL_MS
+      ) {
+        return t.endTimestamp;
+      }
+      while (
+        first > 0 &&
+        otherFinals[first - 1].timestamp > t.timestamp &&
+        !isLongPause(otherFinals[first - 1], otherFinals[first])
+      ) {
+        first--;
+      }
+      return otherFinals[first].timestamp;
+    })
     .sort((a, b) => a - b);
 }
 
@@ -73,6 +103,19 @@ export function isFiller(text: string): boolean {
   return text !== '' && classifyInterviewerTurn(text) === TurnVerdict.Skip;
 }
 
+// Every partial asks this of every final again, and late in an interview there are hundreds.
+const fillerFinals = new WeakMap<Transcript, boolean>();
+
+function isFillerPiece(piece: Transcript): boolean {
+  if (!piece.isFinal) return isFiller(piece.text);
+  let filler = fillerFinals.get(piece);
+  if (filler === undefined) {
+    filler = isFiller(piece.text);
+    fillerFinals.set(piece, filler);
+  }
+  return filler;
+}
+
 /**
  * Where each of the interviewer's turns starts, as positions in their finals. A position doubles as
  * the turn's id: a partial in flight counts as the position its final will take, so the id holds
@@ -108,8 +151,10 @@ export function turnStarts(
       starts.push(i);
       return;
     }
-    if (answered <= starts[starts.length - 1] || !isLongPause(pieces[i - 1], piece)) return;
-    // An "okay" after the answer is owed nothing, so it does not keep the turn open.
+    if (answered <= starts[starts.length - 1] || !isLongPause(pieces[answered - 1], piece)) return;
+    // An "okay" after the answer is owed nothing, so it neither keeps the turn open, however many
+    // there are, nor opens one.
+    if (isFillerPiece(piece)) return;
     if (answered === i || isFiller(joinTranscriptText(pieces.slice(answered, i)))) starts.push(i);
   });
   return starts;

@@ -67,6 +67,11 @@ export async function run() {
     'a filler after the answer does not keep the turn open',
     turnStart([finals[0], other('Okay.', 3000), other('And why Kafka?', 12000)], [], ends(1)) === 2
   );
+  const nods = [3000, 7000, 11000].map((at) => other('Okay.', at));
+  check(
+    'nor do several, each soon after the last',
+    turnStart([finals[0], ...nods, other('And why Kafka?', 15000)], [], ends(1)) === 4
+  );
   check(
     'words still unanswered before the pause do',
     turnStart(
@@ -113,6 +118,25 @@ export async function run() {
   check(
     'a real candidate reply is',
     replyEnds([self('I used it for event sourcing.', 2000), self('Yeah.', 3000)]).join() === '2500'
+  );
+  // Their last words land after the interviewer has begun.
+  const tail = { ...self('and then we shipped it.', 500), endTimestamp: 1700 };
+  check(
+    'one finishing as the question starts does not cut it in two',
+    turnStarts(finals, replyEnds([tail], finals), ends()).join() === '0'
+  );
+  check(
+    'and still ends what was asked before it',
+    turnStarts(
+      [other('First?', 0), finals[0], finals[1]],
+      replyEnds([{ ...tail, timestamp: 600 }], [other('First?', 0), finals[0]]),
+      ends()
+    ).join() === '0,1'
+  );
+  check(
+    'one who talks on past it took the floor',
+    turnStarts(finals, replyEnds([{ ...tail, endTimestamp: 3500 }], finals), ends()).join() ===
+      '0,1'
   );
   const [reply] = replyEnds([self('I used it for event sourcing.', 2000)]);
   check('each reply starts a turn', turnStarts(finals, [2500], ends()).join() === '0,1');
@@ -467,6 +491,20 @@ async function runServices(check) {
     check(
       'a new question after a long pause is drawn once, the same from its first word',
       arriving?.text === 'Tell me about a' && arriving.turn === live()?.turn
+    );
+
+    // The candidate is still finishing their answer when the next question begins.
+    await reset();
+    await asks('How did you scale it?');
+    await answers('I sharded it.');
+    await say('ch_1', 'partial', 'We split it by customer and then', 1000);
+    await say('ch_0', 'partial', 'So tell me about', 500);
+    await say('ch_0', 'final', 'So tell me about a time when you', 500);
+    await say('ch_1', 'final', 'We split it by customer and then we shipped it.', 200);
+    await say('ch_0', 'final', 'disagreed with your manager.', 800);
+    check(
+      'a question that starts over the end of an answer is one question',
+      live()?.text === 'So tell me about a time when you disagreed with your manager.'
     );
 
     // A remark while the answer is read aloud: in the question it pushed the answer down, then back.

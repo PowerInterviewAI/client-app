@@ -196,7 +196,7 @@ class TranscriptService {
 
   private addSelfFinal(transcript: Transcript): void {
     this.selfTranscripts.push(transcript);
-    this.replies = replyEnds(this.selfTranscripts);
+    this.replies = replyEnds(this.selfTranscripts, this.otherTranscripts);
   }
 
   private isOnlyCandidateHeard(): boolean {
