@@ -141,16 +141,19 @@ Screenshot a problem (up to six images per question, with earlier screenshots fr
 
 ## Interview in your language
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/language-menu.jpg" alt="The searchable interview language menu, open during a live call" /></td>
-    <td width="50%"><img src="docs/images/first-run-setup.png" alt="The first-run setup wizard" /></td>
-  </tr>
-  <tr>
-    <td valign="top"><b>97 interview languages.</b> Transcription, hints and reports all follow the language you choose, and you can switch mid-call.</td>
-    <td valign="top"><b>Ready in minutes.</b> A short guided setup in your own language: English, Deutsch, Español, Français, Português, Русский, 日本語, 한국어 or 中文.</td>
-  </tr>
-</table>
+<img src="docs/images/interview-language.jpg" alt="A live interview in Spanish: the questions and suggested answers are in Spanish, with the searchable interview language menu open" width="820" />
+
+Choose from **97 interview languages**. The transcript, the hints and the exported report all follow your choice.
+
+- **Switch during the call**: if the conversation changes language, pick the new one from the control bar
+- **Find it fast**: search by the English name, the native name or the language code
+- **Keep the app in another language**: interview in Spanish with English menus, or the other way round
+
+## Set up in minutes
+
+<img src="docs/images/app-language.png" alt="The first step of setup: choosing the app language from a list of nine" width="820" />
+
+A short guided setup starts in the language you read best: English, Deutsch, Español, Français, Português, Русский, 日本語, 한국어 or 中文. Skip it whenever you like, and run it again from Configuration.
 
 ## Download
 
