@@ -2,21 +2,17 @@ import type { InterviewerTurn } from '@/types/app-state';
 import { type LiveSuggestion, SuggestionState } from '@/types/suggestion';
 
 /**
- * The live turns the panel shows. A stopped turn was superseded or cut off mid-stream: half an
- * answer is not something to read out, and in a conversation it reads as a reply that trailed
- * off. Shared with the page, whose decision to mount the panel at all has to agree with it.
- *
- * The exception is one with text and nothing but stopped turns after it: the answers being written
- * when the session was stopped, or a mock hint whose replacement has not rendered yet. Dropping
- * those would take what the candidate is reading away with nothing in its place.
+ * The live turns the panel shows: all but those stopped before they had any text. One with text was
+ * being written when the session ended, since nothing said later cuts an answer off, and dropping it
+ * would take what the candidate is reading away. Shared with the page, whose decision to mount the
+ * panel at all has to agree with it.
  *
  * Kept out of `lib/suggestions.ts`, which tests load straight from source and so must have no
  * runtime imports.
  */
 export function visibleLiveSuggestions(suggestions: LiveSuggestion[]): LiveSuggestion[] {
-  const lastLive = suggestions.map((s) => s.state !== SuggestionState.Stopped).lastIndexOf(true);
   return suggestions.filter(
-    (s, i) => s.state !== SuggestionState.Stopped || (i > lastLive && s.answer.trim().length > 0)
+    (s) => s.state !== SuggestionState.Stopped || s.answer.trim().length > 0
   );
 }
 
