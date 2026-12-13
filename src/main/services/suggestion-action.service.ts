@@ -8,12 +8,14 @@ import {
   ACTION_TIMEOUT_MS,
   BACKEND_BASE_URL,
   CAPTURE_MAX_EDGE_PX,
+  CAPTURE_UPLOAD_TIMEOUT_MS,
   SUGGESTION_CONNECT_MS,
   SUGGESTION_STALL_MS,
   TRANSCRIPT_UPLOAD_LIMIT,
 } from '../consts.js';
 import { configStore } from '../store/config.store.js';
 import { ActionSuggestion, RunningState, SuggestionState, Transcript } from '../types/app-state.js';
+import { Language } from '../types/language.js';
 import { GenerateActionSuggestionRequest, SuggestionMode } from '../types/llm.js';
 import { isMockInterviewSessionActive } from '../types/mock-interview.js';
 import { appendActionHistory, selectActionImages } from '../utils/action-images.js';
@@ -29,7 +31,7 @@ import {
 import { uiStrings } from '../utils/ui-strings.js';
 import { appStateService } from './app-state.service.js';
 import { pushNotificationService } from './push-notification.service.js';
-import { transcriptService } from './transcript.service.js';
+import { type AskedQuestion, type SaidSince, transcriptService } from './transcript.service.js';
 import { withContentProtection } from './window-control.service.js';
 
 /** A request abandoned at one of its deadlines. */
@@ -45,28 +47,35 @@ class EmptyAnswerError extends Error {}
 /** One screenshot waiting for the next trigger. `name` is null until its upload finishes. */
 interface Capture {
   name: string | null;
+  startedAt: number;
+  /** A trigger has waited for it as long as one does. */
+  waitedFor?: boolean;
+  /** The question when the candidate first pressed for it and was told that it is still going up. */
+  overdueAt?: AskedQuestion;
+  /** Where the words began that a press was refused for, since they might be only a remark. */
+  inDoubtAt?: number;
   upload?: Promise<void>;
 }
 
 /**
- * Whether the interviewer has moved on from `before`. Their turn grows with everything they add to it,
- * and "Okay." or "You can use any language." is still about the same screenshot.
+ * Whether the interviewer has moved on from the question asked about. Their turn grows with everything
+ * they add to it, and "Okay." or "You can use any language." is still about the same screenshot.
  */
-function asksSomethingElse(now: string, before: string): boolean {
-  if (now.startsWith(before)) {
-    return classifyInterviewerTurn(now.slice(before.length)) === TurnVerdict.Answer;
-  }
-  return classifyInterviewerTurn(now) !== TurnVerdict.Skip;
+function asksSomethingElse(since: SaidSince): boolean {
+  const verdict = classifyInterviewerTurn(since.text);
+  // The rest of a sentence asked about half-way is not looked at, however long: the key was pressed
+  // for that question with the screenshot in hand, and sending it again loses nothing.
+  return since.newTurn ? verdict !== TurnVerdict.Skip : verdict === TurnVerdict.Answer;
 }
 
-/** Whether nothing but an "okay" has been said since `before`. */
-function isSameQuestion(now: string, before: string): boolean {
-  return now === before || (now.startsWith(before) && isFiller(now.slice(before.length)));
+/** Whether nothing but an "okay" has been said since, or the last word or two of the question. */
+function isSameQuestion(since: SaidSince): boolean {
+  return !since.grew && (since.text === '' || isFiller(since.text));
 }
 
 interface RunningTask {
   controller: AbortController;
-  question: string;
+  question: AskedQuestion;
   /** Clear was pressed while it ran, so its captures are not to be sent again. */
   cleared?: boolean;
 }
@@ -94,7 +103,7 @@ export class ActionSuggestionService {
   private unanswered: {
     timestamp: number;
     imageNames: string[];
-    cutShort?: { question: string };
+    cutShort?: { question: AskedQuestion };
   } | null = null;
 
   // Bumped by clear(), so an aborted task's last write cannot land in the state that replaced it.
@@ -102,6 +111,13 @@ export class ActionSuggestionService {
 
   hasCaptures(): boolean {
     return this.captures.length > 0;
+  }
+
+  /** Those still going up that a trigger waits for, which it does for only so long. */
+  private awaitedCaptures(): Capture[] {
+    return this.captures.filter(
+      (c) => c.name === null && !c.waitedFor && Date.now() - c.startedAt < ACTION_TIMEOUT_MS
+    );
   }
 
   private hasReadyCaptures(): boolean {
@@ -193,7 +209,9 @@ export class ActionSuggestionService {
 
   /** Capture the screen and ask about it. With captures already waiting, ask about those. */
   async captureAndTrigger(): Promise<void> {
-    if (!this.hasCaptures() && !this.beginCapture()) return;
+    // One long overdue is no reason not to take another.
+    const usable = this.hasReadyCaptures() || this.awaitedCaptures().length > 0;
+    if (!usable && !this.beginCapture()) return;
     await this.startGenerateSuggestion();
   }
 
@@ -204,17 +222,26 @@ export class ActionSuggestionService {
       this.warn(uiStrings().cannotCaptureScreenshot);
       return false;
     }
-    if (this.captures.length >= ACTION_SUGGESTION_MAX_CAPTURES) {
-      this.warn(uiStrings().maxCaptures(ACTION_SUGGESTION_MAX_CAPTURES));
-      return false;
-    }
     if (this.grabbing) {
       this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));
       return false;
     }
+    if (this.captures.length >= ACTION_SUGGESTION_MAX_CAPTURES) {
+      // One long overdue makes room, or six of them would leave both keys refused until they end.
+      const awaited = this.awaitedCaptures();
+      const overdue = this.captures.find((c) => c.name === null && !awaited.includes(c));
+      if (overdue && !this.hasReadyCaptures()) {
+        this.captures = this.captures.filter((c) => c !== overdue);
+        this.warn(uiStrings().captureFailed);
+      }
+    }
+    if (this.captures.length >= ACTION_SUGGESTION_MAX_CAPTURES) {
+      this.warn(uiStrings().maxCaptures(ACTION_SUGGESTION_MAX_CAPTURES));
+      return false;
+    }
 
     // Takes its place now, so captures stay in the order they were pressed whichever uploads first.
-    const capture: Capture = { name: null };
+    const capture: Capture = { name: null, startedAt: Date.now() };
     this.captures.push(capture);
     this.publish();
 
@@ -236,7 +263,7 @@ export class ActionSuggestionService {
       const blob = new Blob([new Uint8Array(imageBytes)], { type: 'image/png' });
       formData.append('image_file', blob, 'screenshot.png');
 
-      const response = await this.llmApi.uploadImage(formData, ACTION_TIMEOUT_MS);
+      const response = await this.llmApi.uploadImage(formData, CAPTURE_UPLOAD_TIMEOUT_MS);
       if (response.error || !response.data) {
         throw new Error(`Upload failed: ${response.error?.message || 'No filename returned'}`);
       }
@@ -266,18 +293,54 @@ export class ActionSuggestionService {
     if (this.waitingTrigger) return;
 
     // Capture then trigger is the ordinary sequence, and the second press usually lands before the
-    // screenshot has gone up.
-    if (this.captures.some((c) => c.name === null)) {
+    // screenshot has gone up. One that has had its time already is not waited for again.
+    const asked = transcriptService.currentQuestion();
+    const awaited = this.awaitedCaptures();
+    if (awaited.length > 0) {
+      const waitMs = ACTION_TIMEOUT_MS - (Date.now() - awaited[awaited.length - 1].startedAt);
       const trigger = Symbol('trigger');
       this.waitingTrigger = trigger;
-      await this.uploadsDone();
+      // Not for as long as an upload may take: one that hangs would keep the key dead, and hold back
+      // the screenshots that did go up.
+      let cap: NodeJS.Timeout | undefined;
+      await Promise.race([
+        Promise.allSettled(awaited.map((c) => c.upload)),
+        new Promise<void>((resolve) => (cap = setTimeout(resolve, waitMs))),
+      ]);
+      clearTimeout(cap);
+      for (const c of awaited) c.waitedFor = true;
       // Cleared or stopped meanwhile, and possibly asked again since.
       if (this.waitingTrigger !== trigger) return;
       this.waitingTrigger = null;
       // The screenshot this was about failed, which has been reported. Answering without it would be
       // answering something else.
-      if (!this.hasReadyCaptures()) return;
+      if (!this.hasReadyCaptures() && !awaited.some((c) => this.captures.includes(c))) return;
       if (appStateService.getState().runningState !== RunningState.Running) return;
+    }
+
+    // The same for one still going up, until the interviewer asks something after that was said.
+    const newest = this.captures.at(-1);
+    const since = newest?.overdueAt && transcriptService.saidSince(newest.overdueAt);
+    // The first thing the interviewer asks at all needs no more than to be finished.
+    const isFirst =
+      newest?.overdueAt?.start === null && asked.start !== null && asked.arriving === null;
+    // Going ahead gives the screenshot up, so not for a remark, where one can be told from a question.
+    // Pressing again for the same words says that they are not one.
+    const verdict =
+      configStore.getConfig().language === Language.English
+        ? classifyInterviewerTurn(asked.text)
+        : TurnVerdict.Answer;
+    const inDoubt = verdict === TurnVerdict.Uncertain && asked.start !== null;
+    const isRemark =
+      verdict !== TurnVerdict.Answer && !(inDoubt && newest?.inDoubtAt === asked.start);
+    const hasMore = since !== undefined && (since.grew || isFirst || asksSomethingElse(since));
+    const movedOn = hasMore && !isRemark;
+    if (newest && !this.hasReadyCaptures() && !movedOn) {
+      if (hasMore && inDoubt) newest.inDoubtAt = asked.start ?? undefined;
+      // Once: moved on with every press, it would come to include the question being asked.
+      newest.overdueAt ??= asked;
+      this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));
+      return;
     }
 
     const { transcripts } = appStateService.getState();
@@ -286,7 +349,11 @@ export class ActionSuggestionService {
 
     // Asking again about the same thing would only throw away the answer being written. A new
     // capture or a new question is something else to answer, and replaces it.
-    if (this.running && !hasCaptures && isSameQuestion(question, this.running.question)) {
+    if (
+      this.running &&
+      !hasCaptures &&
+      isSameQuestion(transcriptService.saidSince(this.running.question))
+    ) {
       this.warn(uiStrings().actionBlocked(uiStrings().actionNames.captureSuggestion));
       return;
     }
@@ -346,7 +413,8 @@ export class ActionSuggestionService {
     // After a cut answer, a new capture or a new question is what is being asked about.
     const movedOn =
       previous?.cutShort &&
-      (captured.length > 0 || asksSomethingElse(task.question, previous.cutShort.question));
+      (captured.length > 0 ||
+        asksSomethingElse(transcriptService.saidSince(previous.cutShort.question)));
     const carried = movedOn ? [] : (previous?.imageNames ?? []);
     const imageNames = [...carried, ...captured];
 
@@ -361,7 +429,7 @@ export class ActionSuggestionService {
 
     const suggestion: ActionSuggestion = {
       timestamp,
-      last_question: task.question,
+      last_question: task.question.text,
       answer: '',
       image_urls: payload.image_names.map((name) => this.getBackendImageUrl(name)),
       state: SuggestionState.Pending,
@@ -382,6 +450,13 @@ export class ActionSuggestionService {
     this.sentImageNames = appendActionHistory(this.sentImageNames, payload.image_names);
     // One pressed while this trigger was waiting is still going up, and belongs to the next.
     this.captures = this.captures.filter((c) => c.name === null);
+    // One this went ahead without is given up on. Landing later, it would be taken for the screen of
+    // whatever is asked next, and until then it would stand in the way of asking.
+    const awaited = this.awaitedCaptures();
+    if (awaited.length < this.captures.length) {
+      this.captures = awaited;
+      this.warn(uiStrings().captureFailed);
+    }
     publish();
 
     try {

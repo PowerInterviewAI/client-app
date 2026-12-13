@@ -129,6 +129,11 @@ export async function run() {
     'one finishing as the question starts does not cut it in two',
     turnStarts(halves, replyEnds([tail], halves), ends()).join() === '0'
   );
+  const abrupt = [{ ...other('And how', 1000), endTimestamp: 1000 }, halves[1]];
+  check(
+    'nor when its first words had no partial',
+    turnStarts(abrupt, replyEnds([tail], abrupt), ends()).join() === '0'
+  );
   check(
     'and still ends what was asked before it',
     turnStarts(
@@ -255,8 +260,12 @@ export async function run() {
   const card = (state, answer = 'An answer.') => ({ state, answer });
   const done = card('success');
   check(
-    'a stopped turn with something newer is dropped',
-    visibleLiveSuggestions([card('stopped'), done]).length === 1
+    'a stopped turn with no text is dropped',
+    visibleLiveSuggestions([card('stopped', ''), done]).length === 1
+  );
+  check(
+    'one being read when the session stopped stays, a later answer finished or not',
+    visibleLiveSuggestions([card('stopped'), done]).length === 2
   );
   check(
     'the newest stopped turn with text stays until replaced',
@@ -295,8 +304,16 @@ export async function run() {
   );
   const lost = answerTo(2, 0, 'error', '**Sharding**\n- by cus');
   check(
-    'one that failed part-way through is kept',
-    shape(groupLiveTurns([a1, lost])) === 'turn-0:2'
+    'one that failed part-way through is kept, with the finished answer back under it',
+    shape(groupLiveTurns([a1, lost])) === 'turn-0:2,1'
+  );
+  check(
+    'which is the one to read while another is tried',
+    shape(groupLiveTurns([a1, lost, answerTo(3, 0, 'pending', '')])) === 'turn-0:1,3'
+  );
+  check(
+    'a few words stay when nothing else is there to read',
+    groupLiveTurns([answerTo(1, 0, 'error', 'I sharded')])[0].cards[0].answer === 'I sharded'
   );
   const barely = groupLiveTurns([a1, answerTo(2, 0, 'loading', 'So')]);
   check('its first word does not replace the earlier answer', shape(barely) === 'turn-0:1,2');
@@ -799,6 +816,49 @@ async function runServices(check) {
       requests === 1 && lastHeard(0) === 'We use Kafka in our team.'
     );
 
+    // The candidate's final lands after the question and moves where their reply ended.
+    await reset();
+    await asks('We moved to Kafka recently.');
+    await pass(1000);
+    await answers('Nice, I used it too.');
+    await say('ch_1', 'partial', 'Let me', 6000);
+    await asks('Okay.', 1500);
+    await say('ch_0', 'partial', 'What about', 400);
+    await asks('What about the queue?', 500);
+    await say('ch_1', 'final', 'Let me think about that.', 600);
+    await pass(4000);
+    check(
+      'a question keeps its turn when a late reply moves the one before it',
+      cards().some((c) => c.last_question.includes('the queue')) &&
+        turns().every((t) => !t.text.includes('the queue'))
+    );
+
+    await reset();
+    await asks('We moved to Kafka recently.');
+    await pass(1000);
+    await asks('Right.', 500);
+    await say('ch_1', 'partial', 'Let me', 3000);
+    await asks('We moved to Redis recently.', 500);
+    await answers('Nice, I used it too.');
+    await say('ch_1', 'final', 'Let me think.', 500);
+    await pass(4000);
+    check(
+      'an okay after words already asked about does not ask them again',
+      requests === 2 && lastHeard(1) === 'We moved to Redis recently.'
+    );
+
+    await reset();
+    await asks('How did you scale Kafka?');
+    await asks('and the part with Redis', 500);
+    streams.at(-1).enqueue(new TextEncoder().encode('**Sharding**\n- by customer'));
+    await settle();
+    await asks('Right.', 200);
+    await pass(3000);
+    check(
+      'words waiting in two turns at once are asked about once',
+      requests === 2 && lastHeard(1).startsWith('and the part with Redis')
+    );
+
     // A listening noise is one in every language.
     await reset();
     await asks('Erzählen Sie mir, wie Sie in Ihrem letzten Projekt');
@@ -839,6 +899,79 @@ async function runServices(check) {
     check(
       'and lends its age to nothing said later',
       lastHeard(requests - 1).endsWith('And what broke?')
+    );
+
+    // A whole sentence whose final was lost, with no disconnect to say so.
+    await reset();
+    await say('ch_0', 'partial', 'Tell me about a time you had to scale a database');
+    await say('ch_0', 'partial', 'And what would you', 6000);
+    const kept = () =>
+      turns()
+        .map((t) => t.text)
+        .join(' ');
+    check('a sentence that never got its final is kept', kept().includes('scale a database'));
+    check('beside what is said next', kept().includes('And what would you'));
+    await reset();
+    await say('ch_0', 'partial', 'Tell me about a time you had to');
+    await say('ch_0', 'final', 'Tell me about a time you had to scale a database.', 6000);
+    check('and not twice when it was only late', kept().split('Tell me').length === 2);
+    await reset();
+    await say('ch_0', 'partial', 'Have you worked with Kafka before');
+    await say('ch_1', 'final', 'Yes, for about three years now.', 3000);
+    await say('ch_0', 'partial', 'So the next thing I', 30_000);
+    await pass(3000);
+    check('one already answered is kept but not asked about', requests === 0);
+    check('and is still on screen', kept().includes('Kafka'));
+    await reset();
+    await say('ch_0', 'partial', 'Have you worked with Kafka before');
+    await say('ch_1', 'final', 'Yes, for about three years now.', 3000);
+    await pass(30_000);
+    transcriptService.handleChannelDisconnected('ch_0');
+    await pass(3000);
+    check('nor when the connection then drops', requests === 0);
+    await reset();
+    await say('ch_0', 'partial', 'Tell me about a time you had to scale a database');
+    await say('ch_1', 'final', 'Good question, let me think.', 2000);
+    await say('ch_0', 'final', 'Take your time.', 4000);
+    await pass(6000);
+    check('one being thought about is', requests >= 1 && lastHeard(0).includes('database'));
+    await reset();
+    await say('ch_0', 'partial', 'Um, tell me about a time you failed');
+    await say('ch_0', 'final', 'Tell me about a time you failed.', 6000);
+    check('nor when its opening filler went', kept() === 'Tell me about a time you failed.');
+    await reset();
+    await say('ch_0', 'partial', 'We have about twenty five engineers. How would you lead them');
+    await say('ch_0', 'final', 'We have about 25 engineers. How would you lead them?', 6000);
+    check('nor when it was corrected', !kept().includes('twenty') && kept().includes('25'));
+    await reset();
+    await say('ch_0', 'partial', 'We have about twenty five engineers on the team');
+    await say('ch_0', 'partial', 'We have about 25 engineers on the team and they', 6000);
+    check('nor when it is still going on', !kept().includes('twenty') && kept().includes('25'));
+    await reset();
+    await say('ch_1', 'partial', 'I would say that');
+    await asks('What is your biggest strength?', 60_000);
+    await say('ch_1', 'final', 'I would say that I finish things.', 3000);
+    const order = state().transcripts.map((t) => t.text);
+    check(
+      'and an answer is not put before its question',
+      order.findIndex((t) => t.includes('strength')) < order.findIndex((t) => t.includes('finish'))
+    );
+    await reset();
+    await say('ch_0', 'partial', 'What is your experience with React');
+    await say('ch_0', 'partial', 'What is your experience with Docker', 6000);
+    const react = kept();
+    for (const [lost, next] of [
+      ['I would add a cache in front of the database', 'I would add an index to the database.'],
+      ['你为什么想来我们公司', '你为什么离开上一家公司？'],
+    ]) {
+      await reset();
+      await say('ch_0', 'partial', lost);
+      await say('ch_0', 'final', next, 6000);
+      check(`nor is one only like it: ${next}`, kept().includes(lost) && kept().includes(next));
+    }
+    check(
+      'one that opens the same is another question',
+      react.includes('React') && react.includes('Docker')
     );
 
     // The same from the interviewer's side: nothing left on screen for it.
@@ -986,9 +1119,23 @@ async function runServices(check) {
       'We have plenty of time.'
     );
     check(
+      'the newest words wait behind two questions, as they may ask something too',
+      bodies.map((b) => b.transcripts.at(-1).text).join() ===
+        'How did you scale it?,Or what broke first?,We have plenty of time.'
+    );
+    await stall(
+      'How did you scale it?',
+      'Let me think.',
+      'Or what broke first?',
+      'That one is harder.',
+      'We have plenty of time.',
+      'Let me think.',
+      'And who fixed it?'
+    );
+    check(
       'a remark makes room for the questions, not the other way round',
       bodies.map((b) => b.transcripts.at(-1).text).join() ===
-        'How did you scale it?,Or what broke first?'
+        'How did you scale it?,Or what broke first?,And who fixed it?'
     );
 
     // The first may itself be a remark, which must not cost either question behind it its answer.

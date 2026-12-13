@@ -102,9 +102,9 @@ class LiveSuggestionService {
 
     // A stopped request was superseded, and its words belong to the question that replaced it; a
     // sentinel is the backend deciding those words needed no answer. Either way nothing more is
-    // owed to them once this lands, except that a stopped card leaves them unanswered. It does not
-    // count as showing them either: the panel drops it as soon as anything newer renders, and its
-    // question would go with it.
+    // owed to them once this lands, except that a card stopped before it had any text leaves them
+    // unanswered. It does not count as showing them either: the panel drops it, and its question
+    // would go with it.
     const question = this.questionByTimestamp.get(timestamp);
     const answered =
       sentinel ||
@@ -118,7 +118,8 @@ class LiveSuggestionService {
         ? this.tracker.covered(
             question,
             answered,
-            !sentinel && suggestion.state !== SuggestionState.Stopped
+            !sentinel &&
+              (suggestion.state !== SuggestionState.Stopped || suggestion.answer.trim() !== '')
           )
         : undefined;
 

@@ -1,12 +1,14 @@
 import { BrowserWindow, globalShortcut } from 'electron';
 
 import { ZOOM_STEP } from './consts.js';
+import { mockInterviewService } from './services/mock-interview.service.js';
 import { actionSuggestionService } from './services/suggestion-action.service.js';
 import {
   cycleStealthOpacity,
   moveWindowByArrow,
   moveWindowToCorner,
   resizeWindowByArrow,
+  restoreWindow,
   toggleStealth,
   WindowPosition,
 } from './services/window-control.service.js';
@@ -43,6 +45,8 @@ export function registerGlobalHotkeys(): void {
   registerShortcut(`${BASE}+Q`, () => {
     const w = BrowserWindow.getAllWindows()[0];
     if (w && !w.isDestroyed()) {
+      // That dialog stops the answer timer, so unseen it would leave the session running for good.
+      if (mockInterviewService.isActive() && (w.isMinimized() || !w.isVisible())) restoreWindow();
       w.webContents.send('hotkey:stop-assistant');
     }
   });

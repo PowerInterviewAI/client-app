@@ -2,21 +2,17 @@ import type { InterviewerTurn } from '@/types/app-state';
 import { type LiveSuggestion, SuggestionState } from '@/types/suggestion';
 
 /**
- * The live turns the panel shows. A stopped turn was superseded or cut off mid-stream: half an
- * answer is not something to read out, and in a conversation it reads as a reply that trailed
- * off. Shared with the page, whose decision to mount the panel at all has to agree with it.
- *
- * The exception is one with text and nothing but stopped turns after it: the answers being written
- * when the session was stopped, or a mock hint whose replacement has not rendered yet. Dropping
- * those would take what the candidate is reading away with nothing in its place.
+ * The live turns the panel shows: all but those stopped before they had any text. One with text was
+ * being written when the session ended, since nothing said later cuts an answer off, and dropping it
+ * would take what the candidate is reading away. Shared with the page, whose decision to mount the
+ * panel at all has to agree with it.
  *
  * Kept out of `lib/suggestions.ts`, which tests load straight from source and so must have no
  * runtime imports.
  */
 export function visibleLiveSuggestions(suggestions: LiveSuggestion[]): LiveSuggestion[] {
-  const lastLive = suggestions.map((s) => s.state !== SuggestionState.Stopped).lastIndexOf(true);
   return suggestions.filter(
-    (s, i) => s.state !== SuggestionState.Stopped || (i > lastLive && s.answer.trim().length > 0)
+    (s) => s.state !== SuggestionState.Stopped || s.answer.trim().length > 0
   );
 }
 
@@ -41,11 +37,10 @@ function hasFirstLine(s: LiveSuggestion): boolean {
 }
 
 /**
- * Whether a card has something to read. A failed one does when the connection dropped part-way
- * through an answer that had got going: taking that text away would cost more than the failure did.
+ * Whether a card has something to read. A failed one too, however little: it was on screen when the
+ * connection dropped, and taking it away would cost more than the failure did.
  */
 export function hasReadableText(s: LiveSuggestion): boolean {
-  if (s.state === SuggestionState.Error) return hasFirstLine(s);
   return s.answer.trim().length > 0;
 }
 
@@ -57,15 +52,24 @@ function canReplace(s: LiveSuggestion): boolean {
   return hasReadableText(s) && (s.state === SuggestionState.Success || hasFirstLine(s));
 }
 
-/** The answer to read, then any newer attempt still waiting, failed or barely started. */
+/**
+ * The answer to read, then any newer attempt still waiting, failed or barely started. One that failed
+ * after taking the place of a finished answer is being read by now, so that answer comes back under it.
+ */
 function cardsToShow(run: LiveSuggestion[]): LiveSuggestion[] {
   const newest = run[run.length - 1];
-  const standing = run.filter(canReplace).pop() ?? run.find(hasReadableText);
+  const finished = run.filter((s) => s.state === SuggestionState.Success).pop();
+  const ready = run.filter(canReplace).pop();
+  if (ready === newest) {
+    return newest.state === SuggestionState.Error && finished ? [newest, finished] : [newest];
+  }
+  const standing =
+    (ready?.state === SuggestionState.Error && finished) || ready || run.find(hasReadableText);
   if (!standing || standing === newest) return [newest];
   // Cut off before it was ready: nothing on it is worth putting under a whole answer.
   if (newest.state === SuggestionState.Stopped) return [standing];
   // Its first few words are kept back too, or they would show here and then move up a moment later.
-  return [standing, newest.state === SuggestionState.Error ? newest : { ...newest, answer: '' }];
+  return [standing, { ...newest, answer: '' }];
 }
 
 /**

@@ -91,8 +91,15 @@ export async function run() {
   const hotkeys = fs.readFileSync(path.join(ROOT, 'electron-dist', 'hotkeys.js'), 'utf8');
 
   // The restore hotkey is gone: relaunching the app is the recovery path. What has to stay true is
-  // that no hotkey reaches restoreWindow.
-  check('no hotkey restores the window', !/restoreWindow/.test(hotkeys));
+  // that no hotkey brings the window up over a live call. Ending a mock asks first, in the window.
+  const restores = hotkeys.match(/^.*restoreWindow\(.*$/gm) ?? [];
+  check(
+    'no hotkey restores the window, except to ask about ending a mock',
+    restores.length === 1 &&
+      /if \(mockInterviewService\.isActive\(\) && \(w\.isMinimized\(\) \|\| !w\.isVisible\(\)\)\)\s*restoreWindow\(\)/.test(
+        hotkeys
+      )
+  );
 
   // globalShortcut claims a key system-wide, so one with nothing behind it is taken from every
   // other app for no reason.

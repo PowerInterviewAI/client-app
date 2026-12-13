@@ -21,6 +21,7 @@ export async function run() {
     'services/suggestion-action.service.js'
   );
   const { ApiRequestError } = await loadMain('api/client.js');
+  const { configStore } = await loadMain('store/config.store.js');
 
   const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
   const toasts = [];
@@ -38,9 +39,10 @@ export async function run() {
       grabs.push({ ok: () => resolve(new Uint8Array([1])), fail: () => reject(new Error('x')) })
     );
   service.llmApi = {
-    uploadImage: () =>
+    uploadImage: (_data, timeoutMs) =>
       new Promise((resolve) =>
         uploads.push({
+          timeoutMs,
           ok: (name) => resolve({ status: 200, data: name }),
           fail: () => resolve({ status: 0, error: { code: 'x', message: 'x' } }),
         })
@@ -195,6 +197,273 @@ export async function run() {
     check('the one replaced before any text leaves no card', answers().length === 2);
     check('and hands its capture on', requests[2].body.image_names.join() === 'b.png');
 
+    // A question still being asked.
+    await reset();
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    await trigger();
+    await transcriptService.ingest('ch_0', 'partial', 'Okay');
+    await trigger();
+    check('a filler still arriving restarts nothing', requests.length === 1);
+    await transcriptService.ingest('ch_0', 'partial', 'Okay and how would you test');
+    await trigger();
+    check('a question still arriving is a new one', requests.length === 2);
+    check('and heads the card', answers().at(-1)?.last_question.includes('how would you test'));
+
+    // Asked about before its final.
+    await reset();
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test it');
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'How would you test it?');
+    await trigger();
+    check('its final is the same question', requests.length === 1 && toasts.length === 1);
+    await transcriptService.ingest('ch_0', 'partial', 'the');
+    await trigger();
+    check('a word that may be a cough restarts nothing', requests.length === 1);
+    await reset();
+    await capture('a.png');
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test');
+    await trigger();
+    requests[0].open();
+    await requests[0].write('Use a');
+    await requests[0].drop();
+    await transcriptService.ingest('ch_0', 'final', 'How would you test it?');
+    await trigger();
+    check(
+      'and the rest of it is still about the screenshot',
+      requests[1].body.image_names.join() === 'a.png'
+    );
+
+    // The final is written differently, and joins the question before it.
+    for (const [heard, said] of [
+      ['how would you test it with ten thousand users', 'How would you test it with 10,000 users?'],
+      ['um how would you test it', 'How would you test it?'],
+      ['iyi bir test nasıl yazılır', 'İyi bir test nasıl yazılır?'],
+    ]) {
+      await reset();
+      await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+      await transcriptService.ingest('ch_0', 'partial', heard);
+      await trigger();
+      await transcriptService.ingest('ch_0', 'final', said);
+      await trigger();
+      check(`the same question: ${said}`, requests.length === 1 && toasts.length === 1);
+    }
+    await reset();
+    await transcriptService.ingest('ch_0', 'partial', 'what is your');
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'What is your experience with Kafka?');
+    await trigger();
+    check('one asked about too early can be asked again whole', requests.length === 2);
+
+    await reset();
+    const long =
+      'We have a service that takes ten thousand requests a second and it falls over at peak';
+    await transcriptService.ingest('ch_0', 'partial', long);
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', `${long}. How would you fix it?`);
+    await trigger();
+    check('so can one whose question came at the end', requests.length === 2);
+    await reset();
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test it');
+    await trigger();
+    const realDate = Date.now;
+    Date.now = () => realDate() + 5000;
+    await transcriptService.ingest('ch_0', 'final', 'How would you test it?');
+    await trigger();
+    Date.now = realDate;
+    check('a final held up by a stall is the same question', requests.length === 1);
+
+    // An upload that hangs.
+    const realSetTimeout = globalThis.setTimeout;
+    const giveUp = async () => {
+      const caps = [];
+      globalThis.setTimeout = (fn, ms, ...rest) =>
+        ms > 29_000 && ms <= 30_000 ? (caps.push(fn), 0) : realSetTimeout(fn, ms, ...rest);
+      await trigger();
+      globalThis.setTimeout = realSetTimeout;
+      caps[0]();
+      await settle();
+    };
+    await reset();
+    await capture('a.png');
+    void service.captureScreenshot();
+    grabs.at(-1).ok();
+    await settle();
+    await giveUp();
+    check('does not hold back the rest', requests[0]?.body.image_names.join() === 'a.png');
+    check('and is given up on, with a word', !tray() && toasts.length === 1);
+    requests[0].fail(new ApiRequestError('slow down', 429));
+    await settle();
+    await trigger();
+    check(
+      'so asking again has the same screenshots',
+      requests[1]?.body.image_names.join() === 'a.png'
+    );
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    await trigger();
+    check('and a new question can be asked', requests.length === 3);
+    await reset();
+    void service.captureScreenshot();
+    grabs.at(-1).ok();
+    await settle();
+    await giveUp();
+    check('nor keep the key dead', requests.length === 0 && toasts.length === 1);
+    const now = Date.now;
+    Date.now = () => now() + 31_000;
+    await trigger();
+    check('nor ask without it', requests.length === 0 && toasts.length === 2);
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    await trigger();
+    check('but a new question is asked at once', requests.length === 1);
+    void service.captureAndTrigger();
+    check('and another screenshot can be taken', grabs.length === 2);
+    grabs[1].ok();
+    await settle();
+    uploads[1].ok('b.png');
+    await settle();
+    check(
+      'which does not wait for the one that hangs',
+      requests[1]?.body.image_names.join() === 'b.png'
+    );
+    uploads[0].ok('a.png');
+    await settle();
+    void service.captureAndTrigger();
+    check('and landing late, it is not taken for the screen now', grabs.length === 3);
+    grabs[2].ok();
+    await settle();
+    uploads[2].ok('c.png');
+    await settle();
+    check('which is asked about alone', requests.at(-1).body.image_names.at(-1) === 'c.png');
+    Date.now = now;
+
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    await transcriptService.ingest('ch_0', 'partial', 'and the thing you would test is');
+    await trigger();
+    check('and is not asked half-heard', requests.length === 0);
+    await transcriptService.ingest('ch_0', 'final', 'And how would you test it?');
+    await trigger();
+    check('a question pressed for too early is asked once it is whole', requests.length === 1);
+    Date.now = now;
+
+    // Asked during the wait, and a new screenshot that fails while the old one hangs.
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    let cap;
+    globalThis.setTimeout = (fn, ms, ...rest) =>
+      ms > 29_000 && ms <= 30_000 ? ((cap = fn), 0) : realSetTimeout(fn, ms, ...rest);
+    await trigger();
+    globalThis.setTimeout = realSetTimeout;
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    Date.now = () => now() + 31_000;
+    cap();
+    await settle();
+    check('the wait ends with a word about the screenshot', requests.length === 0);
+    void service.captureAndTrigger();
+    grabs[1].ok();
+    await settle();
+    uploads[1].fail();
+    await settle();
+    check('a capture that fails is not asked about, with one hanging', requests.length === 0);
+    await trigger();
+    check('a question asked during the wait can be', requests.length === 1);
+    Date.now = now;
+
+    await reset();
+    for (let i = 0; i < 6; i++) {
+      void service.captureScreenshot();
+      grabs[i].ok();
+      await settle();
+    }
+    Date.now = () => now() + 31_000;
+    void service.captureAndTrigger();
+    check('six that hang do not stop a new one', grabs.length === 7 && toasts.length === 1);
+    grabs[6].ok();
+    await settle();
+    Date.now = now;
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'Take your time with this one.');
+    await trigger();
+    check('a remark does not give it up', requests.length === 0 && Boolean(tray()));
+    configStore.updateConfig({ language: 'ru' });
+    await transcriptService.ingest('ch_0', 'final', 'Расскажите, как вы это решали.');
+    await trigger();
+    check('nor the first question asked', requests.length === 1);
+    configStore.updateConfig({ language: 'en' });
+    Date.now = now;
+
+    // A request the classifier is not sure of, with the screenshot still hanging.
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'Implement LRU cache.');
+    await trigger();
+    const warned = requests.length === 0;
+    await trigger();
+    check('pressing again for the same words asks about them', warned && requests.length === 1);
+    Date.now = now;
+
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'Okay.');
+    await trigger();
+    await trigger();
+    check('but not for a filler', requests.length === 0 && Boolean(tray()));
+    Date.now = now;
+
+    // Held up by a stall before the key was pressed.
+    await reset();
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test');
+    Date.now = () => now() + 6000;
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test a payment');
+    await trigger();
+    Date.now = () => now() + 7000;
+    await transcriptService.ingest('ch_0', 'final', 'How would you test a payment?');
+    await trigger();
+    Date.now = now;
+    check('one that stalled before it was asked about is the same', requests.length === 1);
+
+    await reset();
+    void service.captureScreenshot();
+    await transcriptService.ingest('ch_0', 'final', 'How would you solve this?');
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    Date.now = now;
+    check(
+      'a question about the screenshot is not asked without it',
+      requests.length === 0 && toasts.length === 1
+    );
+    await reset();
+    void service.captureScreenshot();
+    grabs.at(-1).ok();
+    await settle();
+    uploads[0].ok('a.png');
+    await settle();
+    await trigger();
+    check(
+      'one only slow can still be asked about',
+      requests[0]?.body.image_names.join() === 'a.png'
+    );
+
     // Failures.
     await reset();
     await capture('a.png');
@@ -295,6 +564,7 @@ export async function run() {
     uploads.at(-1).ok('b.png');
     await settle();
     check('clear drops a screenshot still going up', !tray());
+    check('a slow upload is given more than a minute', uploads.at(-1).timeoutMs > 60_000);
 
     // A screenshot cleared while going up is nothing to wait for.
     await reset();
