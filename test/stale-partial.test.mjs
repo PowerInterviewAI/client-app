@@ -38,6 +38,8 @@ const DIFFERENT = [
   ['we had a team of frontend engineers in Berlin', 'We had 5 engineers in Berlin.'],
   ['Okay, and you?', 'Your last project used Kafka.'],
   ['Okay, and you?', 'You used Kafka.'],
+  ['What is C', 'What is C#?'],
+  ['Have you worked with C', 'Have you worked with C++?'],
   ['你为什么想来我们公司', '你为什么离开上一家公司？'],
 ];
 
@@ -53,6 +55,9 @@ const GROWN = [
   ['what do you know about', 'What do you know about Go?'],
   ['we deploy this to cooper netties', 'We deploy this to Kubernetes. Why?'],
   ['당신의 프로젝트에서', '당신의 프로젝트에서 카프카를 왜 썼나요?'],
+  ['tell me about c', 'Tell me about C++.'],
+  ['tell me about c', 'Tell me about C#.'],
+  ['how does memory work in C++', 'How does memory work in C?'],
   ['it falls over at peak', 'It falls over at peak. Why?'],
   [
     'we have one hundred twenty five thousand users on the platform',
@@ -63,6 +68,7 @@ const GROWN = [
 const NOT_GROWN = [
   ['how would you test it', 'How would you test it, okay?'],
   ['how would you test', 'How would you test it?'],
+  ['tell me about c++', 'Tell me about C++, please.'],
   ['how would you solve', 'How would you solve this?'],
   ['テストはどうします', 'テストはどうしますか？'],
 ];

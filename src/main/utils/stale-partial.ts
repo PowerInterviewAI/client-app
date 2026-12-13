@@ -13,9 +13,10 @@ export function mayBeWithdrawn(partial: string): boolean {
   return WITHDRAWABLE.test(partial);
 }
 
-// A figure with its separators, one character of a script written without spaces, or a word.
+// A figure with its separators, one character of a script written without spaces, or a word. C, C++
+// and C# are three different questions.
 const WORDS =
-  /\p{Nd}+(?:[.,]\p{Nd}+)+|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])[\p{L}\p{M}\p{N}])+/gu;
+  /\p{Nd}+(?:[.,]\p{Nd}+)+|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])[\p{L}\p{M}\p{N}])+(?:\+\+|#)?/gu;
 
 // Turkish "İ" lowercases to an "i" and a combining dot, and is heard as either.
 const wordsOf = (text: string): string[] =>
