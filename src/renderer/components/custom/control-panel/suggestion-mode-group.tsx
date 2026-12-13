@@ -12,9 +12,8 @@ import { BAR_ACTIVE, BAR_GHOST, BAR_ICON_BUTTON } from './bar';
 /**
  * Hint-only / full-sentence switch.
  *
- * Deliberately takes no `getDisabled`: this is a mid-interview control, like the transcript
- * toggle. It only affects the next suggestion, so leaving it live while the assistant runs
- * cannot corrupt an in-flight stream. The mock interview's bar is the one caller that disables it,
+ * Deliberately takes no `getDisabled`: this is a mid-interview control. It only affects the next
+ * suggestion, so leaving it live while the assistant runs cannot corrupt an in-flight stream. The mock interview's bar is the one caller that disables it,
  * while its hints are off and there is nothing for it to change.
  *
  * Signals which mode is on twice over - the fill from `BAR_ACTIVE`, and the icon shape

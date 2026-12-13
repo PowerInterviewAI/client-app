@@ -23,8 +23,7 @@ const POLL_MS = 1000;
  *
  * The meter writes bar heights to the DOM from its own animation frame, the same way
  * `MicLevelMeter` does, so the control bar does not re-render at frame rate.
- */
-/**
+ *
  * `status` is the stealth status panel's row: the control bar is hidden there, and nothing else on
  * that screen would show a dropped connection.
  */

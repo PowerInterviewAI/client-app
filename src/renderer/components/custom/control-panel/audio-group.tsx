@@ -159,10 +159,8 @@ export function AudioGroup({
             <label id="audio-input-label" className="text-xs text-muted-foreground mb-1 block">
               {t.audioGroup.microphone}
             </label>
-            {/* `|| undefined` keeps the pre-existing binding exactly as it was. Radix reserves
-                the empty string for clearing a selection, and the hook reports an unset device as
-                `''` rather than as undefined, so passing it straight through would hand Select a
-                value it treats specially rather than the "nothing chosen yet" it means here. */}
+            {/* Not `|| undefined`: an unset device is `''`, which Radix shows as the placeholder,
+                while undefined would make this uncontrolled until a device is chosen. */}
             <Select
               value={deviceName}
               disabled={switching}

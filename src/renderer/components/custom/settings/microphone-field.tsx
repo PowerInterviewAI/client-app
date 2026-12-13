@@ -124,8 +124,8 @@ export function MicrophoneField() {
       ) : (
         <>
           <div className="flex items-center gap-2">
-            {/* `|| undefined` rather than the raw value: Radix reserves the empty string for
-                clearing a selection, and an unset device is reported as ''. */}
+            {/* Not `|| undefined`: an unset device is `''`, which Radix shows as the placeholder,
+                while undefined would make this uncontrolled until a device is chosen. */}
             <Select
               value={deviceName}
               disabled={switching || !ready}
