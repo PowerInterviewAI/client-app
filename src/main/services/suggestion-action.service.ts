@@ -60,7 +60,8 @@ interface Capture {
  */
 function asksSomethingElse(since: SaidSince): boolean {
   const verdict = classifyInterviewerTurn(since.text);
-  // The rest of a sentence asked about half-way is not looked at: it is what the screenshot was for.
+  // The rest of a sentence asked about half-way is not looked at, however long: the key was pressed
+  // for that question with the screenshot in hand, and sending it again loses nothing.
   return since.newTurn ? verdict !== TurnVerdict.Skip : verdict === TurnVerdict.Answer;
 }
 
@@ -218,12 +219,18 @@ export class ActionSuggestionService {
       this.warn(uiStrings().cannotCaptureScreenshot);
       return false;
     }
-    if (this.captures.length >= ACTION_SUGGESTION_MAX_CAPTURES) {
-      this.warn(uiStrings().maxCaptures(ACTION_SUGGESTION_MAX_CAPTURES));
-      return false;
-    }
     if (this.grabbing) {
       this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));
+      return false;
+    }
+    if (this.captures.length >= ACTION_SUGGESTION_MAX_CAPTURES) {
+      // One long overdue makes room, or six of them would leave both keys refused until they end.
+      const awaited = this.awaitedCaptures();
+      const overdue = this.captures.find((c) => c.name === null && !awaited.includes(c));
+      if (overdue) this.captures = this.captures.filter((c) => c !== overdue);
+    }
+    if (this.captures.length >= ACTION_SUGGESTION_MAX_CAPTURES) {
+      this.warn(uiStrings().maxCaptures(ACTION_SUGGESTION_MAX_CAPTURES));
       return false;
     }
 

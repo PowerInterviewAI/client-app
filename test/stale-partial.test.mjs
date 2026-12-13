@@ -29,6 +29,8 @@ const DIFFERENT = [
   ],
   ['Our biggest problem is latency', 'Our biggest problem is 3 services calling each other.'],
   ['I would use a hash map', 'I would use 2'],
+  ['We had no outages last year', 'We had 2 outages last year'],
+  ['we had a team of frontend engineers in Berlin', 'We had 5 engineers in Berlin.'],
   ['Okay, and you?', 'Your last project used Kafka.'],
   ['Okay, and you?', 'You used Kafka.'],
   ['你为什么想来我们公司', '你为什么离开上一家公司？'],
@@ -36,6 +38,9 @@ const DIFFERENT = [
 
 const GROWN = [
   ['what is your', 'What is your experience with Kafka?'],
+  ['how would you design a rate', 'How would you design a rate limiter?'],
+  ['what do you know about', 'What do you know about Kafka?'],
+  ['당신의 프로젝트에서', '당신의 프로젝트에서 카프카를 왜 썼나요?'],
   ['it falls over at peak', 'It falls over at peak. Why?'],
   [
     'we have one hundred twenty five thousand users on the platform',
@@ -46,19 +51,31 @@ const GROWN = [
 const NOT_GROWN = [
   ['how would you test', 'How would you test it?'],
   ['how would you solve', 'How would you solve this?'],
-  ['how would you design a rate', 'How would you design a rate limiter?'],
+
   ['how would you deploy this to cooper netties', 'How would you deploy this to Kubernetes?'],
   ['how would you use this with node', 'How would you use this with Node.js?'],
 ];
 
 export async function run() {
   const { check, failures } = createChecker('stale-partial');
-  const { hasGrown, isSameUtterance } = await loadMain('utils/stale-partial.js');
+  const { hasGrown, isSameUtterance, mayBeWithdrawn } = await loadMain('utils/stale-partial.js');
 
   for (const [old, next] of SAME) check(`again: ${next}`, isSameUtterance(old, next));
   for (const [old, next] of DIFFERENT) check(`new: ${next}`, !isSameUtterance(old, next));
   for (const [old, next] of GROWN) check(`more was asked: ${next}`, hasGrown(old, next));
   for (const [old, next] of NOT_GROWN) check(`only finished: ${next}`, !hasGrown(old, next));
+
+  for (const cough of ['the', 'yeah', 'はい', '네', '그래요']) {
+    check(`may be a cough: ${cough}`, mayBeWithdrawn(cough));
+  }
+  for (const said of [
+    '자기소개 부탁드립니다',
+    '왜 지원했나요',
+    'Why Kafka?',
+    '自己紹介をお願いします',
+  ]) {
+    check(`was said: ${said}`, !mayBeWithdrawn(said));
+  }
 
   return failures;
 }

@@ -373,6 +373,20 @@ export async function run() {
     check('a question asked during the wait can be', requests.length === 1);
     Date.now = now;
 
+    await reset();
+    for (let i = 0; i < 6; i++) {
+      void service.captureScreenshot();
+      grabs[i].ok();
+      await settle();
+    }
+    Date.now = () => now() + 31_000;
+    void service.captureAndTrigger();
+    check('six that hang do not stop a new one', grabs.length === 7 && toasts.length === 0);
+    grabs[6].ok();
+    await settle();
+    Date.now = now;
+    await service.clearImages();
+
     // Held up by a stall before the key was pressed.
     await reset();
     await transcriptService.ingest('ch_0', 'partial', 'how would you test');

@@ -426,7 +426,7 @@ export async function run() {
       mockInterviewService.ingestAnswer('partial', 'Kubernetes');
       check('no word is withdrawn without a microphone', withdrawals.length === before);
       mockInterviewService.setHearing('ok');
-      check('until it is back', withdrawals.length === before + 1);
+      check('nor once it is back', withdrawals.length === before && heard() === 'Kubernetes');
       await begin();
       mockInterviewService.ingestAnswer('partial', 'Then I would add replicas');
       mockInterviewService.setHearing('no-microphone');

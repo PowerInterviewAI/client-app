@@ -316,7 +316,9 @@ class TranscriptService {
         this.firstHeardAt.set(now, this.startOf(left));
         this.dropPartial(speaker);
       } else {
-        this.promotePartial(speaker);
+        // Answered already, and they are on to the next thing: kept, but no longer waiting.
+        const isAnswered = (this.replies.at(-1) ?? 0) > left.endTimestamp;
+        this.promotePartial(speaker, speaker === Speaker.Self || !isAnswered);
       }
     }
 
@@ -654,7 +656,7 @@ class TranscriptService {
     appStateService.updateState({ interviewerTurns: this.interviewerTurns() });
   }
 
-  private promotePartial(speaker: Speaker): void {
+  private promotePartial(speaker: Speaker, ask = true): void {
     const partial = this.partialOf(speaker);
     if (!partial) return;
 
@@ -669,7 +671,7 @@ class TranscriptService {
       this.sendHeldWhenReady();
     } else {
       this.otherTranscripts.push(partial);
-      this.scheduleSuggestion();
+      if (ask) this.scheduleSuggestion();
     }
   }
 

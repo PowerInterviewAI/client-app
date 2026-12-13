@@ -1,9 +1,9 @@
 import { classifyInterviewerTurn, TurnVerdict } from './interviewer-turn.js';
 
-// A word or two, and never a question. Scripts written without spaces fit a whole one in as much, so
-// there it is a few characters.
+// A word or two, and never a question. Scripts that pack a whole one into as much get a few
+// characters.
 const WITHDRAWABLE =
-  /^(?!.*[?？؟])(?:[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]{1,3}|(?!.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])(?=.{1,12}$)\S+(?:\s+\S+)?)$/u;
+  /^(?!.*[?？؟])(?:[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]{1,3}|\p{Script=Hangul}{1,4}[.]?|(?!.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Hangul}])(?=.{1,12}$)\S+(?:\s+\S+)?)$/u;
 
 /**
  * Whether a partial whose final never came may be a cough the ASR heard as a word and took back.
@@ -32,15 +32,17 @@ const contentOf = (text: string): string[] =>
 // Not a name with a digit in it: S3, K8s.
 const isFigure = (word: string): boolean => /^\p{Nd}+(?:[.,]\p{Nd}+)*$/u.test(word);
 
-// "one hundred twenty five thousand" is written 125,000.
-const NUMBER_WORDS = 5;
+// What a figure may have been heard as. English and the numerals Chinese and Japanese share: in other
+// languages a sentence whose number was rewritten after a stall shows twice, which loses nothing.
+const NUMBER_WORD =
+  /^(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundred|thousand|million|billion|point|and|a|[〇零一二两三四五六七八九十百千万萬億亿])$/;
 
 /**
  * How many words of `next` repeat all of `old`, or -1 when they do not.
  *
  * Every word has to be there, with one exception: numbers are heard as words and written as figures.
- * A figure stands for what was heard between two words that did match, and never for the end of it,
- * where "our biggest problem is latency" and "is 3 services" would be one.
+ * A figure stands for number words between two words that did match, and for nothing else: "we had no
+ * outages" and "we had 2 outages" are two things said.
  */
 function repeatedWords(next: string[], old: string[]): number {
   let at = 0;
@@ -51,9 +53,7 @@ function repeatedWords(next: string[], old: string[]): number {
       continue;
     }
     const resumes = isFigure(word) && i + 1 < next.length ? old.indexOf(next[i + 1], at + 1) : -1;
-    if (resumes < 0 || resumes - at > NUMBER_WORDS) return -1;
-    // Heard as a figure already, it is not rewritten: 25 and 30 are two things said.
-    if (old.slice(at, resumes).some(isFigure)) return -1;
+    if (resumes < 0 || !old.slice(at, resumes).every((w) => NUMBER_WORD.test(w))) return -1;
     at = resumes;
   }
   return at === old.length ? next.length : -1;
@@ -75,12 +75,14 @@ export function isSameUtterance(stale: string, next: string): boolean {
   return content.length >= FEW_WORDS && repeatedWords(contentOf(next), content) >= 0;
 }
 
-// Letters of one character each in a script that packs a word into one or two of them.
-const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+// Scripts that pack a word into a character or two.
+const DENSE =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Hangul}]/u;
 const sizeOf = (words: string[]): number =>
   [...words.join('')].reduce((size, char) => size + (DENSE.test(char) ? 4 : 1), 0);
-// About two words.
-const FEW_LETTERS = 12;
+// "it", "this". A longer word may be what the question is about: "what do you know about" Kafka.
+// Asking again costs a few seconds, and an answer that never saw that word is no answer.
+const FEW_LETTERS = 4;
 // "Why?"
 const SHORTEST_QUESTION = 3;
 
@@ -88,7 +90,7 @@ const SENTENCE_BREAK = /(?<=[.!?؟।])\s+|(?<=[。！？])(?=.)/u;
 
 /**
  * Whether a sentence asked about while it was arriving has since become a different question: it went
- * on for more than a word or two, or those are a question of their own ("... at peak. Why?").
+ * on for more than an "it", or the rest is a question of their own ("... at peak. Why?").
  */
 export function hasGrown(before: string, after: string): boolean {
   const old = wordsOf(before);

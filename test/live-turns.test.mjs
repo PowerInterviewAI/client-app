@@ -860,6 +860,13 @@ async function runServices(check) {
     await say('ch_0', 'final', 'Tell me about a time you had to scale a database.', 6000);
     check('and not twice when it was only late', kept().split('Tell me').length === 2);
     await reset();
+    await say('ch_0', 'partial', 'Have you worked with Kafka before');
+    await say('ch_1', 'final', 'Yes, for about three years now.', 3000);
+    await say('ch_0', 'partial', 'So the next thing I', 30_000);
+    await pass(3000);
+    check('one already answered is kept but not asked about', requests === 0);
+    check('and is still on screen', kept().includes('Kafka'));
+    await reset();
     await say('ch_0', 'partial', 'Um, tell me about a time you failed');
     await say('ch_0', 'final', 'Tell me about a time you failed.', 6000);
     check('nor when its opening filler went', kept() === 'Tell me about a time you failed.');
