@@ -411,10 +411,10 @@ class MockInterviewService {
     return this.session.currentAnswerText.trim();
   }
 
-  private setAnswerPartial(text: string | null): void {
+  private setAnswerPartial(text: string | null, at = Date.now()): void {
     if (this.answerPartialTimer) clearTimeout(this.answerPartialTimer);
     this.answerPartialTimer = null;
-    this.answerPartial = text === null ? null : { text, at: Date.now() };
+    this.answerPartial = text === null ? null : { text, at };
     // Without a microphone nothing more can be heard, and a one-word answer is all there will be.
     if (text === null || this.hearing === 'no-microphone' || !mayBeWithdrawn(text)) return;
     // A cough heard as a word: the ASR takes it back without saying so, and left standing it was
@@ -453,7 +453,7 @@ class MockInterviewService {
       clearTimeout(this.answerPartialTimer);
       this.answerPartialTimer = null;
     } else if (hearing === 'ok' && this.answerPartial) {
-      this.setAnswerPartial(this.answerPartial.text);
+      this.setAnswerPartial(this.answerPartial.text, this.answerPartial.at);
     }
     this.armSilenceTimer(MOCK_LISTENING_SILENCE_MS);
     this.broadcast();

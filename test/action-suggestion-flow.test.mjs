@@ -289,6 +289,17 @@ export async function run() {
     await settle();
     await giveUp();
     check('does not hold back the rest', requests[0]?.body.image_names.join() === 'a.png');
+    check('and is given up on, with a word', !tray() && toasts.length === 1);
+    requests[0].fail(new ApiRequestError('slow down', 429));
+    await settle();
+    await trigger();
+    check(
+      'so asking again has the same screenshots',
+      requests[1]?.body.image_names.join() === 'a.png'
+    );
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    await trigger();
+    check('and a new question can be asked', requests.length === 3);
     await reset();
     void service.captureScreenshot();
     grabs.at(-1).ok();
@@ -320,7 +331,7 @@ export async function run() {
     await settle();
     uploads[2].ok('c.png');
     await settle();
-    check('which is asked about', requests.at(-1).body.image_names.includes('c.png'));
+    check('which is asked about alone', requests.at(-1).body.image_names.at(-1) === 'c.png');
     Date.now = now;
 
     await reset();

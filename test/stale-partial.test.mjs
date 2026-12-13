@@ -23,6 +23,10 @@ const DIFFERENT = [
   ['I would add a cache to the database', 'I would add an index to the database.'],
   ['we used 25 servers', 'We used 30 servers.'],
   ['We need five people', 'We need 5 engineers.'],
+  [
+    'What is your experience with Redis in production',
+    'What is your experience with S3 in production?',
+  ],
   ['Our biggest problem is latency', 'Our biggest problem is 3 services calling each other.'],
   ['I would use a hash map', 'I would use 2'],
   ['Okay, and you?', 'Your last project used Kafka.'],
@@ -41,6 +45,8 @@ const GROWN = [
 
 const NOT_GROWN = [
   ['how would you test', 'How would you test it?'],
+  ['how would you solve', 'How would you solve this?'],
+  ['how would you design a rate', 'How would you design a rate limiter?'],
   ['how would you deploy this to cooper netties', 'How would you deploy this to Kubernetes?'],
   ['how would you use this with node', 'How would you use this with Node.js?'],
 ];

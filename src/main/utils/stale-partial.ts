@@ -29,7 +29,8 @@ const wordsOf = (text: string): string[] =>
 const contentOf = (text: string): string[] =>
   wordsOf(text).filter((word) => classifyInterviewerTurn(word) !== TurnVerdict.Skip);
 
-const isFigure = (word: string): boolean => /\p{Nd}/u.test(word);
+// Not a name with a digit in it: S3, K8s.
+const isFigure = (word: string): boolean => /^\p{Nd}+(?:[.,]\p{Nd}+)*$/u.test(word);
 
 // "one hundred twenty five thousand" is written 125,000.
 const NUMBER_WORDS = 5;
@@ -83,9 +84,11 @@ const FEW_LETTERS = 12;
 // "Why?"
 const SHORTEST_QUESTION = 3;
 
+const SENTENCE_BREAK = /(?<=[.!?؟।])\s+|(?<=[。！？])(?=.)/u;
+
 /**
  * Whether a sentence asked about while it was arriving has since become a different question: it went
- * on for more than a word or two, or was no question until those came ("... at peak. Why?").
+ * on for more than a word or two, or those are a question of their own ("... at peak. Why?").
  */
 export function hasGrown(before: string, after: string): boolean {
   const old = wordsOf(before);
@@ -93,11 +96,9 @@ export function hasGrown(before: string, after: string): boolean {
   const repeated = repeatedWords(words, old);
   // Corrected on the way, only its length says what was added.
   const added = repeated >= 0 ? sizeOf(words.slice(repeated)) : sizeOf(words) - sizeOf(old);
-  // Less than a word is the end of the last one, and the question mark came with the final.
+  // Less than a word is the end of the last one.
   if (added < SHORTEST_QUESTION) return false;
-  return (
-    added > FEW_LETTERS ||
-    (classifyInterviewerTurn(after) === TurnVerdict.Answer &&
-      classifyInterviewerTurn(before) !== TurnVerdict.Answer)
-  );
+  if (added > FEW_LETTERS) return true;
+  const last = after.trim().split(SENTENCE_BREAK).at(-1) ?? '';
+  return /[?？؟]$/.test(last) && sizeOf(wordsOf(last)) <= added;
 }

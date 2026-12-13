@@ -428,6 +428,17 @@ export async function run() {
       mockInterviewService.setHearing('ok');
       check('until it is back', withdrawals.length === before + 1);
       await begin();
+      mockInterviewService.ingestAnswer('partial', 'Then I would add replicas');
+      mockInterviewService.setHearing('no-microphone');
+      Date.now = () => realNow() + 20_000;
+      mockInterviewService.setHearing('ok');
+      mockInterviewService.ingestAnswer('partial', 'and finally measure it');
+      Date.now = realNow;
+      check(
+        'a sentence from before it was lost is kept',
+        heard() === 'Then I would add replicas and finally measure it'
+      );
+      await begin();
       mockInterviewService.ingestAnswer('final', 'I would shard it.');
 
       const count = withdrawals.length;

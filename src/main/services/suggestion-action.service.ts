@@ -47,10 +47,10 @@ class EmptyAnswerError extends Error {}
 interface Capture {
   name: string | null;
   startedAt: number;
+  /** A trigger has waited for it as long as one does. */
+  waitedFor?: boolean;
   /** The question when the candidate first pressed for it and was told that it is still going up. */
   overdueAt?: AskedQuestion;
-  /** A trigger went ahead without it, so it no longer shows what is on screen. */
-  leftBehind?: boolean;
   upload?: Promise<void>;
 }
 
@@ -112,7 +112,7 @@ export class ActionSuggestionService {
   /** Those still going up that a trigger waits for, which it does for only so long. */
   private awaitedCaptures(): Capture[] {
     return this.captures.filter(
-      (c) => c.name === null && Date.now() - c.startedAt < ACTION_TIMEOUT_MS
+      (c) => c.name === null && !c.waitedFor && Date.now() - c.startedAt < ACTION_TIMEOUT_MS
     );
   }
 
@@ -206,9 +206,7 @@ export class ActionSuggestionService {
   /** Capture the screen and ask about it. With captures already waiting, ask about those. */
   async captureAndTrigger(): Promise<void> {
     // One long overdue is no reason not to take another.
-    const usable =
-      this.captures.some((c) => c.name !== null && !c.leftBehind) ||
-      this.awaitedCaptures().length > 0;
+    const usable = this.hasReadyCaptures() || this.awaitedCaptures().length > 0;
     if (!usable && !this.beginCapture()) return;
     await this.startGenerateSuggestion();
   }
@@ -297,6 +295,7 @@ export class ActionSuggestionService {
         new Promise<void>((resolve) => (cap = setTimeout(resolve, waitMs))),
       ]);
       clearTimeout(cap);
+      for (const c of awaited) c.waitedFor = true;
       // Cleared or stopped meanwhile, and possibly asked again since.
       if (this.waitingTrigger !== trigger) return;
       this.waitingTrigger = null;
@@ -424,8 +423,13 @@ export class ActionSuggestionService {
     this.sentImageNames = appendActionHistory(this.sentImageNames, payload.image_names);
     // One pressed while this trigger was waiting is still going up, and belongs to the next.
     this.captures = this.captures.filter((c) => c.name === null);
+    // One this went ahead without is given up on. Landing later, it would be taken for the screen of
+    // whatever is asked next, and until then it would stand in the way of asking.
     const awaited = this.awaitedCaptures();
-    for (const c of this.captures) if (!awaited.includes(c)) c.leftBehind = true;
+    if (awaited.length < this.captures.length) {
+      this.captures = awaited;
+      this.warn(uiStrings().captureFailed);
+    }
     publish();
 
     try {
