@@ -653,11 +653,7 @@ class MockInterviewService {
       left &&
       Date.now() - left.at > PARTIAL_STALE_MS &&
       !mayBeWithdrawn(left.text) &&
-      !isSameUtterance(
-        left.text,
-        { text: trimmed, isFinal: type === 'final' },
-        Date.now() - left.at
-      )
+      !isSameUtterance(left.text, trimmed)
     ) {
       this.finalAnswerText = this.spokenAnswer();
     }

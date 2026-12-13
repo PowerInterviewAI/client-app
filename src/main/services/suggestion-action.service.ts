@@ -49,6 +49,8 @@ interface Capture {
   startedAt: number;
   /** The question when the candidate was told that it is still going up. */
   overdueAt?: AskedQuestion;
+  /** A trigger went ahead without it, so it no longer shows what is on screen. */
+  leftBehind?: boolean;
   upload?: Promise<void>;
 }
 
@@ -204,7 +206,9 @@ export class ActionSuggestionService {
   /** Capture the screen and ask about it. With captures already waiting, ask about those. */
   async captureAndTrigger(): Promise<void> {
     // One long overdue is no reason not to take another.
-    const usable = this.hasReadyCaptures() || this.awaitedCaptures().length > 0;
+    const usable =
+      this.captures.some((c) => c.name !== null && !c.leftBehind) ||
+      this.awaitedCaptures().length > 0;
     if (!usable && !this.beginCapture()) return;
     await this.startGenerateSuggestion();
   }
@@ -303,12 +307,11 @@ export class ActionSuggestionService {
 
     // The same for one still going up, until the interviewer asks something after that was said.
     const newest = this.captures.at(-1);
-    if (
-      newest &&
-      !this.hasReadyCaptures() &&
-      !(newest.overdueAt && asksSomethingElse(transcriptService.saidSince(newest.overdueAt)))
-    ) {
-      newest.overdueAt = transcriptService.currentQuestion();
+    const since = newest?.overdueAt && transcriptService.saidSince(newest.overdueAt);
+    const movedOn = since !== undefined && (since.grew || asksSomethingElse(since));
+    if (newest && !this.hasReadyCaptures() && !movedOn) {
+      // Once: moved on with every press, it would come to include the question being asked.
+      newest.overdueAt ??= transcriptService.currentQuestion();
       this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));
       return;
     }
@@ -420,6 +423,8 @@ export class ActionSuggestionService {
     this.sentImageNames = appendActionHistory(this.sentImageNames, payload.image_names);
     // One pressed while this trigger was waiting is still going up, and belongs to the next.
     this.captures = this.captures.filter((c) => c.name === null);
+    const awaited = this.awaitedCaptures();
+    for (const c of this.captures) if (!awaited.includes(c)) c.leftBehind = true;
     publish();
 
     try {

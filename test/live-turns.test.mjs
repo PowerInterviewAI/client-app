@@ -883,9 +883,19 @@ async function runServices(check) {
     await reset();
     await say('ch_0', 'partial', 'What is your experience with React');
     await say('ch_0', 'partial', 'What is your experience with Docker', 6000);
+    const react = kept();
+    for (const [lost, next] of [
+      ['I would add a cache in front of the database', 'I would add an index to the database.'],
+      ['你为什么想来我们公司', '你为什么离开上一家公司？'],
+    ]) {
+      await reset();
+      await say('ch_0', 'partial', lost);
+      await say('ch_0', 'final', next, 6000);
+      check(`nor is one only like it: ${next}`, kept().includes(lost) && kept().includes(next));
+    }
     check(
       'one that opens the same is another question',
-      kept().includes('React') && kept().includes('Docker')
+      react.includes('React') && react.includes('Docker')
     );
 
     // The same from the interviewer's side: nothing left on screen for it.

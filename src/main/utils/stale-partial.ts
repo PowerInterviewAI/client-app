@@ -13,62 +13,55 @@ export function mayBeWithdrawn(partial: string): boolean {
   return WITHDRAWABLE.test(partial);
 }
 
-// Fillers come and go between a partial and its final, most often the "Um" it opens on.
-function contentOf(text: string): string {
-  return text
-    .toLowerCase()
-    .split(/[^\p{L}\p{M}\p{N}]+/u)
-    .filter((word) => word && classifyInterviewerTurn(word) !== TurnVerdict.Skip)
-    .join('');
-}
-
 // A word, or one character of a script written without spaces.
 const WORDS =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]|[\p{L}\p{M}\p{N}]+/gu;
-
-// How long after its last partial a sentence may still be one that was held up.
-const LATE_MS = 15_000;
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])[\p{L}\p{M}\p{N}])+/gu;
 
 const wordsOf = (text: string): string[] => text.toLowerCase().match(WORDS) ?? [];
 
-/** How much of `words` is also in `next`, from 0 to 1. */
-function sharedWith(words: string[], next: string[]): number {
-  const left = [...next];
-  const shared = words.filter((word) => {
-    const at = left.indexOf(word);
-    if (at >= 0) left.splice(at, 1);
-    return at >= 0;
-  });
-  return shared.length / words.length;
+// Fillers come and go between a partial and its final, most often the "Um" it opens on.
+const contentOf = (text: string): string[] =>
+  wordsOf(text).filter((word) => classifyInterviewerTurn(word) !== TurnVerdict.Skip);
+
+// "one hundred twenty five" is written 125.
+const NUMBER_WORDS = 4;
+
+/** Whether `next` opens with all of `old`, its numbers possibly written in figures by now. */
+function opensWith(next: string[], old: string[]): boolean {
+  let at = 0;
+  for (const [i, word] of next.entries()) {
+    if (at >= old.length) return true;
+    if (word === old[at] || (at === old.length - 1 && word.startsWith(old[at]))) {
+      at++;
+    } else if (/\p{Nd}/u.test(word)) {
+      const after = next[i + 1];
+      const resumes = after === undefined ? old.length : old.indexOf(after, at + 1);
+      // Going on with words that were not heard, it can only stand for the last one that was.
+      if (resumes < 0 && at < old.length - 1) return false;
+      const end = resumes < 0 ? old.length : resumes;
+      // Figures that were heard as such are not rewritten: 25 and 30 are two things said.
+      if (end - at > NUMBER_WORDS || old.slice(at, end).some((w) => /\p{Nd}/u.test(w)))
+        return false;
+      at = end;
+    } else {
+      return false;
+    }
+  }
+  return at >= old.length;
 }
 
 /**
- * Whether `next` is `stale` again, after a stall held it back, rather than something new.
- *
- * Something new opens with a partial, so a final with none of its own is the one that was held up,
- * with whatever numbers and words it corrects. A partial has to go on from where the old one stopped:
- * "What is your experience with React" and the same with Docker differ only there, and a question
- * shown twice costs less than one that is lost.
+ * Whether `next` is `stale` again, after a stall held it back, rather than something new. All of the
+ * old words have to be there, numbers aside. Likeness is not enough: "I would add a cache to the
+ * database" and the same with an index differ in two, and a sentence shown twice costs less than one
+ * that is lost.
  */
-export function isSameUtterance(
-  stale: string,
-  next: { text: string; isFinal: boolean },
-  ageMs: number
-): boolean {
-  const before = contentOf(stale);
-  if (before !== '' && contentOf(next.text).startsWith(before)) return true;
-  if (ageMs > LATE_MS) return false;
-
-  const old = wordsOf(stale);
-  const words = wordsOf(next.text);
+export function isSameUtterance(stale: string, next: string): boolean {
+  const old = contentOf(stale);
   if (old.length === 0) return false;
-  const shared = sharedWith(old, words);
-  if (next.isFinal) return shared > 0.5;
-  // One utterance's partials only grow, give or take a number written in figures.
-  const last = old[old.length - 1];
-  return (
-    shared >= 0.7 && words.length >= old.length - 2 && words.some((word) => word.startsWith(last))
-  );
+  const words = contentOf(next);
+  // Joined too, since a name may be split differently: "node js" and "Node.js", "back end".
+  return words.join('').startsWith(old.join('')) || opensWith(words, old);
 }
 
 // Letters of one character each in a script that packs a word into one or two of them.

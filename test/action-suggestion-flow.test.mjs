@@ -312,7 +312,31 @@ export async function run() {
       'which does not wait for the one that hangs',
       requests[1]?.body.image_names.join() === 'b.png'
     );
+    uploads[0].ok('a.png');
+    await settle();
+    void service.captureAndTrigger();
+    check('and landing late, it is not taken for the screen now', grabs.length === 3);
+    grabs[2].ok();
+    await settle();
+    uploads[2].ok('c.png');
+    await settle();
+    check('which is asked about', requests.at(-1).body.image_names.includes('c.png'));
     Date.now = now;
+
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    await transcriptService.ingest('ch_0', 'partial', 'and the thing you would test is');
+    await trigger();
+    check('and is not asked half-heard', requests.length === 0);
+    await transcriptService.ingest('ch_0', 'final', 'And how would you test it?');
+    await trigger();
+    check('a question pressed for too early is asked once it is whole', requests.length === 1);
+    Date.now = now;
+
     await reset();
     void service.captureScreenshot();
     await transcriptService.ingest('ch_0', 'final', 'How would you solve this?');

@@ -311,7 +311,7 @@ class TranscriptService {
       // arrives. With the old start, a reply could be put before the question it answers.
       if (mayBeWithdrawn(left.text)) {
         this.dropPartial(speaker);
-      } else if (isSameUtterance(left.text, { text, isFinal }, now - left.endTimestamp)) {
+      } else if (isSameUtterance(left.text, text)) {
         this.firstHeardAt.set(now, this.firstHeardAt.get(left.timestamp) ?? left.timestamp);
         this.dropPartial(speaker);
       } else {
