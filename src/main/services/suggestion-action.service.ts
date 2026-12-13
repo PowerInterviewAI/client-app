@@ -8,6 +8,7 @@ import {
   ACTION_TIMEOUT_MS,
   BACKEND_BASE_URL,
   CAPTURE_MAX_EDGE_PX,
+  CAPTURE_UPLOAD_TIMEOUT_MS,
   SUGGESTION_CONNECT_MS,
   SUGGESTION_STALL_MS,
   TRANSCRIPT_UPLOAD_LIMIT,
@@ -236,7 +237,7 @@ export class ActionSuggestionService {
       const blob = new Blob([new Uint8Array(imageBytes)], { type: 'image/png' });
       formData.append('image_file', blob, 'screenshot.png');
 
-      const response = await this.llmApi.uploadImage(formData, ACTION_TIMEOUT_MS);
+      const response = await this.llmApi.uploadImage(formData, CAPTURE_UPLOAD_TIMEOUT_MS);
       if (response.error || !response.data) {
         throw new Error(`Upload failed: ${response.error?.message || 'No filename returned'}`);
       }

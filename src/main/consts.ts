@@ -100,6 +100,9 @@ export const LIVE_SUGGESTION_RENDER_DELAY_MS = 900;
 export const ACTION_SUGGESTION_MAX_CAPTURES = 6;
 export const ACTION_SUGGESTION_MAX_IMAGES = 12;
 export const ACTION_TIMEOUT_MS = 30_000; // 30 seconds
+// A deadline on the whole upload, so generous: an uplink shared with the video call can need most of a
+// minute for one screenshot, and giving up on it fails the same way every time it is tried again.
+export const CAPTURE_UPLOAD_TIMEOUT_MS = 120_000;
 
 // Longest edge a screenshot is captured at. Capturing at full physical resolution meant
 // NativeImage.toPNG() - which is synchronous, on the main process - ran on a 4K bitmap and
