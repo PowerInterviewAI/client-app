@@ -8,6 +8,7 @@ import {
   MOCK_LISTENING_SILENCE_MS,
   MOCK_MAX_FOLLOW_UPS_PER_QUESTION,
   MOCK_TTS_PRIME_MS,
+  PARTIAL_STALE_MS,
   SUGGESTION_CONNECT_MS,
   SUGGESTION_STALL_MS,
 } from '../consts.js';
@@ -36,6 +37,7 @@ import {
   MockTurnAction,
 } from '../types/mock-interview.js';
 import { splitIntoSpeechChunks } from '../utils/speech-chunks.js';
+import { isSameUtterance, mayBeWithdrawn } from '../utils/stale-partial.js';
 import {
   getStallMessage,
   getSuggestionErrorMessage,
@@ -123,6 +125,10 @@ class MockInterviewService {
   private sessionSeq = 0;
   private followUpCount = 0;
   private finalAnswerText = '';
+  /** The words after `finalAnswerText` still being recognised, when they last grew, and the timer
+   * that takes back a word or two which never became final. */
+  private answerPartial: { text: string; at: number } | null = null;
+  private answerPartialTimer: NodeJS.Timeout | null = null;
   /** Why the last question generation failed, for the message the setup screen shows. */
   private lastQuestionError = '';
   /**
@@ -246,6 +252,7 @@ class MockInterviewService {
     this.hearing = 'ok';
     this.followUpCount = 0;
     this.finalAnswerText = '';
+    this.setAnswerPartial(null);
     this.awaitingAnswerReady = false;
     this.lastQuestionError = '';
     this.lastQuestionUnaffordable = false;
@@ -404,7 +411,23 @@ class MockInterviewService {
     return this.session.currentAnswerText.trim();
   }
 
+  private setAnswerPartial(text: string | null): void {
+    if (this.answerPartialTimer) clearTimeout(this.answerPartialTimer);
+    this.answerPartialTimer = null;
+    this.answerPartial = text === null ? null : { text, at: Date.now() };
+    if (text === null || !mayBeWithdrawn(text)) return;
+    // A cough heard as a word: the ASR takes it back without saying so, and left standing it was
+    // scored as the answer, or held a finished one back for the long deadline.
+    this.answerPartialTimer = setTimeout(() => {
+      this.setAnswerPartial(null);
+      this.session = { ...this.session, currentAnswerText: this.finalAnswerText };
+      if (this.finalAnswerText) this.armSilenceTimer(MOCK_ANSWER_SILENCE_MS);
+      this.broadcast();
+    }, PARTIAL_STALE_MS);
+  }
+
   private clearSpokenAnswer(): void {
+    this.setAnswerPartial(null);
     this.finalAnswerText = '';
     if (this.session.currentAnswerText) {
       this.session = { ...this.session, currentAnswerText: '' };
@@ -422,7 +445,10 @@ class MockInterviewService {
     this.hearing = hearing;
     if (this.session.state !== MockInterviewState.Listening || this.awaitingAnswerReady) return;
     // Not for the microphone alone: its connection is still up and may yet finalise them itself.
-    if (hearing === 'disconnected') this.finalAnswerText = this.spokenAnswer();
+    if (hearing === 'disconnected') {
+      this.finalAnswerText = this.spokenAnswer();
+      this.setAnswerPartial(null);
+    }
     this.armSilenceTimer(MOCK_LISTENING_SILENCE_MS);
     this.broadcast();
   }
@@ -489,6 +515,7 @@ class MockInterviewService {
     };
 
     this.finalAnswerText = '';
+    this.setAnswerPartial(null);
     if (!isFollowUp) {
       this.followUpCount = 0;
       this.session = { ...this.session, questionNumber: this.session.questionNumber + 1 };
@@ -615,6 +642,18 @@ class MockInterviewService {
     if (this.awaitingAnswerReady) return;
     const trimmed = text.trim();
     if (!trimmed) return;
+
+    // A sentence whose final was lost. What comes next would replace it.
+    const left = this.answerPartial;
+    if (
+      left &&
+      Date.now() - left.at > PARTIAL_STALE_MS &&
+      !mayBeWithdrawn(left.text) &&
+      !isSameUtterance(left.text, trimmed)
+    ) {
+      this.finalAnswerText = this.spokenAnswer();
+    }
+    this.setAnswerPartial(type === 'partial' ? trimmed : null);
 
     const sep = this.finalAnswerText ? transcriptSeparator(this.language) : '';
 
@@ -975,6 +1014,7 @@ class MockInterviewService {
     this.sessionSeq += 1;
     this.followUpCount = 0;
     this.finalAnswerText = '';
+    this.setAnswerPartial(null);
     this.session = initialSession();
     this.broadcast();
   }
@@ -1197,8 +1237,8 @@ class MockInterviewService {
 
       if (aborted && !stalled) {
         // Superseded by the next question before this one finished streaming. Kept in the session
-        // as Stopped rather than removed; the panel drops a stopped turn once anything newer
-        // renders (`visibleLiveSuggestions`), so this mostly decides what the session record holds.
+        // as Stopped rather than removed; the panel shows only the hint for the question on screen,
+        // so this mostly decides what the session record holds.
         hint.state = SuggestionState.Stopped;
       } else {
         retry = canRetry() && (stalled ? stallStage !== 'connect' : isTransientError(error));

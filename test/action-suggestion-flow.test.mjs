@@ -38,9 +38,10 @@ export async function run() {
       grabs.push({ ok: () => resolve(new Uint8Array([1])), fail: () => reject(new Error('x')) })
     );
   service.llmApi = {
-    uploadImage: () =>
+    uploadImage: (_data, timeoutMs) =>
       new Promise((resolve) =>
         uploads.push({
+          timeoutMs,
           ok: (name) => resolve({ status: 200, data: name }),
           fail: () => resolve({ status: 0, error: { code: 'x', message: 'x' } }),
         })
@@ -195,6 +196,18 @@ export async function run() {
     check('the one replaced before any text leaves no card', answers().length === 2);
     check('and hands its capture on', requests[2].body.image_names.join() === 'b.png');
 
+    // A question still being asked.
+    await reset();
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    await trigger();
+    await transcriptService.ingest('ch_0', 'partial', 'Okay');
+    await trigger();
+    check('a filler still arriving restarts nothing', requests.length === 1);
+    await transcriptService.ingest('ch_0', 'partial', 'Okay and how would you test');
+    await trigger();
+    check('a question still arriving is a new one', requests.length === 2);
+    check('and heads the card', answers().at(-1)?.last_question.includes('how would you test'));
+
     // Failures.
     await reset();
     await capture('a.png');
@@ -295,6 +308,7 @@ export async function run() {
     uploads.at(-1).ok('b.png');
     await settle();
     check('clear drops a screenshot still going up', !tray());
+    check('a slow upload is given more than a minute', uploads.at(-1).timeoutMs > 60_000);
 
     // A screenshot cleared while going up is nothing to wait for.
     await reset();

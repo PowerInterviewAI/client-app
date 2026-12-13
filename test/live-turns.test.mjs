@@ -255,8 +255,12 @@ export async function run() {
   const card = (state, answer = 'An answer.') => ({ state, answer });
   const done = card('success');
   check(
-    'a stopped turn with something newer is dropped',
-    visibleLiveSuggestions([card('stopped'), done]).length === 1
+    'a stopped turn with no text is dropped',
+    visibleLiveSuggestions([card('stopped', ''), done]).length === 1
+  );
+  check(
+    'one being read when the session stopped stays, a later answer finished or not',
+    visibleLiveSuggestions([card('stopped'), done]).length === 2
   );
   check(
     'the newest stopped turn with text stays until replaced',
@@ -840,6 +844,21 @@ async function runServices(check) {
       'and lends its age to nothing said later',
       lastHeard(requests - 1).endsWith('And what broke?')
     );
+
+    // A whole sentence whose final was lost, with no disconnect to say so.
+    await reset();
+    await say('ch_0', 'partial', 'Tell me about a time you had to scale a database');
+    await say('ch_0', 'partial', 'And what would you', 6000);
+    const kept = () =>
+      turns()
+        .map((t) => t.text)
+        .join(' ');
+    check('a sentence that never got its final is kept', kept().includes('scale a database'));
+    check('beside what is said next', kept().includes('And what would you'));
+    await reset();
+    await say('ch_0', 'partial', 'Tell me about a time you had to');
+    await say('ch_0', 'final', 'Tell me about a time you had to scale a database.', 6000);
+    check('and not twice when it was only late', kept().split('Tell me').length === 2);
 
     // The same from the interviewer's side: nothing left on screen for it.
     await reset();

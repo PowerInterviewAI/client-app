@@ -394,6 +394,45 @@ export async function run() {
     );
     await mockInterviewService.answerFinished();
     check('no deadline outlives its turn', mockInterviewService.getState().answerDeadline === null);
+
+    // A cough heard as a word, which the ASR takes back without a final.
+    const realSetTimeout = globalThis.setTimeout;
+    const realNow = Date.now;
+    const withdrawals = [];
+    const heard = () => mockInterviewService.getState().currentAnswerText;
+    const left = () => mockInterviewService.getState().answerDeadline - Date.now();
+    try {
+      await begin();
+      globalThis.setTimeout = (fn, ms, ...rest) => {
+        if (ms === 4000) withdrawals.push(fn);
+        return realSetTimeout(fn, ms, ...rest);
+      };
+      mockInterviewService.ingestAnswer('partial', 'yeah');
+      check('a word is shown as it is heard', heard() === 'yeah');
+      withdrawals.at(-1)();
+      check('and is no answer once withdrawn', heard() === '');
+      check('which leaves the time to think alone', left() > 30_000);
+
+      mockInterviewService.ingestAnswer('final', 'I would shard it.');
+      mockInterviewService.ingestAnswer('partial', 'the');
+      withdrawals.at(-1)();
+      check('nor is it added to a finished answer', heard() === 'I would shard it.');
+      check('which is then sent after the usual pause', left() < 10_000);
+
+      const count = withdrawals.length;
+      mockInterviewService.ingestAnswer('partial', 'Then I would add replicas for the reads');
+      check('a sentence is not withdrawn', withdrawals.length === count);
+      Date.now = () => realNow() + 6000;
+      mockInterviewService.ingestAnswer('partial', 'and finally measure it');
+      check(
+        'and stays when its final was lost',
+        heard() ===
+          'I would shard it. Then I would add replicas for the reads and finally measure it'
+      );
+    } finally {
+      globalThis.setTimeout = realSetTimeout;
+      Date.now = realNow;
+    }
   } finally {
     globalThis.fetch = originalFetch;
     mockInterviewService.clear();

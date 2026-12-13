@@ -10,7 +10,11 @@ import {
 import { configStore } from '../store/config.store.js';
 import { InterviewerTurn, Speaker, Transcript } from '../types/app-state.js';
 import { RequestTurnVerdict } from '../types/llm.js';
-import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
+import {
+  classifyInterviewerTurn,
+  mayBecomeBackchannel,
+  TurnVerdict,
+} from '../utils/interviewer-turn.js';
 import {
   endsSentence,
   type InterviewerSpan,
@@ -23,6 +27,7 @@ import {
   turnStarts,
   uncoveredTurns,
 } from '../utils/question-span.js';
+import { isSameUtterance, mayBeWithdrawn } from '../utils/stale-partial.js';
 import { transcriptSeparator } from '../utils/transcript-join.js';
 import { appStateService } from './app-state.service.js';
 import { liveSuggestionService, type QuestionSpan } from './suggestion-live.service.js';
@@ -35,11 +40,6 @@ interface HeldQuestion extends QuestionSpan {
   /** Not sent before this: it may still be half of a sentence. See INTERVIEWER_TURN_SETTLE_MS. */
   readyAt: number;
 }
-
-// A word or two, and never a question. Scripts written without spaces fit a whole one in as much, so
-// there it is a few characters.
-const WITHDRAWABLE =
-  /^(?!.*[?？؟])(?:[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]{1,3}|(?!.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])(?=.{1,12}$)\S+(?:\s+\S+)?)$/u;
 
 // The question the candidate is stalling on, and the last thing said since.
 const MAX_HELD = 2;
@@ -181,12 +181,20 @@ class TranscriptService {
     return turnStart(this.otherTranscripts, replies, this.answeredEnds, this.splits);
   }
 
-  /** The last thing the interviewer said that was more than a filler, as the whole turn. */
+  /**
+   * The last thing the interviewer said that was more than a filler, as the whole turn. Words still
+   * arriving count once they cannot be one: asked about mid-question, it is that question.
+   */
   currentQuestion(): string {
-    const starts = turnStarts(this.otherTranscripts, this.replies, this.answeredEnds, this.splits);
-    let end = this.otherTranscripts.length;
+    const partial = this.otherPartialTranscript;
+    const pieces =
+      partial && !mayBecomeBackchannel(partial.text)
+        ? [...this.otherTranscripts, partial]
+        : this.otherTranscripts;
+    const starts = turnStarts(pieces, this.replies, this.answeredEnds, this.drawnSplits());
+    let end = pieces.length;
     for (const start of starts.reverse()) {
-      const text = joinTranscriptText(this.otherTranscripts.slice(start, end));
+      const text = joinTranscriptText(pieces.slice(start, end));
       if (text && !isFiller(text)) return text;
       end = start;
     }
@@ -240,13 +248,12 @@ class TranscriptService {
     const lastReply = this.replies[this.replies.length - 1] ?? 0;
     if (speaker === Speaker.Other && now <= lastReply) transcript.endTimestamp = lastReply + 1;
 
-    // Left behind by words the ASR took back. What arrives now is something else, said now.
-    const abandoned = (partial: Transcript | null): boolean =>
-      partial !== null && now - partial.endTimestamp > PARTIAL_STALE_MS;
-    if (transcript.speaker === Speaker.Self) {
-      if (abandoned(this.selfPartialTranscript)) this.selfPartialTranscript = null;
-    } else if (abandoned(this.otherPartialTranscript)) {
-      this.otherPartialTranscript = null;
+    // Left behind: words the ASR took back, or a sentence whose final was lost on the way. Dropping
+    // the second took it off the screen, out of the request and out of the report.
+    const left = this.partialOf(speaker);
+    if (left && now - left.endTimestamp > PARTIAL_STALE_MS) {
+      if (mayBeWithdrawn(left.text)) this.dropPartial(speaker);
+      else if (!isSameUtterance(left.text, text)) this.promotePartial(speaker);
     }
 
     if (transcript.speaker === Speaker.Self) {
@@ -283,6 +290,15 @@ class TranscriptService {
     this.publish();
   }
 
+  private partialOf(speaker: Speaker): Transcript | null {
+    return speaker === Speaker.Self ? this.selfPartialTranscript : this.otherPartialTranscript;
+  }
+
+  private dropPartial(speaker: Speaker): void {
+    if (speaker === Speaker.Self) this.selfPartialTranscript = null;
+    else this.otherPartialTranscript = null;
+  }
+
   private publish(): void {
     let allTranscripts = [...this.selfTranscripts, ...this.otherTranscripts];
     if (this.selfPartialTranscript) allTranscripts.push(this.selfPartialTranscript);
@@ -305,14 +321,12 @@ class TranscriptService {
   private watchPartial(speaker: Speaker): void {
     clearTimeout(this.partialTimers.get(speaker));
     this.partialTimers.delete(speaker);
-    const partial =
-      speaker === Speaker.Self ? this.selfPartialTranscript : this.otherPartialTranscript;
-    if (!partial || !WITHDRAWABLE.test(partial.text)) return;
+    const partial = this.partialOf(speaker);
+    if (!partial || !mayBeWithdrawn(partial.text)) return;
     this.partialTimers.set(
       speaker,
       setTimeout(() => {
-        if (speaker === Speaker.Self) this.selfPartialTranscript = null;
-        else this.otherPartialTranscript = null;
+        this.dropPartial(speaker);
         this.publish();
       }, PARTIAL_STALE_MS)
     );
@@ -569,8 +583,15 @@ class TranscriptService {
     if (!this.isActive) return;
 
     const speaker = String(channelRaw).toLowerCase() === 'ch_0' ? Speaker.Other : Speaker.Self;
-    const partial =
-      speaker === Speaker.Self ? this.selfPartialTranscript : this.otherPartialTranscript;
+    if (!this.partialOf(speaker)) return;
+    this.promotePartial(speaker);
+
+    console.info(`[TranscriptService] promoted orphaned ${channelRaw} partial after disconnect`);
+    appStateService.updateState({ interviewerTurns: this.interviewerTurns() });
+  }
+
+  private promotePartial(speaker: Speaker): void {
+    const partial = this.partialOf(speaker);
     if (!partial) return;
 
     // Keep the original endTimestamp. Stamping it with the current time would make this the
@@ -578,18 +599,14 @@ class TranscriptService {
     // LIVE_SUGGESTION_GAP_MS at exactly the moment the user is recovering from a dropped socket.
     partial.isFinal = true;
     clearTimeout(this.partialTimers.get(speaker));
+    this.dropPartial(speaker);
     if (speaker === Speaker.Self) {
       this.addSelfFinal(partial);
-      this.selfPartialTranscript = null;
       this.sendHeldWhenReady();
     } else {
       this.otherTranscripts.push(partial);
-      this.otherPartialTranscript = null;
       this.scheduleSuggestion();
     }
-
-    console.info(`[TranscriptService] promoted orphaned ${channelRaw} partial after disconnect`);
-    appStateService.updateState({ interviewerTurns: this.interviewerTurns() });
   }
 
   async start(): Promise<void> {
