@@ -128,35 +128,22 @@ export function isSameUtterance(stale: string, next: string): boolean {
   return content.length >= FEW_WORDS && repeatedWords(contentOf(next), content) >= 0;
 }
 
-// What may finish a question without changing what it is about. Any other word may be its subject:
-// "what do you know about" Rust. Asking again costs a few seconds, and an answer that never saw that
-// word is no answer.
-const ONLY_FINISHES = new Set(
-  'it this that these those them there here now then please js'.split(' ')
-);
-
-// Scripts whose words are not told apart by spaces: two characters may be no more than an ending.
-const UNSPACED = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]$/u;
-
-const SENTENCE_BREAK = /(?<=[.!?؟।])\s+|(?<=[。！？])(?=.)/u;
+// What may finish a question without changing what it is about, with the endings Chinese and Japanese
+// put there.
+const ONLY_FINISHES = new Set([
+  ...'it this that these those them there here now then please'.split(' '),
+  ...'吗呢的了吧啊么嗎麼かのねよ',
+]);
 
 /**
- * Whether a sentence asked about while it was arriving has since become a different question: a word it
- * may be about was added, or a question of its own ("... at peak. Why?").
+ * Whether a sentence asked about while it was arriving has since become a different question.
+ *
+ * Anything but the same words counts, a corrected one too: "what do you know about" never saw Rust,
+ * and an answer about "cooper netties" was not written for Kubernetes. Asking again for nothing costs
+ * a few seconds, and being refused leaves the candidate with that answer.
  */
 export function hasGrown(before: string, after: string): boolean {
-  const old = wordsOf(before);
-  const words = wordsOf(after);
-
-  const sentences = after.trim().split(SENTENCE_BREAK);
-  const last = sentences[sentences.length - 1];
-  if (sentences.length > 1 && QUESTION_END.test(last)) {
-    if (wordsOf(last).some((word) => !old.includes(word))) return true;
-  }
-
-  const repeated = repeatedWords(words, old);
-  // Corrected on the way, only its length says whether more was said.
-  if (repeated < 0) return words.length > old.length + 1;
-  const added = words.slice(repeated).filter((word) => !ONLY_FINISHES.has(word));
-  return added.every((word) => UNSPACED.test(word)) ? added.length > 2 : added.length > 0;
+  const words = contentOf(after);
+  const repeated = repeatedWords(words, contentOf(before));
+  return repeated < 0 || words.slice(repeated).some((word) => !ONLY_FINISHES.has(word));
 }

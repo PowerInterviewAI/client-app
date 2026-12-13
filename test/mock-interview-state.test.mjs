@@ -432,6 +432,12 @@ export async function run() {
       Date.now = realNow;
       check('nor by what follows', heard() === 'Kubernetes and I would add replicas');
       await begin();
+      mockInterviewService.setHearing('no-microphone');
+      mockInterviewService.ingestAnswer('partial', 'I would use a cooper');
+      mockInterviewService.ingestAnswer('final', 'I would use Kubernetes.');
+      check('and a correction is not added to it', heard() === 'I would use Kubernetes.');
+      mockInterviewService.setHearing('ok');
+      await begin();
       mockInterviewService.ingestAnswer('partial', 'Then I would add replicas');
       mockInterviewService.setHearing('no-microphone');
       Date.now = () => realNow() + 20_000;

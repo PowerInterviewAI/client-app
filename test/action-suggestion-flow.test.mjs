@@ -21,6 +21,7 @@ export async function run() {
     'services/suggestion-action.service.js'
   );
   const { ApiRequestError } = await loadMain('api/client.js');
+  const { configStore } = await loadMain('store/config.store.js');
 
   const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
   const toasts = [];
@@ -232,10 +233,10 @@ export async function run() {
       requests[1].body.image_names.join() === 'a.png'
     );
 
-    // The final rewrites what was heard, and joins the question before it.
+    // The final is written differently, and joins the question before it.
     for (const [heard, said] of [
-      ['how would you deploy this to cooper netties', 'How would you deploy this to Kubernetes?'],
-      ['how would you use this with node', 'How would you use this with Node.js?'],
+      ['how would you test it with ten thousand users', 'How would you test it with 10,000 users?'],
+      ['um how would you test it', 'How would you test it?'],
       ['iyi bir test nasıl yazılır', 'İyi bir test nasıl yazılır?'],
     ]) {
       await reset();
@@ -391,9 +392,14 @@ export async function run() {
     await settle();
     Date.now = () => now() + 31_000;
     await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'Take your time with this one.');
+    await trigger();
+    check('a remark does not give it up', requests.length === 0 && Boolean(tray()));
+    configStore.updateConfig({ language: 'ru' });
     await transcriptService.ingest('ch_0', 'final', 'Расскажите, как вы это решали.');
     await trigger();
     check('nor the first question asked', requests.length === 1);
+    configStore.updateConfig({ language: 'en' });
     Date.now = now;
 
     // Held up by a stall before the key was pressed.

@@ -15,6 +15,7 @@ import {
 } from '../consts.js';
 import { configStore } from '../store/config.store.js';
 import { ActionSuggestion, RunningState, SuggestionState, Transcript } from '../types/app-state.js';
+import { Language } from '../types/language.js';
 import { GenerateActionSuggestionRequest, SuggestionMode } from '../types/llm.js';
 import { isMockInterviewSessionActive } from '../types/mock-interview.js';
 import { appendActionHistory, selectActionImages } from '../utils/action-images.js';
@@ -321,7 +322,12 @@ export class ActionSuggestionService {
     // The first thing the interviewer asks at all needs no more than to be finished.
     const isFirst =
       newest?.overdueAt?.start === null && asked.start !== null && asked.arriving === null;
-    const movedOn = since !== undefined && (since.grew || isFirst || asksSomethingElse(since));
+    // Going ahead gives the screenshot up, so not for a remark, where one can be told from a question.
+    const isRemark =
+      configStore.getConfig().language === Language.English &&
+      classifyInterviewerTurn(asked.text) !== TurnVerdict.Answer;
+    const movedOn =
+      since !== undefined && !isRemark && (since.grew || isFirst || asksSomethingElse(since));
     if (newest && !this.hasReadyCaptures() && !movedOn) {
       // Once: moved on with every press, it would come to include the question being asked.
       newest.overdueAt ??= asked;

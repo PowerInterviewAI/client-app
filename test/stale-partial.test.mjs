@@ -42,6 +42,11 @@ const DIFFERENT = [
 ];
 
 const GROWN = [
+  ['how would you use cooper netties with', 'How would you use Kubernetes with Kafka?'],
+  ['what is your experience with', 'What is your experience with JS?'],
+  ['你怎么看待', '你怎么看待缓存？'],
+  ['how would you use this with node', 'How would you use this with Node.js?'],
+  ['how would you deploy this to cooper netties', 'How would you deploy this to Kubernetes?'],
   ['what is your', 'What is your experience with Kafka?'],
   ['how would you design a rate', 'How would you design a rate limiter?'],
   ['what do you know about', 'What do you know about Kafka?'],
@@ -56,12 +61,10 @@ const GROWN = [
 ];
 
 const NOT_GROWN = [
+  ['how would you test it', 'How would you test it, okay?'],
   ['how would you test', 'How would you test it?'],
   ['how would you solve', 'How would you solve this?'],
   ['テストはどうします', 'テストはどうしますか？'],
-
-  ['how would you deploy this to cooper netties', 'How would you deploy this to Kubernetes?'],
-  ['how would you use this with node', 'How would you use this with Node.js?'],
 ];
 
 export async function run() {

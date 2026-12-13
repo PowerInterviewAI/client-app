@@ -654,7 +654,8 @@ class MockInterviewService {
     const left = this.answerPartial;
     if (
       left &&
-      (left.kept || (Date.now() - left.at > PARTIAL_STALE_MS && !mayBeWithdrawn(left.text))) &&
+      Date.now() - left.at > PARTIAL_STALE_MS &&
+      (left.kept || !mayBeWithdrawn(left.text)) &&
       !isSameUtterance(left.text, trimmed)
     ) {
       this.finalAnswerText = this.spokenAnswer();
