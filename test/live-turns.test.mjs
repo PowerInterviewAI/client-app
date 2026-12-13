@@ -868,6 +868,10 @@ async function runServices(check) {
     await say('ch_0', 'final', 'We have about 25 engineers. How would you lead them?', 6000);
     check('nor when it was corrected', !kept().includes('twenty') && kept().includes('25'));
     await reset();
+    await say('ch_0', 'partial', 'We have about twenty five engineers on the team');
+    await say('ch_0', 'partial', 'We have about 25 engineers on the team and they', 6000);
+    check('nor when it is still going on', !kept().includes('twenty') && kept().includes('25'));
+    await reset();
     await say('ch_1', 'partial', 'I would say that');
     await asks('What is your biggest strength?', 60_000);
     await say('ch_1', 'final', 'I would say that I finish things.', 3000);

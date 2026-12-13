@@ -47,6 +47,8 @@ class EmptyAnswerError extends Error {}
 interface Capture {
   name: string | null;
   startedAt: number;
+  /** The question when the candidate was told that it is still going up. */
+  overdueAt?: AskedQuestion;
   upload?: Promise<void>;
 }
 
@@ -56,15 +58,13 @@ interface Capture {
  */
 function asksSomethingElse(since: SaidSince): boolean {
   const verdict = classifyInterviewerTurn(since.text);
+  // The rest of a sentence asked about half-way is not looked at: it is what the screenshot was for.
   return since.newTurn ? verdict !== TurnVerdict.Skip : verdict === TurnVerdict.Answer;
 }
 
-// A question asked about half-way and grown past this is more than the answer being written saw.
-const GREW_TOO_MUCH = 1.5;
-
 /** Whether nothing but an "okay" has been said since, or the last word or two of the question. */
 function isSameQuestion(since: SaidSince): boolean {
-  return since.grewBy <= GREW_TOO_MUCH && (since.text === '' || isFiller(since.text));
+  return !since.grew && (since.text === '' || isFiller(since.text));
 }
 
 interface RunningTask {
@@ -105,6 +105,13 @@ export class ActionSuggestionService {
 
   hasCaptures(): boolean {
     return this.captures.length > 0;
+  }
+
+  /** Those still going up that a trigger waits for, which it does for only so long. */
+  private awaitedCaptures(): Capture[] {
+    return this.captures.filter(
+      (c) => c.name === null && Date.now() - c.startedAt < ACTION_TIMEOUT_MS
+    );
   }
 
   private hasReadyCaptures(): boolean {
@@ -196,7 +203,9 @@ export class ActionSuggestionService {
 
   /** Capture the screen and ask about it. With captures already waiting, ask about those. */
   async captureAndTrigger(): Promise<void> {
-    if (!this.hasCaptures() && !this.beginCapture()) return;
+    // One long overdue is no reason not to take another.
+    const usable = this.hasReadyCaptures() || this.awaitedCaptures().length > 0;
+    if (!usable && !this.beginCapture()) return;
     await this.startGenerateSuggestion();
   }
 
@@ -270,32 +279,38 @@ export class ActionSuggestionService {
 
     // Capture then trigger is the ordinary sequence, and the second press usually lands before the
     // screenshot has gone up. One that has had its time already is not waited for again.
-    const waitMs =
-      ACTION_TIMEOUT_MS -
-      (Date.now() - Math.max(0, ...this.captures.flatMap((c) => (c.name ? [] : c.startedAt))));
-    if (waitMs > 0) {
+    const awaited = this.awaitedCaptures();
+    if (awaited.length > 0) {
+      const waitMs = ACTION_TIMEOUT_MS - (Date.now() - awaited[awaited.length - 1].startedAt);
       const trigger = Symbol('trigger');
       this.waitingTrigger = trigger;
       // Not for as long as an upload may take: one that hangs would keep the key dead, and hold back
       // the screenshots that did go up.
       let cap: NodeJS.Timeout | undefined;
       await Promise.race([
-        this.uploadsDone(),
+        Promise.allSettled(awaited.map((c) => c.upload)),
         new Promise<void>((resolve) => (cap = setTimeout(resolve, waitMs))),
       ]);
       clearTimeout(cap);
       // Cleared or stopped meanwhile, and possibly asked again since.
       if (this.waitingTrigger !== trigger) return;
       this.waitingTrigger = null;
-      // The screenshot this was about failed, which has been reported, or is still going up.
-      // Answering without it would be answering something else.
-      if (!this.hasReadyCaptures()) {
-        if (this.hasCaptures()) {
-          this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));
-        }
-        return;
-      }
+      // The screenshot this was about failed, which has been reported. Answering without it would be
+      // answering something else.
+      if (!this.hasCaptures()) return;
       if (appStateService.getState().runningState !== RunningState.Running) return;
+    }
+
+    // The same for one still going up, until the interviewer asks something after that was said.
+    const newest = this.captures.at(-1);
+    if (
+      newest &&
+      !this.hasReadyCaptures() &&
+      !(newest.overdueAt && asksSomethingElse(transcriptService.saidSince(newest.overdueAt)))
+    ) {
+      newest.overdueAt = transcriptService.currentQuestion();
+      this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));
+      return;
     }
 
     const { transcripts } = appStateService.getState();

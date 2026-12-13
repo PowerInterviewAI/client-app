@@ -253,6 +253,24 @@ export async function run() {
     await trigger();
     check('one asked about too early can be asked again whole', requests.length === 2);
 
+    await reset();
+    const long =
+      'We have a service that takes ten thousand requests a second and it falls over at peak';
+    await transcriptService.ingest('ch_0', 'partial', long);
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', `${long}. How would you fix it?`);
+    await trigger();
+    check('so can one whose question came at the end', requests.length === 2);
+    await reset();
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test it');
+    await trigger();
+    const realDate = Date.now;
+    Date.now = () => realDate() + 5000;
+    await transcriptService.ingest('ch_0', 'final', 'How would you test it?');
+    await trigger();
+    Date.now = realDate;
+    check('a final held up by a stall is the same question', requests.length === 1);
+
     // An upload that hangs.
     const realSetTimeout = globalThis.setTimeout;
     const giveUp = async () => {
@@ -277,12 +295,36 @@ export async function run() {
     await settle();
     await giveUp();
     check('nor keep the key dead', requests.length === 0 && toasts.length === 1);
-    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
     const now = Date.now;
     Date.now = () => now() + 31_000;
     await trigger();
+    check('nor ask without it', requests.length === 0 && toasts.length === 2);
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    await trigger();
+    check('but a new question is asked at once', requests.length === 1);
+    void service.captureAndTrigger();
+    check('and another screenshot can be taken', grabs.length === 2);
+    grabs[1].ok();
+    await settle();
+    uploads[1].ok('b.png');
+    await settle();
+    check(
+      'which does not wait for the one that hangs',
+      requests[1]?.body.image_names.join() === 'b.png'
+    );
     Date.now = now;
-    check('and the next press does not wait for it again', requests.length === 1);
+    await reset();
+    void service.captureScreenshot();
+    await transcriptService.ingest('ch_0', 'final', 'How would you solve this?');
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    Date.now = now;
+    check(
+      'a question about the screenshot is not asked without it',
+      requests.length === 0 && toasts.length === 1
+    );
     await reset();
     void service.captureScreenshot();
     grabs.at(-1).ok();

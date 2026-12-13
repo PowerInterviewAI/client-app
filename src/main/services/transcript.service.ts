@@ -27,7 +27,7 @@ import {
   turnStarts,
   uncoveredTurns,
 } from '../utils/question-span.js';
-import { isSameUtterance, mayBeWithdrawn } from '../utils/stale-partial.js';
+import { hasGrown, isSameUtterance, mayBeWithdrawn } from '../utils/stale-partial.js';
 import { transcriptSeparator } from '../utils/transcript-join.js';
 import { appStateService } from './app-state.service.js';
 import { liveSuggestionService, type QuestionSpan } from './suggestion-live.service.js';
@@ -49,20 +49,20 @@ export interface AskedQuestion {
   /** How many interviewer finals there were. */
   heard: number;
   /** The words still arriving then. */
-  arriving: { startedAt: number; length: number } | null;
+  arriving: { startedAt: number; text: string } | null;
 }
 
 export interface SaidSince {
   /** Everything but the rest of the sentence that was still arriving. */
   text: string;
-  /** How much longer that sentence has become. */
-  grewBy: number;
+  /** Whether that sentence has become more than what was asked about. */
+  grew: boolean;
   /** Whether the interviewer is on another turn. */
   newTurn: boolean;
 }
 
 const marked = (arriving: Transcript | null): AskedQuestion['arriving'] =>
-  arriving && { startedAt: arriving.timestamp, length: arriving.text.length };
+  arriving && { startedAt: arriving.timestamp, text: arriving.text };
 
 // The question the candidate is stalling on, and the last thing said since.
 const MAX_HELD = 2;
@@ -204,6 +204,9 @@ class TranscriptService {
     return turnStart(this.otherTranscripts, replies, this.answeredEnds, this.splits);
   }
 
+  // The start of a sentence held up by a stall, by the start it was given when it came again.
+  private firstHeardAt = new Map<number, number>();
+
   /** The words still arriving, once they can be neither a filler nor a cough. */
   private arrivingWords(): Transcript | null {
     const partial = this.otherPartialTranscript;
@@ -239,12 +242,13 @@ class TranscriptService {
     const since = this.otherTranscripts.slice(asked.heard);
     if (arriving) since.push(arriving);
     // A final keeps the start of the partial it completes.
-    const isRest = (t: Transcript): boolean => t.timestamp === asked.arriving?.startedAt;
+    const isRest = (t: Transcript): boolean =>
+      (this.firstHeardAt.get(t.timestamp) ?? t.timestamp) === asked.arriving?.startedAt;
     const rest = since.find(isRest);
     const now = this.currentQuestion();
     return {
       text: joinTranscriptText(since.filter((t) => !isRest(t))),
-      grewBy: rest && asked.arriving ? rest.text.length / asked.arriving.length : 1,
+      grew: rest !== undefined && hasGrown(asked.arriving?.text ?? '', rest.text),
       newTurn:
         asked.start !== null &&
         now.start !== null &&
@@ -305,10 +309,10 @@ class TranscriptService {
     if (left && now - left.endTimestamp > PARTIAL_STALE_MS) {
       // Dropped when it has come again, too: what arrives holds its words, and was said when it
       // arrives. With the old start, a reply could be put before the question it answers.
-      if (
-        mayBeWithdrawn(left.text) ||
-        isSameUtterance(left.text, { text, isFinal }, now - left.endTimestamp)
-      ) {
+      if (mayBeWithdrawn(left.text)) {
+        this.dropPartial(speaker);
+      } else if (isSameUtterance(left.text, { text, isFinal }, now - left.endTimestamp)) {
+        this.firstHeardAt.set(now, this.firstHeardAt.get(left.timestamp) ?? left.timestamp);
         this.dropPartial(speaker);
       } else {
         this.promotePartial(speaker);
@@ -705,6 +709,7 @@ class TranscriptService {
     this.requestedThrough = 0;
     this.requestedQuestion = false;
     this.splits.clear();
+    this.firstHeardAt.clear();
     this.shownEnds.clear();
     appStateService.updateState({
       transcripts: [],
