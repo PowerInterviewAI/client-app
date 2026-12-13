@@ -108,7 +108,6 @@ export interface InterviewerTurn {
 }
 
 export interface AppState {
-  isStealth: boolean;
   isBackendLive: boolean | null;
   isLoggedIn: boolean | null;
   runningState: RunningState;

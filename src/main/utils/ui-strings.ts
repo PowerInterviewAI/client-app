@@ -125,10 +125,8 @@ export interface UiStrings {
    */
   saveTranscriptTitle: string;
   saveMockReportTitle: string;
-  saveImageTitle: string;
   markdownFilter: string;
   wordFilter: string;
-  pngFilter: string;
 
   /** Action suggestions, refused for a reason the renderer's own gating cannot always see. */
   actionDuringMock: string;
@@ -160,7 +158,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Invalid or expired reset code',
       resetFailed: 'Password reset failed',
       tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
-      savedPasswordRejected: 'The saved password did not work. If you changed it on the website, enter the new one.',
+      savedPasswordRejected:
+        'The saved password did not work. If you changed it on the website, enter the new one.',
     },
 
     accountErrors: {
@@ -216,10 +215,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     saveTranscriptTitle: 'Save Transcript',
     saveMockReportTitle: 'Save Mock Interview Report',
-    saveImageTitle: 'Save Image',
     markdownFilter: 'Markdown',
     wordFilter: 'Word Document',
-    pngFilter: 'PNG Image',
 
     actionDuringMock: 'Triggered suggestions are unavailable during a mock interview.',
     cannotClearImages: 'Cannot clear captures when assistant is not running',
@@ -251,7 +248,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Код сброса неверен или истёк',
       resetFailed: 'Не удалось изменить пароль',
       tooManyAttempts: 'Слишком много попыток. Подождите минуту и попробуйте снова.',
-      savedPasswordRejected: 'Сохранённый пароль не подошёл. Если вы меняли его на сайте, введите новый.',
+      savedPasswordRejected:
+        'Сохранённый пароль не подошёл. Если вы меняли его на сайте, введите новый.',
     },
 
     accountErrors: {
@@ -307,10 +305,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     saveTranscriptTitle: 'Сохранить расшифровку',
     saveMockReportTitle: 'Сохранить отчёт о пробном собеседовании',
-    saveImageTitle: 'Сохранить изображение',
     markdownFilter: 'Markdown',
     wordFilter: 'Документ Word',
-    pngFilter: 'Изображение PNG',
 
     actionDuringMock: 'Подсказки по запросу недоступны во время пробного собеседования.',
     cannotClearImages: 'Нельзя очистить снимки, пока ассистент не запущен',
@@ -342,7 +338,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Código de restablecimiento no válido o caducado',
       resetFailed: 'No se pudo restablecer la contraseña',
       tooManyAttempts: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
-      savedPasswordRejected: 'La contraseña guardada no funcionó. Si la cambiaste en el sitio web, escribe la nueva.',
+      savedPasswordRejected:
+        'La contraseña guardada no funcionó. Si la cambiaste en el sitio web, escribe la nueva.',
     },
 
     accountErrors: {
@@ -399,10 +396,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     saveTranscriptTitle: 'Guardar transcripción',
     saveMockReportTitle: 'Guardar informe de la entrevista de práctica',
-    saveImageTitle: 'Guardar imagen',
     markdownFilter: 'Markdown',
     wordFilter: 'Documento de Word',
-    pngFilter: 'Imagen PNG',
 
     actionDuringMock:
       'Las sugerencias a petición no están disponibles durante una entrevista de práctica.',
@@ -436,7 +431,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Código de redefinição inválido ou expirado',
       resetFailed: 'Não foi possível redefinir a senha',
       tooManyAttempts: 'Muitas tentativas. Aguarde um minuto e tente de novo.',
-      savedPasswordRejected: 'A senha salva não funcionou. Se você a trocou no site, digite a nova.',
+      savedPasswordRejected:
+        'A senha salva não funcionou. Se você a trocou no site, digite a nova.',
     },
 
     accountErrors: {
@@ -493,16 +489,13 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     saveTranscriptTitle: 'Salvar transcrição',
     saveMockReportTitle: 'Salvar relatório da entrevista simulada',
-    saveImageTitle: 'Salvar imagem',
     markdownFilter: 'Markdown',
     wordFilter: 'Documento do Word',
-    pngFilter: 'Imagem PNG',
 
     actionDuringMock: 'As sugestões sob demanda ficam indisponíveis durante a entrevista simulada.',
     cannotClearImages: 'Não é possível apagar as capturas com o assistente parado',
     cannotCaptureScreenshot: 'Não é possível tirar captura de tela com o assistente parado',
-    maxCaptures: (max: number) =>
-      `Limite de ${max} capturas atingido. Apague-as e tente de novo.`,
+    maxCaptures: (max: number) => `Limite de ${max} capturas atingido. Apague-as e tente de novo.`,
     captureFailed: 'Não foi possível tirar a captura de tela. Tente de novo.',
     cannotGenerateSuggestion: 'Não é possível gerar sugestão com o assistente parado',
     nothingToAnswer:
@@ -528,7 +521,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Ungültiger oder abgelaufener Code zum Zurücksetzen',
       resetFailed: 'Zurücksetzen des Passworts fehlgeschlagen',
       tooManyAttempts: 'Zu viele Versuche. Warte eine Minute und versuche es erneut.',
-      savedPasswordRejected: 'Das gespeicherte Passwort hat nicht funktioniert. Wenn du es auf der Website geändert hast, gib das neue ein.',
+      savedPasswordRejected:
+        'Das gespeicherte Passwort hat nicht funktioniert. Wenn du es auf der Website geändert hast, gib das neue ein.',
     },
 
     accountErrors: {
@@ -584,10 +578,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     saveTranscriptTitle: 'Transkript speichern',
     saveMockReportTitle: 'Bericht zum Probeinterview speichern',
-    saveImageTitle: 'Bild speichern',
     markdownFilter: 'Markdown',
     wordFilter: 'Word-Dokument',
-    pngFilter: 'PNG-Bild',
 
     actionDuringMock: 'Vorschläge auf Abruf sind im Probeinterview nicht verfügbar.',
     cannotClearImages: 'Screenshots können nur gelöscht werden, wenn der Assistent läuft',
@@ -619,7 +611,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'Code de réinitialisation invalide ou expiré',
       resetFailed: 'Échec de la réinitialisation du mot de passe',
       tooManyAttempts: 'Trop de tentatives. Patientez une minute, puis réessayez.',
-      savedPasswordRejected: 'Le mot de passe enregistré n’a pas fonctionné. Si vous l’avez changé sur le site, saisissez le nouveau.',
+      savedPasswordRejected:
+        'Le mot de passe enregistré n’a pas fonctionné. Si vous l’avez changé sur le site, saisissez le nouveau.',
     },
 
     accountErrors: {
@@ -675,18 +668,15 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     saveTranscriptTitle: 'Enregistrer la transcription',
     saveMockReportTitle: 'Enregistrer le rapport de l’entretien d’entraînement',
-    saveImageTitle: 'Enregistrer l’image',
     markdownFilter: 'Markdown',
     wordFilter: 'Document Word',
-    pngFilter: 'Image PNG',
 
     actionDuringMock:
       'Les suggestions à la demande sont indisponibles pendant un entretien d’entraînement.',
     cannotClearImages: 'Impossible d’effacer les captures tant que l’assistant n’est pas lancé',
     cannotCaptureScreenshot:
       'Impossible de prendre une capture tant que l’assistant n’est pas lancé',
-    maxCaptures: (max: number) =>
-      `Limite de ${max} captures atteinte. Effacez-les et réessayez.`,
+    maxCaptures: (max: number) => `Limite de ${max} captures atteinte. Effacez-les et réessayez.`,
     captureFailed: 'Échec de la capture d’écran. Veuillez réessayer.',
     cannotGenerateSuggestion:
       'Impossible de générer une suggestion tant que l’assistant n’est pas lancé',
@@ -765,10 +755,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     saveTranscriptTitle: '保存转录',
     saveMockReportTitle: '保存模拟面试报告',
-    saveImageTitle: '保存图片',
     markdownFilter: 'Markdown',
     wordFilter: 'Word 文档',
-    pngFilter: 'PNG 图片',
 
     actionDuringMock: '模拟面试期间无法使用按需建议。',
     cannotClearImages: '助手未运行时无法清除截图',
@@ -776,8 +764,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     maxCaptures: (max: number) => `已达到 ${max} 张截图的上限。请清除截图后重试。`,
     captureFailed: '截图失败，请重试。',
     cannotGenerateSuggestion: '助手未运行时无法生成建议',
-    nothingToAnswer:
-      '还没有可回答的内容。请截图，或等面试官开口。',
+    nothingToAnswer: '还没有可回答的内容。请截图，或等面试官开口。',
   },
 
   [UiLanguage.Japanese]: {
@@ -799,7 +786,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: 'リセットコードが無効か、有効期限が切れています',
       resetFailed: 'パスワードの再設定に失敗しました',
       tooManyAttempts: '試行回数が多すぎます。1 分待ってからもう一度お試しください。',
-      savedPasswordRejected: '保存されたパスワードが使えませんでした。ウェブサイトで変更した場合は、新しいパスワードを入力してください。',
+      savedPasswordRejected:
+        '保存されたパスワードが使えませんでした。ウェブサイトで変更した場合は、新しいパスワードを入力してください。',
     },
 
     accountErrors: {
@@ -854,10 +842,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     saveTranscriptTitle: '文字起こしを保存',
     saveMockReportTitle: '模擬面接レポートを保存',
-    saveImageTitle: '画像を保存',
     markdownFilter: 'Markdown',
     wordFilter: 'Word 文書',
-    pngFilter: 'PNG 画像',
 
     actionDuringMock: '模擬面接中はオンデマンド提案を使用できません。',
     cannotClearImages: 'アシスタントが実行されていないため、スクリーンショットを消去できません',
@@ -889,7 +875,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       invalidResetCode: '재설정 코드가 올바르지 않거나 만료되었습니다',
       resetFailed: '비밀번호를 재설정하지 못했습니다',
       tooManyAttempts: '시도 횟수가 너무 많습니다. 1분 후에 다시 시도해 주세요.',
-      savedPasswordRejected: '저장된 비밀번호가 맞지 않습니다. 웹사이트에서 변경했다면 새 비밀번호를 입력하세요.',
+      savedPasswordRejected:
+        '저장된 비밀번호가 맞지 않습니다. 웹사이트에서 변경했다면 새 비밀번호를 입력하세요.',
     },
 
     accountErrors: {
@@ -944,10 +931,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     saveTranscriptTitle: '전사 저장',
     saveMockReportTitle: '모의 면접 리포트 저장',
-    saveImageTitle: '이미지 저장',
     markdownFilter: 'Markdown',
     wordFilter: 'Word 문서',
-    pngFilter: 'PNG 이미지',
 
     actionDuringMock: '모의 면접 중에는 요청형 제안을 사용할 수 없습니다.',
     cannotClearImages: '어시스턴트가 실행 중이 아니어서 스크린샷을 지울 수 없습니다',

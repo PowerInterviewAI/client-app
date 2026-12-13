@@ -152,8 +152,6 @@ const electronApi = {
       ipcRenderer.invoke('tools:export-mock-report', format),
     clearAll: () => ipcRenderer.invoke('tools:clear-all'),
     setPlaceholderData: () => ipcRenderer.invoke('tools:set-placeholder-data'),
-    saveImage: (opts: { filename: string; data: number[] }) =>
-      ipcRenderer.invoke('tools:save-image', opts),
   },
 
   autoUpdater: {
@@ -209,7 +207,6 @@ const electronApi = {
   setStealth: (isStealth: boolean) => ipcRenderer.send('window:set-stealth', !!isStealth),
   toggleStealth: () => ipcRenderer.send('window:toggle-stealth'),
 
-  ping: () => ipcRenderer.send('system:ping'),
   isElectron: true,
 };
 

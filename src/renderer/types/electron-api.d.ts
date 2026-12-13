@@ -152,10 +152,6 @@ declare global {
       exportMockReport: (format: ExportFormat) => Promise<string | null>;
       clearAll: () => Promise<void>;
       setPlaceholderData: () => Promise<void>;
-      saveImage: (opts: {
-        filename: string;
-        data: number[];
-      }) => Promise<{ filePath: string | null }>;
     };
 
     // Auto-updater management
