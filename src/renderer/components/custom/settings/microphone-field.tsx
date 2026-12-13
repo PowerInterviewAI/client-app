@@ -124,10 +124,10 @@ export function MicrophoneField() {
       ) : (
         <>
           <div className="flex items-center gap-2">
-            {/* `|| undefined` rather than the raw value: Radix reserves the empty string for
-                clearing a selection, and an unset device is reported as ''. */}
+            {/* Not `|| undefined`: an unset device is `''`, which Radix shows as the placeholder,
+                while undefined would make this uncontrolled until a device is chosen. */}
             <Select
-              value={deviceName || undefined}
+              value={deviceName}
               disabled={switching || !ready}
               onValueChange={(v) => void setDevice(v)}
             >
@@ -159,7 +159,7 @@ export function MicrophoneField() {
               {testStarting ? (
                 <Loader className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : testStream ? (
-                <Square className="h-4 w-4" aria-hidden="true" />
+                <Square className="h-3 w-3 fill-current" aria-hidden="true" />
               ) : (
                 <Mic className="h-4 w-4" aria-hidden="true" />
               )}

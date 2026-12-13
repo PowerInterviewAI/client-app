@@ -23,7 +23,7 @@ import { getElectron } from '@/lib/utils';
  *      other layer is a hang *before* any audio element exists: `fetchChunk`'s
  *      `electron.mockInterview.synthesizeChunk()` IPC call has no timeout of its own, so a stalled
  *      main process leaves the whole `await` chain suspended with nothing to reach a `finally`
- *      from. Precedent: `ACTION_LOCK_MAX_HOLD_MS` in `consts.ts`.
+ *      from.
  *   3. `release()` takes the token `acquire()` returned, not a boolean, so a late release from a
  *      superseded acquisition cannot reopen the mic out from under a newer one.
  *   4. `forceReleaseNow()` is the state-driven belt `use-mock-interview.ts` calls whenever the
@@ -34,9 +34,12 @@ class MicGate {
   private seq = 0;
   private tailTimer: number | null = null;
   private watchdogTimer: number | null = null;
+  private closed = false;
 
+  /** A microphone re-acquired while the question plays takes the gate as it stands. */
   setTrack(track: MediaStreamTrack | null): void {
     this.track = track;
+    if (track) track.enabled = !this.closed;
   }
 
   /** Mutes the track and returns the token this acquisition must present to `release()`. */
@@ -44,6 +47,7 @@ class MicGate {
     this.clearTimers();
     this.seq += 1;
     const mySeq = this.seq;
+    this.closed = true;
     if (this.track) this.track.enabled = false;
     this.watchdogTimer = window.setTimeout(() => {
       console.warn('[MicGate] watchdog fired - forcing the microphone back open');
@@ -65,6 +69,7 @@ class MicGate {
     if (this.tailTimer !== null) return;
     this.tailTimer = window.setTimeout(() => {
       this.tailTimer = null;
+      this.closed = false;
       if (this.track) this.track.enabled = true;
     }, MOCK_TTS_TAIL_MS);
   }
@@ -73,6 +78,7 @@ class MicGate {
   forceReleaseNow(): void {
     this.seq += 1;
     this.clearTimers();
+    this.closed = false;
     if (this.track) this.track.enabled = true;
   }
 

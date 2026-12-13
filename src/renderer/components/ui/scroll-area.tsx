@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 /**
  * Plain-overflow scroll container, not a Radix primitive.
  *
- * `transcript-panel.tsx` already gets a scrollable region from `overflow-y-auto` on a native div,
+ * `mock-transcript-panel.tsx` already gets a scrollable region from `overflow-y-auto` on a native div,
  * and that is all this needs too - a custom-scrollbar version would add a dependency for a visual
  * difference nothing here asks for.
  */

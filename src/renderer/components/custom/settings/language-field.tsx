@@ -60,7 +60,7 @@ export function LanguageField({ description, showVoice = false }: LanguageFieldP
               aria-expanded={open}
               aria-labelledby="language-field-label"
               disabled={switching}
-              className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30 dark:hover:bg-input/50"
+              className="flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-transparent bg-muted px-3 py-2 text-sm whitespace-nowrap transition-[color,background-color,box-shadow,border-color] duration-150 outline-none hover:bg-accent focus-visible:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.09]"
             >
               <span className="line-clamp-1 text-left">
                 <span dir="auto">{option.nativeName}</span>

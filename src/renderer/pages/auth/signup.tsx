@@ -146,6 +146,7 @@ export default function SignupPage() {
               </p>
               <Textarea
                 id="signup-code"
+                autoFocus
                 name="code"
                 autoComplete="one-time-code"
                 value={code}
@@ -220,6 +221,7 @@ export default function SignupPage() {
               </label>
               <Input
                 id="signup-username"
+                autoFocus
                 name="username"
                 type="text"
                 autoComplete="nickname"

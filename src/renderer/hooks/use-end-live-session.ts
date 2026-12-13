@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { currentTranslation } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 
 import { useAppState } from './use-app-state';
 import { useAssistantService } from './use-assistant-service';
@@ -26,9 +27,8 @@ import useTools from './use-tools';
  * formats, or let it go. It is skipped entirely when there is nothing but the placeholder copy
  * to lose, which is what `hasHistory` reports.
  *
- * The stop *hotkey* uses this out of stealth mode. In stealth it only stops: the app is hidden
- * during a screen share, where raising a modal dialog and navigating to a dashboard is the
- * opposite of what was asked for, and the next start still asks about the transcript it left.
+ * The stop *hotkey* uses this too, in stealth as well: `stopAssistant` drops stealth first, so the
+ * dialog lands on a window that can be clicked.
  */
 export function useEndLiveSession() {
   const navigate = useNavigate();
@@ -53,9 +53,7 @@ export function useEndLiveSession() {
       // `finally` whatever happened, so the session is over either way and the user still needs
       // the chance to keep what it produced.
       console.error('Failed to stop the assistant cleanly:', error);
-      toast.error(
-        error instanceof Error ? error.message : currentTranslation().assistant.stopFailed
-      );
+      toast.error(errorText(error, currentTranslation().assistant.stopFailed));
     }
 
     if (hasContent) {

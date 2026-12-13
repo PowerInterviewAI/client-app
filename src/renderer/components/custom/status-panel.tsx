@@ -1,17 +1,17 @@
-import { Captions, CaptionsOff, Keyboard, ListChecks, Route } from 'lucide-react';
+import { AlignLeft, Keyboard, List } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import CreditsDisplay from '@/components/custom/credits-display';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSuggestionMode } from '@/hooks/use-suggestion-mode';
-import { useTranscriptPanel } from '@/hooks/use-transcript-panel';
 import { useT } from '@/i18n';
 import { Hotkey, HOTKEYS } from '@/lib/hotkeys';
 import type { SubscriptionSummary } from '@/lib/subscription';
 import { cn } from '@/lib/utils';
 import { RunningState } from '@/types/app-state';
 
+import { LiveSignal } from './control-panel/live-signal';
 import { CompactHotkeyCheatsheet } from './hotkey-cheatsheet';
 import { RunningIndicator } from './running-indicator';
 import { ScreenCaptureBadge } from './screen-capture-badge';
@@ -28,7 +28,7 @@ interface StatusPanelProps {
 const badgeClass = (active: boolean) =>
   cn(
     'h-6 flex items-center gap-1 rounded px-2 text-xs font-medium',
-    active ? 'bg-primary/80 text-primary-foreground' : 'text-muted-foreground'
+    active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
   );
 
 export default function StatusPanel({
@@ -40,26 +40,26 @@ export default function StatusPanel({
   const t = useT();
   // calculate and formatting handled by CreditsDisplay component
   const { hintOnly } = useSuggestionMode();
-  const { visible: transcriptVisible } = useTranscriptPanel();
   const [hotkeysOpen, setHotkeysOpen] = useState(false);
 
   return (
-    <div id="status-panel" className="flex items-center justify-between text-muted-foreground p-1">
+    // One height whatever it says, or a dropped connection moves the answer above. The plan is what
+    // gives way, a whole item at a time.
+    <div
+      id="status-panel"
+      className="flex h-8 shrink-0 items-center justify-between whitespace-nowrap text-muted-foreground p-1"
+    >
       <RunningIndicator runningState={runningState} />
       <CreditsDisplay
         credits={credits}
         subscription={subscription}
         creditsPerMinute={creditsPerMinute}
-        className="ml-2"
+        className="ml-2 h-4 min-w-0 flex-wrap overflow-hidden"
       />
       <Tooltip>
         <TooltipTrigger asChild>
           <div className={cn('ml-2', badgeClass(hintOnly))}>
-            {hintOnly ? (
-              <ListChecks className="h-3.5 w-3.5" />
-            ) : (
-              <Route className="h-3.5 w-3.5 -scale-y-100" />
-            )}
+            {hintOnly ? <List className="h-3.5 w-3.5" /> : <AlignLeft className="h-3.5 w-3.5" />}
             {hintOnly ? t.suggestionMode.hintOnlyBadge : t.suggestionMode.fullSentencesBadge}
           </div>
         </TooltipTrigger>
@@ -75,25 +75,7 @@ export default function StatusPanel({
           </p>
         </TooltipContent>
       </Tooltip>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div className={cn('ml-1', badgeClass(transcriptVisible))}>
-            {transcriptVisible ? (
-              <Captions className="h-3.5 w-3.5" />
-            ) : (
-              <CaptionsOff className="h-3.5 w-3.5" />
-            )}
-            {t.statusPanel.transcript}
-          </div>
-        </TooltipTrigger>
-        <TooltipContent sideOffset={4}>
-          <p>
-            {transcriptVisible
-              ? t.statusPanel.transcriptionShown(HOTKEYS[Hotkey.ToggleTranscript].combo)
-              : t.statusPanel.transcriptionHidden(HOTKEYS[Hotkey.ToggleTranscript].combo)}
-          </p>
-        </TooltipContent>
-      </Tooltip>
+      <LiveSignal variant="status" className="ml-1" />
       <ScreenCaptureBadge variant="status" className="ml-1" />
       <div className="flex-1" />
       {/* Opened by hover, not click. This panel only renders in stealth, where the window ignores

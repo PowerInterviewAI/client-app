@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import ConnectingNotice from '@/components/custom/connecting-notice';
@@ -6,9 +6,7 @@ import ControlPanel from '@/components/custom/control-panel';
 import { LoadingPage } from '@/components/custom/loading';
 import ActionSuggestionsPanel from '@/components/custom/panels/action-suggestions-panel';
 import { AwaitingFirstQuestion } from '@/components/custom/panels/awaiting-first-question';
-import DockResizeHandle from '@/components/custom/panels/dock-resize-handle';
 import LiveSuggestionsPanel from '@/components/custom/panels/live-suggestions-panel';
-import TranscriptPanel from '@/components/custom/panels/transcript-panel';
 import PermissionGateDialog from '@/components/custom/permission-gate-dialog';
 import StatusPanel from '@/components/custom/status-panel';
 import { TransitionOverlay } from '@/components/custom/transition-overlay';
@@ -19,39 +17,21 @@ import { useEndLiveSession } from '@/hooks/use-end-live-session';
 import { useInterviewNavigationLock } from '@/hooks/use-interview-lock';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useSuggestionMode } from '@/hooks/use-suggestion-mode';
-import { useTranscriptPanel } from '@/hooks/use-transcript-panel';
 import { useT } from '@/i18n';
-import {
-  DOCK_HANDLE_HEIGHT,
-  isMac,
-  SUGGESTION_MIN_HEIGHT,
-  TRANSCRIPT_DOCK_MAX_HEIGHT,
-  TRANSCRIPT_DOCK_MIN_HEIGHT,
-  TRANSCRIPT_DOCK_RATIO,
-} from '@/lib/consts';
+import { isPendingPrompt } from '@/lib/action-suggestions';
+import { isMac } from '@/lib/consts';
+import { visibleLiveSuggestions } from '@/lib/live-turns';
 import { subscriptionOf } from '@/lib/subscription';
+import { newestTimestamp } from '@/lib/suggestions';
 import { getElectron } from '@/lib/utils';
 import { RunningState, UserRole } from '@/types/app-state';
-import { type ActionSuggestion, type LiveSuggestion } from '@/types/suggestion';
-import { type Transcript } from '@/types/transcript';
 
 export default function MainPage() {
   const t = useT();
   const navigate = useNavigate();
 
-  const { config, isLoading: configLoading, loadConfig, updateConfig } = useConfigStore();
-  const [transcripts, setTranscripts] = useState<Transcript[]>([]);
-  const [liveSuggestions, setLiveSuggestions] = useState<LiveSuggestion[]>([]);
-  const [actionSuggestions, setActionSuggestions] = useState<ActionSuggestion[]>([]);
-  const [transcriptHeight, setTranscriptHeight] = useState<number | null>(null);
-  const [suggestionHeight, setSuggestionHeight] = useState<number | null>(null);
+  const { isLoading: configLoading, loadConfig } = useConfigStore();
   const [trialNoticeClosed, setTrialNoticeClosed] = useState(false);
-
-  // The height the user dragged the dock to, null while it is sized automatically. Held here
-  // rather than read straight off the config so a drag stays smooth: it updates every frame and
-  // only reaches the store on release.
-  const [dockPref, setDockPref] = useState<number | null>(null);
-  const [dockMax, setDockMax] = useState<number>(TRANSCRIPT_DOCK_MAX_HEIGHT);
 
   // App state from context
   const { appState } = useAppState();
@@ -63,7 +43,6 @@ export default function MainPage() {
   // unaffected: `useEndLiveSession` navigates home only after `runningState` is back to Idle.
   useInterviewNavigationLock((appState?.runningState ?? RunningState.Idle) !== RunningState.Idle);
 
-  const { visible: transcriptDockEnabled, toggle: toggleTranscriptDock } = useTranscriptPanel();
   const { toggle: toggleSuggestionMode } = useSuggestionMode();
 
   const isStealth = useIsStealthMode();
@@ -77,7 +56,9 @@ export default function MainPage() {
   // and Stopping, and the hotkey has to honour the same rule or a second press re-runs the
   // teardown and re-asks the save prompt, and a press mid-start races the start path.
   const runningStateRef = useRef(appState?.runningState);
-  runningStateRef.current = appState?.runningState;
+  useLayoutEffect(() => {
+    runningStateRef.current = appState?.runningState;
+  }, [appState?.runningState]);
   const hotkeyStopInFlight = useRef(false);
 
   useEffect(() => {
@@ -95,16 +76,8 @@ export default function MainPage() {
     return cleanup;
   }, [endLiveSession]);
 
-  // Listen for hotkey to toggle the transcription dock. Stealth mode hides the control panel
-  // that carries the button, so the hotkey is the only way to reach the dock there.
-  useEffect(() => {
-    if (!window?.electronAPI?.onHotkeyToggleTranscript) return;
-
-    return window.electronAPI.onHotkeyToggleTranscript(toggleTranscriptDock);
-  }, [toggleTranscriptDock]);
-
-  // Same reasoning for the suggestion mode: the control panel button is gone in stealth mode,
-  // and this is a control the candidate may want to flip mid-question.
+  // Stealth mode hides the control panel that carries the button, so the hotkey is the only way to
+  // reach this there - and it is a control the candidate may want to flip mid-question.
   useEffect(() => {
     if (!window?.electronAPI?.onHotkeyToggleSuggestionMode) return;
 
@@ -116,85 +89,27 @@ export default function MainPage() {
     loadConfig();
   }, [loadConfig]);
 
-  // Adopt the stored dock height once config arrives. Writes go the other way on release only,
-  // so this settles on the value we just persisted rather than fighting the drag.
-  useEffect(() => {
-    if (config?.transcriptDockHeight !== undefined) {
-      setDockPref(config.transcriptDockHeight);
-    }
-  }, [config?.transcriptDockHeight]);
-
-  const commitDockHeight = useCallback(
-    (height: number | null) => {
-      setDockPref(height);
-      updateConfig({ transcriptDockHeight: height }).catch((e) =>
-        console.error('Failed to persist transcript dock height', e)
-      );
-    },
-    [updateConfig]
-  );
-
-  const hasLiveSuggestions = liveSuggestions.length > 0;
+  const isRunning = appState?.runningState === RunningState.Running;
+  // The interviewer's words appear in the suggestion panel as they are spoken, and stay there
+  // whether or not they get an answer: it is the only place on screen that shows them.
+  //
+  // Read off the same state as the suggestions, never copied into local state: main moves a
+  // question from one to the other in a single write, and a copy that lands a render later leaves
+  // it in neither for a frame, which collapses the list under the reader.
+  const interviewerTurns = appState?.interviewerTurns;
+  const liveSuggestions = appState?.liveSuggestions ?? [];
+  const actionSuggestions = appState?.actionSuggestions ?? [];
+  const hasLiveContent =
+    visibleLiveSuggestions(liveSuggestions).length > 0 || (interviewerTurns?.length ?? 0) > 0;
+  // Once shown in a session the panel stays. Dropping it and mounting it again would change the
+  // triggered panel's width beside it and replay this one from scratch.
+  const [liveShownWhileRunning, setLiveShownWhileRunning] = useState(false);
+  if (isRunning && hasLiveContent && !liveShownWhileRunning) setLiveShownWhileRunning(true);
+  if (!isRunning && liveShownWhileRunning) setLiveShownWhileRunning(false);
   const hasActionSuggestions = actionSuggestions.length > 0;
-  const hasTranscripts = transcripts.length > 0;
-  // An empty transcript dock is not worth the vertical space while screenshots need it.
-  const hideTranscriptPanel = hasActionSuggestions && !hasTranscripts;
-
-  const hasSuggestions = hasLiveSuggestions || hasActionSuggestions;
-
-  const showTranscriptDock = transcriptDockEnabled && !hideTranscriptPanel;
-
-  // stable compute function so other effects can trigger a recompute
-  // include the panel flags in deps to avoid stale closure
-  const computeAvailable = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    const title = document.getElementById('titlebar')?.getBoundingClientRect().height || 0;
-    let status = document.getElementById('status-panel')?.getBoundingClientRect().height || 0;
-    let control = document.getElementById('control-panel')?.getBoundingClientRect().height || 0;
-    const extra = 8; // spacing/padding between elements
-
-    if (status > 0) status += 4; // account for border
-    if (control > 0) control += 4; // account for border
-
-    const available = Math.max(100, window.innerHeight - (title + status + control + extra));
-
-    // Border plus the drag handle, which only exists when the two share the area.
-    const between = 4 + DOCK_HANDLE_HEIGHT;
-    const maxDock = Math.max(
-      TRANSCRIPT_DOCK_MIN_HEIGHT,
-      available - SUGGESTION_MIN_HEIGHT - between
-    );
-    setDockMax(maxDock);
-
-    // Docked alone the transcript takes everything; sharing, it takes a slice and never
-    // squeezes the suggestion row below SUGGESTION_MIN_HEIGHT.
-    let dock = 0;
-    if (showTranscriptDock) {
-      if (!hasSuggestions) {
-        dock = available;
-      } else if (dockPref !== null) {
-        // A dragged height is a decision, so it is clamped only to what fits. The automatic
-        // MAX exists to stop the dock helping itself to the panel, not to overrule a choice.
-        dock = Math.min(Math.max(TRANSCRIPT_DOCK_MIN_HEIGHT, dockPref), maxDock);
-      } else {
-        dock = Math.min(
-          Math.max(
-            TRANSCRIPT_DOCK_MIN_HEIGHT,
-            Math.min(TRANSCRIPT_DOCK_MAX_HEIGHT, Math.round(available * TRANSCRIPT_DOCK_RATIO))
-          ),
-          maxDock
-        );
-      }
-    }
-    setTranscriptHeight(dock);
-
-    // Suggestion panels sit side by side, so they share the full height left above the dock.
-    setSuggestionHeight(
-      hasSuggestions
-        ? Math.max(SUGGESTION_MIN_HEIGHT, available - dock - (dock > 0 ? between : 0))
-        : 0
-    );
-  }, [hasSuggestions, showTranscriptDock, dockPref]);
+  const askedAt = newestTimestamp(actionSuggestions.filter((s) => !isPendingPrompt(s)));
+  // With nothing else to show it stays up, empty, rather than leaving the screen blank.
+  const showLivePanel = hasLiveContent || liveShownWhileRunning || !hasActionSuggestions;
 
   const [startupPermGateOpen, setStartupPermGateOpen] = useState(false);
   const startupPermChecked = useRef(false);
@@ -212,85 +127,6 @@ export default function MainPage() {
       })
       .catch(() => {});
   }, [configLoading, appState?.isBackendLive, appState?.isLoggedIn]);
-
-  // Compute available space when page is navigated to. Deferred a tick so the titlebar, status
-  // and control rows it measures have been laid out, and cleared on unmount so a navigation
-  // away mid-tick does not measure a torn-down tree.
-  useEffect(() => {
-    const id = window.setTimeout(() => {
-      computeAvailable();
-    }, 10);
-    return () => window.clearTimeout(id);
-  }, [computeAvailable]);
-
-  // compute panel height by subtracting hotkeys/control/video heights from viewport
-  // placed here so hooks order is stable across renders (avoids conditional-hook errors)
-  useLayoutEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    computeAvailable();
-    window.addEventListener('resize', computeAvailable, { passive: true });
-
-    return () => {
-      window.removeEventListener('resize', computeAvailable);
-    };
-  }, [computeAvailable]);
-
-  // Recompute when panels mount/unmount
-  useEffect(() => {
-    computeAvailable();
-  }, [
-    hasActionSuggestions,
-    hasLiveSuggestions,
-    hasTranscripts,
-    hideTranscriptPanel,
-    showTranscriptDock,
-    computeAvailable,
-  ]);
-
-  // Recompute when stealth mode toggles
-  useEffect(() => {
-    computeAvailable();
-  }, [isStealth, computeAvailable]);
-
-  // Recompute when the assistant's running state changes.
-  //
-  // Keyed on `runningState` alone. `appState` is a fresh object on every push from main, which
-  // during an interview is every streamed suggestion chunk and every ASR partial - several times
-  // a second. Each run does three getBoundingClientRect() calls, so having it in the dependency
-  // list forced a synchronous layout on the renderer for every token that arrived, while the
-  // panel it was measuring had not changed size at all. None of the other inputs to the layout
-  // live on appState; they all have effects of their own above.
-  useEffect(() => {
-    computeAvailable();
-  }, [appState?.runningState, computeAvailable]);
-
-  // Memoized styles to prevent unnecessary re-renders
-  const transcriptStyle = useMemo(
-    () => ((transcriptHeight ?? 0) > 0 ? { height: `${transcriptHeight}px` } : undefined),
-    [transcriptHeight]
-  );
-  const suggestionStyle = useMemo(() => ({ height: `${suggestionHeight}px` }), [suggestionHeight]);
-
-  // Sync app state to local state - remove local state from deps to avoid infinite loops
-  useEffect(() => {
-    if (appState?.transcripts && appState.transcripts !== transcripts) {
-      setTranscripts(appState.transcripts);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appState?.transcripts]);
-  useEffect(() => {
-    if (appState?.liveSuggestions && appState.liveSuggestions !== liveSuggestions) {
-      setLiveSuggestions(appState.liveSuggestions);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appState?.liveSuggestions]);
-  useEffect(() => {
-    if (appState?.actionSuggestions && appState.actionSuggestions !== actionSuggestions) {
-      setActionSuggestions(appState.actionSuggestions);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appState?.actionSuggestions]);
 
   // Redirect to login if not logged in
   const _redirectedToLogin = useRef(false);
@@ -320,40 +156,40 @@ export default function MainPage() {
     return <LoadingPage disclaimer={t.common.loading} />;
   }
 
-  // Running with nothing in any panel yet - Start's `clearAll()` empties all three arrays - which
-  // otherwise shows an empty transcript dock and nothing else.
-  //
-  // Read off the arrays rather than `hasHistory`: that counts transcripts and live suggestions
-  // only, so a screenshot suggestion requested before anyone has spoken would leave it false and
-  // this screen would hide the one panel with something in it.
+  // Running with nothing in any panel yet - Start's `clearAll()` empties them all. The candidate
+  // speaking first does not end it: nothing they say is shown, so it would leave an empty panel.
   const awaitingFirstQuestion =
-    appState.runningState === RunningState.Running && !hasTranscripts && !hasSuggestions;
+    isRunning && !hasLiveContent && !liveShownWhileRunning && !hasActionSuggestions;
 
   return (
-    <div className="flex-1 flex flex-col w-full bg-background p-1 space-y-1">
+    // min-h-0 the whole way down to the panels, so each one scrolls itself instead of growing the
+    // page: see the same chain in mock-interview/session.tsx.
+    <div className="flex-1 min-h-0 flex flex-col w-full bg-background p-1 space-y-1">
       {appState.isBackendLive === false && <ConnectingNotice />}
 
-      <div className="flex-1 flex flex-col overflow-y-hidden gap-1">
-        {awaitingFirstQuestion && <AwaitingFirstQuestion />}
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden gap-1">
+        {awaitingFirstQuestion && (
+          <AwaitingFirstQuestion interviewerUnheard={appState.onlyCandidateHeard} />
+        )}
 
-        {/* Top: Suggestions, side by side */}
-        {!awaitingFirstQuestion && hasSuggestions && (
+        {/* Side by side when there are both */}
+        {!awaitingFirstQuestion && (
           <div className="flex-1 min-h-0 flex gap-1">
-            {hasLiveSuggestions && (
-              <div className="flex-1 min-w-0">
+            {showLivePanel && (
+              <div className="flex-1 min-w-0 min-h-0">
                 <LiveSuggestionsPanel
                   suggestions={liveSuggestions}
-                  style={suggestionStyle}
-                  isRunning={appState?.runningState === RunningState.Running}
+                  interviewerTurns={interviewerTurns}
+                  isRunning={isRunning}
+                  askedAt={askedAt}
                 />
               </div>
             )}
             {hasActionSuggestions && (
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-0 min-h-0">
                 <ActionSuggestionsPanel
                   actionSuggestions={actionSuggestions}
-                  style={suggestionStyle}
-                  isRunning={appState?.runningState === RunningState.Running}
+                  isRunning={isRunning}
                 />
               </div>
             )}
@@ -363,36 +199,12 @@ export default function MainPage() {
         {/* Show trial user notice */}
         {appState?.userRole === UserRole.TrialUser &&
           !appState?.subscribed &&
+          // It floats over the top of the panels, where the question being answered is, and in
+          // stealth its close button takes no click.
+          !isStealth &&
+          !hasLiveContent &&
+          !hasActionSuggestions &&
           !trialNoticeClosed && <TrialUserNotice onClick={() => setTrialNoticeClosed(true)} />}
-
-        {!awaitingFirstQuestion && !hasSuggestions && !showTranscriptDock && (
-          <div className="flex-1 flex items-center justify-center">
-            <p className="text-sm text-muted-foreground">{t.mainRoute.transcriptionHidden}</p>
-          </div>
-        )}
-
-        {/* Bottom dock: Transcription, spanning the full width. The handle only appears when the
-            dock shares the area with suggestions - docked alone it already fills it, so there is
-            nothing to trade height against. */}
-        {!awaitingFirstQuestion && showTranscriptDock && (
-          <>
-            {hasSuggestions && (
-              <DockResizeHandle
-                height={transcriptHeight ?? TRANSCRIPT_DOCK_MIN_HEIGHT}
-                min={TRANSCRIPT_DOCK_MIN_HEIGHT}
-                max={dockMax}
-                onResize={setDockPref}
-                onCommit={commitDockHeight}
-              />
-            )}
-            <div className="shrink-0" style={transcriptStyle}>
-              <TranscriptPanel
-                transcripts={transcripts}
-                isRunning={appState?.runningState === RunningState.Running}
-              />
-            </div>
-          </>
-        )}
       </div>
 
       <ControlPanel />

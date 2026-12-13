@@ -183,6 +183,13 @@ export interface MockInterviewSessionState {
   /** The partial/final transcript of the answer currently being given. */
   currentAnswerText: string;
   /**
+   * When silence ends this turn (epoch ms), or null while nothing is counting. Submits what has
+   * been said, or skips the question when nothing has.
+   */
+  answerDeadline: number | null;
+  /** A written question is being read: nothing said counts as the answer until "I'm ready". */
+  awaitingAnswerReady: boolean;
+  /**
    * What the live assistant would have suggested for each question, unless the candidate has
    * turned it off - see `mockLiveHintsEnabled` in `RuntimeConfig`. Empty for a session run
    * without them. One entry per question asked (follow-ups included), oldest first, in the same
@@ -229,3 +236,9 @@ export function isMockInterviewSessionActive(session: MockInterviewSessionState 
   if (!session) return false;
   return session.state !== MockInterviewState.Idle && session.state !== MockInterviewState.Finished;
 }
+
+/**
+ * Whether the answer can be heard, and what is in the way when it cannot. `ending` is heard, but the
+ * End question is open over the countdown: nothing is sent while the candidate decides.
+ */
+export type MockHearing = 'ok' | 'disconnected' | 'no-microphone' | 'ending';

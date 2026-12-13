@@ -5,7 +5,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useAppState } from '@/hooks/use-app-state';
 import { useT } from '@/i18n';
 import { Hotkey, HOTKEYS } from '@/lib/hotkeys';
-import { cn } from '@/lib/utils';
 import { RunningState } from '@/types/app-state';
 
 interface MainGroupProps {
@@ -65,15 +64,10 @@ export function MainGroup({ onStop }: MainGroupProps) {
           <Button
             onClick={() => void handleStopClick()}
             size="sm"
-            className={cn(
-              'h-8 w-24 gap-1.5 rounded-lg bg-destructive text-xs font-semibold cursor-pointer hover:bg-destructive/90',
-              // The one thing that does follow the state, and it is not the label: a running
-              // session is the one case where this button is asking to be noticed.
-              isRunning && 'animate-pulse'
-            )}
+            className="h-8 w-24 gap-1.5 rounded-lg bg-destructive text-xs text-white font-semibold cursor-pointer hover:bg-destructive/90"
             disabled={!isRunning}
           >
-            <Square className="h-3.5 w-3.5" />
+            <Square className="h-3 w-3 fill-current" />
             {t.controlPanel.stop}
           </Button>
         </span>

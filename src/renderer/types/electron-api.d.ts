@@ -19,7 +19,6 @@ declare global {
 
     // Hotkey stop assistant event
     onHotkeyStopAssistant: (callback: () => void) => () => void;
-    onHotkeyToggleTranscript: (callback: () => void) => () => void;
     onHotkeyToggleSuggestionMode: (callback: () => void) => () => void;
 
     // Configuration management
@@ -137,6 +136,8 @@ declare global {
       ingestAnswer: (payload: { type: 'partial' | 'final'; text: string }) => Promise<void>;
       answerFinished: () => Promise<void>;
       answerReady: () => Promise<void>;
+      requestHint: () => Promise<void>;
+      setHearing: (hearing: import('./mock-interview').MockHearing) => Promise<void>;
       retryScoring: () => Promise<void>;
       endSession: () => Promise<void>;
       clear: () => Promise<void>;
@@ -151,10 +152,6 @@ declare global {
       exportMockReport: (format: ExportFormat) => Promise<string | null>;
       clearAll: () => Promise<void>;
       setPlaceholderData: () => Promise<void>;
-      saveImage: (opts: {
-        filename: string;
-        data: number[];
-      }) => Promise<{ filePath: string | null }>;
     };
 
     // Auto-updater management

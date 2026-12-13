@@ -7,6 +7,7 @@ import { useAudioInputDevices } from '@/hooks/use-audio-devices';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { useT } from '@/i18n';
 import { canStartSession } from '@/lib/credit-gate';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 import type { MockInterviewSetup } from '@/types/mock-interview';
 import { MockDifficulty, MockSeniority } from '@/types/mock-interview';
@@ -102,7 +103,7 @@ export function useMockInterviewSetupForm(onStart: (setup: MockInterviewSetup) =
       });
     } catch (error) {
       console.error('Failed to start mock interview:', error);
-      toast.error(error instanceof Error ? error.message : t.mock.session.startFailed);
+      toast.error(errorText(error, t.mock.session.startFailed));
     } finally {
       setStarting(false);
     }

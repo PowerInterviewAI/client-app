@@ -68,15 +68,11 @@ export const fr: Translation = {
       },
       mockHints: {
         label: 'Entretien d’entraînement',
-        title: 'Des indices pendant un entretien d’entraînement ?',
+        title: 'Des suggestions en direct pendant un entretien d’entraînement ?',
       },
       zoom: {
         label: 'Taille',
         title: 'Est-ce confortable à lire ?',
-      },
-      transcript: {
-        label: 'Transcription',
-        title: 'Afficher une transcription en direct ?',
       },
     },
 
@@ -327,14 +323,8 @@ export const fr: Translation = {
     description: (combo: string) => `Met à l’échelle toute l’application. Aussi avec ${combo}.`,
   },
 
-  transcriptPanelField: {
-    label: 'Afficher le panneau de transcription',
-    description: (combo: string) =>
-      `Transcription en direct sous vos suggestions. Basculer avec ${combo}.`,
-  },
-
   hideTaskbarField: {
-    label: 'Masquer l’icône de la barre des tâches pendant les entretiens',
+    label: 'Masquer l’icône de la barre des tâches pendant les entretiens en direct',
     description:
       'Garde la fenêtre au premier plan (sur macOS, l’icône du Dock est aussi masquée). Elle ne peut pas être réduite : relancez l’application si vous la perdez.',
   },
@@ -352,7 +342,7 @@ export const fr: Translation = {
     current: (value: string) => `Opacité en entretien en direct : ${value}`,
   },
   mockHintsField: {
-    label: 'Afficher des indices pendant les entretiens d’entraînement',
+    label: 'Afficher les suggestions en direct pendant les entretiens d’entraînement',
     description:
       'Affiche la réponse de l’assistant à côté de chaque question, pour la comparer à la vôtre.',
   },
@@ -382,7 +372,8 @@ export const fr: Translation = {
     keys: {
       StopAll: {
         title: 'Tout arrêter',
-        description: 'Arrête l’assistant et quitte le mode furtif',
+        description:
+          'Arrête l’assistant et quitte le mode furtif. Pendant un entretien d’entraînement, demande avant d’y mettre fin.',
       },
       ToggleStealth: {
         title: 'Mode furtif',
@@ -392,10 +383,6 @@ export const fr: Translation = {
       StealthOpacity: {
         title: 'Opacité en mode furtif',
         description: 'Fait défiler l’opacité de la fenêtre en mode furtif',
-      },
-      ToggleTranscript: {
-        title: 'Afficher la transcription',
-        description: 'Affiche ou masque le panneau de transcription, y compris en mode furtif',
       },
       ToggleSuggestionMode: {
         title: 'Indices / Phrases complètes',
@@ -432,8 +419,8 @@ export const fr: Translation = {
       },
       ClearCaptures: { title: 'Effacer les captures', description: 'Efface les captures d’écran' },
       TriggerWithoutCaptures: {
-        title: 'Demander sans captures',
-        description: 'Génère une suggestion sans captures',
+        title: 'Demander une suggestion',
+        description: 'Répond aux captures en attente ou, à défaut, à la conversation',
       },
       TriggerWithCaptures: {
         title: 'Demander avec captures',
@@ -489,8 +476,6 @@ export const fr: Translation = {
     startLive: 'Démarrer l’assistant en direct',
     switchToFullSentence: 'Passer aux phrases complètes',
     switchToHintOnly: 'Passer aux indices seulement',
-    hideTranscript: 'Masquer la transcription',
-    showTranscript: 'Afficher la transcription',
     documentation: 'Aide',
     hotkeys: 'Raccourcis clavier',
     switchToLight: 'Passer en mode clair',
@@ -573,8 +558,6 @@ export const fr: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: 'Masquer la transcription',
-    showTranscription: 'Afficher la transcription',
     enterStealth: 'Passer en mode furtif',
     stealthMode: 'Mode furtif',
     stealthUnavailable:
@@ -588,25 +571,11 @@ export const fr: Translation = {
     clearCapturesTooltip: 'Effacer les captures',
     clearCapturesFailed: 'Impossible d’effacer les captures',
     generateSuggestion: 'Générer une suggestion à la demande',
-    generateSuggestionTooltip: 'Générer une suggestion',
+    generateSuggestionTooltip: 'Demander une suggestion',
     generateSuggestionFailed: 'Impossible de générer la suggestion',
-    clear: 'Effacer',
-    clearInterview: 'Effacer l’entretien',
-    clearFailed: 'Impossible d’effacer',
-    exportInterview: 'Exporter l’entretien',
-    exportTheInterview: 'Exporter cet entretien',
-    nothingToExport: 'Rien à exporter pour l’instant',
-    nothingToExportDescription:
-      'Faites d’abord un entretien, puis exportez la transcription et les suggestions.',
-    exportFailed: 'Impossible d’exporter l’entretien',
-    exportDocx: 'Document Word (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
-    transcript: 'Transcription',
-    transcriptionShown: (combo: string) => `Transcription : affichée (${combo})`,
-    transcriptionHidden: (combo: string) => `Transcription : masquée (${combo})`,
     showHotkeys: 'Raccourcis',
     showHotkeysLabel: 'Afficher les raccourcis clavier',
   },
@@ -655,19 +624,22 @@ export const fr: Translation = {
     autoScroll: 'Défilement auto',
     enableAutoScroll: 'Activer le défilement automatique',
     scrollToBottom: 'Aller en bas',
-    scrollToTop: 'Aller en haut',
+    goToNewest: 'Aller à la suggestion la plus récente',
 
-    transcription: 'Transcription',
-    noTranscripts: 'Aucune transcription pour l’instant',
     interviewer: 'Recruteur',
+    suggestedAnswer: 'Réponse suggérée',
 
     liveSuggestions: 'Suggestions en direct',
+    hintAfterQuestion: 'La suggestion apparaît après la question.',
     noSuggestions: 'Aucune suggestion pour l’instant',
     idleNoGeneration: 'Inactif : rien de généré pour l’instant',
 
     triggeredSuggestions: 'Suggestions à la demande',
     noTriggeredSuggestions: 'Aucune suggestion à la demande pour l’instant',
     suggestionCanceled: 'Suggestion annulée',
+    sendingCapture: 'Envoi de la capture…',
+    captureReady: (combo: string) => `Appuyez sur ${combo} pour obtenir une réponse`,
+    askAgain: (combo: string) => `Appuyez sur ${combo} pour redemander`,
 
     mockInterview: 'Entretien d’entraînement',
     questionProgress: (current: number, total: number) => `Question ${current} sur ${total}`,
@@ -676,9 +648,6 @@ export const fr: Translation = {
     followUp: 'Relance',
     skipped: 'Passée',
     noAnswer: 'Sans réponse',
-
-    resizeTranscript: 'Redimensionner le panneau de transcription',
-    resizeHint: 'Faites glisser pour redimensionner, double-cliquez pour réinitialiser',
   },
 
   saveHistory: {
@@ -689,11 +658,6 @@ export const fr: Translation = {
     exportFailed: 'Impossible d’exporter l’entretien',
 
     live: {
-      clear: {
-        title: 'Enregistrer cet entretien avant de l’effacer ?',
-        body: 'La transcription et les suggestions seront perdues.',
-        discard: 'Effacer sans enregistrer',
-      },
       start: {
         title: 'Enregistrer cet entretien avant d’en commencer un autre ?',
         body: 'La transcription et les suggestions seront perdues.',
@@ -737,11 +701,6 @@ export const fr: Translation = {
     },
 
     mock: {
-      clear: {
-        title: 'Enregistrer d’abord le rapport de l’entretien d’entraînement ?',
-        body: 'Ce rapport et vos réponses seront perdus.',
-        discard: 'Effacer sans enregistrer',
-      },
       start: {
         title: 'Enregistrer d’abord le rapport de l’entretien d’entraînement ?',
         body: 'Ce rapport et vos réponses seront perdus.',
@@ -764,7 +723,8 @@ export const fr: Translation = {
         discard: 'Se déconnecter sans enregistrer',
       },
       'web-account': {
-        title: 'Enregistrer le rapport de votre entretien d’entraînement avant d’ouvrir votre compte ?',
+        title:
+          'Enregistrer le rapport de votre entretien d’entraînement avant d’ouvrir votre compte ?',
         body: 'Changer votre mot de passe sur le site déconnecte cette application, et ce rapport et vos réponses seraient perdus.',
         discard: 'Ouvrir sans enregistrer',
       },
@@ -779,7 +739,7 @@ export const fr: Translation = {
   screenCapture: {
     capturableLabel: 'Visible en capture',
     capturableHint:
-      'Les partages d’écran et les enregistrements voient cette fenêtre. Désactivez « Autoriser la capture d’écran » dans la configuration pour la masquer.',
+      'Les partages d’écran et les enregistrements voient cette fenêtre. Désactivez « Autoriser la capture d’écran » dans les Réglages pour la masquer.',
     limitedLabel: 'Protection limitée',
     limitedHint:
       'Masquée de la plupart des captures, mais sur macOS les enregistreurs récents et certaines applications de réunion peuvent encore la voir.',
@@ -819,7 +779,7 @@ export const fr: Translation = {
     proceed: 'Démarrer quand même',
     setTitle: 'Votre contexte est-il à jour ?',
     setDescription:
-      'Les suggestions s’appuient sur le contexte enregistré dans votre compte. S’il décrit encore un entretien précédent, les réponses viseront le mauvais poste.',
+      'Les suggestions et les questions d’entraînement s’appuient sur le contexte enregistré dans votre compte. S’il décrit encore un entretien précédent, elles viseront le mauvais poste.',
     review: 'Vérifier le contexte',
     confirm: 'Il est à jour',
     notSet: 'Non renseigné',
@@ -897,7 +857,7 @@ export const fr: Translation = {
       },
       questions: 'Questions posées',
       questionOption: (count: number, minutes: number) =>
-        `${count} ${n(count, 'question', 'questions')}, environ ${minutes} min`,
+        `${count} ${n(count, 'question', 'questions')}, ~${minutes} min`,
       difficulty: 'Difficulté',
       difficultyOptions: {
         easy: {
@@ -941,8 +901,22 @@ export const fr: Translation = {
       hintsOn: 'Suggestions en direct : activées',
       hintsOff: 'Suggestions en direct : désactivées',
       hintsOnHint: 'Affiche ce que répondrait l’assistant en direct',
-      hintsOffHint: 'S’entraîner sans indice',
+      hintsOffHint: 'S’entraîner sans suggestions',
       endInterview: 'Terminer l’entretien',
+      howTo: (done: string) =>
+        `Répondez à voix haute, comme en entretien réel. Appuyez sur « ${done} » quand vous avez fini. Une longue pause envoie aussi votre réponse.`,
+      pausing: 'Continuez, sinon votre réponse est envoyée dans',
+      nothingHeard: 'Rien entendu, vérifiez votre micro. La question sera ignorée dans',
+      notHearing:
+        'Connexion perdue - reconnexion en cours. Ce que vous dites maintenant risque de ne pas être entendu.',
+      microphoneLost: 'Votre micro ne répond plus. Vérifiez qu’il est bien branché.',
+      endTitle: 'Terminer l’entretien ?',
+      endScored:
+        'Vos réponses seront notées maintenant. Vous ne pourrez pas revenir aux questions restantes.',
+      endEmpty: 'Vous n’avez encore répondu à rien, il n’y aura donc pas de rapport.',
+      endWhileScoring:
+        'Votre rapport est encore en cours de rédaction. Si vous terminez maintenant, vos réponses sont conservées mais sans note.',
+      keepGoing: 'Continuer',
       startFailed: 'Impossible de démarrer l’entretien d’entraînement',
       startingPage: 'Démarrage de l’entretien d’entraînement…',
     },
@@ -977,11 +951,12 @@ export const fr: Translation = {
   mainRoute: {
     redirectingToLogin: 'Redirection vers la connexion…',
     authenticating: 'Authentification…',
-    transcriptionHidden: 'La transcription est masquée',
     awaitingFirstQuestion: {
       title: 'En attente de la première question…',
       description:
         'Les suggestions s’affichent ici dès que le recruteur pose une question. Raccourcis utiles pendant l’entretien :',
+      interviewerUnheard:
+        'Nous vous entendons, mais pas encore le recruteur. Vérifiez que le son de l’appel sort bien de cet ordinateur.',
     },
   },
 
@@ -996,7 +971,7 @@ export const fr: Translation = {
     lostWindow: {
       title: 'Fenêtre perdue ?',
       body: (appName: string) =>
-        `En mode furtif, ${appName} quitte la barre des tâches et le Dock de macOS pour rester invisible lorsque vous partagez votre écran, ce qui signifie aussi qu’une fenêtre réduite n’a aucun bouton sur lequel cliquer. Relancez simplement ${appName} : il ne démarre pas une deuxième copie, il fait revenir cette fenêtre. Hors du mode furtif, le bouton de la barre des tâches et l’icône du Dock sont là comme d’habitude, sauf si vous avez activé « Masquer l’icône de la barre des tâches pendant les entretiens ».`,
+        `En mode furtif, ${appName} quitte la barre des tâches et le Dock de macOS pour rester invisible lorsque vous partagez votre écran, ce qui signifie aussi qu’une fenêtre réduite n’a aucun bouton sur lequel cliquer. Relancez simplement ${appName} : il ne démarre pas une deuxième copie, il fait revenir cette fenêtre. Hors du mode furtif, le bouton de la barre des tâches et l’icône du Dock sont là comme d’habitude, sauf si vous avez activé « Masquer l’icône de la barre des tâches pendant les entretiens en direct ».`,
     },
 
     language: {
@@ -1034,8 +1009,8 @@ export const fr: Translation = {
         ' contient qui vous êtes : le nom que vous utilisez, le profil ou CV dont s’inspirent vos suggestions et le contexte du poste visé. Votre mot de passe, votre formule et vos paiements sont dans votre compte sur le site, qu’elle ouvre pour vous.',
       configurationLabel: 'Réglages',
       configurationBody:
-        ' contient le déroulement de l’entretien : la langue de l’application, votre micro (avec un test), la langue de l’entretien, le style des suggestions et l’ancrage du panneau de transcription. Rien n’est à enregistrer ; chaque modification s’applique aussitôt.',
-      both: 'Les deux sont accessibles depuis l’accueil, le menu de la barre de titre et la palette Cmd/Ctrl+K. Une nouvelle installation les parcourt toutes une fois au premier lancement.',
+        ' contient le déroulement de l’entretien : la langue de l’application, votre micro (avec un test), la langue de l’entretien et le style des suggestions. Rien n’est à enregistrer ; chaque modification s’applique aussitôt.',
+      both: 'Les deux sont accessibles depuis la barre de navigation à gauche et la palette Cmd/Ctrl+K. Une nouvelle installation les parcourt toutes une fois au premier lancement.',
     },
 
     hotkeys: 'Raccourcis',
@@ -1059,8 +1034,7 @@ export const fr: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, jusqu’au ${date}`,
       daysLeft: (days: number) => `${days} ${n(days, 'jour restant', 'jours restants')}`,
       freePlan: 'Formule gratuite',
-      freeLeft: (duration: string) =>
-        `Il vous reste ${duration} d’entretiens avec le modèle Lite.`,
+      freeLeft: (duration: string) => `Il vous reste ${duration} d’entretiens avec le modèle Lite.`,
       freeUsedUp: 'Plus de temps gratuit. Abonnez-vous pour continuer vos entretiens.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1102,7 +1076,6 @@ export const fr: Translation = {
     languageHalfAppliedHint:
       'Elle continue d’essayer. Arrêtez puis relancez l’assistant si elle ne revient pas.',
     saveSuggestionModeFailed: 'Impossible d’enregistrer le mode de suggestion',
-    saveTranscriptPanelFailed: 'Impossible d’enregistrer le réglage du panneau de transcription',
     saveMockHintsFailed: 'Impossible d’enregistrer le réglage des suggestions en direct',
     saveHideTaskbarFailed:
       'Impossible d’enregistrer le réglage de la barre des tâches. Veuillez réessayer.',
@@ -1114,6 +1087,9 @@ export const fr: Translation = {
   },
 
   assistant: {
+    cannotReachServer: 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.',
+    microphoneUnavailable:
+      'Impossible d’ouvrir le micro. Vérifiez qu’il est branché, autorisé et qu’aucune autre application ne l’utilise.',
     mockRunning: 'Arrêtez l’entretien d’entraînement avant de lancer une séance en direct.',
     stoppedUncleanly: 'L’assistant s’est arrêté, mais tout ne s’est pas fermé proprement',
     stoppedUncleanlyHint:
@@ -1125,7 +1101,7 @@ export const fr: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `Périphérique d’entrée audio « ${deviceName} » introuvable. Choisissez-en un autre dans les réglages audio de l’écran principal.`,
+      `Périphérique d’entrée audio « ${deviceName} » introuvable. Choisissez-en un autre dans les Réglages.`,
   },
 
   creditGate: {
@@ -1152,7 +1128,8 @@ export const fr: Translation = {
   },
 
   trialNotice: {
-    freeTierLead: 'Formule gratuite : 15 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
+    freeTierLead:
+      'Formule gratuite : 15 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
     freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Abonnez-vous pour des entretiens illimités avec le modèle ',

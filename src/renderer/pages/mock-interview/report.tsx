@@ -1,4 +1,4 @@
-import { CircleCheck, FileText, Hash, Loader, Target } from 'lucide-react';
+import { CircleCheck, FileCode, FileText, Loader, TrendingUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { type Translation, useT } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 import { cn } from '@/lib/utils';
 import type { MockInterviewSessionState } from '@/types/mock-interview';
 
@@ -132,7 +133,7 @@ export function ReportScreen({
       // the one export of the three that left "where did that go" unanswered.
       if (filePath) showExportSuccessToast(filePath, format);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t.mock.report.exportFailed);
+      toast.error(errorText(error, t.mock.report.exportFailed));
     } finally {
       setSaving(null);
     }
@@ -157,208 +158,217 @@ export function ReportScreen({
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center overflow-y-auto p-8">
-      <div className="w-full max-w-3xl space-y-6">
-        {/* Visually hidden: the score is the visual headline, but this route still needs a
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto p-8">
+        <div className="w-full max-w-3xl space-y-6">
+          {/* Visually hidden: the score is the visual headline, but this route still needs a
             landmark for screen-reader heading navigation to land on. */}
-        <h1 ref={headingRef} tabIndex={-1} className="sr-only">
-          {t.mock.report.heading}
-        </h1>
-        {reportError && (
-          <Alert variant="destructive">
-            {/* `gap-3` overrides AlertDescription's own `gap-1`: it is a grid, and the default
+          <h1 ref={headingRef} tabIndex={-1} className="sr-only">
+            {t.mock.report.heading}
+          </h1>
+          {reportError && (
+            <Alert variant="destructive">
+              {/* `gap-3` overrides AlertDescription's own `gap-1`: it is a grid, and the default
                 gap is sized for two lines of copy rather than copy followed by a control. */}
-            <AlertDescription className="gap-3">
-              <span>{t.mock.report.scoreFailed(reportError)}</span>
-              {/* The answers are kept, so scoring can be asked for again without re-running the
+              <AlertDescription className="gap-3">
+                <span>{t.mock.report.scoreFailed(reportError.replace(/[.。]$/, ''))}</span>
+                {/* The answers are kept, so scoring can be asked for again without re-running the
                   interview. Not automatic - see `retryScoring` in the service for why the spend
                   is the candidate's to make. */}
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={rescoring}
-                onClick={() => void onRetryScoring()}
-              >
-                {rescoring ? (
-                  <>
-                    <Loader className="animate-spin" />
-                    {t.mock.report.scoring}
-                  </>
-                ) : (
-                  t.mock.report.scoreAgain
-                )}
-              </Button>
-            </AlertDescription>
-          </Alert>
-        )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={rescoring}
+                  onClick={() => void onRetryScoring()}
+                >
+                  {rescoring ? (
+                    <>
+                      <Loader className="animate-spin" />
+                      {t.mock.report.scoring}
+                    </>
+                  ) : (
+                    t.mock.report.scoreAgain
+                  )}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
 
-        {report && (
-          <Card className="py-5">
-            <CardContent className="flex flex-col items-center gap-6 sm:flex-row">
-              {/* The number and verdict below read as two unrelated lines to a screen reader
+          {report && (
+            <Card className="py-5">
+              <CardContent className="flex flex-col items-center gap-6 sm:flex-row">
+                {/* The number and verdict below read as two unrelated lines to a screen reader
                   without this - visually the "82" is self-evidently a score because of its size
                   and position, which carries no meaning once read aloud in sequence. */}
-              <h2 className="sr-only">{t.mock.report.overallScore}</h2>
-              <ScoreRing score={report.overall_score} />
-              <div className="min-w-0 flex-1 text-center sm:text-left">
-                {/* Hidden from assistive tech: the sr-only heading above already says this. */}
-                <p
-                  aria-hidden="true"
-                  className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
-                >
-                  {t.mock.report.overallScore}
-                </p>
-                <p
-                  className={cn(
-                    'mt-1 text-2xl font-semibold tracking-tight',
-                    scoreTone(report.overall_score).text
-                  )}
-                >
-                  {scoreVerdict(t, report.overall_score)}
-                </p>
-                {/* One bar per question, so the shape of the interview - a strong start that
+                <h2 className="sr-only">{t.mock.report.overallScore}</h2>
+                <ScoreRing score={report.overall_score} />
+                <div className="min-w-0 flex-1 text-center sm:text-left">
+                  {/* Hidden from assistive tech: the sr-only heading above already says this. */}
+                  <p
+                    aria-hidden="true"
+                    className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                  >
+                    {t.mock.report.overallScore}
+                  </p>
+                  <p
+                    className={cn(
+                      'mt-1 text-2xl font-semibold tracking-tight',
+                      scoreTone(report.overall_score).text
+                    )}
+                  >
+                    {scoreVerdict(t, report.overall_score)}
+                  </p>
+                  {/* One bar per question, so the shape of the interview - a strong start that
                     tailed off, one weak answer among good ones - is visible before reading any. */}
-                {report.questions.length > 0 && (
-                  <div className="mt-4 flex h-10 items-end gap-1" aria-hidden="true">
-                    {report.questions.map((q, i) => (
-                      <div
-                        key={i}
-                        title={`${i + 1}. ${q.score}`}
-                        className={cn('flex-1 rounded-sm', scoreTone(q.score).bar)}
-                        style={{ height: `${Math.max(8, q.score)}%` }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {report && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <h2 className="flex items-center gap-2 leading-none font-semibold text-sm">
-                  <CircleCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-                  {t.mock.report.strengths}
-                </h2>
-              </CardHeader>
-              <CardContent>
-                {report.strengths.length > 0 ? (
-                  <ul className="list-disc space-y-1 pl-4 text-sm">
-                    {report.strengths.map((s, i) => (
-                      <li key={i} dir="auto">
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted-foreground">{t.mock.report.nothingNoted}</p>
-                )}
+                  {report.questions.length > 0 && (
+                    <div className="mt-4 flex h-10 items-end gap-1" aria-hidden="true">
+                      {report.questions.map((q, i) => (
+                        <div
+                          key={i}
+                          title={`${i + 1}. ${q.score}`}
+                          className={cn('flex-1 rounded-sm', scoreTone(q.score).bar)}
+                          style={{ height: `${Math.max(8, q.score)}%` }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader>
-                <h2 className="flex items-center gap-2 leading-none font-semibold text-sm">
-                  <Target className="h-4 w-4 text-amber-500" aria-hidden="true" />
-                  {t.mock.report.gaps}
-                </h2>
-              </CardHeader>
-              <CardContent>
-                {report.gaps.length > 0 ? (
-                  <ul className="list-disc space-y-1 pl-4 text-sm">
-                    {report.gaps.map((g, i) => (
-                      <li key={i} dir="auto">
-                        {g}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted-foreground">{t.mock.report.nothingNoted}</p>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        )}
+          )}
 
-        <Card>
-          <CardHeader>
-            <h2 className="leading-none font-semibold text-sm">{t.mock.report.perQuestion}</h2>
-          </CardHeader>
-          <CardContent>
-            <Accordion type="single" collapsible>
-              {(report?.questions.length ? report.questions : answers).map((entry, i) => {
-                const scored = 'score' in entry ? entry : null;
-                return (
-                  <AccordionItem key={i} value={`q-${i}`}>
-                    <AccordionTrigger>
-                      <span className="flex flex-1 items-center gap-2 pr-2">
-                        <span dir="auto" className="line-clamp-1 flex-1 text-left">
-                          {entry.question}
-                        </span>
-                        {scored && (
-                          <span className="flex shrink-0 items-center gap-2">
-                            <span
-                              className="h-1.5 w-16 overflow-hidden rounded-full bg-muted"
-                              aria-hidden="true"
-                            >
+          {report && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <h2 className="flex items-center gap-2 leading-none font-semibold text-sm">
+                    <CircleCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
+                    {t.mock.report.strengths}
+                  </h2>
+                </CardHeader>
+                <CardContent>
+                  {report.strengths.length > 0 ? (
+                    <ul className="list-disc space-y-1 pl-4 text-sm">
+                      {report.strengths.map((s, i) => (
+                        <li key={i} dir="auto">
+                          {s}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t.mock.report.nothingNoted}</p>
+                  )}
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <h2 className="flex items-center gap-2 leading-none font-semibold text-sm">
+                    <TrendingUp className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                    {t.mock.report.gaps}
+                  </h2>
+                </CardHeader>
+                <CardContent>
+                  {report.gaps.length > 0 ? (
+                    <ul className="list-disc space-y-1 pl-4 text-sm">
+                      {report.gaps.map((g, i) => (
+                        <li key={i} dir="auto">
+                          {g}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t.mock.report.nothingNoted}</p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          <Card>
+            <CardHeader>
+              <h2 className="leading-none font-semibold text-sm">{t.mock.report.perQuestion}</h2>
+            </CardHeader>
+            <CardContent>
+              <Accordion type="single" collapsible>
+                {(report?.questions.length ? report.questions : answers).map((entry, i) => {
+                  const scored = 'score' in entry ? entry : null;
+                  return (
+                    <AccordionItem key={i} value={`q-${i}`}>
+                      <AccordionTrigger>
+                        <span className="flex flex-1 items-center gap-2 pr-2">
+                          <span
+                            dir="auto"
+                            className="line-clamp-1 flex-1 text-left in-data-[state=open]:line-clamp-none"
+                          >
+                            {entry.question}
+                          </span>
+                          {scored && (
+                            <span className="flex shrink-0 items-center gap-2">
+                              <span
+                                className="h-1.5 w-16 overflow-hidden rounded-full bg-muted"
+                                aria-hidden="true"
+                              >
+                                <span
+                                  className={cn(
+                                    'block h-full rounded-full',
+                                    scoreTone(scored.score).bar
+                                  )}
+                                  style={{ width: `${Math.max(0, Math.min(100, scored.score))}%` }}
+                                />
+                              </span>
                               <span
                                 className={cn(
-                                  'block h-full rounded-full',
-                                  scoreTone(scored.score).bar
+                                  'w-7 text-right text-sm font-semibold tabular-nums',
+                                  scoreTone(scored.score).text
                                 )}
-                                style={{ width: `${Math.max(0, Math.min(100, scored.score))}%` }}
-                              />
+                              >
+                                {scored.score}
+                              </span>
                             </span>
-                            <span
-                              className={cn(
-                                'w-7 text-right text-sm font-semibold tabular-nums',
-                                scoreTone(scored.score).text
-                              )}
-                            >
-                              {scored.score}
-                            </span>
-                          </span>
+                          )}
+                        </span>
+                      </AccordionTrigger>
+                      <AccordionContent className="space-y-3">
+                        <div>
+                          <p className="text-xs font-medium text-muted-foreground">
+                            {t.mock.report.yourAnswer}
+                          </p>
+                          <p dir="auto" className="text-sm">
+                            {entry.answer || t.mock.report.noAnswerRecorded}
+                          </p>
+                        </div>
+                        {scored && (
+                          <>
+                            <div>
+                              <p className="text-xs font-medium text-muted-foreground">
+                                {t.mock.report.score}
+                              </p>
+                              <p dir="auto" className="text-sm">
+                                {scored.justification}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-medium text-muted-foreground">
+                                {t.mock.report.strongerAnswer}
+                              </p>
+                              <SafeMarkdown content={scored.stronger_answer} />
+                            </div>
+                          </>
                         )}
-                      </span>
-                    </AccordionTrigger>
-                    <AccordionContent className="space-y-3">
-                      <div>
-                        <p className="text-xs font-medium text-muted-foreground">
-                          {t.mock.report.yourAnswer}
-                        </p>
-                        <p dir="auto" className="text-sm">
-                          {entry.answer || t.mock.report.noAnswerRecorded}
-                        </p>
-                      </div>
-                      {scored && (
-                        <>
-                          <div>
-                            <p className="text-xs font-medium text-muted-foreground">
-                              {t.mock.report.score}
-                            </p>
-                            <p dir="auto" className="text-sm">
-                              {scored.justification}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-xs font-medium text-muted-foreground">
-                              {t.mock.report.strongerAnswer}
-                            </p>
-                            <SafeMarkdown content={scored.stronger_answer} />
-                          </div>
-                        </>
-                      )}
-                    </AccordionContent>
-                  </AccordionItem>
-                );
-              })}
-            </Accordion>
-          </CardContent>
-        </Card>
+                      </AccordionContent>
+                    </AccordionItem>
+                  );
+                })}
+              </Accordion>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Outside the scroller: below a breakdown of up to twelve questions, saving the report was
+          a control nobody saw until they had scrolled past all of it. */}
+      <div className="shrink-0 border-t border-border/60 px-8 py-3">
+        <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2">
           <div className="flex gap-2">
             <Button
               variant="outline"
@@ -368,9 +378,9 @@ export function ReportScreen({
               onClick={() => void save('docx')}
             >
               {saving === 'docx' ? (
-                <Loader className="mr-2 h-4 w-4 animate-spin" />
+                <Loader className="h-4 w-4 animate-spin" />
               ) : (
-                <FileText className="mr-2 h-4 w-4" />
+                <FileText className="h-4 w-4" />
               )}
               {t.mock.report.saveAsWord}
             </Button>
@@ -382,9 +392,9 @@ export function ReportScreen({
               onClick={() => void save('md')}
             >
               {saving === 'md' ? (
-                <Loader className="mr-2 h-4 w-4 animate-spin" />
+                <Loader className="h-4 w-4 animate-spin" />
               ) : (
-                <Hash className="mr-2 h-4 w-4" />
+                <FileCode className="h-4 w-4" />
               )}
               {t.mock.report.saveAsMarkdown}
             </Button>

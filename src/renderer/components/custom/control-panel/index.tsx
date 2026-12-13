@@ -14,6 +14,7 @@ import { useScreenCaptureStatus } from '@/hooks/use-screen-capture-status';
 import { useT } from '@/i18n';
 import { isMac } from '@/lib/consts';
 import { canStartSession } from '@/lib/credit-gate';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
@@ -56,7 +57,7 @@ export default function ControlPanel() {
   // every render that hands `useEndLiveSession` a new closure.
   //
   // Out of stealth it ends the way Stop ends it, so the candidate is offered the transcript before
-  // it goes. In stealth it ends the way the stop hotkey does - stopped, nothing more - because
+  // it goes. In stealth it stops, nothing more: unlike the stop hotkey, nobody asked for it, and
   // stealth means a screen share is likely live, and a modal save prompt and a jump to the
   // dashboard are the last things to put on it. The transcript stays, and the next Start asks.
   //
@@ -218,7 +219,7 @@ export default function ControlPanel() {
       // three-second "Stopping" for a session that never started, and its own failure would
       // land here as an unhandled rejection.
       console.error('Failed to start assistant:', error);
-      toast.error(error instanceof Error ? error.message : t.controlPanel.startFailed);
+      toast.error(errorText(error, t.controlPanel.startFailed));
       setReturnHomePending(true);
     }
   };
@@ -247,7 +248,10 @@ export default function ControlPanel() {
     // this goes ahead. Asked before the permission gate rather than after: a user who is about
     // to be sent into System Settings should not have answered a question first that the trip
     // makes moot.
-    if (!(await confirmDiscard('start'))) return;
+    if (!(await confirmDiscard('start'))) {
+      handleStartCancelled();
+      return;
+    }
 
     if (isMac) {
       const electron = getElectron();
@@ -278,14 +282,14 @@ export default function ControlPanel() {
     setHeadphoneNoticeOpen(true);
   };
 
-  // Backing out of the headphone notice backs out of the whole start, and this screen only
+  // Backing out of any question Start asks backs out of the whole start, and this screen only
   // exists for a session that is starting or running - the console reached this way carries no
   // Start of its own, so cancelling used to leave the candidate on an inert bar with the one
   // enabled control being the way back they had not asked for. Home is where both kinds of
   // session are chosen, which is the decision cancelling here actually re-opens.
   //
-  // Nothing to tear down: the notice is the first thing Start asks, ahead of the save prompt and
-  // the permission gate, so no service has been touched and `runningState` is still Idle.
+  // Nothing to tear down: all of them are asked before any service is touched, so `runningState` is
+  // still Idle.
   const handleStartCancelled = () => {
     navigate('/');
   };
@@ -335,7 +339,10 @@ export default function ControlPanel() {
 
           Zoom is held at the right edge by ml-auto: it changes how the app is viewed rather than
           what it does, and mixing it into the run would make it read as another interview control. */}
-      <div id="control-panel" className="flex items-center gap-4 px-1 pb-1 pt-0.5">
+      <div
+        id="control-panel"
+        className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pb-1 pt-0.5"
+      >
         <MainGroup onStop={endLiveSession} />
 
         <div className="h-5 w-px bg-border" aria-hidden="true" />
@@ -362,7 +369,10 @@ export default function ControlPanel() {
 
         {/* Status, then view: whether the session can hear sits beside zoom at the right edge,
             apart from the controls, because it is something to glance at rather than press. */}
-        <div className="ml-auto flex items-center gap-2">
+        {/* Zoomed in, the row no longer fits and the zoom control was what went off the edge. Two rows
+            below the width it needs with "Reconnecting" showing, so a dropped connection does not
+            change the number of them. */}
+        <div className="ml-auto flex items-center justify-end gap-2 max-[815px]:basis-full">
           {runningState === RunningState.Running && <ScreenCaptureBadge variant="bar" />}
           <LiveSignal />
           <ZoomControl />
@@ -391,6 +401,7 @@ export default function ControlPanel() {
           open={permGateOpen}
           onOpenChange={setPermGateOpen}
           onProceed={doStart}
+          onCancel={handleStartCancelled}
         />
       )}
     </>

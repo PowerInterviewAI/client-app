@@ -64,15 +64,11 @@ export const ja: Translation = {
       },
       mockHints: {
         label: '模擬面接',
-        title: '模擬面接でヒントを表示しますか？',
+        title: '模擬面接でライブ提案を表示しますか？',
       },
       zoom: {
         label: 'サイズ',
         title: '読みやすい大きさですか？',
-      },
-      transcript: {
-        label: '文字起こし',
-        title: 'リアルタイムの文字起こしを表示しますか？',
       },
     },
 
@@ -312,12 +308,6 @@ export const ja: Translation = {
     description: (combo: string) => `アプリ全体を拡大・縮小します。${combo} でも操作できます。`,
   },
 
-  transcriptPanelField: {
-    label: '文字起こしパネルを表示',
-    description: (combo: string) =>
-      `提案の下にリアルタイムの文字起こしを表示します。${combo} で切り替えます。`,
-  },
-
   hideTaskbarField: {
     label: 'ライブ面接中はタスクバーのアイコンを隠す',
     description:
@@ -337,7 +327,7 @@ export const ja: Translation = {
     current: (value: string) => `ライブ面接中の不透明度: ${value}`,
   },
   mockHintsField: {
-    label: '模擬面接でヒントを表示',
+    label: '模擬面接でライブ提案を表示',
     description: '各質問の横にアシスタントの回答を表示し、自分の回答と比べられます。',
   },
 
@@ -365,7 +355,8 @@ export const ja: Translation = {
     keys: {
       StopAll: {
         title: 'すべて停止',
-        description: 'アシスタントを停止し、ステルスモードを終了します',
+        description:
+          'アシスタントを停止し、ステルスモードを終了します。模擬面接では、終了する前に確認します。',
       },
       ToggleStealth: {
         title: 'ステルス切り替え',
@@ -373,12 +364,8 @@ export const ja: Translation = {
           'ライブ面接中、ウィンドウをクリックが透過するオーバーレイにし、タスクバーから隠します。同じキーで元に戻ります。',
       },
       StealthOpacity: {
-        title: 'ステルスモードの透明度',
-        description: 'ステルスモードでウィンドウの透明度を切り替えます',
-      },
-      ToggleTranscript: {
-        title: '文字起こしの切り替え',
-        description: '文字起こしパネルを表示・非表示にします - ステルスモードでも使えます',
+        title: 'ステルスモードの不透明度',
+        description: 'ステルスモードでウィンドウの不透明度を切り替えます',
       },
       ToggleSuggestionMode: {
         title: 'ヒントのみ / 完全な文章',
@@ -415,8 +402,8 @@ export const ja: Translation = {
         description: '撮影したスクリーンショットを消去します',
       },
       TriggerWithoutCaptures: {
-        title: 'キャプチャなしで生成',
-        description: 'スクリーンショットを使わずに提案を生成します',
+        title: '提案をリクエスト',
+        description: '待機中のキャプチャに回答します。ない場合は会話に回答します',
       },
       TriggerWithCaptures: {
         title: 'キャプチャ付きで生成',
@@ -472,8 +459,6 @@ export const ja: Translation = {
     startLive: 'ライブアシスタントを開始',
     switchToFullSentence: '完全な文章に切り替え',
     switchToHintOnly: 'ヒントのみに切り替え',
-    hideTranscript: '文字起こしを隠す',
-    showTranscript: '文字起こしを表示',
     documentation: 'ヘルプ',
     hotkeys: 'キーボードショートカット',
     switchToLight: 'ライトモードに切り替え',
@@ -555,8 +540,6 @@ export const ja: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: '文字起こしを隠す',
-    showTranscription: '文字起こしを表示',
     enterStealth: 'ステルスモードに入る',
     stealthMode: 'ステルスモード',
     stealthUnavailable: 'ライブ面接の実行中に使用できます - 今はまだ隠すものがありません。',
@@ -569,25 +552,11 @@ export const ja: Translation = {
     clearCapturesTooltip: 'キャプチャを消去',
     clearCapturesFailed: 'キャプチャを消去できませんでした',
     generateSuggestion: 'オンデマンド提案を生成',
-    generateSuggestionTooltip: '提案を生成',
+    generateSuggestionTooltip: '提案をリクエスト',
     generateSuggestionFailed: '提案を生成できませんでした',
-    clear: 'クリア',
-    clearInterview: '面接をクリア',
-    clearFailed: 'クリアできませんでした',
-    exportInterview: '面接をエクスポート',
-    exportTheInterview: 'この面接をエクスポート',
-    nothingToExport: 'エクスポートできるものはまだありません',
-    nothingToExportDescription:
-      '先に面接を行ってから、文字起こしと提案をエクスポートしてください。',
-    exportFailed: '面接をエクスポートできませんでした',
-    exportDocx: 'Word 文書 (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
-    transcript: '文字起こし',
-    transcriptionShown: (combo: string) => `文字起こし：表示（${combo}）`,
-    transcriptionHidden: (combo: string) => `文字起こし：非表示（${combo}）`,
     showHotkeys: 'ショートカット',
     showHotkeysLabel: 'キーボードショートカットを表示',
   },
@@ -636,19 +605,22 @@ export const ja: Translation = {
     autoScroll: '自動スクロール',
     enableAutoScroll: '自動スクロールを有効にする',
     scrollToBottom: '一番下へスクロール',
-    scrollToTop: '一番上へスクロール',
+    goToNewest: '最新の提案へ移動',
 
-    transcription: '文字起こし',
-    noTranscripts: '文字起こしはまだありません',
     interviewer: '面接官',
+    suggestedAnswer: '回答案',
 
     liveSuggestions: 'ライブ提案',
+    hintAfterQuestion: '提案は質問のあとに表示されます。',
     noSuggestions: '提案はまだありません',
     idleNoGeneration: '待機中 - まだ生成されていません',
 
     triggeredSuggestions: 'オンデマンド提案',
     noTriggeredSuggestions: 'オンデマンド提案はまだありません',
     suggestionCanceled: '提案をキャンセルしました',
+    sendingCapture: 'スクリーンショットを送信中…',
+    captureReady: (combo: string) => `${combo} で回答を作成`,
+    askAgain: (combo: string) => `${combo} でもう一度質問`,
 
     mockInterview: '模擬面接',
     questionProgress: (current: number, total: number) => `質問 ${current}/${total}`,
@@ -657,9 +629,6 @@ export const ja: Translation = {
     followUp: '追加質問',
     skipped: 'スキップ',
     noAnswer: '回答なし',
-
-    resizeTranscript: '文字起こしパネルのサイズを変更',
-    resizeHint: 'ドラッグでサイズ変更、ダブルクリックでリセット',
   },
 
   saveHistory: {
@@ -670,11 +639,6 @@ export const ja: Translation = {
     exportFailed: '面接をエクスポートできませんでした',
 
     live: {
-      clear: {
-        title: 'クリアする前にこの面接を保存しますか？',
-        body: '文字起こしと提案は失われます。',
-        discard: '保存せずにクリア',
-      },
       start: {
         title: '新しい面接を始める前にこの面接を保存しますか？',
         body: '文字起こしと提案は失われます。',
@@ -697,7 +661,7 @@ export const ja: Translation = {
       },
       'web-account': {
         title: 'アカウントを開く前に、この面接を保存しますか？',
-        body: 'ウェブサイトでパスワードを変更するとこのアプリはサインアウトされ、文字起こしと提案は失われます。',
+        body: 'ウェブサイトでパスワードを変更するとこのアプリはログアウトされ、文字起こしと提案は失われます。',
         discard: '保存せずに開く',
       },
       stop: {
@@ -718,11 +682,6 @@ export const ja: Translation = {
     },
 
     mock: {
-      clear: {
-        title: '先に模擬面接のレポートを保存しますか？',
-        body: 'このレポートと回答は失われます。',
-        discard: '保存せずにクリア',
-      },
       start: {
         title: '先に模擬面接のレポートを保存しますか？',
         body: 'このレポートと回答は失われます。',
@@ -745,7 +704,7 @@ export const ja: Translation = {
       },
       'web-account': {
         title: 'アカウントを開く前に、模擬面接のレポートを保存しますか？',
-        body: 'ウェブサイトでパスワードを変更するとこのアプリはサインアウトされ、このレポートと回答は失われます。',
+        body: 'ウェブサイトでパスワードを変更するとこのアプリはログアウトされ、このレポートと回答は失われます。',
         discard: '保存せずに開く',
       },
       stop: {
@@ -791,15 +750,15 @@ export const ja: Translation = {
   },
 
   contextReminder: {
-    title: '面接のコンテキストが未設定です',
+    title: '面接の背景情報が未設定です',
     description: '応募する職種がわからないまま、プロフィールだけを元に提案が作成されます。',
     hint: '求人票、これまでの面接のメモ、カバーレターなど、この面接に関する情報を追加すると、より的確な回答になります。',
-    edit: 'コンテキストを追加',
+    edit: '背景情報を追加',
     proceed: 'このまま開始',
-    setTitle: 'コンテキストは最新ですか？',
+    setTitle: '背景情報は最新ですか？',
     setDescription:
-      '提案はアカウントに保存されたコンテキストに合わせて作成されます。以前の面接の内容のままだと、別の職種向けの回答になります。',
-    review: 'コンテキストを確認',
+      '提案と模擬面接の質問は、アカウントに保存された背景情報に合わせて作成されます。以前の面接の内容のままだと、別の職種向けになります。',
+    review: '背景情報を確認',
     confirm: '最新です',
     notSet: '未設定',
   },
@@ -914,8 +873,19 @@ export const ja: Translation = {
       hintsOn: 'ライブ提案：オン',
       hintsOff: 'ライブ提案：オフ',
       hintsOnHint: 'ライブアシスタントならどう答えるかを表示します',
-      hintsOffHint: 'ヒントなしで練習',
+      hintsOffHint: '提案なしで練習',
       endInterview: '面接を終了',
+      howTo: (done: string) =>
+        `本番と同じように声に出して答えてください。終わったら「${done}」を押します。長く黙っていても回答は送信されます。`,
+      pausing: '話し続けないと回答が送信されます。残り秒数:',
+      nothingHeard: '音声が届いていません。マイクを確認してください。スキップまでの秒数:',
+      notHearing: '接続が切れました - 再接続しています。今話した内容は届かない可能性があります。',
+      microphoneLost: 'マイクからの入力が止まりました。接続を確認してください。',
+      endTitle: '面接を終了しますか？',
+      endScored: 'ここまでの回答がすぐに採点されます。残りの質問には戻れません。',
+      endEmpty: 'まだ何も回答していないため、レポートは作成されません。',
+      endWhileScoring: 'レポートはまだ作成中です。今終了すると、回答は残りますが採点されません。',
+      keepGoing: '続ける',
       startFailed: '模擬面接を開始できませんでした',
       startingPage: '模擬面接を開始しています…',
     },
@@ -950,11 +920,12 @@ export const ja: Translation = {
   mainRoute: {
     redirectingToLogin: 'ログイン画面に移動しています…',
     authenticating: '認証しています…',
-    transcriptionHidden: '文字起こしは非表示です',
     awaitingFirstQuestion: {
       title: '最初の質問を待っています…',
       description:
         '面接官が質問するとすぐにここに提案が表示されます。面接中に便利なショートカット：',
+      interviewerUnheard:
+        'あなたの声は聞こえていますが、面接官の声がまだ聞こえません。通話の音声がこのパソコンから出ているか確認してください。',
     },
   },
 
@@ -1006,8 +977,8 @@ export const ja: Translation = {
         ' にはあなた自身に関する情報があります - 名乗る名前、提案のもとになるプロフィールや履歴書、面接するポジションの背景情報です。パスワード、プラン、支払いはウェブサイトのアカウントにあり、ここから開けます。',
       configurationLabel: '設定',
       configurationBody:
-        ' には面接の進め方があります - アプリの言語、マイク（テスト付き）、面接の言語、提案のスタイル、文字起こしパネルのドッキングです。保存は不要で、変更はすぐに反映されます。',
-      both: 'どちらもホーム画面、タイトルバーのメニュー、Cmd/Ctrl+K パレットから開けます。新しくインストールした場合は、初回起動時にひととおり案内されます。',
+        ' には面接の進め方があります - アプリの言語、マイク（テスト付き）、面接の言語、提案のスタイルです。保存は不要で、変更はすぐに反映されます。',
+      both: 'どちらも左のナビゲーションバーと Cmd/Ctrl+K パレットから開けます。新しくインストールした場合は、初回起動時にひととおり案内されます。',
     },
 
     hotkeys: 'ショートカット',
@@ -1072,7 +1043,6 @@ export const ja: Translation = {
     languageHalfAppliedHint:
       '再試行を続けています。戻らない場合はアシスタントを停止して再開してください。',
     saveSuggestionModeFailed: '提案モードを保存できませんでした',
-    saveTranscriptPanelFailed: '文字起こしパネルの設定を保存できませんでした',
     saveMockHintsFailed: 'ライブ提案の設定を保存できませんでした',
     saveHideTaskbarFailed: 'タスクバーの設定を保存できませんでした。もう一度お試しください。',
     saveAllowScreenCaptureFailed:
@@ -1082,6 +1052,9 @@ export const ja: Translation = {
   },
 
   assistant: {
+    cannotReachServer: 'サーバーに接続できません。接続を確認してもう一度お試しください。',
+    microphoneUnavailable:
+      'マイクを開けませんでした。接続と許可を確認し、ほかのアプリが使用していないか確かめてください。',
     mockRunning: 'ライブセッションを始める前に模擬面接を停止してください。',
     stoppedUncleanly: 'アシスタントは停止しましたが、一部が正常に終了しませんでした',
     stoppedUncleanlyHint: '文字起こしや提案が届き続ける場合は、アプリを再起動してください。',
@@ -1092,7 +1065,7 @@ export const ja: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `音声入力デバイス「${deviceName}」が見つかりません。メイン画面のオーディオ設定で別のデバイスを選んでください。`,
+      `音声入力デバイス「${deviceName}」が見つかりません。「設定」で別のデバイスを選んでください。`,
   },
 
   creditGate: {

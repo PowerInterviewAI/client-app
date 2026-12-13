@@ -1,4 +1,4 @@
-import { RefreshCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -42,16 +42,29 @@ export default function ZoomControl() {
       <Tooltip>
         <TooltipTrigger asChild>
           <button
+            onClick={handleZoomOut}
+            aria-label={t.zoomControl.zoomOut}
+            className={cn(BAR_ICON_BUTTON, BAR_GHOST, 'flex items-center justify-center')}
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{t.common.withCombo(t.zoomControl.zoomOut, formatCombo('-'))}</p>
+        </TooltipContent>
+      </Tooltip>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
             onClick={handleZoomReset}
             aria-label={t.zoomControl.reset}
-            title={t.zoomControl.reset}
             className={cn(
-              'h-8 px-2 flex items-center justify-center rounded-lg tabular-nums',
+              'h-8 w-12 flex items-center justify-center rounded-lg tabular-nums',
               BAR_GHOST
             )}
           >
-            <RefreshCcw className="h-4 w-4" />
-            <span className="ml-1 text-xs">{zoomPercent}%</span>
+            <span className="text-xs">{zoomPercent}%</span>
           </button>
         </TooltipTrigger>
         <TooltipContent>
@@ -64,30 +77,13 @@ export default function ZoomControl() {
           <button
             onClick={handleZoomIn}
             aria-label={t.zoomControl.zoomIn}
-            title={t.zoomControl.zoomIn}
             className={cn(BAR_ICON_BUTTON, BAR_GHOST, 'flex items-center justify-center')}
           >
-            <ZoomIn className="h-4 w-4" />
+            <Plus className="h-4 w-4" />
           </button>
         </TooltipTrigger>
         <TooltipContent>
           <p>{t.common.withCombo(t.zoomControl.zoomIn, formatCombo('='))}</p>
-        </TooltipContent>
-      </Tooltip>
-
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            onClick={handleZoomOut}
-            aria-label={t.zoomControl.zoomOut}
-            title={t.zoomControl.zoomOut}
-            className={cn(BAR_ICON_BUTTON, BAR_GHOST, 'flex items-center justify-center')}
-          >
-            <ZoomOut className="h-4 w-4" />
-          </button>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>{t.common.withCombo(t.zoomControl.zoomOut, formatCombo('-'))}</p>
         </TooltipContent>
       </Tooltip>
     </div>

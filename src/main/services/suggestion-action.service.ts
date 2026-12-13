@@ -13,36 +13,99 @@ import {
   TRANSCRIPT_UPLOAD_LIMIT,
 } from '../consts.js';
 import { configStore } from '../store/config.store.js';
-import {
-  ActionSuggestion,
-  RunningState,
-  Speaker,
-  SuggestionState,
-  Transcript,
-} from '../types/app-state.js';
+import { ActionSuggestion, RunningState, SuggestionState, Transcript } from '../types/app-state.js';
 import { GenerateActionSuggestionRequest, SuggestionMode } from '../types/llm.js';
 import { isMockInterviewSessionActive } from '../types/mock-interview.js';
 import { appendActionHistory, selectActionImages } from '../utils/action-images.js';
 import { DateTimeUtil } from '../utils/datetime.js';
-import { getSuggestionErrorMessage } from '../utils/suggestion-error.js';
+import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
+import { isFiller } from '../utils/question-span.js';
+import {
+  getStallMessage,
+  getSuggestionErrorMessage,
+  isTransientError,
+  type SuggestionStallStage,
+} from '../utils/suggestion-error.js';
 import { uiStrings } from '../utils/ui-strings.js';
-import { UuidUtil } from '../utils/uuid.js';
-import { actionLockService, ActionType } from './action-lock.service.js';
 import { appStateService } from './app-state.service.js';
 import { pushNotificationService } from './push-notification.service.js';
+import { transcriptService } from './transcript.service.js';
 import { withContentProtection } from './window-control.service.js';
+
+/** A request abandoned at one of its deadlines. */
+class StallError extends Error {
+  constructor(readonly stage: SuggestionStallStage) {
+    super(`stalled at the ${stage} deadline`);
+  }
+}
+
+/** The stream ended without a word in it. */
+class EmptyAnswerError extends Error {}
+
+/** One screenshot waiting for the next trigger. `name` is null until its upload finishes. */
+interface Capture {
+  name: string | null;
+  upload?: Promise<void>;
+}
+
+/**
+ * Whether the interviewer has moved on from `before`. Their turn grows with everything they add to it,
+ * and "Okay." or "You can use any language." is still about the same screenshot.
+ */
+function asksSomethingElse(now: string, before: string): boolean {
+  if (now.startsWith(before)) {
+    return classifyInterviewerTurn(now.slice(before.length)) === TurnVerdict.Answer;
+  }
+  return classifyInterviewerTurn(now) !== TurnVerdict.Skip;
+}
+
+/** Whether nothing but an "okay" has been said since `before`. */
+function isSameQuestion(now: string, before: string): boolean {
+  return now === before || (now.startsWith(before) && isFiller(now.slice(before.length)));
+}
+
+interface RunningTask {
+  controller: AbortController;
+  question: string;
+  /** Clear was pressed while it ran, so its captures are not to be sent again. */
+  cleared?: boolean;
+}
 
 export class ActionSuggestionService {
   private llmApi: LLMApi = new LLMApi();
-  private uploadedImageNames: string[] = [];
+  private captures: Capture[] = [];
   // Captures already sent with earlier triggers this session, oldest first; they ride along with
   // the next trigger's own (utils/action-images.ts). Emptied with the session and by Clear.
   private sentImageNames: string[] = [];
   private suggestions: Map<number, ActionSuggestion> = new Map();
-  private abortMap: Map<string, AbortController> = new Map();
+  private running: RunningTask | null = null;
 
-  hasUploadedImages(): boolean {
-    return this.uploadedImageNames.length > 0;
+  // The screen is grabbed one at a time. Uploads are not: the next page can be captured while the
+  // last one is still going up.
+  private grabbing = false;
+  // The trigger waiting for screenshots to go up, so a second press has nothing to add. Dropped with
+  // the screenshots it waits for.
+  private waitingTrigger: symbol | null = null;
+
+  // The newest trigger, for as long as it has produced no text. A trigger that fails or is replaced
+  // before that has answered nothing, so the next one takes its captures over and its card away.
+  // Or one whose answer was cut short by an error, with the question it was asked under: asking
+  // again under the same one is about the same captures, but the text that did arrive stays.
+  private unanswered: {
+    timestamp: number;
+    imageNames: string[];
+    cutShort?: { question: string };
+  } | null = null;
+
+  // Bumped by clear(), so an aborted task's last write cannot land in the state that replaced it.
+  private epoch = 0;
+
+  hasCaptures(): boolean {
+    return this.captures.length > 0;
+  }
+
+  private hasReadyCaptures(): boolean {
+    return this.captures.some((c) => c.name !== null);
   }
 
   /**
@@ -61,39 +124,33 @@ export class ActionSuggestionService {
     return true;
   }
 
-  getSuggestions(isUploading: boolean = false, includePrompt: boolean = true): ActionSuggestion[] {
-    let suggestionsArray = Array.from(this.suggestions.values());
-
-    if (!includePrompt) {
-      return suggestionsArray;
-    }
-
-    const appState = appStateService.getState();
-    const lastQuestion = this.getLastInterviewerQuestion(appState.transcripts);
-
-    if (isUploading) {
-      const pendingPrompt: ActionSuggestion = {
+  /**
+   * The answers, then the captures waiting for the next trigger as one entry of their own. That
+   * entry is always last and always included: captures can arrive while an answer is streaming.
+   */
+  getSuggestions(): ActionSuggestion[] {
+    const answers = Array.from(this.suggestions.values());
+    if (this.captures.length === 0) return answers;
+    const uploading = this.captures.some((c) => c.name === null);
+    return [
+      ...answers,
+      {
         timestamp: DateTimeUtil.now(),
-        last_question: lastQuestion,
+        last_question: '',
         answer: '',
-        image_urls: [...this.uploadedImageNames.map((name) => this.getBackendImageUrl(name)), null],
-        state: SuggestionState.Uploading,
+        image_urls: this.captures.map((c) => (c.name ? this.getBackendImageUrl(c.name) : null)),
+        state: uploading ? SuggestionState.Uploading : SuggestionState.Idle,
         error: '',
-      };
-      suggestionsArray = [...suggestionsArray, pendingPrompt];
-    } else if (this.uploadedImageNames.length > 0) {
-      const pendingPrompt: ActionSuggestion = {
-        timestamp: DateTimeUtil.now(),
-        last_question: lastQuestion,
-        answer: '',
-        image_urls: this.uploadedImageNames.map((name) => this.getBackendImageUrl(name)),
-        state: SuggestionState.Idle,
-        error: '',
-      };
-      suggestionsArray = [...suggestionsArray, pendingPrompt];
-    }
+      },
+    ];
+  }
 
-    return suggestionsArray;
+  private publish(): void {
+    appStateService.updateState({ actionSuggestions: this.getSuggestions() });
+  }
+
+  private warn(message: string): void {
+    pushNotificationService.pushNotification({ type: 'warning', message });
   }
 
   async clearImages(): Promise<void> {
@@ -108,63 +165,93 @@ export class ActionSuggestionService {
       return;
     }
 
-    // Clear starts again: the pending captures and the earlier ones that would ride along.
-    this.uploadedImageNames = [];
+    // Clear starts again: the pending captures and the earlier ones that would ride along. An
+    // upload still going finds its capture gone and drops what it gets back.
+    this.dropCaptures();
     this.sentImageNames = [];
-    appStateService.updateState({ actionSuggestions: this.getSuggestions() });
+    if (this.running) this.running.cleared = true;
+    if (this.unanswered) {
+      this.unanswered.imageNames = [];
+      // A failure with nothing to read goes too: the key it names would have nothing to ask about.
+      if (!this.running && !this.unanswered.cutShort) {
+        this.suggestions.delete(this.unanswered.timestamp);
+        this.unanswered = null;
+      }
+    }
+    this.publish();
   }
 
+  /** Resolves once the screenshot is uploaded, or has failed. */
   async captureScreenshot(): Promise<void> {
-    if (this.refuseDuringMockInterview(uiStrings().actionDuringMock)) {
-      return;
-    }
+    this.beginCapture();
+    await this.uploadsDone();
+  }
+
+  private async uploadsDone(): Promise<void> {
+    await Promise.allSettled(this.captures.map((c) => c.upload));
+  }
+
+  /** Capture the screen and ask about it. With captures already waiting, ask about those. */
+  async captureAndTrigger(): Promise<void> {
+    if (!this.hasCaptures() && !this.beginCapture()) return;
+    await this.startGenerateSuggestion();
+  }
+
+  /** Whether a capture started. When it did not, the user has been told why. */
+  private beginCapture(): boolean {
+    if (this.refuseDuringMockInterview(uiStrings().actionDuringMock)) return false;
     if (appStateService.getState().runningState !== RunningState.Running) {
-      pushNotificationService.pushNotification({
-        type: 'warning',
-        message: uiStrings().cannotCaptureScreenshot,
-      });
-      return;
+      this.warn(uiStrings().cannotCaptureScreenshot);
+      return false;
+    }
+    if (this.captures.length >= ACTION_SUGGESTION_MAX_CAPTURES) {
+      this.warn(uiStrings().maxCaptures(ACTION_SUGGESTION_MAX_CAPTURES));
+      return false;
+    }
+    if (this.grabbing) {
+      this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));
+      return false;
     }
 
-    if (this.uploadedImageNames.length >= ACTION_SUGGESTION_MAX_CAPTURES) {
-      pushNotificationService.pushNotification({
-        type: 'warning',
-        message: uiStrings().maxCaptures(ACTION_SUGGESTION_MAX_CAPTURES),
-      });
-      return;
-    }
+    // Takes its place now, so captures stay in the order they were pressed whichever uploads first.
+    const capture: Capture = { name: null };
+    this.captures.push(capture);
+    this.publish();
 
-    if (!actionLockService.tryAcquire(ActionType.ScreenshotCapture)) {
-      return;
-    }
+    capture.upload = this.captureAndUpload(capture);
+    return true;
+  }
 
-    appStateService.updateState({
-      actionSuggestions: this.getSuggestions(true),
-    });
-
+  private async captureAndUpload(capture: Capture): Promise<void> {
     try {
-      const imageBytes = await this.captureScreenshotAsGrayscale();
+      this.grabbing = true;
+      let imageBytes: Uint8Array;
+      try {
+        imageBytes = await this.captureScreenshotAsGrayscale();
+      } finally {
+        this.grabbing = false;
+      }
 
       const formData = new FormData();
       const blob = new Blob([new Uint8Array(imageBytes)], { type: 'image/png' });
       formData.append('image_file', blob, 'screenshot.png');
 
-      const response = await this.llmApi.uploadImage(formData);
+      const response = await this.llmApi.uploadImage(formData, ACTION_TIMEOUT_MS);
       if (response.error || !response.data) {
         throw new Error(`Upload failed: ${response.error?.message || 'No filename returned'}`);
       }
-      this.uploadedImageNames.push(response.data);
-
-      appStateService.updateState({ actionSuggestions: this.getSuggestions() });
+      if (!this.captures.includes(capture)) return;
+      capture.name = response.data;
+      this.publish();
     } catch (error) {
       console.error('[ActionSuggestionService] Failed to capture/upload image:', error);
-      appStateService.updateState({ actionSuggestions: this.getSuggestions() });
+      if (!this.captures.includes(capture)) return;
+      this.captures = this.captures.filter((c) => c !== capture);
+      this.publish();
       pushNotificationService.pushNotification({
         type: 'error',
         message: uiStrings().captureFailed,
       });
-    } finally {
-      actionLockService.release(ActionType.ScreenshotCapture);
     }
   }
 
@@ -172,121 +259,201 @@ export class ActionSuggestionService {
     if (this.refuseDuringMockInterview(uiStrings().actionDuringMock)) {
       return;
     }
+    if (appStateService.getState().runningState !== RunningState.Running) {
+      this.warn(uiStrings().cannotGenerateSuggestion);
+      return;
+    }
+    if (this.waitingTrigger) return;
 
-    const appState = appStateService.getState();
+    // Capture then trigger is the ordinary sequence, and the second press usually lands before the
+    // screenshot has gone up.
+    if (this.captures.some((c) => c.name === null)) {
+      const trigger = Symbol('trigger');
+      this.waitingTrigger = trigger;
+      await this.uploadsDone();
+      // Cleared or stopped meanwhile, and possibly asked again since.
+      if (this.waitingTrigger !== trigger) return;
+      this.waitingTrigger = null;
+      // The screenshot this was about failed, which has been reported. Answering without it would be
+      // answering something else.
+      if (!this.hasReadyCaptures()) return;
+      if (appStateService.getState().runningState !== RunningState.Running) return;
+    }
 
-    if (appState.runningState !== RunningState.Running) {
-      pushNotificationService.pushNotification({
-        type: 'warning',
-        message: uiStrings().cannotGenerateSuggestion,
-      });
+    const { transcripts } = appStateService.getState();
+    const question = transcriptService.currentQuestion();
+    const hasCaptures = this.hasReadyCaptures();
+
+    // Asking again about the same thing would only throw away the answer being written. A new
+    // capture or a new question is something else to answer, and replaces it.
+    if (this.running && !hasCaptures && isSameQuestion(question, this.running.question)) {
+      this.warn(uiStrings().actionBlocked(uiStrings().actionNames.captureSuggestion));
+      return;
+    }
+    if (!hasCaptures && this.sentImageNames.length === 0 && transcripts.length === 0) {
+      this.warn(uiStrings().nothingToAnswer);
       return;
     }
 
-    if (!actionLockService.tryAcquire(ActionType.CaptureSuggestion)) {
-      return;
-    }
-
-    this.stopRunningTasks();
-
-    const taskId = UuidUtil.generate();
-    const controller = new AbortController();
-    this.abortMap.set(taskId, controller);
-
-    // generateSuggestion owns the release, but it can throw before reaching its own try/finally
-    // (config reads, state reads, the first setSuggestion). Releasing here on a synchronous
-    // rejection keeps a leaked lock from disabling all three action hotkeys for the session.
-    this.generateSuggestion(taskId, controller, appState.transcripts).catch((error) => {
+    this.stopRunningTask();
+    const task: RunningTask = { controller: new AbortController(), question };
+    this.running = task;
+    this.generateSuggestion(task, transcripts).catch((error) => {
       console.error('[ActionSuggestionService] generateSuggestion rejected:', error);
-      actionLockService.release(ActionType.CaptureSuggestion);
+      if (this.running === task) this.running = null;
     });
   }
 
-  stopRunningTasks(): void {
-    this.abortMap.forEach((controller) => controller.abort());
-    this.abortMap.clear();
+  private dropCaptures(): void {
+    this.captures = [];
+    this.waitingTrigger = null;
+  }
+
+  private stopRunningTask(): void {
+    this.running?.controller.abort();
+    this.running = null;
   }
 
   async clear(): Promise<void> {
-    this.stopRunningTasks();
+    this.epoch += 1;
+    this.stopRunningTask();
     this.suggestions.clear();
-    this.uploadedImageNames = [];
+    this.dropCaptures();
     this.sentImageNames = [];
+    this.unanswered = null;
     appStateService.updateState({ actionSuggestions: [] });
   }
 
   async stop(): Promise<void> {
-    this.stopRunningTasks();
-  }
-
-  private setSuggestion(timestamp: number, suggestion: ActionSuggestion): void {
-    this.suggestions.set(timestamp, suggestion);
-    appStateService.updateState({ actionSuggestions: this.getSuggestions(false, false) });
-  }
-
-  // Returns the most recent finalized transcript spoken by the interviewer (ch_0 / Other speaker)
-  private getLastInterviewerQuestion(transcripts: Transcript[]): string {
-    for (let i = transcripts.length - 1; i >= 0; i--) {
-      const t = transcripts[i];
-      if (t.speaker === Speaker.Other && t.isFinal) {
-        return t.text;
-      }
+    this.stopRunningTask();
+    // Captures only wait for a trigger, and there will not be one.
+    if (this.hasCaptures()) {
+      this.dropCaptures();
+      this.publish();
     }
-    return '';
   }
 
-  private async generateSuggestion(
-    taskId: string,
-    controller: AbortController,
-    transcripts: Transcript[]
-  ): Promise<void> {
-    // The controller is passed in rather than looked up. A lookup needs a not-found branch,
-    // and that branch would return before reaching the finally that releases the action lock -
-    // leaking it permanently and disabling all three hotkeys, which is the exact bug this
-    // service is being fixed for.
+  private async generateSuggestion(task: RunningTask, transcripts: Transcript[]): Promise<void> {
+    const { controller } = task;
+    const epoch = this.epoch;
     const timestamp = DateTimeUtil.now();
     const conf = configStore.getConfig();
     const interviewConfig = appStateService.getState().interviewConfig;
+
+    const captured = this.captures.flatMap((c) => c.name ?? []);
+    const previous = this.unanswered;
+    if (previous && !previous.cutShort) this.suggestions.delete(previous.timestamp);
+    // After a cut answer, a new capture or a new question is what is being asked about.
+    const movedOn =
+      previous?.cutShort &&
+      (captured.length > 0 || asksSomethingElse(task.question, previous.cutShort.question));
+    const carried = movedOn ? [] : (previous?.imageNames ?? []);
+    const imageNames = [...carried, ...captured];
 
     const payload: GenerateActionSuggestionRequest = {
       profile_data: interviewConfig.profileData,
       context: interviewConfig.context,
       transcripts: transcripts.slice(-TRANSCRIPT_UPLOAD_LIMIT),
-      ...selectActionImages(this.uploadedImageNames, this.sentImageNames),
+      ...selectActionImages(imageNames, this.sentImageNames),
       mode: conf.hintOnlyMode ? SuggestionMode.HintOnly : SuggestionMode.FullSentence,
       language: conf.language,
     };
 
-    const lastQuestion = this.getLastInterviewerQuestion(transcripts);
-
     const suggestion: ActionSuggestion = {
       timestamp,
-      last_question: lastQuestion,
+      last_question: task.question,
       answer: '',
-      image_urls: this.uploadedImageNames.map((name) => this.getBackendImageUrl(name)),
+      image_urls: payload.image_names.map((name) => this.getBackendImageUrl(name)),
       state: SuggestionState.Pending,
       error: '',
     };
-    this.setSuggestion(timestamp, suggestion);
+    const publish = (): void => {
+      if (epoch !== this.epoch) return;
+      // Cancelled before a word of it arrived: an empty card saying so is nothing to read.
+      if (suggestion.state === SuggestionState.Stopped && !suggestion.answer.trim()) {
+        this.suggestions.delete(timestamp);
+      } else {
+        this.suggestions.set(timestamp, suggestion);
+      }
+      this.publish();
+    };
 
+    this.unanswered = { timestamp, imageNames: payload.image_names };
     this.sentImageNames = appendActionHistory(this.sentImageNames, payload.image_names);
-    this.uploadedImageNames = [];
+    // One pressed while this trigger was waiting is still going up, and belongs to the next.
+    this.captures = this.captures.filter((c) => c.name === null);
+    publish();
 
-    // See the live-suggestion service: a resettable timer, not a race against reader.read().
+    try {
+      try {
+        await this.streamAnswer(payload, controller, suggestion, publish);
+      } catch (error) {
+        // One quiet retry, for a failure another try can fix and only before any text.
+        const worthRetrying =
+          !controller.signal.aborted &&
+          !suggestion.answer.trim() &&
+          // A deadline has already cost the candidate most of a minute.
+          !(error instanceof StallError) &&
+          isTransientError(error);
+        if (!worthRetrying) throw error;
+        console.warn('[ActionSuggestionService] no answer arrived, trying once more');
+        await this.streamAnswer(payload, controller, suggestion, publish);
+      }
+      suggestion.state = SuggestionState.Success;
+    } catch (error) {
+      // See the live-suggestion service: an abort rejects with the reason, so the signal is
+      // the reliable source, not the error name.
+      if (controller.signal.aborted && !(error instanceof StallError)) {
+        console.info('[ActionSuggestionService] Action suggestion generation stopped');
+        suggestion.state = SuggestionState.Stopped;
+      } else {
+        console.error('[ActionSuggestionService] Failed to generate action suggestion:', error);
+        suggestion.state = SuggestionState.Error;
+        suggestion.error =
+          error instanceof StallError
+            ? getStallMessage(error.stage)
+            : error instanceof EmptyAnswerError
+              ? uiStrings().suggestionErrors.emptyResponse
+              : getSuggestionErrorMessage(error);
+        if (suggestion.answer.trim() && this.running === task) {
+          this.unanswered = {
+            timestamp,
+            imageNames: task.cleared ? [] : payload.image_names,
+            cutShort: { question: task.question },
+          };
+        }
+      }
+    } finally {
+      if (this.running === task) this.running = null;
+    }
+    publish();
+  }
+
+  /** One attempt: ask, and write the answer into `suggestion` as it streams. */
+  private async streamAnswer(
+    payload: GenerateActionSuggestionRequest,
+    task: AbortController,
+    suggestion: ActionSuggestion,
+    publish: () => void
+  ): Promise<void> {
+    // See the live-suggestion service: a resettable timer, not a race against reader.read(). On a
+    // controller of its own, so that a deadline and a cancellation cannot be taken for each other.
+    const attempt = new AbortController();
+    const signal = AbortSignal.any([task.signal, attempt.signal]);
+    let stage: SuggestionStallStage = 'connect';
     let stallTimer: NodeJS.Timeout | null = null;
-    const armStallTimer = (ms: number): void => {
+    const armStallTimer = (ms: number, next: SuggestionStallStage): void => {
+      stage = next;
       if (stallTimer) clearTimeout(stallTimer);
-      stallTimer = setTimeout(() => {
-        controller.abort(new DOMException('stalled', 'TimeoutError'));
-      }, ms);
+      stallTimer = setTimeout(() => attempt.abort(), ms);
     };
 
     try {
       // Two deadlines, not one. This first covers the request reaching the backend at all - the
       // screenshots have already been uploaded by this point, but the profile and the context
       // still ride on this body and can run to 128,000 characters each.
-      armStallTimer(SUGGESTION_CONNECT_MS);
-      const stream = await this.llmApi.generateActionSuggestionStream(payload, controller.signal);
+      armStallTimer(SUGGESTION_CONNECT_MS, 'connect');
+      const stream = await this.llmApi.generateActionSuggestionStream(payload, signal);
       if (!stream) {
         throw new Error('Failed to get stream response');
       }
@@ -295,70 +462,36 @@ export class ActionSuggestionService {
       // screenshots that the backend base64-encodes before the provider emits a token, so they
       // legitimately start much slower than live ones - and folding the upload into the same
       // budget was what made a slow uplink read as a slow model.
-      armStallTimer(ACTION_SUGGESTION_TTFB_MS);
+      armStallTimer(ACTION_SUGGESTION_TTFB_MS, 'first-token');
 
       const reader = stream.getReader();
       const decoder = new TextDecoder();
-
       suggestion.state = SuggestionState.Loading;
-      this.setSuggestion(timestamp, suggestion);
 
       try {
         while (true) {
           const { done, value } = await reader.read();
-
           if (done) break;
-
           if (value) {
-            armStallTimer(SUGGESTION_STALL_MS);
-            const chunk = decoder.decode(value, { stream: true });
-            suggestion.answer += chunk;
-            this.setSuggestion(timestamp, suggestion);
+            armStallTimer(SUGGESTION_STALL_MS, 'stream');
+            suggestion.answer += decoder.decode(value, { stream: true });
+            if (suggestion.answer.trim() && this.unanswered?.timestamp === suggestion.timestamp) {
+              this.unanswered = null;
+            }
+            publish();
           }
-        }
-
-        if (suggestion.state === SuggestionState.Loading) {
-          if (suggestion.answer.length === 0) {
-            // This path already promoted to Loading before the loop, so an empty stream lands
-            // here as a blank Success card rather than a stuck one. Still wrong: report it.
-            suggestion.state = SuggestionState.Error;
-            suggestion.error = uiStrings().suggestionErrors.emptyResponse;
-          } else {
-            suggestion.state = SuggestionState.Success;
-          }
-          this.setSuggestion(timestamp, suggestion);
         }
       } finally {
         // releaseLock does not cancel the body; an abandoned body leaks the connection.
         await reader.cancel().catch(() => {});
         reader.releaseLock();
       }
+      if (!suggestion.answer.trim()) throw new EmptyAnswerError();
     } catch (error) {
-      // See the live-suggestion service: an abort rejects with the reason, so the signal is
-      // the reliable source, not the error name.
-      const aborted = controller.signal.aborted;
-      const stalled =
-        aborted &&
-        controller.signal.reason instanceof Error &&
-        controller.signal.reason.name === 'TimeoutError';
-
-      if (aborted && !stalled) {
-        console.info('[ActionSuggestionService] Action suggestion generation stopped');
-        suggestion.state = SuggestionState.Stopped;
-      } else {
-        if (!aborted) {
-          console.error('[ActionSuggestionService] Failed to generate action suggestion:', error);
-        }
-        suggestion.state = SuggestionState.Error;
-        suggestion.error = stalled
-          ? uiStrings().suggestionErrors.responseTimedOut
-          : getSuggestionErrorMessage(error);
-      }
-      this.setSuggestion(timestamp, suggestion);
+      if (attempt.signal.aborted && !task.signal.aborted) throw new StallError(stage);
+      throw error;
     } finally {
       if (stallTimer) clearTimeout(stallTimer);
-      this.abortMap.delete(taskId);
-      actionLockService.release(ActionType.CaptureSuggestion);
     }
   }
 

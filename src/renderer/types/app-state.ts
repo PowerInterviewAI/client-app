@@ -1,6 +1,5 @@
 import { type MockInterviewSessionState } from './mock-interview';
 import { type ActionSuggestion, type LiveSuggestion } from './suggestion';
-import { type Transcript } from './transcript';
 
 export enum RunningState {
   Idle = 'idle',
@@ -32,12 +31,30 @@ export interface InterviewConfigSummary {
   hasContextData: boolean;
 }
 
+/** An interviewer turn with words no card shows. */
+export interface InterviewerTurn {
+  /** Matches `LiveSuggestion.turn` when the turn already has a card. */
+  turn: number;
+  /** The whole turn, including words a card already shows. */
+  text: string;
+  /** When its latest words arrived, so the panel can tell speaking from finished. */
+  endTimestamp: number;
+  /** Still being spoken or waiting for its answer, as opposed to over with none. */
+  open: boolean;
+}
+
 export interface AppState {
   isLoggedIn: boolean | null;
   isBackendLive: boolean | null;
   runningState: RunningState;
-  transcripts: Transcript[];
   liveSuggestions: LiveSuggestion[];
+  /**
+   * Every interviewer turn with words no card on screen shows, oldest first. Kept by the
+   * transcript service from positions in the raw finals - see `utils/question-span.ts`.
+   */
+  interviewerTurns: InterviewerTurn[];
+  /** The candidate has been heard this session and, well into it, the interviewer never has. */
+  onlyCandidateHeard: boolean;
   actionSuggestions: ActionSuggestion[];
   /** The free-tier balance: the free trial, in credits. Only spent while not subscribed. */
   credits?: number;

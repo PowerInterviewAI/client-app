@@ -63,15 +63,11 @@ export const zh: Translation = {
       },
       mockHints: {
         label: '模拟面试',
-        title: '模拟面试时显示提示吗？',
+        title: '模拟面试时显示实时建议吗？',
       },
       zoom: {
         label: '大小',
         title: '这样看着舒服吗？',
-      },
-      transcript: {
-        label: '转录',
-        title: '显示实时转录吗？',
       },
     },
 
@@ -301,11 +297,6 @@ export const zh: Translation = {
     description: (combo: string) => `缩放整个应用。也可使用 ${combo}。`,
   },
 
-  transcriptPanelField: {
-    label: '显示转录面板',
-    description: (combo: string) => `在建议下方显示实时转录。按 ${combo} 切换。`,
-  },
-
   hideTaskbarField: {
     label: '实时面试期间隐藏任务栏图标',
     description:
@@ -324,7 +315,7 @@ export const zh: Translation = {
     current: (value: string) => `实时面试不透明度：${value}`,
   },
   mockHintsField: {
-    label: '模拟面试中显示提示',
+    label: '模拟面试中显示实时建议',
     description: '在每道题旁显示助手的回答，方便与你的回答对比。',
   },
 
@@ -348,17 +339,16 @@ export const zh: Translation = {
     },
 
     keys: {
-      StopAll: { title: '全部停止', description: '停止助手并退出隐身模式' },
+      StopAll: {
+        title: '全部停止',
+        description: '停止助手并退出隐身模式。在模拟面试中，结束前会先询问。',
+      },
       ToggleStealth: {
         title: '切换隐身',
         description:
           '实时面试期间将窗口变为可点击穿透的悬浮层，并从任务栏隐藏。再按一次相同按键即可恢复。',
       },
-      StealthOpacity: { title: '隐身模式透明度', description: '在隐身模式下切换窗口透明度' },
-      ToggleTranscript: {
-        title: '切换转录',
-        description: '显示或隐藏转录面板 - 隐身模式下同样可用',
-      },
+      StealthOpacity: { title: '隐身模式不透明度', description: '在隐身模式下切换窗口不透明度' },
       ToggleSuggestionMode: {
         title: '仅要点 / 完整句子',
         description:
@@ -391,8 +381,8 @@ export const zh: Translation = {
       },
       ClearCaptures: { title: '清除截图', description: '清除已截取的屏幕截图' },
       TriggerWithoutCaptures: {
-        title: '不带截图生成',
-        description: '不使用截图生成建议',
+        title: '请求建议',
+        description: '回答待处理的截图；没有截图时回答对话',
       },
       TriggerWithCaptures: {
         title: '带截图生成',
@@ -447,8 +437,6 @@ export const zh: Translation = {
     startLive: '启动实时助手',
     switchToFullSentence: '切换为完整句子',
     switchToHintOnly: '切换为仅要点',
-    hideTranscript: '隐藏转录',
-    showTranscript: '显示转录',
     documentation: '帮助文档',
     hotkeys: '键盘快捷键',
     switchToLight: '切换为浅色模式',
@@ -526,8 +514,6 @@ export const zh: Translation = {
   },
 
   toolsGroup: {
-    hideTranscription: '隐藏转录',
-    showTranscription: '显示转录',
     enterStealth: '进入隐身模式',
     stealthMode: '隐身模式',
     stealthUnavailable: '实时面试开始后才可用 - 现在还没有需要隐藏的内容。',
@@ -539,24 +525,11 @@ export const zh: Translation = {
     clearCapturesTooltip: '清除截图',
     clearCapturesFailed: '清除截图失败',
     generateSuggestion: '生成按需建议',
-    generateSuggestionTooltip: '生成建议',
+    generateSuggestionTooltip: '请求建议',
     generateSuggestionFailed: '生成建议失败',
-    clear: '清空',
-    clearInterview: '清空本次面试',
-    clearFailed: '清空失败',
-    exportInterview: '导出面试',
-    exportTheInterview: '导出本次面试',
-    nothingToExport: '暂无可导出的内容',
-    nothingToExportDescription: '请先进行一次面试，然后再导出转录和建议。',
-    exportFailed: '导出面试失败',
-    exportDocx: 'Word 文档 (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
-    transcript: '转录',
-    transcriptionShown: (combo: string) => `转录：显示（${combo}）`,
-    transcriptionHidden: (combo: string) => `转录：隐藏（${combo}）`,
     showHotkeys: '显示快捷键',
     showHotkeysLabel: '显示键盘快捷键',
   },
@@ -605,19 +578,22 @@ export const zh: Translation = {
     autoScroll: '自动滚动',
     enableAutoScroll: '开启自动滚动',
     scrollToBottom: '滚动到底部',
-    scrollToTop: '滚动到顶部',
+    goToNewest: '转到最新建议',
 
-    transcription: '转录',
-    noTranscripts: '暂无转录',
     interviewer: '面试官',
+    suggestedAnswer: '建议回答',
 
     liveSuggestions: '实时建议',
+    hintAfterQuestion: '建议会在提问结束后显示。',
     noSuggestions: '暂无建议',
     idleNoGeneration: '空闲 - 尚未生成内容',
 
     triggeredSuggestions: '按需建议',
     noTriggeredSuggestions: '暂无按需建议',
     suggestionCanceled: '建议已取消',
+    sendingCapture: '正在发送截图…',
+    captureReady: (combo: string) => `按 ${combo} 获取回答`,
+    askAgain: (combo: string) => `按 ${combo} 重新提问`,
 
     mockInterview: '模拟面试',
     questionProgress: (current: number, total: number) => `第 ${current} 题，共 ${total} 题`,
@@ -626,9 +602,6 @@ export const zh: Translation = {
     followUp: '追问',
     skipped: '已跳过',
     noAnswer: '未作答',
-
-    resizeTranscript: '调整转录面板大小',
-    resizeHint: '拖动调整大小，双击重置',
   },
 
   saveHistory: {
@@ -639,11 +612,6 @@ export const zh: Translation = {
     exportFailed: '导出面试失败',
 
     live: {
-      clear: {
-        title: '清空前保存本次面试？',
-        body: '转录和建议将会丢失。',
-        discard: '不保存，直接清空',
-      },
       start: {
         title: '开始新面试前保存本次面试？',
         body: '转录和建议将会丢失。',
@@ -687,11 +655,6 @@ export const zh: Translation = {
     },
 
     mock: {
-      clear: {
-        title: '先保存模拟面试报告？',
-        body: '这份报告和你的回答将会丢失。',
-        discard: '不保存，直接清空',
-      },
       start: {
         title: '先保存模拟面试报告？',
         body: '这份报告和你的回答将会丢失。',
@@ -763,7 +726,7 @@ export const zh: Translation = {
     proceed: '仍然开始',
     setTitle: '面试背景是最新的吗？',
     setDescription:
-      '建议会根据账户中保存的背景生成。如果它仍是上一场面试的内容，回答将针对错误的职位。',
+      '建议和模拟面试的问题会根据账户中保存的背景生成。如果它仍是上一场面试的内容，就会针对错误的职位。',
     review: '检查背景',
     confirm: '已是最新',
     notSet: '未设置',
@@ -810,16 +773,14 @@ export const zh: Translation = {
 
   updateNotification: {
     available: (version: string) => `必需更新：v${version}`,
-    availableDescription:
-      '此更新为必需更新。它会在后台下载，安装完成前部分功能可能无法使用。',
+    availableDescription: '此更新为必需更新。它会在后台下载，安装完成前部分功能可能无法使用。',
     downloading: (percent: string) => `正在下载更新… ${percent}%`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
     downloaded: (version: string) => `必需更新已就绪：v${version}`,
     downloadedDescriptionMac:
       '请立即安装：打开安装程序，将应用拖到“应用程序”文件夹。在此之前，部分功能可能无法使用。',
-    downloadedDescription:
-      '请立即重启以完成安装。在此之前，部分功能可能无法使用。',
+    downloadedDescription: '请立即重启以完成安装。在此之前，部分功能可能无法使用。',
     openInstaller: '打开安装程序',
     restartNow: '立即重启',
   },
@@ -878,8 +839,19 @@ export const zh: Translation = {
       hintsOn: '实时建议：开',
       hintsOff: '实时建议：关',
       hintsOnHint: '显示实时助手会怎么回答',
-      hintsOffHint: '不看提示练习',
+      hintsOffHint: '不看建议练习',
       endInterview: '结束面试',
+      howTo: (done: string) =>
+        `像真实面试一样大声回答。答完后点击“${done}”。停顿较久也会提交回答。`,
+      pausing: '请继续说，否则将提交回答，剩余秒数：',
+      nothingHeard: '没有听到声音，请检查麦克风。跳过倒计时（秒）：',
+      notHearing: '连接已断开 - 正在重新连接。现在说的内容可能听不到。',
+      microphoneLost: '麦克风已停止工作，请检查是否已连接。',
+      endTitle: '结束面试？',
+      endScored: '已有的回答将立即评分，无法再回到剩余的问题。',
+      endEmpty: '你还没有回答任何问题，因此不会生成报告。',
+      endWhileScoring: '报告仍在生成中。现在结束会保留你的回答，但没有评分。',
+      keepGoing: '继续',
       startFailed: '启动模拟面试失败',
       startingPage: '正在启动模拟面试…',
     },
@@ -914,10 +886,10 @@ export const zh: Translation = {
   mainRoute: {
     redirectingToLogin: '正在跳转到登录页…',
     authenticating: '正在验证身份…',
-    transcriptionHidden: '转录已隐藏',
     awaitingFirstQuestion: {
       title: '正在等待第一个问题…',
       description: '面试官一提问，建议就会显示在这里。面试中常用的快捷键：',
+      interviewerUnheard: '能听到你的声音，但还听不到面试官。请确认通话声音是从这台电脑播放的。',
     },
   },
 
@@ -969,8 +941,8 @@ export const zh: Translation = {
         '中保存的是你是谁 - 你使用的名字、生成建议所依据的个人资料或简历、以及你面试的职位背景。密码、套餐和付款记录在网站上的账户中，可从这里打开。',
       configurationLabel: '设置',
       configurationBody:
-        '中保存的是面试如何进行 - 应用语言、麦克风（含测试）、面试语言、建议样式，以及转录面板是否停靠。无需保存，每项修改即时生效。',
-      both: '两者都可以从首页、标题栏菜单和 Cmd/Ctrl+K 命令面板进入。新安装的应用会在首次启动时带你完整设置一遍。',
+        '中保存的是面试如何进行 - 应用语言、麦克风（含测试）、面试语言和建议样式。无需保存，每项修改即时生效。',
+      both: '两者都可以从左侧导航栏和 Cmd/Ctrl+K 命令面板进入。新安装的应用会在首次启动时带你完整设置一遍。',
     },
 
     hotkeys: '快捷键',
@@ -1032,7 +1004,6 @@ export const zh: Translation = {
     languageHalfApplied: '建议已切换语言，转录仍在重新连接',
     languageHalfAppliedHint: '它会持续重试。如果一直未恢复，请停止并重新启动助手。',
     saveSuggestionModeFailed: '保存建议模式失败',
-    saveTranscriptPanelFailed: '保存转录面板设置失败',
     saveMockHintsFailed: '保存实时建议设置失败',
     saveHideTaskbarFailed: '无法保存任务栏设置，请重试。',
     saveAllowScreenCaptureFailed: '无法保存屏幕捕获设置，请重试。',
@@ -1041,6 +1012,8 @@ export const zh: Translation = {
   },
 
   assistant: {
+    cannotReachServer: '无法连接服务器。请检查网络连接后重试。',
+    microphoneUnavailable: '无法打开麦克风。请检查它是否已连接、已获授权，且未被其他应用占用。',
     mockRunning: '请先停止模拟面试，再开始实时会话。',
     stoppedUncleanly: '助手已停止，但部分组件未能正常关闭',
     stoppedUncleanlyHint: '如果仍有转录或建议不断出现，请重启应用。',
@@ -1051,7 +1024,7 @@ export const zh: Translation = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `找不到音频输入设备“${deviceName}”。请在主界面的音频设置中选择其他设备。`,
+      `找不到音频输入设备“${deviceName}”。请在“设置”中选择其他设备。`,
   },
 
   creditGate: {

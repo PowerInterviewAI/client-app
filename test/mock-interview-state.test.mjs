@@ -204,7 +204,10 @@ export async function run() {
     };
     try {
       mockInterviewService.ingestAnswer('final', 'Answered, then silence.');
-      check('a silence timer is armed once real speech arrives', typeof silenceCallback === 'function');
+      check(
+        'a silence timer is armed once real speech arrives',
+        typeof silenceCallback === 'function'
+      );
     } finally {
       globalThis.setTimeout = originalSetTimeout;
     }
@@ -241,7 +244,10 @@ export async function run() {
     };
     try {
       await toListening();
-      check('entering Listening with nothing said arms a watchdog', typeof watchdogCallback === 'function');
+      check(
+        'entering Listening with nothing said arms a watchdog',
+        typeof watchdogCallback === 'function'
+      );
       check(
         'using the long dead-mic delay, not the short post-speech one',
         typeof watchdogDelay === 'number' && watchdogDelay >= 30000
@@ -325,6 +331,69 @@ export async function run() {
       'and the second answer recorded is the skip, not the unsubmitted partial',
       mockInterviewService.getState().answers[1]?.skipped === true
     );
+
+    // What the candidate can see is what is recorded. Only finals used to count, so pressing
+    // "Done answering" on the last word lost the sentence it belonged to, and an answer given in
+    // one breath was recorded as no answer at all.
+    const begin = async () => {
+      mockInterviewService.clear();
+      await mockInterviewService.start({ ...setup, question_count: 3 });
+      await toListening();
+    };
+    await begin();
+    mockInterviewService.ingestAnswer('final', 'First sentence.');
+    mockInterviewService.ingestAnswer('partial', 'And the end of it');
+    await mockInterviewService.answerFinished();
+    check(
+      'Done keeps the words still being recognised',
+      mockInterviewService.getState().answers[0]?.answer === 'First sentence. And the end of it'
+    );
+    await begin();
+    mockInterviewService.ingestAnswer('partial', 'All in one breath');
+    await mockInterviewService.endSession();
+    check(
+      'and so does ending, which then has something to score',
+      mockInterviewService.getState().answers[0]?.answer === 'All in one breath' &&
+        mockInterviewService.getState().state === MockInterviewState.Finished
+    );
+
+    // A dropped connection finalises nothing, and the next utterance used to take its place.
+    await begin();
+    check(
+      'the silence deadline is on the session once listening',
+      mockInterviewService.getState().answerDeadline > Date.now()
+    );
+    mockInterviewService.ingestAnswer('final', 'Before the drop.');
+    mockInterviewService.ingestAnswer('partial', 'During it');
+    mockInterviewService.setHearing('disconnected');
+    check(
+      'nothing is sent or skipped while nobody can be heard',
+      mockInterviewService.getState().answerDeadline === null
+    );
+    mockInterviewService.setHearing('ok');
+    check(
+      'and being heard again allows more than a pause does',
+      mockInterviewService.getState().answerDeadline > Date.now() + 30_000
+    );
+    mockInterviewService.ingestAnswer('partial', 'and after');
+    check(
+      'and keeps what had been heard',
+      mockInterviewService.getState().currentAnswerText === 'Before the drop. During it and after'
+    );
+    mockInterviewService.setHearing('ending');
+    check(
+      'nothing is sent behind the End question',
+      mockInterviewService.getState().answerDeadline === null
+    );
+    mockInterviewService.setHearing('no-microphone');
+    mockInterviewService.ingestAnswer('final', 'and after that');
+    check(
+      'a lost microphone does not repeat words its open connection then finalises',
+      mockInterviewService.getState().currentAnswerText ===
+        'Before the drop. During it and after that'
+    );
+    await mockInterviewService.answerFinished();
+    check('no deadline outlives its turn', mockInterviewService.getState().answerDeadline === null);
   } finally {
     globalThis.fetch = originalFetch;
     mockInterviewService.clear();

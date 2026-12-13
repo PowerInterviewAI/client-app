@@ -73,7 +73,7 @@ function SubscribedSummary({
       <span className="text-muted-foreground">{planLabel}</span>
       <hr className="h-4 border border-border" />
       <span
-        className={ending ? 'text-yellow-600' : 'text-muted-foreground'}
+        className={ending ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}
         title={t.creditsDisplay.dateTime(expiresAt)}
       >
         {ending
@@ -104,8 +104,8 @@ function FreeSummary({
           availableMinutes >= 5
             ? 'text-muted-foreground'
             : availableMinutes >= 1
-              ? 'text-yellow-600 animate-pulse'
-              : 'text-destructive animate-pulse'
+              ? 'text-amber-700 dark:text-amber-400'
+              : 'text-destructive'
         )}
       >
         {availableTime}

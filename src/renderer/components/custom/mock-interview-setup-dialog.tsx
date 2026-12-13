@@ -64,13 +64,17 @@ export function MockInterviewSetupDialog({
         open={open && !headphoneNoticeOpen && !contextReminderOpen}
         onOpenChange={onOpenChange}
       >
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+        {/* Only the fields scroll. The buttons used to scroll away with them at the minimum window
+            size, leaving a form with no visible way to start. */}
+        <DialogContent className="max-h-[calc(100%-2rem)] max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t.mock.setup.title}</DialogTitle>
             <DialogDescription>{t.mock.setup.description}</DialogDescription>
           </DialogHeader>
 
-          <MockInterviewSetupFields form={form} />
+          <div className="-mx-6 min-h-0 flex-1 overflow-y-auto px-6">
+            <MockInterviewSetupFields form={form} />
+          </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>

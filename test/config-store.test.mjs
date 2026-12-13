@@ -44,6 +44,10 @@ export async function run(userDataDir) {
         // default of the day. Carried across for the same reason `professionalMode` is, and
         // scrubbed afterwards for the same reason too.
         mockLiveSuggestionsEnabled: false,
+        // The live transcript dock's settings. `autoScrollTranscript` above is not one of them: the
+        // mock interview still reads it.
+        showTranscriptPanel: false,
+        transcriptDockHeight: 240,
       },
     })
   );
@@ -60,6 +64,11 @@ export async function run(userDataDir) {
   check(
     'getConfig keeps real settings',
     cfg.email === 'a@b.c' && cfg.autoScrollTranscript === false
+  );
+
+  check(
+    'the retired transcript dock settings are scrubbed',
+    !('showTranscriptPanel' in cfg) && !('transcriptDockHeight' in cfg)
   );
 
   // The data-loss trap: an unrelated write must not drop the not-yet-migrated copy.

@@ -35,8 +35,8 @@ export default function AuthLayout() {
 
       <div className="relative flex-1 overflow-x-hidden overflow-y-auto">
         <div className="flex min-h-full items-center justify-center">
-          <div className="mx-auto w-full max-w-md px-6 py-8">
-            <div className="mb-6 flex items-center justify-center gap-2.5">
+          <div className="mx-auto w-full max-w-md px-6 py-5">
+            <div className="mb-5 flex items-center justify-center gap-2.5">
               <img src={faviconSvg} alt="" className="h-8 w-8" />
               <span className="text-lg font-semibold tracking-tight">{APP_NAME}</span>
             </div>

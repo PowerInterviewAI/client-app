@@ -4,7 +4,7 @@
  * a summary rather than the real thing, and must not broadcast at all when nothing changed.
  *
  * Broadcasts are coalesced on a short timer rather than sent per change: they fire on every
- * streamed token and every ASR partial, and each one clones a transcript array that grows for
+ * streamed token and every ASR partial, and each one clones suggestion arrays that grow for
  * the whole interview. So these checks flush explicitly rather than counting one send per
  * mutation. The two invariants above are unaffected and are what this file pins.
  *
@@ -110,14 +110,19 @@ export async function run() {
   // the broadcast, so the reset landed in main and the renderer kept showing the old content
   // until something unrelated happened to broadcast.
   appStateService.updateState({ transcripts: [{ timestamp: 1, text: 'stale', speaker: 'self' }] });
+  check(
+    'the transcript stays out of the broadcast',
+    !('transcripts' in appStateService.getRendererState())
+  );
   appStateService.flushRenderer();
   const beforeClear = sent.length;
   appStateService.setPlaceholderState();
   appStateService.flushRenderer();
   check('clearing broadcasts to the renderer', sent.length === beforeClear + 1);
   check(
-    'the broadcast carries the cleared transcripts',
-    sent.at(-1).payload.transcripts?.[0]?.text === 'Transcripts will be here'
+    'the broadcast carries the placeholder',
+    sent.at(-1).payload.liveSuggestions?.length === 1 &&
+      sent.at(-1).payload.interviewerTurns?.length === 0
   );
 
   // hasMockContent is derived the same way hasHistory is - stripped from incoming updates and

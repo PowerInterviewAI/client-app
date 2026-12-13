@@ -14,6 +14,7 @@ import { useAppState } from '@/hooks/use-app-state';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { useOpenWeb } from '@/hooks/use-open-web';
 import { useT } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 
 /**
  * Who you are: the sign-in identity, the profile and job context every suggestion is written
@@ -41,7 +42,7 @@ export default function AccountPage() {
       toast.success(t.account.saved);
     } catch (error) {
       console.error('Failed to save your account details:', error);
-      toast.error(error instanceof Error ? error.message : t.account.saveFailed);
+      toast.error(errorText(error, t.account.saveFailed));
     }
   };
 

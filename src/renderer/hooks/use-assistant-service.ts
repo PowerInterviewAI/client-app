@@ -2,6 +2,7 @@ import { toast } from 'sonner';
 import { create } from 'zustand';
 
 import { currentTranslation } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
@@ -64,6 +65,12 @@ export const useAssistantService = create<AssistantService>((set) => ({
       // Sleep 3 seconds to ensure the assistant has fully started before allowing stop actions
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
+      // Signed out while starting: torn down like any start that fails. Told by the token rather
+      // than by being signed in now, since signing back in within the wait leaves main stopped.
+      if ((await electron.config.get())?.sessionToken !== config?.sessionToken) {
+        throw new Error(currentTranslation().assistant.startFailed);
+      }
+
       // Update running state to Running after successful start
       electron.appState.update({ runningState: RunningState.Running });
     } catch (error) {
@@ -75,8 +82,7 @@ export const useAssistantService = create<AssistantService>((set) => ({
 
       // Reset state to Idle so the button doesn't stay stuck on "Starting..."
       electron.appState.update({ runningState: RunningState.Idle });
-      const errorMessage =
-        error instanceof Error ? error.message : currentTranslation().assistant.startFailed;
+      const errorMessage = errorText(error, currentTranslation().assistant.startFailed);
       set({ error: errorMessage });
       console.error('Start assistant error:', error);
       throw error;

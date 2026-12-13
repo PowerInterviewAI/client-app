@@ -77,15 +77,11 @@ export const en = {
       },
       mockHints: {
         label: 'Mock interview',
-        title: 'Hints in a mock interview?',
+        title: 'Live suggestions in a mock interview?',
       },
       zoom: {
         label: 'Size',
         title: 'Is this comfortable to read?',
-      },
-      transcript: {
-        label: 'Transcript',
-        title: 'Show a live transcript?',
       },
     },
 
@@ -148,7 +144,7 @@ export const en = {
       submit: 'Sign in',
       submitting: 'Signing in…',
       rememberMe: 'Remember me',
-      noAccount: 'Don’t have account? Create a new one.',
+      noAccount: 'Don’t have an account? Create one',
       forgotPassword: 'Forgot your password?',
     },
 
@@ -157,7 +153,7 @@ export const en = {
       description: (appName: string) => `Register a new account for ${appName}`,
       sendCode: 'Send code',
       sending: 'Sending…',
-      haveAccount: 'Already have account? Just login',
+      haveAccount: 'Already have an account? Sign in',
       /**
        * Conditional on purpose. The backend answers the same whether or not the address already
        * has an account, so a flat "we sent you a code" is wrong half the time - and saying which
@@ -175,7 +171,7 @@ export const en = {
       creating: 'Creating…',
       sendCodeFailed: 'Failed to send verification code. Please try again.',
       invalidCode: 'Invalid or expired verification code.',
-      succeeded: 'Signup successful! Please login.',
+      succeeded: 'Account created. Please sign in.',
       failed: 'Signup failed. Please try again.',
     },
 
@@ -332,11 +328,6 @@ export const en = {
     description: (combo: string) => `Scales the whole app. Also on ${combo}.`,
   },
 
-  transcriptPanelField: {
-    label: 'Show the transcript panel',
-    description: (combo: string) => `Live transcript under your suggestions. Toggle with ${combo}.`,
-  },
-
   hideTaskbarField: {
     label: 'Hide taskbar icon during live interviews',
     description:
@@ -356,7 +347,7 @@ export const en = {
     current: (value: string) => `Live interview opacity: ${value}`,
   },
   mockHintsField: {
-    label: 'Show hints in mock interviews',
+    label: 'Show live suggestions in mock interviews',
     description: "Shows the assistant's answer beside each mock question, to compare with yours.",
   },
 
@@ -388,7 +379,11 @@ export const en = {
      * than prose and does not translate.
      */
     keys: {
-      StopAll: { title: 'Stop All', description: 'Stop assistant and exit stealth mode' },
+      StopAll: {
+        title: 'Stop All',
+        description:
+          'Stop the assistant and leave stealth mode. In a mock interview, asks before ending it.',
+      },
       ToggleStealth: {
         title: 'Toggle Stealth',
         description:
@@ -397,10 +392,6 @@ export const en = {
       StealthOpacity: {
         title: 'Stealth Opacity',
         description: 'Cycle the window opacity in stealth mode',
-      },
-      ToggleTranscript: {
-        title: 'Toggle Transcription',
-        description: 'Show or hide the transcription dock - works in stealth mode too',
       },
       ToggleSuggestionMode: {
         title: 'Hint-only / Full-sentence',
@@ -434,8 +425,8 @@ export const en = {
       },
       ClearCaptures: { title: 'Clear Captures', description: 'Clear captured screenshots' },
       TriggerWithoutCaptures: {
-        title: 'Trigger without Captures',
-        description: 'Generate suggestion without captures',
+        title: 'Ask for a Suggestion',
+        description: 'Answer the waiting captures, or the conversation if there are none',
       },
       TriggerWithCaptures: {
         title: 'Trigger with Captures',
@@ -491,8 +482,6 @@ export const en = {
     startLive: 'Start live assistant',
     switchToFullSentence: 'Switch to full-sentence mode',
     switchToHintOnly: 'Switch to hint-only mode',
-    hideTranscript: 'Hide Transcript',
-    showTranscript: 'Show Transcript',
     documentation: 'Documentation',
     hotkeys: 'Keyboard Shortcuts',
     switchToLight: 'Switch to Light Mode',
@@ -575,8 +564,6 @@ export const en = {
   },
 
   toolsGroup: {
-    hideTranscription: 'Hide Transcription',
-    showTranscription: 'Show Transcription',
     enterStealth: 'Enter stealth mode',
     stealthMode: 'Stealth Mode',
     stealthUnavailable:
@@ -590,25 +577,11 @@ export const en = {
     clearCapturesTooltip: 'Clear Captures',
     clearCapturesFailed: 'Failed to clear captures',
     generateSuggestion: 'Generate triggered suggestion',
-    generateSuggestionTooltip: 'Generate Suggestion',
+    generateSuggestionTooltip: 'Ask for a Suggestion',
     generateSuggestionFailed: 'Failed to generate suggestion',
-    clear: 'Clear',
-    clearInterview: 'Clear the interview',
-    clearFailed: 'Failed to clear',
-    exportInterview: 'Export Interview',
-    exportTheInterview: 'Export the interview',
-    nothingToExport: 'There is nothing to export yet',
-    nothingToExportDescription:
-      'Run an interview first, then export the transcript and suggestions.',
-    exportFailed: 'Failed to export interview',
-    exportDocx: 'Word Document (.docx)',
-    exportMarkdown: 'Markdown (.md)',
   },
 
   statusPanel: {
-    transcript: 'Transcript',
-    transcriptionShown: (combo: string) => `Transcription: Shown (${combo})`,
-    transcriptionHidden: (combo: string) => `Transcription: Hidden (${combo})`,
     showHotkeys: 'Show Hotkeys',
     showHotkeysLabel: 'Show keyboard shortcuts',
   },
@@ -660,19 +633,22 @@ export const en = {
     autoScroll: 'Auto-scroll',
     enableAutoScroll: 'Enable auto-scroll',
     scrollToBottom: 'Scroll to bottom',
-    scrollToTop: 'Scroll to top',
+    goToNewest: 'Go to the newest suggestion',
 
-    transcription: 'Transcription',
-    noTranscripts: 'No transcripts yet',
     interviewer: 'Interviewer',
+    suggestedAnswer: 'Suggested answer',
 
     liveSuggestions: 'Live Suggestions',
+    hintAfterQuestion: 'The suggestion appears after the question.',
     noSuggestions: 'No suggestions yet',
     idleNoGeneration: 'Idle - no generation yet',
 
     triggeredSuggestions: 'Triggered Suggestions',
-    noTriggeredSuggestions: 'No action suggestions yet',
+    noTriggeredSuggestions: 'No triggered suggestions yet',
     suggestionCanceled: 'Suggestion canceled',
+    sendingCapture: 'Sending screenshot…',
+    captureReady: (combo: string) => `Press ${combo} to get an answer`,
+    askAgain: (combo: string) => `Press ${combo} to ask again`,
 
     mockInterview: 'Mock Interview',
     questionProgress: (current: number, total: number) => `Question ${current} of ${total}`,
@@ -682,9 +658,6 @@ export const en = {
     followUp: 'Follow-up',
     skipped: 'Skipped',
     noAnswer: 'No answer',
-
-    resizeTranscript: 'Resize transcription panel',
-    resizeHint: 'Drag to resize, double-click to reset',
   },
 
   saveHistory: {
@@ -699,11 +672,6 @@ export const en = {
      * "Discard" alone is the same word for four different losses.
      */
     live: {
-      clear: {
-        title: 'Save this interview before clearing?',
-        body: 'The transcript and suggestions will be lost.',
-        discard: 'Clear without saving',
-      },
       start: {
         title: 'Save this interview before starting a new one?',
         body: 'The transcript and suggestions will be lost.',
@@ -748,11 +716,6 @@ export const en = {
 
     /** What the same reasons say when the thing at risk is a mock report. */
     mock: {
-      clear: {
-        title: 'Save your mock interview report first?',
-        body: 'This report and your answers will be lost.',
-        discard: 'Clear without saving',
-      },
       start: {
         title: 'Save your mock interview report first?',
         body: 'This report and your answers will be lost.',
@@ -830,7 +793,7 @@ export const en = {
     proceed: 'Start anyway',
     setTitle: 'Is your context up to date?',
     setDescription:
-      'Suggestions are tailored to the context saved on your account. If it still describes an earlier interview, answers will be written for the wrong role.',
+      'Suggestions and mock questions are tailored to the context saved on your account. If it still describes an earlier interview, they will be for the wrong role.',
     review: 'Review context',
     confirm: 'It is up to date',
     notSet: 'Not set',
@@ -885,8 +848,7 @@ export const en = {
     downloaded: (version: string) => `Required update ready: v${version}`,
     downloadedDescriptionMac:
       'Install it now: open the installer and drag the app into Applications. Until you do, some features may not work.',
-    downloadedDescription:
-      'Restart now to install it. Until you do, some features may not work.',
+    downloadedDescription: 'Restart now to install it. Until you do, some features may not work.',
     openInstaller: 'Open Installer',
     restartNow: 'Restart Now',
   },
@@ -906,8 +868,7 @@ export const en = {
       },
       questions: 'Questions',
       /** `about 8 minutes` is the shape; the count drives the plural in both columns. */
-      questionOption: (count: number, minutes: number) =>
-        `${count} questions, about ${minutes} minutes`,
+      questionOption: (count: number, minutes: number) => `${count} questions, ~${minutes} min`,
       difficulty: 'Difficulty',
       difficultyOptions: {
         easy: {
@@ -954,8 +915,23 @@ export const en = {
       hintsOn: 'Live Suggestions: On',
       hintsOff: 'Live Suggestions: Off',
       hintsOnHint: 'Shows what the live assistant would answer',
-      hintsOffHint: 'Practise without a hint',
+      hintsOffHint: 'Practise without suggestions',
       endInterview: 'End interview',
+      /** `done` is the label of the button that ends an answer. */
+      howTo: (done: string) =>
+        `Answer out loud, as you would in the room. Press “${done}” when you finish. A long pause sends your answer too.`,
+      /** The seconds left follow both of these, so each ends where a number fits. */
+      pausing: 'Go on, or your answer is sent in',
+      nothingHeard: 'Nothing heard - check your microphone. Skipping in',
+      notHearing: 'Connection lost - reconnecting. What you say now may not be heard.',
+      microphoneLost: 'Your microphone stopped. Check that it is connected.',
+      endTitle: 'End the interview?',
+      endScored:
+        'Your answers so far will be scored now. You cannot come back to the remaining questions.',
+      endEmpty: 'You have not answered anything yet, so there will be no report.',
+      endWhileScoring:
+        'Your report is still being written. Ending now keeps your answers but leaves them without a score.',
+      keepGoing: 'Keep going',
       startFailed: 'Failed to start the mock interview',
       startingPage: 'Starting mock interview…',
     },
@@ -990,11 +966,12 @@ export const en = {
   mainRoute: {
     redirectingToLogin: 'Redirecting to login…',
     authenticating: 'Authenticating…',
-    transcriptionHidden: 'Transcription is hidden',
     awaitingFirstQuestion: {
       title: 'Listening for the first question…',
       description:
         'Suggestions appear here as soon as the interviewer asks something. Shortcuts that help mid-interview:',
+      interviewerUnheard:
+        'We can hear you, but not the interviewer yet. Make sure the call is playing through this computer.',
     },
   },
 
@@ -1050,8 +1027,8 @@ export const en = {
         ' holds who you are - the name you go by, the profile or CV your suggestions are written from, and the job context you are interviewing against. Your password, plan and payments are in your account on the website, which it opens for you.',
       configurationLabel: 'Configuration',
       configurationBody:
-        ' holds how the interview runs - the app language, your microphone (with a test), the interview language, the suggestion style, and whether the transcript panel is docked. Nothing there needs saving; each change takes effect as you make it.',
-      both: 'Both are on the home screen, in the titlebar menu, and in the Cmd/Ctrl+K palette. A new install is walked through all of it once on first launch.',
+        ' holds how the interview runs - the app language, your microphone (with a test), the interview language, and the suggestion style. Nothing there needs saving; each change takes effect as you make it.',
+      both: 'Both are in the navigation bar on the left and in the Cmd/Ctrl+K palette. A new install is walked through all of it once on first launch.',
     },
 
     hotkeys: 'Hotkeys',
@@ -1115,7 +1092,6 @@ export const en = {
     languageHalfAppliedHint:
       'It keeps retrying. Stop and start the assistant if it does not come back.',
     saveSuggestionModeFailed: 'Failed to save the suggestion mode',
-    saveTranscriptPanelFailed: 'Failed to save transcription panel setting',
     saveMockHintsFailed: 'Failed to save live suggestions setting',
     saveHideTaskbarFailed: 'Could not save the taskbar setting. Please try again.',
     saveAllowScreenCaptureFailed: 'Could not save the screen capture setting. Please try again.',
@@ -1124,6 +1100,9 @@ export const en = {
   },
 
   assistant: {
+    cannotReachServer: 'Could not reach the server. Check your connection and try again.',
+    microphoneUnavailable:
+      'Could not open the microphone. Check that it is connected, allowed, and not in use by another app.',
     mockRunning: 'Stop the mock interview before starting a live session.',
     stoppedUncleanly: 'The assistant stopped, but not everything shut down cleanly',
     stoppedUncleanlyHint: 'Restart the app if transcription or suggestions keep arriving.',
@@ -1134,7 +1113,7 @@ export const en = {
 
   mockStartChecks: {
     deviceNotFound: (deviceName: string) =>
-      `Audio input device "${deviceName}" is not found. Choose a different one from the main screen's audio settings.`,
+      `Audio input device "${deviceName}" is not found. Choose a different one in Configuration.`,
   },
 
   /** The one start rule live and mock share: subscribed, or at least a minute of free time. */

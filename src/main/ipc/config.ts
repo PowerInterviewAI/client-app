@@ -2,6 +2,7 @@ import { ipcMain } from 'electron';
 
 import { appStateService } from '../services/app-state.service.js';
 import { clearPassword } from '../services/credential-store.js';
+import { mockInterviewService } from '../services/mock-interview.service.js';
 import {
   setAllowScreenCapture,
   setHideTaskbarWhileRunning,
@@ -42,7 +43,9 @@ export function registerConfigHandlers(): void {
         setAllowScreenCapture(config.allowScreenCapture);
       }
 
-      // The resolved value, not the one sent: `getConfig` puts it on the 0.1 grid within range.
+      if (updates.mockLiveHintsEnabled) mockInterviewService.requestHint();
+
+      // The resolved value, not the one sent: `getConfig` snaps it onto the nearest level.
       if (updates.liveOpacity !== undefined) setLiveOpacity(config.liveOpacity);
 
       return config;

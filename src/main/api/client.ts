@@ -66,7 +66,11 @@ export class ApiClient {
     return this.request<T>('GET', url, undefined, timeoutMs);
   }
 
-  async postFormData<T>(path: string, formData: FormData): Promise<ApiResponse<T>> {
+  async postFormData<T>(
+    path: string,
+    formData: FormData,
+    timeoutMs?: number
+  ): Promise<ApiResponse<T>> {
     const url = this.buildUrl(path);
     try {
       const sessionToken = configStore.getConfig().sessionToken;
@@ -84,6 +88,7 @@ export class ApiClient {
         method: 'POST',
         headers: formDataHeaders,
         body: formData,
+        signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
       });
       const respBody = await response.json().catch(() => ({}));
       if (!response.ok) {

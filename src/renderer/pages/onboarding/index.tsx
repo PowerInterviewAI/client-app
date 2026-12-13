@@ -13,7 +13,6 @@ import {
   ProfileField,
 } from '@/components/custom/settings/profile-fields';
 import { SuggestionModeField } from '@/components/custom/settings/suggestion-mode-field';
-import { TranscriptPanelField } from '@/components/custom/settings/transcript-panel-field';
 import { UiLanguageField } from '@/components/custom/settings/ui-language-field';
 import { ZoomField } from '@/components/custom/settings/zoom-field';
 import { Button } from '@/components/ui/button';
@@ -22,6 +21,7 @@ import { useAppState } from '@/hooks/use-app-state';
 import { useOnboardingDismissed } from '@/hooks/use-onboarding-dismissed';
 import { useT } from '@/i18n';
 import { APP_NAME } from '@/lib/consts';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 
 /**
@@ -47,7 +47,6 @@ const STEP_IDS = [
   'mode',
   'mockHints',
   'zoom',
-  'transcript',
 ] as const;
 
 type StepId = (typeof STEP_IDS)[number];
@@ -192,7 +191,7 @@ export default function OnboardingPage() {
         await form.save();
       } catch (error) {
         console.error('Failed to save your profile:', error);
-        toast.error(error instanceof Error ? error.message : t.onboarding.saveProfileFailed);
+        toast.error(errorText(error, t.onboarding.saveProfileFailed));
         return;
       } finally {
         setFinishing(false);
@@ -230,7 +229,7 @@ export default function OnboardingPage() {
           and the first thing a keyboard user tries. The two long fields are textareas, which keep
           Enter for newlines. */}
       <form
-        className="mx-auto w-full max-w-2xl px-6 py-8"
+        className="mx-auto w-full max-w-2xl px-6 py-6"
         onSubmit={(e) => {
           e.preventDefault();
           void handleNext();
@@ -250,7 +249,7 @@ export default function OnboardingPage() {
                     ? 'bg-primary'
                     : i === stepIndex
                       ? 'bg-primary/60 ring-1 ring-primary/40'
-                      : 'bg-muted'
+                      : 'bg-foreground/10'
                 }`}
               />
             ))}
@@ -313,10 +312,9 @@ export default function OnboardingPage() {
           {step === 'mode' && <SuggestionModeField />}
           {step === 'mockHints' && <MockHintsField />}
           {step === 'zoom' && <ZoomField />}
-          {step === 'transcript' && <TranscriptPanelField />}
         </div>
 
-        <div className="mt-8 border-t pt-4">
+        <div className="mt-6 border-t pt-4">
           {blockedReason && (
             <p className="mb-3 text-xs text-muted-foreground" role="status">
               {blockedReason}

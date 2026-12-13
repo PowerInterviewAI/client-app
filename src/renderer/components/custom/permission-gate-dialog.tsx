@@ -17,6 +17,8 @@ interface PermissionGateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onProceed: () => void;
+  /** Backed out of, by Cancel, Esc or the overlay. Not called on the way to `onProceed`. */
+  onCancel?: () => void;
   /** Defaults to the locale's own "Start"; the mock flow passes its own word. */
   proceedLabel?: string;
 }
@@ -25,6 +27,7 @@ export default function PermissionGateDialog({
   open,
   onOpenChange,
   onProceed,
+  onCancel,
   proceedLabel,
 }: PermissionGateDialogProps) {
   const t = useT();
@@ -55,8 +58,13 @@ export default function PermissionGateDialog({
     onProceed();
   };
 
+  const handleCancel = () => {
+    onOpenChange(false);
+    onCancel?.();
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : handleCancel())}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle>{t.permissionGate.title}</DialogTitle>
@@ -127,7 +135,7 @@ export default function PermissionGateDialog({
           <Button variant="ghost" size="sm" onClick={recheck} disabled={loading}>
             {loading ? t.permissionGate.checking : t.permissionGate.checkAgain}
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
+          <Button variant="ghost" size="sm" onClick={handleCancel}>
             {t.common.cancel}
           </Button>
           <Button size="sm" onClick={handleProceed} disabled={!allGranted || loading}>

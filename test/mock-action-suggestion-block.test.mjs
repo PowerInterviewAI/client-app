@@ -35,26 +35,53 @@ export async function run() {
   // billing a suggestion, mid-practice-session.
   appStateService.updateState({ runningState: 'running', mockInterview: activeMockSession });
 
+  // What would happen without the guard, counted.
+  let grabs = 0;
+  let requests = 0;
+  const realGrab = actionSuggestionService.captureScreenshotAsGrayscale;
+  const realApi = actionSuggestionService.llmApi;
+  actionSuggestionService.captureScreenshotAsGrayscale = async () => {
+    grabs += 1;
+    return new Uint8Array([1]);
+  };
+  actionSuggestionService.llmApi = {
+    uploadImage: async () => ({ status: 200, data: 'shot' }),
+    generateActionSuggestionStream: async () => {
+      requests += 1;
+      return new ReadableStream({ start: (c) => c.close() });
+    },
+  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
   const before = actionSuggestionService.getSuggestions().length;
 
-  await actionSuggestionService.clearImages();
-  check('clearImages refuses during a mock interview even with runningState=Running', true);
-
   await actionSuggestionService.captureScreenshot();
+  await settle();
   check(
     'captureScreenshot takes no screenshot during a mock interview',
-    actionSuggestionService.getSuggestions().length === before
+    grabs === 0 && actionSuggestionService.getSuggestions().length === before
   );
   check(
     'and does not report having uploaded anything',
-    actionSuggestionService.hasUploadedImages() === false
+    actionSuggestionService.hasCaptures() === false
   );
 
   await actionSuggestionService.startGenerateSuggestion();
+  await settle();
+  check('startGenerateSuggestion asks for nothing during a mock interview', requests === 0);
+
+  // The same calls do go through in a live interview, or the checks above prove nothing.
+  appStateService.updateState({ mockInterview: null });
+  await actionSuggestionService.captureScreenshot();
+  await settle();
+  check('a live interview does capture', grabs === 1 && actionSuggestionService.hasCaptures());
+  appStateService.updateState({ mockInterview: activeMockSession });
+  await actionSuggestionService.clearImages();
   check(
-    'startGenerateSuggestion refuses during a mock interview even with runningState=Running',
-    true
+    'clearImages clears nothing during a mock interview',
+    actionSuggestionService.hasCaptures() === true
   );
+  appStateService.updateState({ mockInterview: null });
+  await actionSuggestionService.clear();
 
   // Once the mock session ends, the ordinary RunningState gate takes back over - these are not
   // permanently disabled by having run once during a mock session.
@@ -62,8 +89,10 @@ export async function run() {
   await actionSuggestionService.captureScreenshot();
   check(
     'after the mock session ends, the ordinary Idle refusal still works',
-    actionSuggestionService.getSuggestions().length === before
+    grabs === 1 && actionSuggestionService.getSuggestions().length === before
   );
+  actionSuggestionService.captureScreenshotAsGrayscale = realGrab;
+  actionSuggestionService.llmApi = realApi;
 
   return failures;
 }

@@ -1,4 +1,4 @@
-import { Minus, Plus, RefreshCcw } from 'lucide-react';
+import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -105,7 +105,7 @@ export function ZoomField() {
           disabled={!ready || current === 100}
           onClick={() => apply(100)}
         >
-          <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           {t.zoomField.reset}
         </Button>
       </div>

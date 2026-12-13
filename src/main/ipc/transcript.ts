@@ -2,6 +2,7 @@ import { ipcMain, session } from 'electron';
 import loopbackPkg from 'electron-audio-loopback';
 
 import { BACKEND_BASE_URL } from '../consts.js';
+import { mockInterviewService } from '../services/mock-interview.service.js';
 import { transcriptService } from '../services/transcript.service.js';
 
 let loopbackInitialized = false;
@@ -27,7 +28,8 @@ export function registerTranscriptHandlers(): void {
     await transcriptService.ingest(payload?.channel, payload?.type, payload?.text);
   });
   ipcMain.handle('transcription:channel-disconnected', async (_event, channel: string) => {
-    transcriptService.handleChannelDisconnected(channel);
+    // A mock interview reports its own microphone, over `mock-interview:set-hearing`.
+    if (!mockInterviewService.isActive()) transcriptService.handleChannelDisconnected(channel);
   });
   ipcMain.handle('transcription:set-session-token', async (_event, sessionToken: string) => {
     if (!sessionToken) return;

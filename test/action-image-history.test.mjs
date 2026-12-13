@@ -1,10 +1,8 @@
 /**
  * A triggered suggestion carries the session's earlier captures along with its own: at most six new
  * ones per trigger, at most twelve images in all, this trigger's own always kept, the newest
- * earlier ones filling the rest. The service wires these two functions in; the source checks at
- * the end pin that wiring, since the service itself needs a running window to exercise.
+ * earlier ones filling the rest. `action-suggestion-flow.test.mjs` covers how the service uses it.
  */
-import { readFileSync } from 'node:fs';
 import { createChecker, loadMain } from './helpers.mjs';
 
 export async function run() {
@@ -49,32 +47,6 @@ export async function run() {
   // An image is never sent twice in one request.
   r = selectActionImages(['x.png'], ['x.png', 'y.png']);
   check('no duplicate between own and earlier', r.previous_image_names.join() === 'y.png');
-
-  // Wiring in the service.
-  const src = readFileSync(
-    new URL('../src/main/services/suggestion-action.service.ts', import.meta.url),
-    'utf-8'
-  );
-  check(
-    'the request is built from selectActionImages',
-    /\.\.\.selectActionImages\(this\.uploadedImageNames, this\.sentImageNames\)/.test(src)
-  );
-  check(
-    'what was sent joins the history',
-    /this\.sentImageNames = appendActionHistory\(this\.sentImageNames, payload\.image_names\)/.test(
-      src
-    )
-  );
-  const clearBody = src.slice(
-    src.indexOf('async clearImages()'),
-    src.indexOf('async captureScreenshot()')
-  );
-  check('Clear empties the history too', /this\.sentImageNames = \[\]/.test(clearBody));
-  const sessionClear = src.slice(
-    src.indexOf('async clear(): Promise<void>'),
-    src.indexOf('async stop()')
-  );
-  check('a new session starts with no history', /this\.sentImageNames = \[\]/.test(sessionClear));
 
   return failures;
 }

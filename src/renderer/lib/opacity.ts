@@ -2,15 +2,21 @@
  * Mirrors `LIVE_OPACITY_*` in src/main/consts.ts. Main resolves whatever it is sent onto the same
  * grid; these exist so the controls disable at the ends rather than looking broken there.
  */
-export const LIVE_OPACITY_MIN = 0.1;
+export const LIVE_OPACITY_LEVELS = [
+  0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1,
+] as const;
+export const LIVE_OPACITY_MIN = LIVE_OPACITY_LEVELS[0];
 export const LIVE_OPACITY_MAX = 1;
-export const LIVE_OPACITY_STEP = 0.1;
-export const LIVE_OPACITY_DEFAULT = 0.9;
+export const LIVE_OPACITY_DEFAULT = 0.95;
 
-/** One step up or down, on the 0.1 grid and within range, free of floating-point drift. */
+/** The next level up or down from the nearest one to `current`, stopping at either end. */
 export function stepLiveOpacity(current: number, direction: 1 | -1): number {
-  const next = Math.round((current + direction * LIVE_OPACITY_STEP) * 10) / 10;
-  return Math.min(LIVE_OPACITY_MAX, Math.max(LIVE_OPACITY_MIN, next));
+  let index = 0;
+  LIVE_OPACITY_LEVELS.forEach((level, i) => {
+    if (Math.abs(level - current) < Math.abs(LIVE_OPACITY_LEVELS[index] - current)) index = i;
+  });
+  const next = Math.min(LIVE_OPACITY_LEVELS.length - 1, Math.max(0, index + direction));
+  return LIVE_OPACITY_LEVELS[next];
 }
 
 /** As the controls show it: `70%`. */

@@ -10,6 +10,7 @@ import { useMockInterview } from '@/hooks/use-mock-interview';
 import { useSaveHistoryGuard } from '@/hooks/use-save-history-guard';
 import useTools from '@/hooks/use-tools';
 import { useT } from '@/i18n';
+import { errorText } from '@/lib/error-text';
 import { getElectron } from '@/lib/utils';
 import {
   isMockInterviewSessionActive,
@@ -110,6 +111,8 @@ export default function MockInterviewPage() {
 
   useEffect(() => {
     if (session?.error) reportError(session.error);
+    // A new start clears it, and the same failure twice is two failures.
+    else reportedError.current = null;
   }, [session?.error, reportError]);
 
   useEffect(() => {
@@ -119,7 +122,7 @@ export default function MockInterviewPage() {
     setAutoStarting(true);
     startSession(pendingSetup).catch((error) => {
       console.error('Failed to auto-start mock interview:', error);
-      reportError(error instanceof Error ? error.message : t.mock.session.startFailed);
+      reportError(errorText(error, t.mock.session.startFailed));
       setAutoStarting(false);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

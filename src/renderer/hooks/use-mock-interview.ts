@@ -161,10 +161,10 @@ export function useMockInterview() {
     await mockTranscriptionService.start(
       current?.audioInputDeviceName ?? config?.audioInputDeviceName ?? '',
       current?.sessionToken ?? '',
-      current?.language ?? config?.language ?? DEFAULT_LANGUAGE
+      current?.language ?? config?.language ?? DEFAULT_LANGUAGE,
+      (track) => mockTtsService.setMicTrack(track)
     );
     captureRunningRef.current = true;
-    mockTtsService.setMicTrack(mockTranscriptionService.getStream()?.getAudioTracks()[0] ?? null);
 
     try {
       await electron.mockInterview.start(setup);

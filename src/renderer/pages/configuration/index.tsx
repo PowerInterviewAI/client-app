@@ -1,4 +1,4 @@
-import { Keyboard, Wand2 } from 'lucide-react';
+import { Keyboard, ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -12,7 +12,6 @@ import { MicrophoneField } from '@/components/custom/settings/microphone-field';
 import { MockHintsField } from '@/components/custom/settings/mock-hints-field';
 import { SettingsSection } from '@/components/custom/settings/settings-section';
 import { SuggestionModeField } from '@/components/custom/settings/suggestion-mode-field';
-import { TranscriptPanelField } from '@/components/custom/settings/transcript-panel-field';
 import { UiLanguageField } from '@/components/custom/settings/ui-language-field';
 import { ZoomField } from '@/components/custom/settings/zoom-field';
 import { Button } from '@/components/ui/button';
@@ -57,7 +56,6 @@ export default function ConfigurationPage() {
 
         <SettingsSection title={t.configuration.sections.display}>
           <ZoomField />
-          <TranscriptPanelField />
         </SettingsSection>
 
         <SettingsSection title={t.configuration.sections.window}>
@@ -79,7 +77,7 @@ export default function ConfigurationPage() {
               </p>
             </div>
             <Button variant="outline" size="sm" onClick={() => navigate('/onboarding')}>
-              <Wand2 className="h-4 w-4" aria-hidden="true" />
+              <ListChecks className="h-4 w-4" aria-hidden="true" />
               {t.configuration.setupGuide.action}
             </Button>
           </div>
