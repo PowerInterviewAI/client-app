@@ -32,17 +32,63 @@ const contentOf = (text: string): string[] =>
 // Not a name with a digit in it: S3, K8s.
 const isFigure = (word: string): boolean => /^\p{Nd}+(?:[.,]\p{Nd}+)*$/u.test(word);
 
-// What a figure may have been heard as. English and the numerals Chinese and Japanese share: in other
-// languages a sentence whose number was rewritten after a stall shows twice, which loses nothing.
-const NUMBER_WORD =
-  /^(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundred|thousand|million|billion|point|and|a|[〇零一二两三四五六七八九十百千万萬億亿])$/;
+// English, and the numerals Chinese and Japanese share. In other languages a sentence whose number was
+// rewritten after a stall shows twice, which loses nothing.
+const SMALL = new Map<string, number>([
+  ...'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'
+    .split(' ')
+    .map((word, n): [string, number] => [word, n]),
+  ...'twenty thirty forty fifty sixty seventy eighty ninety'
+    .split(' ')
+    .map((word, n): [string, number] => [word, (n + 2) * 10]),
+  ...[...'〇一二三四五六七八九'].map((char, n): [string, number] => [char, n]),
+  ['零', 0],
+  ['两', 2],
+]);
+const TIMES = new Map([
+  ['hundred', 100],
+  ['十', 10],
+  ['百', 100],
+  ['千', 1000],
+]);
+const GROUPS = new Map([
+  ['thousand', 1e3],
+  ['million', 1e6],
+  ['billion', 1e9],
+  ...[...'万萬'].map((char): [string, number] => [char, 1e4]),
+  ...[...'億亿'].map((char): [string, number] => [char, 1e8]),
+]);
+
+/** The number these words say, or null when they are not one. */
+function numberIn(words: string[]): number | null {
+  let total = 0;
+  let group = 0;
+  let last = 0;
+  for (const word of words) {
+    const small = SMALL.get(word);
+    const times = TIMES.get(word);
+    const groups = GROUPS.get(word);
+    if (small !== undefined) last += small;
+    else if (times) {
+      group += (last || 1) * times;
+      last = 0;
+    } else if (groups) {
+      total += (group + last || 1) * groups;
+      group = 0;
+      last = 0;
+    } else if (word !== 'and') return null;
+  }
+  return words.length > 0 ? total + group + last : null;
+}
+
+const figureOf = (word: string): number => Number(word.replace(/,/g, ''));
 
 /**
  * How many words of `next` repeat all of `old`, or -1 when they do not.
  *
  * Every word has to be there, with one exception: numbers are heard as words and written as figures.
- * A figure stands for number words between two words that did match, and for nothing else: "we had no
- * outages" and "we had 2 outages" are two things said.
+ * A figure stands for the same number between two words that did match, and for nothing else: "we had
+ * ten outages" and "we had 2 outages" are two things said.
  */
 function repeatedWords(next: string[], old: string[]): number {
   let at = 0;
@@ -53,11 +99,13 @@ function repeatedWords(next: string[], old: string[]): number {
       continue;
     }
     const resumes = isFigure(word) && i + 1 < next.length ? old.indexOf(next[i + 1], at + 1) : -1;
-    if (resumes < 0 || !old.slice(at, resumes).every((w) => NUMBER_WORD.test(w))) return -1;
+    if (resumes < 0 || numberIn(old.slice(at, resumes)) !== figureOf(word)) return -1;
     at = resumes;
   }
   return at === old.length ? next.length : -1;
 }
+
+const QUESTION_END = /[?？؟]$/;
 
 // Less than this without its fillers could be the start of anything.
 const FEW_WORDS = 3;
@@ -70,37 +118,45 @@ const FEW_WORDS = 3;
 export function isSameUtterance(stale: string, next: string): boolean {
   const old = wordsOf(stale);
   if (old.length === 0) return false;
-  if (repeatedWords(wordsOf(next), old) >= 0) return true;
+  const repeated = repeatedWords(wordsOf(next), old);
+  // "And then?" is no beginning of "And then we'll talk about the team."
+  if (old.length < FEW_WORDS && QUESTION_END.test(stale.trim())) {
+    return repeated === wordsOf(next).length;
+  }
+  if (repeated >= 0) return true;
   const content = contentOf(stale);
   return content.length >= FEW_WORDS && repeatedWords(contentOf(next), content) >= 0;
 }
 
-// Scripts that pack a word into a character or two.
-const DENSE =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Hangul}]/u;
-const sizeOf = (words: string[]): number =>
-  [...words.join('')].reduce((size, char) => size + (DENSE.test(char) ? 4 : 1), 0);
-// "it", "this". A longer word may be what the question is about: "what do you know about" Kafka.
-// Asking again costs a few seconds, and an answer that never saw that word is no answer.
-const FEW_LETTERS = 4;
-// "Why?"
-const SHORTEST_QUESTION = 3;
+// What may finish a question without changing what it is about. Any other word may be its subject:
+// "what do you know about" Rust. Asking again costs a few seconds, and an answer that never saw that
+// word is no answer.
+const ONLY_FINISHES = new Set(
+  'it this that these those them there here now then please js'.split(' ')
+);
+
+// Scripts whose words are not told apart by spaces: two characters may be no more than an ending.
+const UNSPACED = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]$/u;
 
 const SENTENCE_BREAK = /(?<=[.!?؟।])\s+|(?<=[。！？])(?=.)/u;
 
 /**
- * Whether a sentence asked about while it was arriving has since become a different question: it went
- * on for more than an "it", or the rest is a question of their own ("... at peak. Why?").
+ * Whether a sentence asked about while it was arriving has since become a different question: a word it
+ * may be about was added, or a question of its own ("... at peak. Why?").
  */
 export function hasGrown(before: string, after: string): boolean {
   const old = wordsOf(before);
   const words = wordsOf(after);
+
+  const sentences = after.trim().split(SENTENCE_BREAK);
+  const last = sentences[sentences.length - 1];
+  if (sentences.length > 1 && QUESTION_END.test(last)) {
+    if (wordsOf(last).some((word) => !old.includes(word))) return true;
+  }
+
   const repeated = repeatedWords(words, old);
-  // Corrected on the way, only its length says what was added.
-  const added = repeated >= 0 ? sizeOf(words.slice(repeated)) : sizeOf(words) - sizeOf(old);
-  // Less than a word is the end of the last one.
-  if (added < SHORTEST_QUESTION) return false;
-  if (added > FEW_LETTERS) return true;
-  const last = after.trim().split(SENTENCE_BREAK).at(-1) ?? '';
-  return /[?？؟]$/.test(last) && sizeOf(wordsOf(last)) <= added;
+  // Corrected on the way, only its length says whether more was said.
+  if (repeated < 0) return words.length > old.length + 1;
+  const added = words.slice(repeated).filter((word) => !ONLY_FINISHES.has(word));
+  return added.every((word) => UNSPACED.test(word)) ? added.length > 2 : added.length > 0;
 }

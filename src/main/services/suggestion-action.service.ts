@@ -227,7 +227,10 @@ export class ActionSuggestionService {
       // One long overdue makes room, or six of them would leave both keys refused until they end.
       const awaited = this.awaitedCaptures();
       const overdue = this.captures.find((c) => c.name === null && !awaited.includes(c));
-      if (overdue) this.captures = this.captures.filter((c) => c !== overdue);
+      if (overdue && !this.hasReadyCaptures()) {
+        this.captures = this.captures.filter((c) => c !== overdue);
+        this.warn(uiStrings().captureFailed);
+      }
     }
     if (this.captures.length >= ACTION_SUGGESTION_MAX_CAPTURES) {
       this.warn(uiStrings().maxCaptures(ACTION_SUGGESTION_MAX_CAPTURES));
@@ -315,7 +318,10 @@ export class ActionSuggestionService {
     // The same for one still going up, until the interviewer asks something after that was said.
     const newest = this.captures.at(-1);
     const since = newest?.overdueAt && transcriptService.saidSince(newest.overdueAt);
-    const movedOn = since !== undefined && (since.grew || asksSomethingElse(since));
+    // The first thing the interviewer asks at all needs no more than to be finished.
+    const isFirst =
+      newest?.overdueAt?.start === null && asked.start !== null && asked.arriving === null;
+    const movedOn = since !== undefined && (since.grew || isFirst || asksSomethingElse(since));
     if (newest && !this.hasReadyCaptures() && !movedOn) {
       // Once: moved on with every press, it would come to include the question being asked.
       newest.overdueAt ??= asked;

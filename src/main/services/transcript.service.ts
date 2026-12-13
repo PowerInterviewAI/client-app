@@ -61,6 +61,9 @@ export interface SaidSince {
   newTurn: boolean;
 }
 
+// Long enough to have thought about it and said something short.
+const ANSWERED_AFTER_MS = 20_000;
+
 // The question the candidate is stalling on, and the last thing said since.
 const MAX_HELD = 2;
 // One more when what followed is questions: the first may be a remark, and dropping one of two
@@ -317,8 +320,7 @@ class TranscriptService {
         this.dropPartial(speaker);
       } else {
         // Answered already, and they are on to the next thing: kept, but no longer waiting.
-        const isAnswered = (this.replies.at(-1) ?? 0) > left.endTimestamp;
-        this.promotePartial(speaker, speaker === Speaker.Self || !isAnswered);
+        this.promotePartial(speaker, speaker === Speaker.Self || !this.isAnswered(left, now));
       }
     }
 
@@ -354,6 +356,17 @@ class TranscriptService {
       this.sendHeldWhenReady();
     }
     this.publish();
+  }
+
+  /** "Let me think" is no answer, unless the interviewer left it at that for long. */
+  private isAnswered(question: Transcript, now: number): boolean {
+    const asked = question.endTimestamp;
+    const replies = this.selfTranscripts.filter((t) => t.endTimestamp > asked && isReply(t));
+    const spokenMs = replies.reduce(
+      (ms, t) => ms + t.endTimestamp - Math.max(t.timestamp, asked),
+      0
+    );
+    return replies.length > 0 && (spokenMs > SELF_STALL_MAX_MS || now - asked > ANSWERED_AFTER_MS);
   }
 
   private partialOf(speaker: Speaker): Transcript | null {

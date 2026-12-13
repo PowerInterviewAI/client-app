@@ -867,6 +867,12 @@ async function runServices(check) {
     check('one already answered is kept but not asked about', requests === 0);
     check('and is still on screen', kept().includes('Kafka'));
     await reset();
+    await say('ch_0', 'partial', 'Tell me about a time you had to scale a database');
+    await say('ch_1', 'final', 'Good question, let me think.', 2000);
+    await say('ch_0', 'final', 'Take your time.', 4000);
+    await pass(6000);
+    check('one being thought about is', requests >= 1 && lastHeard(0).includes('database'));
+    await reset();
     await say('ch_0', 'partial', 'Um, tell me about a time you failed');
     await say('ch_0', 'final', 'Tell me about a time you failed.', 6000);
     check('nor when its opening filler went', kept() === 'Tell me about a time you failed.');

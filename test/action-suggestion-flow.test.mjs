@@ -381,11 +381,20 @@ export async function run() {
     }
     Date.now = () => now() + 31_000;
     void service.captureAndTrigger();
-    check('six that hang do not stop a new one', grabs.length === 7 && toasts.length === 0);
+    check('six that hang do not stop a new one', grabs.length === 7 && toasts.length === 1);
     grabs[6].ok();
     await settle();
     Date.now = now;
-    await service.clearImages();
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'Расскажите, как вы это решали.');
+    await trigger();
+    check('nor the first question asked', requests.length === 1);
+    Date.now = now;
 
     // Held up by a stall before the key was pressed.
     await reset();

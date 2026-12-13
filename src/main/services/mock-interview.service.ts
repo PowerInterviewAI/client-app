@@ -127,7 +127,7 @@ class MockInterviewService {
   private finalAnswerText = '';
   /** The words after `finalAnswerText` still being recognised, when they last grew, and the timer
    * that takes back a word or two which never became final. */
-  private answerPartial: { text: string; at: number } | null = null;
+  private answerPartial: { text: string; at: number; kept?: boolean } | null = null;
   private answerPartialTimer: NodeJS.Timeout | null = null;
   /** Why the last question generation failed, for the message the setup screen shows. */
   private lastQuestionError = '';
@@ -414,7 +414,8 @@ class MockInterviewService {
   private setAnswerPartial(text: string | null): void {
     if (this.answerPartialTimer) clearTimeout(this.answerPartialTimer);
     this.answerPartialTimer = null;
-    this.answerPartial = text === null ? null : { text, at: Date.now() };
+    this.answerPartial =
+      text === null ? null : { text, at: Date.now(), kept: this.hearing === 'no-microphone' };
     // Without a microphone nothing more can be heard, and a one-word answer is all there will be.
     if (text === null || this.hearing === 'no-microphone' || !mayBeWithdrawn(text)) return;
     // A cough heard as a word: the ASR takes it back without saying so, and left standing it was
@@ -453,6 +454,7 @@ class MockInterviewService {
       // For good. A cough left in the answer costs less than a one-word answer taken out of it.
       clearTimeout(this.answerPartialTimer);
       this.answerPartialTimer = null;
+      if (this.answerPartial) this.answerPartial.kept = true;
     }
     this.armSilenceTimer(MOCK_LISTENING_SILENCE_MS);
     this.broadcast();
@@ -652,8 +654,7 @@ class MockInterviewService {
     const left = this.answerPartial;
     if (
       left &&
-      Date.now() - left.at > PARTIAL_STALE_MS &&
-      !mayBeWithdrawn(left.text) &&
+      (left.kept || (Date.now() - left.at > PARTIAL_STALE_MS && !mayBeWithdrawn(left.text))) &&
       !isSameUtterance(left.text, trimmed)
     ) {
       this.finalAnswerText = this.spokenAnswer();

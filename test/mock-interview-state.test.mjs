@@ -427,6 +427,10 @@ export async function run() {
       check('no word is withdrawn without a microphone', withdrawals.length === before);
       mockInterviewService.setHearing('ok');
       check('nor once it is back', withdrawals.length === before && heard() === 'Kubernetes');
+      Date.now = () => realNow() + 20_000;
+      mockInterviewService.ingestAnswer('partial', 'and I would add replicas');
+      Date.now = realNow;
+      check('nor by what follows', heard() === 'Kubernetes and I would add replicas');
       await begin();
       mockInterviewService.ingestAnswer('partial', 'Then I would add replicas');
       mockInterviewService.setHearing('no-microphone');

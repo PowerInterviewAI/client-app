@@ -15,6 +15,8 @@ const SAME = [
   ],
   ['do you use node js', 'Do you use Node.js?'],
   ['iyi bir test nasıl yazılır', 'İyi bir test nasıl yazılır?'],
+  ['we had one hundred and twenty five users', 'We had 125 users then.'],
+  ['一百二十五个用户', '125个用户。'],
   ['二十五人のチームでした', '25人のチームでした。'],
 ];
 
@@ -29,6 +31,9 @@ const DIFFERENT = [
   ],
   ['Our biggest problem is latency', 'Our biggest problem is 3 services calling each other.'],
   ['I would use a hash map', 'I would use 2'],
+  ['We had ten outages last year', 'We had 2 outages last year.'],
+  ['And then?', "And then we'll talk about the team."],
+  ['And you?', 'And you used Kafka at work.'],
   ['We had no outages last year', 'We had 2 outages last year'],
   ['we had a team of frontend engineers in Berlin', 'We had 5 engineers in Berlin.'],
   ['Okay, and you?', 'Your last project used Kafka.'],
@@ -40,6 +45,8 @@ const GROWN = [
   ['what is your', 'What is your experience with Kafka?'],
   ['how would you design a rate', 'How would you design a rate limiter?'],
   ['what do you know about', 'What do you know about Kafka?'],
+  ['what do you know about', 'What do you know about Go?'],
+  ['we deploy this to cooper netties', 'We deploy this to Kubernetes. Why?'],
   ['당신의 프로젝트에서', '당신의 프로젝트에서 카프카를 왜 썼나요?'],
   ['it falls over at peak', 'It falls over at peak. Why?'],
   [
@@ -51,6 +58,7 @@ const GROWN = [
 const NOT_GROWN = [
   ['how would you test', 'How would you test it?'],
   ['how would you solve', 'How would you solve this?'],
+  ['テストはどうします', 'テストはどうしますか？'],
 
   ['how would you deploy this to cooper netties', 'How would you deploy this to Kubernetes?'],
   ['how would you use this with node', 'How would you use this with Node.js?'],
