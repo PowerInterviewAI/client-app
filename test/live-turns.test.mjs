@@ -29,7 +29,7 @@ import { createChecker, loadMain, readSource } from './helpers.mjs';
 export async function run() {
   const { check, failures } = createChecker('live-turns');
 
-  const { interviewerSpan, replyEnds, joinTranscriptText, turnStart, turnStarts } =
+  const { interviewerSpan, replyEnds, joinTranscriptText, turnStart, turnStarts, uncoveredTurns } =
     await loadMain('utils/question-span.js');
   const { classifyInterviewerTurn, TurnVerdict } = await loadMain('utils/interviewer-turn.js');
   const { Speaker } = await loadMain('types/app-state.js');
@@ -167,6 +167,22 @@ export async function run() {
   check(
     'a question started as the candidate finished is kept',
     interviewerSpan(overlap, 0, reply)?.text === 'Why not Redis?'
+  );
+
+  // A reply heard late cuts a turn in two whose card is already on screen with all of it.
+  const cut = uncoveredTurns({
+    otherFinals: [...finals, other('Okay.', 6000)],
+    partial: { ...other('and how it relates to', 7000), isFinal: false },
+    replies: [3000],
+    answeredEnds: ends(),
+    splits: ends(),
+    answeredThrough: 0,
+    shown: new Map([[0, 2]]),
+    active: true,
+  });
+  check(
+    'words a card shows past the cut are not drawn a second time',
+    cut.length === 1 && cut[0].turn === 2 && cut[0].text === 'Okay. and how it relates to'
   );
 
   // Joined the way the transcript blocks are: per piece, under its own language.
@@ -758,6 +774,31 @@ async function runServices(check) {
       );
     }
 
+    // The candidate's words can cut a waiting turn in two after the fact: both halves are asked.
+    await reset();
+    await say('ch_0', 'partial', 'Tell me');
+    await say('ch_1', 'partial', 'So I would', 500);
+    await asks('Tell me about Kafka.', 500);
+    await say('ch_0', 'partial', 'And why', 100);
+    await asks('And why Redis?', 800);
+    await say('ch_1', 'final', 'So I would say, let me think.', 300);
+    await pass(3000);
+    check(
+      'two questions put over the candidate are both asked, in order',
+      requests === 2 && lastHeard(0) === 'Tell me about Kafka.' && lastHeard(1) === 'And why Redis?'
+    );
+
+    await reset();
+    await asks('We use Kafka in our team.');
+    await say('ch_1', 'partial', 'Yes I did', 100);
+    await asks('Okay.', 200);
+    transcriptService.handleChannelDisconnected('ch_1');
+    await pass(4000);
+    check(
+      'and a filler cut off from its question is not asked about instead',
+      requests === 1 && lastHeard(0) === 'We use Kafka in our team.'
+    );
+
     // A listening noise is one in every language.
     await reset();
     await asks('Erzählen Sie mir, wie Sie in Ihrem letzten Projekt');
@@ -948,6 +989,24 @@ async function runServices(check) {
       'a remark makes room for the questions, not the other way round',
       bodies.map((b) => b.transcripts.at(-1).text).join() ===
         'How did you scale it?,Or what broke first?'
+    );
+
+    // The first may itself be a remark, which must not cost either question behind it its answer.
+    await reset();
+    await asks('How did you scale it?');
+    await answers('Sharding.');
+    await say('ch_1', 'partial', 'So I would', 200);
+    await asks('We do that as well.', 2500);
+    await say('ch_1', 'final', 'So I would say.', 200);
+    await asks('What broke first?', 300);
+    await say('ch_1', 'final', 'Let me think.', 300);
+    await asks('And who fixed it?', 300);
+    await pass(5000);
+    check(
+      'two questions behind a waiting remark are both asked',
+      ['What broke first?', 'And who fixed it?'].every((q) =>
+        bodies.some((b) => b.transcripts.at(-1).text.includes(q))
+      )
     );
 
     await reset();

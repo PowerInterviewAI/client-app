@@ -221,13 +221,16 @@ export function uncoveredTurns(input: {
     const end = isLast ? pieces.length : starts[k + 1];
     let shownTo = start;
     for (const [turn, through] of shown) if (turn <= start) shownTo = Math.max(shownTo, through);
+    // A reply can cut a turn in two after its card was asked for. The card still shows the words past
+    // the cut, so only what follows them is left to show.
+    const from = shown.has(start) ? start : shownTo;
 
     if (nothingToShow(shownTo, end)) return;
 
-    const own = pieces.slice(start, end);
+    const own = pieces.slice(from, end);
     const endTimestamp = own[own.length - 1].endTimestamp;
     turns.push({
-      turn: start,
+      turn: from,
       text: joinTranscriptText(own),
       endTimestamp,
       open:

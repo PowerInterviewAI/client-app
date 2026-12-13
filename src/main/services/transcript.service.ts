@@ -43,6 +43,9 @@ const WITHDRAWABLE =
 
 // The question the candidate is stalling on, and the last thing said since.
 const MAX_HELD = 2;
+// One more when what followed is questions: the first may be a remark, and dropping one of two
+// questions behind it left that question without an answer.
+const MAX_HELD_QUESTIONS = 3;
 
 /**
  * Collapse runs of same-speaker transcripts that arrived close together into one block each.
@@ -388,7 +391,8 @@ class TranscriptService {
       const remark = this.held.findIndex(
         (h, i) => i > 0 && h.verdict !== RequestTurnVerdict.Answer
       );
-      this.held.splice(remark > 0 ? remark : 1, 1);
+      if (remark > 0) this.held.splice(remark, 1);
+      else if (this.held.length > MAX_HELD_QUESTIONS) this.held.splice(1, 1);
     }
     this.sendHeldWhenReady();
   }
@@ -477,7 +481,7 @@ class TranscriptService {
     if (this.held.length > 0) lookAgainIn(Math.min(...this.held.map(readyAt)) - now);
 
     ready
-      .map((h) => this.asItStands(h))
+      .flatMap((h) => this.asItStands(h))
       .forEach((h, i) => {
         this.markRequested(h);
         const { turn, text, through } = h;
@@ -491,15 +495,34 @@ class TranscriptService {
   }
 
   /**
-   * An answer that began while these words waited can have ended the turn they were the rest of. Sent
-   * as that turn they would be on screen twice: under it, and as the new turn they now are.
+   * An answer or a reply that began while these words waited can have cut their turn in two. Sent as
+   * one they would be on screen twice: under the first turn, and as the new one the rest now is.
+   *
+   * Each part is asked about, unless it has been already. Only the last one used to be, which lost
+   * the first of two questions put over a "Good question, let me think".
    */
-  private asItStands(h: HeldQuestion): HeldQuestion {
-    const turn = turnStarts(this.otherTranscripts, this.replies, this.answeredEnds, this.splits)
-      .filter((start) => start > h.turn && start < h.through)
-      .pop();
-    if (turn === undefined) return h;
-    return { ...h, turn, text: joinTranscriptText(this.otherTranscripts.slice(turn, h.through)) };
+  private asItStands(h: HeldQuestion): HeldQuestion[] {
+    const cuts = turnStarts(
+      this.otherTranscripts,
+      this.replies,
+      this.answeredEnds,
+      this.splits
+    ).filter((start) => start > h.turn && start < h.through);
+    if (cuts.length === 0) return [h];
+    return [h.turn, ...cuts].flatMap((turn, i) => {
+      const through = cuts[i] ?? h.through;
+      const pieces = this.otherTranscripts.slice(turn, through);
+      const text = joinTranscriptText(pieces);
+      if (through <= this.requestedThrough || !text || isFiller(text)) return [];
+      return {
+        ...h,
+        turn,
+        text,
+        through,
+        verdict: this.isQuestion(text) ? RequestTurnVerdict.Answer : RequestTurnVerdict.Uncertain,
+        askedAt: pieces[pieces.length - 1].endTimestamp,
+      };
+    });
   }
 
   private markRequested(h: HeldQuestion): void {
