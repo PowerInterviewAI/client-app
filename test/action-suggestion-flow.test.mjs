@@ -402,6 +402,32 @@ export async function run() {
     configStore.updateConfig({ language: 'en' });
     Date.now = now;
 
+    // A request the classifier is not sure of, with the screenshot still hanging.
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'Implement LRU cache.');
+    await trigger();
+    const warned = requests.length === 0;
+    await trigger();
+    check('pressing again for the same words asks about them', warned && requests.length === 1);
+    Date.now = now;
+
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    Date.now = () => now() + 31_000;
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'Okay.');
+    await trigger();
+    await trigger();
+    check('but not for a filler', requests.length === 0 && Boolean(tray()));
+    Date.now = now;
+
     // Held up by a stall before the key was pressed.
     await reset();
     await transcriptService.ingest('ch_0', 'partial', 'how would you test');

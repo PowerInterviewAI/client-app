@@ -52,6 +52,8 @@ interface Capture {
   waitedFor?: boolean;
   /** The question when the candidate first pressed for it and was told that it is still going up. */
   overdueAt?: AskedQuestion;
+  /** Where the words began that a press was refused for, since they might be only a remark. */
+  inDoubtAt?: number;
   upload?: Promise<void>;
 }
 
@@ -323,12 +325,18 @@ export class ActionSuggestionService {
     const isFirst =
       newest?.overdueAt?.start === null && asked.start !== null && asked.arriving === null;
     // Going ahead gives the screenshot up, so not for a remark, where one can be told from a question.
+    // Pressing again for the same words says that they are not one.
+    const verdict =
+      configStore.getConfig().language === Language.English
+        ? classifyInterviewerTurn(asked.text)
+        : TurnVerdict.Answer;
+    const inDoubt = verdict === TurnVerdict.Uncertain && asked.start !== null;
     const isRemark =
-      configStore.getConfig().language === Language.English &&
-      classifyInterviewerTurn(asked.text) !== TurnVerdict.Answer;
-    const movedOn =
-      since !== undefined && !isRemark && (since.grew || isFirst || asksSomethingElse(since));
+      verdict !== TurnVerdict.Answer && !(inDoubt && newest?.inDoubtAt === asked.start);
+    const hasMore = since !== undefined && (since.grew || isFirst || asksSomethingElse(since));
+    const movedOn = hasMore && !isRemark;
     if (newest && !this.hasReadyCaptures() && !movedOn) {
+      if (hasMore && inDoubt) newest.inDoubtAt = asked.start ?? undefined;
       // Once: moved on with every press, it would come to include the question being asked.
       newest.overdueAt ??= asked;
       this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));

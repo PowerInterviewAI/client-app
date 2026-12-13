@@ -1119,9 +1119,23 @@ async function runServices(check) {
       'We have plenty of time.'
     );
     check(
+      'the newest words wait behind two questions, as they may ask something too',
+      bodies.map((b) => b.transcripts.at(-1).text).join() ===
+        'How did you scale it?,Or what broke first?,We have plenty of time.'
+    );
+    await stall(
+      'How did you scale it?',
+      'Let me think.',
+      'Or what broke first?',
+      'That one is harder.',
+      'We have plenty of time.',
+      'Let me think.',
+      'And who fixed it?'
+    );
+    check(
       'a remark makes room for the questions, not the other way round',
       bodies.map((b) => b.transcripts.at(-1).text).join() ===
-        'How did you scale it?,Or what broke first?'
+        'How did you scale it?,Or what broke first?,And who fixed it?'
     );
 
     // The first may itself be a remark, which must not cost either question behind it its answer.

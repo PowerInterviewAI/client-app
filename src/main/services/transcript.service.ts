@@ -66,7 +66,7 @@ const ANSWERED_AFTER_MS = 20_000;
 
 // The question the candidate is stalling on, and the last thing said since.
 const MAX_HELD = 2;
-// One more when what followed is questions: the first may be a remark, and dropping one of two
+// One more when what followed is a question: the first may be a remark, and dropping one of two
 // questions behind it left that question without an answer.
 const MAX_HELD_QUESTIONS = 3;
 
@@ -485,13 +485,17 @@ class TranscriptService {
       },
     ];
     // The first is what the candidate is thinking about, and the last is what was just said. "Take
-    // a minute, okay?" reads as a question, so not even a question takes the first one's place. Remarks make room before questions do.
+    // a minute, okay?" reads as a question, so not even a question takes the first one's place.
+    // Remarks make room before questions do, the newest only when there is no other way: it may be a
+    // request the classifier is not sure of.
     if (this.held.length > MAX_HELD) {
+      const full = this.held.length > MAX_HELD_QUESTIONS;
+      const end = full ? this.held.length : this.held.length - 1;
       const remark = this.held.findIndex(
-        (h, i) => i > 0 && h.verdict !== RequestTurnVerdict.Answer
+        (h, i) => i > 0 && i < end && h.verdict !== RequestTurnVerdict.Answer
       );
       if (remark > 0) this.held.splice(remark, 1);
-      else if (this.held.length > MAX_HELD_QUESTIONS) this.held.splice(1, 1);
+      else if (full) this.held.splice(1, 1);
     }
     this.sendHeldWhenReady();
   }
