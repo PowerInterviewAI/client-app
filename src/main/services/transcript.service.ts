@@ -662,8 +662,9 @@ class TranscriptService {
     if (!this.isActive) return;
 
     const speaker = String(channelRaw).toLowerCase() === 'ch_0' ? Speaker.Other : Speaker.Self;
-    if (!this.partialOf(speaker)) return;
-    this.promotePartial(speaker);
+    const partial = this.partialOf(speaker);
+    if (!partial) return;
+    this.promotePartial(speaker, speaker === Speaker.Self || !this.isAnswered(partial, Date.now()));
 
     console.info(`[TranscriptService] promoted orphaned ${channelRaw} partial after disconnect`);
     appStateService.updateState({ interviewerTurns: this.interviewerTurns() });

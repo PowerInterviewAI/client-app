@@ -385,6 +385,9 @@ const NAMED_ALONE = new RegExp(`[.,!?;:]\\s*(?:an? )?${REMARK_ABOUT}\\s*[.!?]*$`
 // "So that was a good idea?" Not "That was a good point, right?"
 const PUT_TO_CANDIDATE = new RegExp(`\\bwas an? [^?]*${REMARK_ABOUT}\\?$`);
 
+// "Interesting job?" may ask the candidate, or only a nod: the words are the same.
+const PRAISE_IN_DOUBT = new RegExp(`(?:^| )${REMARK_PRAISE} ${REMARK_ABOUT}\\?$`);
+
 // "And then?" asks for more. "Right?" and "Really?" ask for a nod.
 const ASKS_FOR_MORE = /(?:^| )(?:so|and|but|then|now|also|well)\?/;
 
@@ -522,7 +525,7 @@ export function classifyInterviewerTurn(rawText: string): TurnVerdict {
     !PUT_TO_CANDIDATE.test(normalized) &&
     stripLeadingBackchannel(unasked.split(' ').filter(Boolean)).length === 0
   ) {
-    return TurnVerdict.Skip;
+    return PRAISE_IN_DOUBT.test(normalized) ? TurnVerdict.Uncertain : TurnVerdict.Skip;
   }
 
   if (coreText.endsWith('?')) return TurnVerdict.Answer;

@@ -56,7 +56,8 @@ export function replyEnds(selfFinals: Transcript[], otherFinals: Transcript[] = 
       ) {
         first--;
       }
-      const began = otherFinals[first].timestamp;
+      // Before its end too: one too short for a partial has no length, and would be left behind.
+      const began = Math.min(otherFinals[first].timestamp, otherFinals[first].endTimestamp - 1);
       switch (classifyInterviewerTurn(joinTranscriptText(otherFinals.slice(first, heard)))) {
         // A "Right." said over the reply is not how the next question begins.
         case TurnVerdict.Skip:

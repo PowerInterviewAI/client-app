@@ -129,6 +129,11 @@ export async function run() {
     'one finishing as the question starts does not cut it in two',
     turnStarts(halves, replyEnds([tail], halves), ends()).join() === '0'
   );
+  const abrupt = [{ ...other('And how', 1000), endTimestamp: 1000 }, halves[1]];
+  check(
+    'nor when its first words had no partial',
+    turnStarts(abrupt, replyEnds([tail], abrupt), ends()).join() === '0'
+  );
   check(
     'and still ends what was asked before it',
     turnStarts(
@@ -866,6 +871,13 @@ async function runServices(check) {
     await pass(3000);
     check('one already answered is kept but not asked about', requests === 0);
     check('and is still on screen', kept().includes('Kafka'));
+    await reset();
+    await say('ch_0', 'partial', 'Have you worked with Kafka before');
+    await say('ch_1', 'final', 'Yes, for about three years now.', 3000);
+    await pass(30_000);
+    transcriptService.handleChannelDisconnected('ch_0');
+    await pass(3000);
+    check('nor when the connection then drops', requests === 0);
     await reset();
     await say('ch_0', 'partial', 'Tell me about a time you had to scale a database');
     await say('ch_1', 'final', 'Good question, let me think.', 2000);

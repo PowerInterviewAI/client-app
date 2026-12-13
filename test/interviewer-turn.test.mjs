@@ -148,6 +148,8 @@ export async function run() {
     'Thanks for sharing that.',
   ])
     check(`asks for a nod at most: ${text}`, skips(text));
+  for (const text of ['That is a good job?', 'Interesting job?', 'Right answer?'])
+    check(`left to the backend: ${text}`, waits(text));
   for (const text of [
     'And then?',
     'And then? Okay.',
