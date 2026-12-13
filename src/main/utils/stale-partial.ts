@@ -22,12 +22,38 @@ function contentOf(text: string): string {
     .join('');
 }
 
+// A word, or one character of a script written without spaces.
+const WORDS =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]|[\p{L}\p{M}\p{N}]+/gu;
+
+// How long after its last partial a final may still be the one that was held up.
+const LATE_FINAL_MS = 15_000;
+
+function sharesMostWords(stale: string, next: string): boolean {
+  const left: string[] = next.toLowerCase().match(WORDS) ?? [];
+  const words: string[] = stale.toLowerCase().match(WORDS) ?? [];
+  const shared = words.filter((word) => {
+    const at = left.indexOf(word);
+    if (at >= 0) left.splice(at, 1);
+    return at >= 0;
+  });
+  return shared.length * 2 > words.length;
+}
+
 /**
- * Whether `next` is `stale` again, after a stall held it back, rather than something new. All of the
- * old words have to be there: "What is your experience with React" and the same with Docker differ in
- * one, and a question shown twice costs less than one that is lost.
+ * Whether `next` is `stale` again, after a stall held it back, rather than something new.
+ *
+ * Something new opens with a partial, so a final with none of its own is the one that was held up,
+ * with whatever numbers and words it corrects. For a partial all of the old words have to be there:
+ * "What is your experience with React" and the same with Docker differ in one, and a question shown
+ * twice costs less than one that is lost.
  */
-export function isSameUtterance(stale: string, next: string): boolean {
+export function isSameUtterance(
+  stale: string,
+  next: { text: string; isFinal: boolean },
+  ageMs: number
+): boolean {
   const before = contentOf(stale);
-  return before !== '' && contentOf(next).startsWith(before);
+  if (before !== '' && contentOf(next.text).startsWith(before)) return true;
+  return next.isFinal && ageMs <= LATE_FINAL_MS && sharesMostWords(stale, next.text);
 }

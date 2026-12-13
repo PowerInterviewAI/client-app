@@ -864,6 +864,19 @@ async function runServices(check) {
     await say('ch_0', 'final', 'Tell me about a time you failed.', 6000);
     check('nor when its opening filler went', kept() === 'Tell me about a time you failed.');
     await reset();
+    await say('ch_0', 'partial', 'We have about twenty five engineers. How would you lead them');
+    await say('ch_0', 'final', 'We have about 25 engineers. How would you lead them?', 6000);
+    check('nor when it was corrected', !kept().includes('twenty') && kept().includes('25'));
+    await reset();
+    await say('ch_1', 'partial', 'I would say that');
+    await asks('What is your biggest strength?', 60_000);
+    await say('ch_1', 'final', 'I would say that I finish things.', 3000);
+    const order = state().transcripts.map((t) => t.text);
+    check(
+      'and an answer is not put before its question',
+      order.findIndex((t) => t.includes('strength')) < order.findIndex((t) => t.includes('finish'))
+    );
+    await reset();
     await say('ch_0', 'partial', 'What is your experience with React');
     await say('ch_0', 'partial', 'What is your experience with Docker', 6000);
     check(

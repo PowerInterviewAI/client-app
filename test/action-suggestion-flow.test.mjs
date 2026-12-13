@@ -232,12 +232,33 @@ export async function run() {
       requests[1].body.image_names.join() === 'a.png'
     );
 
+    // The final rewrites what was heard, and joins the question before it.
+    for (const [heard, said] of [
+      ['how would you deploy this to cooper netties', 'How would you deploy this to Kubernetes?'],
+      ['how would you use this with node', 'How would you use this with Node.js?'],
+      ['iyi bir test nasıl yazılır', 'İyi bir test nasıl yazılır?'],
+    ]) {
+      await reset();
+      await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+      await transcriptService.ingest('ch_0', 'partial', heard);
+      await trigger();
+      await transcriptService.ingest('ch_0', 'final', said);
+      await trigger();
+      check(`the same question: ${said}`, requests.length === 1 && toasts.length === 1);
+    }
+    await reset();
+    await transcriptService.ingest('ch_0', 'partial', 'what is your');
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'What is your experience with Kafka?');
+    await trigger();
+    check('one asked about too early can be asked again whole', requests.length === 2);
+
     // An upload that hangs.
     const realSetTimeout = globalThis.setTimeout;
     const giveUp = async () => {
       const caps = [];
       globalThis.setTimeout = (fn, ms, ...rest) =>
-        ms === 30_000 ? (caps.push(fn), 0) : realSetTimeout(fn, ms, ...rest);
+        ms > 29_000 && ms <= 30_000 ? (caps.push(fn), 0) : realSetTimeout(fn, ms, ...rest);
       await trigger();
       globalThis.setTimeout = realSetTimeout;
       caps[0]();
@@ -256,10 +277,23 @@ export async function run() {
     await settle();
     await giveUp();
     check('nor keep the key dead', requests.length === 0 && toasts.length === 1);
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    const now = Date.now;
+    Date.now = () => now() + 31_000;
+    await trigger();
+    Date.now = now;
+    check('and the next press does not wait for it again', requests.length === 1);
+    await reset();
+    void service.captureScreenshot();
+    grabs.at(-1).ok();
+    await settle();
     uploads[0].ok('a.png');
     await settle();
     await trigger();
-    check('and can still be asked about', requests[0]?.body.image_names.join() === 'a.png');
+    check(
+      'one only slow can still be asked about',
+      requests[0]?.body.image_names.join() === 'a.png'
+    );
 
     // Failures.
     await reset();

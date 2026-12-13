@@ -20,7 +20,7 @@ import { isMockInterviewSessionActive } from '../types/mock-interview.js';
 import { appendActionHistory, selectActionImages } from '../utils/action-images.js';
 import { DateTimeUtil } from '../utils/datetime.js';
 import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
-import { endsSentence, isFiller } from '../utils/question-span.js';
+import { isFiller } from '../utils/question-span.js';
 import {
   getStallMessage,
   getSuggestionErrorMessage,
@@ -30,7 +30,7 @@ import {
 import { uiStrings } from '../utils/ui-strings.js';
 import { appStateService } from './app-state.service.js';
 import { pushNotificationService } from './push-notification.service.js';
-import { transcriptService } from './transcript.service.js';
+import { type AskedQuestion, type SaidSince, transcriptService } from './transcript.service.js';
 import { withContentProtection } from './window-control.service.js';
 
 /** A request abandoned at one of its deadlines. */
@@ -46,52 +46,30 @@ class EmptyAnswerError extends Error {}
 /** One screenshot waiting for the next trigger. `name` is null until its upload finishes. */
 interface Capture {
   name: string | null;
+  startedAt: number;
   upload?: Promise<void>;
 }
 
 /**
- * What `now` adds to `before`, or null when it is something else. Case and punctuation are ignored: a
- * question asked about while it was still being heard has neither until its final.
+ * Whether the interviewer has moved on from the question asked about. Their turn grows with everything
+ * they add to it, and "Okay." or "You can use any language." is still about the same screenshot.
  */
-function addedTo(now: string, before: string): string | null {
-  const isLetter = (char: string): boolean => /[\p{L}\p{M}\p{N}]/u.test(char);
-  let at = 0;
-  for (const char of before.toLowerCase()) {
-    if (!isLetter(char)) continue;
-    while (at < now.length && !isLetter(now[at])) at++;
-    if (now[at]?.toLowerCase() !== char) return null;
-    at++;
-  }
-  return now.slice(at).replace(/^[^\p{L}\p{M}\p{N}]+$/u, '');
+function asksSomethingElse(since: SaidSince): boolean {
+  const verdict = classifyInterviewerTurn(since.text);
+  return since.newTurn ? verdict !== TurnVerdict.Skip : verdict === TurnVerdict.Answer;
 }
 
-/**
- * Whether the interviewer has moved on from `before`. Their turn grows with everything they add to it,
- * and "Okay." or "You can use any language." is still about the same screenshot.
- */
-function asksSomethingElse(now: string, before: string): boolean {
-  const added = addedTo(now, before);
-  if (added !== null) {
-    // Asked about mid-sentence: the rest of that sentence is the same question.
-    const midSentence = before !== '' && !endsSentence(before);
-    const since = !midSentence ? added : added.replace(/^[^.?!。？！؟।]*[.?!。？！؟।]*/u, '');
-    return classifyInterviewerTurn(since) === TurnVerdict.Answer;
-  }
-  return classifyInterviewerTurn(now) !== TurnVerdict.Skip;
-}
+// A question asked about half-way and grown past this is more than the answer being written saw.
+const GREW_TOO_MUCH = 1.5;
 
-/**
- * Whether nothing but an "okay" has been said since `before`. The rest of a question asked about
- * half-way is more than that: the answer being written never saw it.
- */
-function isSameQuestion(now: string, before: string): boolean {
-  const added = addedTo(now, before);
-  return added === '' || (added !== null && isFiller(added));
+/** Whether nothing but an "okay" has been said since, or the last word or two of the question. */
+function isSameQuestion(since: SaidSince): boolean {
+  return since.grewBy <= GREW_TOO_MUCH && (since.text === '' || isFiller(since.text));
 }
 
 interface RunningTask {
   controller: AbortController;
-  question: string;
+  question: AskedQuestion;
   /** Clear was pressed while it ran, so its captures are not to be sent again. */
   cleared?: boolean;
 }
@@ -119,7 +97,7 @@ export class ActionSuggestionService {
   private unanswered: {
     timestamp: number;
     imageNames: string[];
-    cutShort?: { question: string };
+    cutShort?: { question: AskedQuestion };
   } | null = null;
 
   // Bumped by clear(), so an aborted task's last write cannot land in the state that replaced it.
@@ -239,7 +217,7 @@ export class ActionSuggestionService {
     }
 
     // Takes its place now, so captures stay in the order they were pressed whichever uploads first.
-    const capture: Capture = { name: null };
+    const capture: Capture = { name: null, startedAt: Date.now() };
     this.captures.push(capture);
     this.publish();
 
@@ -291,8 +269,11 @@ export class ActionSuggestionService {
     if (this.waitingTrigger) return;
 
     // Capture then trigger is the ordinary sequence, and the second press usually lands before the
-    // screenshot has gone up.
-    if (this.captures.some((c) => c.name === null)) {
+    // screenshot has gone up. One that has had its time already is not waited for again.
+    const waitMs =
+      ACTION_TIMEOUT_MS -
+      (Date.now() - Math.max(0, ...this.captures.flatMap((c) => (c.name ? [] : c.startedAt))));
+    if (waitMs > 0) {
       const trigger = Symbol('trigger');
       this.waitingTrigger = trigger;
       // Not for as long as an upload may take: one that hangs would keep the key dead, and hold back
@@ -300,7 +281,7 @@ export class ActionSuggestionService {
       let cap: NodeJS.Timeout | undefined;
       await Promise.race([
         this.uploadsDone(),
-        new Promise<void>((resolve) => (cap = setTimeout(resolve, ACTION_TIMEOUT_MS))),
+        new Promise<void>((resolve) => (cap = setTimeout(resolve, waitMs))),
       ]);
       clearTimeout(cap);
       // Cleared or stopped meanwhile, and possibly asked again since.
@@ -323,7 +304,11 @@ export class ActionSuggestionService {
 
     // Asking again about the same thing would only throw away the answer being written. A new
     // capture or a new question is something else to answer, and replaces it.
-    if (this.running && !hasCaptures && isSameQuestion(question, this.running.question)) {
+    if (
+      this.running &&
+      !hasCaptures &&
+      isSameQuestion(transcriptService.saidSince(this.running.question))
+    ) {
       this.warn(uiStrings().actionBlocked(uiStrings().actionNames.captureSuggestion));
       return;
     }
@@ -383,7 +368,8 @@ export class ActionSuggestionService {
     // After a cut answer, a new capture or a new question is what is being asked about.
     const movedOn =
       previous?.cutShort &&
-      (captured.length > 0 || asksSomethingElse(task.question, previous.cutShort.question));
+      (captured.length > 0 ||
+        asksSomethingElse(transcriptService.saidSince(previous.cutShort.question)));
     const carried = movedOn ? [] : (previous?.imageNames ?? []);
     const imageNames = [...carried, ...captured];
 
@@ -398,7 +384,7 @@ export class ActionSuggestionService {
 
     const suggestion: ActionSuggestion = {
       timestamp,
-      last_question: task.question,
+      last_question: task.question.text,
       answer: '',
       image_urls: payload.image_names.map((name) => this.getBackendImageUrl(name)),
       state: SuggestionState.Pending,

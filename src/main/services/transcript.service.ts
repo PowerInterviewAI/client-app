@@ -41,6 +41,29 @@ interface HeldQuestion extends QuestionSpan {
   readyAt: number;
 }
 
+/** An interviewer question as it stood when it was asked about. */
+export interface AskedQuestion {
+  text: string;
+  /** Where its turn starts in the interviewer finals, or null when nothing has been asked. */
+  start: number | null;
+  /** How many interviewer finals there were. */
+  heard: number;
+  /** The words still arriving then. */
+  arriving: { startedAt: number; length: number } | null;
+}
+
+export interface SaidSince {
+  /** Everything but the rest of the sentence that was still arriving. */
+  text: string;
+  /** How much longer that sentence has become. */
+  grewBy: number;
+  /** Whether the interviewer is on another turn. */
+  newTurn: boolean;
+}
+
+const marked = (arriving: Transcript | null): AskedQuestion['arriving'] =>
+  arriving && { startedAt: arriving.timestamp, length: arriving.text.length };
+
 // The question the candidate is stalling on, and the last thing said since.
 const MAX_HELD = 2;
 // One more when what followed is questions: the first may be a remark, and dropping one of two
@@ -181,25 +204,52 @@ class TranscriptService {
     return turnStart(this.otherTranscripts, replies, this.answeredEnds, this.splits);
   }
 
+  /** The words still arriving, once they can be neither a filler nor a cough. */
+  private arrivingWords(): Transcript | null {
+    const partial = this.otherPartialTranscript;
+    return partial && !mayBecomeBackchannel(partial.text) && !mayBeWithdrawn(partial.text)
+      ? partial
+      : null;
+  }
+
   /**
    * The last thing the interviewer said that was more than a filler, as the whole turn. Words still
-   * arriving count once they can be neither that nor a cough: asked about mid-question, it is that
-   * question.
+   * arriving count: asked about mid-question, it is that question.
    */
-  currentQuestion(): string {
-    const partial = this.otherPartialTranscript;
-    const pieces =
-      partial && !mayBecomeBackchannel(partial.text) && !mayBeWithdrawn(partial.text)
-        ? [...this.otherTranscripts, partial]
-        : this.otherTranscripts;
+  currentQuestion(): AskedQuestion {
+    const arriving = this.arrivingWords();
+    const pieces = arriving ? [...this.otherTranscripts, arriving] : this.otherTranscripts;
+    const heard = this.otherTranscripts.length;
     const starts = turnStarts(pieces, this.replies, this.answeredEnds, this.drawnSplits());
     let end = pieces.length;
     for (const start of starts.reverse()) {
       const text = joinTranscriptText(pieces.slice(start, end));
-      if (text && !isFiller(text)) return text;
+      if (text && !isFiller(text)) return { text, start, heard, arriving: marked(arriving) };
       end = start;
     }
-    return '';
+    return { text: '', start: null, heard, arriving: marked(arriving) };
+  }
+
+  /**
+   * What the interviewer has said since `asked`. By position, never by comparing text: the ASR
+   * rewrites words, case and numbers between a partial and its final.
+   */
+  saidSince(asked: AskedQuestion): SaidSince {
+    const arriving = this.arrivingWords();
+    const since = this.otherTranscripts.slice(asked.heard);
+    if (arriving) since.push(arriving);
+    // A final keeps the start of the partial it completes.
+    const isRest = (t: Transcript): boolean => t.timestamp === asked.arriving?.startedAt;
+    const rest = since.find(isRest);
+    const now = this.currentQuestion();
+    return {
+      text: joinTranscriptText(since.filter((t) => !isRest(t))),
+      grewBy: rest && asked.arriving ? rest.text.length / asked.arriving.length : 1,
+      newTurn:
+        asked.start !== null &&
+        now.start !== null &&
+        now.start >= asked.heard + (asked.arriving ? 1 : 0),
+    };
   }
 
   private spanFrom(index: number, replies: readonly number[]): InterviewerSpan | null {
@@ -253,8 +303,16 @@ class TranscriptService {
     // the second took it off the screen, out of the request and out of the report.
     const left = this.partialOf(speaker);
     if (left && now - left.endTimestamp > PARTIAL_STALE_MS) {
-      if (mayBeWithdrawn(left.text)) this.dropPartial(speaker);
-      else if (!isSameUtterance(left.text, text)) this.promotePartial(speaker);
+      // Dropped when it has come again, too: what arrives holds its words, and was said when it
+      // arrives. With the old start, a reply could be put before the question it answers.
+      if (
+        mayBeWithdrawn(left.text) ||
+        isSameUtterance(left.text, { text, isFinal }, now - left.endTimestamp)
+      ) {
+        this.dropPartial(speaker);
+      } else {
+        this.promotePartial(speaker);
+      }
     }
 
     if (transcript.speaker === Speaker.Self) {
