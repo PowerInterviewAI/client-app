@@ -697,7 +697,8 @@ class TranscriptService {
     // arrives to check it on.
     this.hearingTimer = setTimeout(() => {
       appStateService.updateState({ onlyCandidateHeard: this.isOnlyCandidateHeard() });
-    }, INTERVIEWER_UNHEARD_MS);
+      // Past it, not on it: the check reads the clock, which a timer can run ahead of.
+    }, INTERVIEWER_UNHEARD_MS + 1000);
   }
 
   async stop(): Promise<void> {

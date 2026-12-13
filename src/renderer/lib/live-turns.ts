@@ -37,11 +37,10 @@ function hasFirstLine(s: LiveSuggestion): boolean {
 }
 
 /**
- * Whether a card has something to read. A failed one does when the connection dropped part-way
- * through an answer that had got going: taking that text away would cost more than the failure did.
+ * Whether a card has something to read. A failed one too, however little: it was on screen when the
+ * connection dropped, and taking it away would cost more than the failure did.
  */
 export function hasReadableText(s: LiveSuggestion): boolean {
-  if (s.state === SuggestionState.Error) return hasFirstLine(s);
   return s.answer.trim().length > 0;
 }
 
@@ -53,15 +52,24 @@ function canReplace(s: LiveSuggestion): boolean {
   return hasReadableText(s) && (s.state === SuggestionState.Success || hasFirstLine(s));
 }
 
-/** The answer to read, then any newer attempt still waiting, failed or barely started. */
+/**
+ * The answer to read, then any newer attempt still waiting, failed or barely started. One that failed
+ * after taking the place of a finished answer is being read by now, so that answer comes back under it.
+ */
 function cardsToShow(run: LiveSuggestion[]): LiveSuggestion[] {
   const newest = run[run.length - 1];
-  const standing = run.filter(canReplace).pop() ?? run.find(hasReadableText);
+  const finished = run.filter((s) => s.state === SuggestionState.Success).pop();
+  const ready = run.filter(canReplace).pop();
+  if (ready === newest) {
+    return newest.state === SuggestionState.Error && finished ? [newest, finished] : [newest];
+  }
+  const standing =
+    (ready?.state === SuggestionState.Error && finished) || ready || run.find(hasReadableText);
   if (!standing || standing === newest) return [newest];
   // Cut off before it was ready: nothing on it is worth putting under a whole answer.
   if (newest.state === SuggestionState.Stopped) return [standing];
   // Its first few words are kept back too, or they would show here and then move up a moment later.
-  return [standing, newest.state === SuggestionState.Error ? newest : { ...newest, answer: '' }];
+  return [standing, { ...newest, answer: '' }];
 }
 
 /**

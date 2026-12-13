@@ -304,8 +304,16 @@ export async function run() {
   );
   const lost = answerTo(2, 0, 'error', '**Sharding**\n- by cus');
   check(
-    'one that failed part-way through is kept',
-    shape(groupLiveTurns([a1, lost])) === 'turn-0:2'
+    'one that failed part-way through is kept, with the finished answer back under it',
+    shape(groupLiveTurns([a1, lost])) === 'turn-0:2,1'
+  );
+  check(
+    'which is the one to read while another is tried',
+    shape(groupLiveTurns([a1, lost, answerTo(3, 0, 'pending', '')])) === 'turn-0:1,3'
+  );
+  check(
+    'a few words stay when nothing else is there to read',
+    groupLiveTurns([answerTo(1, 0, 'error', 'I sharded')])[0].cards[0].answer === 'I sharded'
   );
   const barely = groupLiveTurns([a1, answerTo(2, 0, 'loading', 'So')]);
   check('its first word does not replace the earlier answer', shape(barely) === 'turn-0:1,2');

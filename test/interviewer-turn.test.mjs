@@ -110,6 +110,30 @@ export async function run() {
   ])
     check(`may not ask: ${text}`, waits(text));
 
+  for (const text of [
+    'Do it however you like.',
+    'Have it your way.',
+    'Do your best.',
+    'Have the diagram ready.',
+  ])
+    check(`tells, not asks: ${text}`, waits(text));
+  for (const text of [
+    'Do the tests pass? Take your time.',
+    'Do you use Kafka.',
+    'Have you led a team.',
+  ])
+    check(`still asks: ${text}`, classifyInterviewerTurn(text) === TurnVerdict.Answer);
+  for (const text of ['なんです？', '¿Está de acuerdo?'])
+    check(`a question made of nods: ${text}`, classifyInterviewerTurn(text) === TurnVerdict.Answer);
+  for (const text of [
+    'そうなんです。',
+    'そうですね。',
+    'はい、そうです。',
+    'Está bien.',
+    'Sí, de acuerdo.',
+  ])
+    check(`still only listening: ${text}`, skips(text));
+
   // Acknowledgements in the other languages the picker offers.
   for (const text of [
     'Ja, genau.',

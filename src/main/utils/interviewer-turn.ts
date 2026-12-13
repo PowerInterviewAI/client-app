@@ -72,6 +72,10 @@ const AUX = '(?:do|does|did|is|are|was|were|would|will|can|could|should|have|has
 
 const OPENS_WITH_WH = new RegExp(`^${WH}\\b`);
 
+// "Do it however you like." "Have the diagram ready." Only a question mark makes one a question.
+const TO_DO_SO = '(?:do|have) (?:it|that|this|the|your|any)\\b';
+const OPENS_WITH_DO = new RegExp(`^${TO_DO_SO}`);
+
 // From the start of a sentence.
 const SENTENCE_CUES = [
   // "How did that go", "What is a closure". Not "Which is why we moved", nor "What is important to us
@@ -80,7 +84,7 @@ const SENTENCE_CUES = [
   /^(?:what|who|how|where)'s (?:your|the|a|an|that|it)\b/,
   // "Should you need a break" is an offer.
   new RegExp(
-    `^(?!should you (?:need|have|want|wish|feel|get|prefer)\\b)${AUX} (?:you|your|we|they|he|she|it|that|this|the|there|any|anyone)\\b`
+    `^(?!should you (?:need|have|want|wish|feel|get|prefer)\\b|${TO_DO_SO})${AUX} (?:you|your|we|they|he|she|it|that|this|the|there|any|anyone)\\b`
   ),
   /^(?:what|how) about\b/,
   /^why(?: \S+){1,3}$/,
@@ -115,7 +119,7 @@ const CLAUSE_CUES = [
   new RegExp(
     `^(?!which is |what (?:\\S+ ){1,4}?(?:is|was) your\\b)${WH} (?:\\S+ ){0,4}?${AUX} (?:you|your)\\b`
   ),
-  new RegExp(`^(?!should )${AUX} (?:you|your)\\b`),
+  new RegExp(`^(?!should |${TO_DO_SO})${AUX} (?:you|your)\\b`),
   /^(?:i|we)(?:'d| would) (?:like|love) to (?:hear|know|understand)\b/,
 ];
 
@@ -140,7 +144,7 @@ function asksSomething(raw: string): boolean {
     const whole = clauses.join(' ');
     return (
       // "What made you leave? Take your time."
-      (sentence.endsWith('?') && OPENS_WITH_WH.test(whole)) ||
+      (sentence.endsWith('?') && (OPENS_WITH_WH.test(whole) || OPENS_WITH_DO.test(whole))) ||
       SENTENCE_CUES.some((cue) => cue.test(whole)) ||
       clauses.some((c) => CLAUSE_CUES.some((cue) => cue.test(c))) ||
       clauses.some(
@@ -170,7 +174,7 @@ const ACKNOWLEDGEMENTS = new Set(
     'selvfølgelig ach so in ordnung heel ' +
     // French, Spanish, Portuguese, Italian, Romanian, Catalan
     "oui ouais d'accord vraiment intéressant génial excellent voilà bien très parfait merci beaucoup exactement bon " +
-    'sí si verdad interesante genial excelente claro vale bueno muy perfecto exacto gracias muchas entiendo de acuerdo está ' +
+    'sí si verdad interesante genial excelente claro vale bueno muy perfecto exacto gracias muchas entiendo ' +
     'sim certo verdade interessante né tá tudo bem muito ótimo perfeito obrigado obrigada entendi isso exato ' +
     'sì vero davvero ottimo va bene certo capito perfetto esatto grazie molto da bine desigur perfect ' +
     // Polish, Czech, Slovak, Hungarian, Finnish, Turkish, Indonesian, Vietnamese
@@ -192,8 +196,13 @@ const UNSPACED_UNITS = (
   '对|對|嗯|哦|啊|好|好的|是的|是|是吗|是嗎|对吗|對嗎|好吗|好嗎|真的|真的吗|真的嗎|很好|不错|不錯|有意思|没错|沒錯|没问题|沒問題|明白|明白了|了解|谢谢|謝謝|' +
   'ใช่|ครับ|ค่ะ|คะ|อืม|โอเค|ขอบคุณ'
 ).split('|');
-const UNSPACED_ACKNOWLEDGEMENTS = new RegExp(`^(?:${UNSPACED_UNITS.join('|')})+$`);
+// Not opening on なん or です: 「そうなんです。」 agrees, and 「なんです？」 asks what it is.
+const UNSPACED_ACKNOWLEDGEMENTS = new RegExp(`^(?!なん|です)(?:${UNSPACED_UNITS.join('|')})+$`);
 const LEADING_UNSPACED = new RegExp(`^(?:${UNSPACED_UNITS.join('|')})*`);
+
+// Whole, since the words alone make others: "¿Está de acuerdo?" asks whether they agree.
+const SPANISH_PHRASES = /(?<!\p{L})(?:de acuerdo|está bien)(?!\p{L})/gu;
+const SPANISH_PHRASE_BEGUN = /^[^\p{L}]*(?:de|está)[^\p{L}]*$/iu;
 
 function isOnlyAcknowledgement(text: string): boolean {
   const words = text
@@ -201,6 +210,7 @@ function isOnlyAcknowledgement(text: string): boolean {
     .replace(/[\u064b-\u0652]/g, '') // Arabic vowel marks, written or not at will
     .toLowerCase()
     .replace(/’/g, "'")
+    .replace(SPANISH_PHRASES, 'vale')
     .match(/[\p{L}\p{M}']+|\p{N}+/gu);
   return (
     !!words &&
@@ -446,6 +456,7 @@ function stripLeadingBackchannel(words: string[]): string[] {
 export function mayBecomeBackchannel(partial: string): boolean {
   if (classifyInterviewerTurn(partial) === TurnVerdict.Skip) return true;
   if (/[?？؟]/.test(partial)) return false;
+  if (SPANISH_PHRASE_BEGUN.test(partial)) return true;
 
   if (NON_LATIN_LETTER.test(partial)) {
     const words = partial.match(/[\p{L}\p{M}]+/gu) ?? [];
