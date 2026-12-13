@@ -415,7 +415,8 @@ class MockInterviewService {
     if (this.answerPartialTimer) clearTimeout(this.answerPartialTimer);
     this.answerPartialTimer = null;
     this.answerPartial = text === null ? null : { text, at: Date.now() };
-    if (text === null || !mayBeWithdrawn(text)) return;
+    // Without a microphone nothing more can be heard, and a one-word answer is all there will be.
+    if (text === null || this.hearing === 'no-microphone' || !mayBeWithdrawn(text)) return;
     // A cough heard as a word: the ASR takes it back without saying so, and left standing it was
     // scored as the answer, or held a finished one back for the long deadline.
     this.answerPartialTimer = setTimeout(() => {
@@ -448,6 +449,9 @@ class MockInterviewService {
     if (hearing === 'disconnected') {
       this.finalAnswerText = this.spokenAnswer();
       this.setAnswerPartial(null);
+    } else if (hearing === 'no-microphone' && this.answerPartialTimer) {
+      clearTimeout(this.answerPartialTimer);
+      this.answerPartialTimer = null;
     }
     this.armSilenceTimer(MOCK_LISTENING_SILENCE_MS);
     this.broadcast();

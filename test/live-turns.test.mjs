@@ -859,6 +859,17 @@ async function runServices(check) {
     await say('ch_0', 'partial', 'Tell me about a time you had to');
     await say('ch_0', 'final', 'Tell me about a time you had to scale a database.', 6000);
     check('and not twice when it was only late', kept().split('Tell me').length === 2);
+    await reset();
+    await say('ch_0', 'partial', 'Um, tell me about a time you failed');
+    await say('ch_0', 'final', 'Tell me about a time you failed.', 6000);
+    check('nor when its opening filler went', kept() === 'Tell me about a time you failed.');
+    await reset();
+    await say('ch_0', 'partial', 'What is your experience with React');
+    await say('ch_0', 'partial', 'What is your experience with Docker', 6000);
+    check(
+      'one that opens the same is another question',
+      kept().includes('React') && kept().includes('Docker')
+    );
 
     // The same from the interviewer's side: nothing left on screen for it.
     await reset();

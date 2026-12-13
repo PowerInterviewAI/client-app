@@ -208,6 +208,59 @@ export async function run() {
     check('a question still arriving is a new one', requests.length === 2);
     check('and heads the card', answers().at(-1)?.last_question.includes('how would you test'));
 
+    // Asked about before its final.
+    await reset();
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test it');
+    await trigger();
+    await transcriptService.ingest('ch_0', 'final', 'How would you test it?');
+    await trigger();
+    check('its final is the same question', requests.length === 1 && toasts.length === 1);
+    await transcriptService.ingest('ch_0', 'partial', 'the');
+    await trigger();
+    check('a word that may be a cough restarts nothing', requests.length === 1);
+    await reset();
+    await capture('a.png');
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test');
+    await trigger();
+    requests[0].open();
+    await requests[0].write('Use a');
+    await requests[0].drop();
+    await transcriptService.ingest('ch_0', 'final', 'How would you test it?');
+    await trigger();
+    check(
+      'and the rest of it is still about the screenshot',
+      requests[1].body.image_names.join() === 'a.png'
+    );
+
+    // An upload that hangs.
+    const realSetTimeout = globalThis.setTimeout;
+    const giveUp = async () => {
+      const caps = [];
+      globalThis.setTimeout = (fn, ms, ...rest) =>
+        ms === 30_000 ? (caps.push(fn), 0) : realSetTimeout(fn, ms, ...rest);
+      await trigger();
+      globalThis.setTimeout = realSetTimeout;
+      caps[0]();
+      await settle();
+    };
+    await reset();
+    await capture('a.png');
+    void service.captureScreenshot();
+    grabs.at(-1).ok();
+    await settle();
+    await giveUp();
+    check('does not hold back the rest', requests[0]?.body.image_names.join() === 'a.png');
+    await reset();
+    void service.captureScreenshot();
+    grabs.at(-1).ok();
+    await settle();
+    await giveUp();
+    check('nor keep the key dead', requests.length === 0 && toasts.length === 1);
+    uploads[0].ok('a.png');
+    await settle();
+    await trigger();
+    check('and can still be asked about', requests[0]?.body.image_names.join() === 'a.png');
+
     // Failures.
     await reset();
     await capture('a.png');

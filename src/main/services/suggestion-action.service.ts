@@ -20,7 +20,7 @@ import { isMockInterviewSessionActive } from '../types/mock-interview.js';
 import { appendActionHistory, selectActionImages } from '../utils/action-images.js';
 import { DateTimeUtil } from '../utils/datetime.js';
 import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
-import { isFiller } from '../utils/question-span.js';
+import { endsSentence, isFiller } from '../utils/question-span.js';
 import {
   getStallMessage,
   getSuggestionErrorMessage,
@@ -50,19 +50,43 @@ interface Capture {
 }
 
 /**
+ * What `now` adds to `before`, or null when it is something else. Case and punctuation are ignored: a
+ * question asked about while it was still being heard has neither until its final.
+ */
+function addedTo(now: string, before: string): string | null {
+  const isLetter = (char: string): boolean => /[\p{L}\p{M}\p{N}]/u.test(char);
+  let at = 0;
+  for (const char of before.toLowerCase()) {
+    if (!isLetter(char)) continue;
+    while (at < now.length && !isLetter(now[at])) at++;
+    if (now[at]?.toLowerCase() !== char) return null;
+    at++;
+  }
+  return now.slice(at).replace(/^[^\p{L}\p{M}\p{N}]+$/u, '');
+}
+
+/**
  * Whether the interviewer has moved on from `before`. Their turn grows with everything they add to it,
  * and "Okay." or "You can use any language." is still about the same screenshot.
  */
 function asksSomethingElse(now: string, before: string): boolean {
-  if (now.startsWith(before)) {
-    return classifyInterviewerTurn(now.slice(before.length)) === TurnVerdict.Answer;
+  const added = addedTo(now, before);
+  if (added !== null) {
+    // Asked about mid-sentence: the rest of that sentence is the same question.
+    const midSentence = before !== '' && !endsSentence(before);
+    const since = !midSentence ? added : added.replace(/^[^.?!。？！؟।]*[.?!。？！؟।]*/u, '');
+    return classifyInterviewerTurn(since) === TurnVerdict.Answer;
   }
   return classifyInterviewerTurn(now) !== TurnVerdict.Skip;
 }
 
-/** Whether nothing but an "okay" has been said since `before`. */
+/**
+ * Whether nothing but an "okay" has been said since `before`. The rest of a question asked about
+ * half-way is more than that: the answer being written never saw it.
+ */
 function isSameQuestion(now: string, before: string): boolean {
-  return now === before || (now.startsWith(before) && isFiller(now.slice(before.length)));
+  const added = addedTo(now, before);
+  return added === '' || (added !== null && isFiller(added));
 }
 
 interface RunningTask {
@@ -271,13 +295,25 @@ export class ActionSuggestionService {
     if (this.captures.some((c) => c.name === null)) {
       const trigger = Symbol('trigger');
       this.waitingTrigger = trigger;
-      await this.uploadsDone();
+      // Not for as long as an upload may take: one that hangs would keep the key dead, and hold back
+      // the screenshots that did go up.
+      let cap: NodeJS.Timeout | undefined;
+      await Promise.race([
+        this.uploadsDone(),
+        new Promise<void>((resolve) => (cap = setTimeout(resolve, ACTION_TIMEOUT_MS))),
+      ]);
+      clearTimeout(cap);
       // Cleared or stopped meanwhile, and possibly asked again since.
       if (this.waitingTrigger !== trigger) return;
       this.waitingTrigger = null;
-      // The screenshot this was about failed, which has been reported. Answering without it would be
-      // answering something else.
-      if (!this.hasReadyCaptures()) return;
+      // The screenshot this was about failed, which has been reported, or is still going up.
+      // Answering without it would be answering something else.
+      if (!this.hasReadyCaptures()) {
+        if (this.hasCaptures()) {
+          this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));
+        }
+        return;
+      }
       if (appStateService.getState().runningState !== RunningState.Running) return;
     }
 

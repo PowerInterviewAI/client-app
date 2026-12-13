@@ -183,12 +183,13 @@ class TranscriptService {
 
   /**
    * The last thing the interviewer said that was more than a filler, as the whole turn. Words still
-   * arriving count once they cannot be one: asked about mid-question, it is that question.
+   * arriving count once they can be neither that nor a cough: asked about mid-question, it is that
+   * question.
    */
   currentQuestion(): string {
     const partial = this.otherPartialTranscript;
     const pieces =
-      partial && !mayBecomeBackchannel(partial.text)
+      partial && !mayBecomeBackchannel(partial.text) && !mayBeWithdrawn(partial.text)
         ? [...this.otherTranscripts, partial]
         : this.otherTranscripts;
     const starts = turnStarts(pieces, this.replies, this.answeredEnds, this.drawnSplits());
