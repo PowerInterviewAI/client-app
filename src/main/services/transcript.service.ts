@@ -127,6 +127,8 @@ class TranscriptService {
   private answeredEnds = new Set<number>();
   // Where the last request's question ended, whatever became of that request.
   private requestedThrough = 0;
+  /** The turn those words were asked about in. */
+  private requestedTurn = 0;
   // Whether that was certainly a question, rather than words that might be one.
   private requestedQuestion = false;
   // Turns started by words added to a question already asked: see `scheduleSuggestion`.
@@ -447,7 +449,10 @@ class TranscriptService {
       // So did any other remark: "Take your time." asked the question again. Words added to a
       // question that has been asked are a turn of their own, with an answer of their own if they
       // need one, unless they are a question too.
-      if (added && this.isAskedAndComplete(start) && !this.isQuestion(added.text)) {
+      // Nor are words asked about under an earlier turn asked again, when a reply heard since has
+      // cut that turn in front of them.
+      const isMoved = this.requestedTurn < start;
+      if (added && (isMoved || (this.isAskedAndComplete(start) && !this.isQuestion(added.text)))) {
         start = this.requestedThrough;
         this.splits.add(start);
       }
@@ -468,7 +473,8 @@ class TranscriptService {
     // Words added to a complete question do not make it less of one.
     const answer = verdict === TurnVerdict.Answer || same?.verdict === RequestTurnVerdict.Answer;
     this.held = [
-      ...this.held.filter((h) => h !== same),
+      // One that began inside this turn is in its text, now that the two are one.
+      ...this.held.filter((h) => h.turn < start).flatMap((h) => this.upTo(h, start)),
       {
         turn: start,
         text: span.text,
@@ -578,6 +584,9 @@ class TranscriptService {
       .forEach((h, i) => {
         this.markRequested(h);
         const { turn, text, through } = h;
+        // Its card is under this turn for good. The candidate's final can move where their reply
+        // ended, and without this the same words became part of another turn, on screen twice.
+        this.splits.add(turn);
         void liveSuggestionService.startGenerateSuggestion(
           this.conversationUpTo(h),
           h.verdict,
@@ -602,11 +611,15 @@ class TranscriptService {
       this.splits
     ).filter((start) => start > h.turn && start < h.through);
     if (cuts.length === 0) return [h];
-    return [h.turn, ...cuts].flatMap((turn, i) => {
+    return [h.turn, ...cuts].flatMap((from, i) => {
       const through = cuts[i] ?? h.through;
+      // Past the cut, what was asked about before it came is on the card of the turn it was in.
+      const asked = this.requestedThrough;
+      const turn = i > 0 && asked > from && asked < through ? asked : from;
+      if (turn !== from) this.splits.add(turn);
       const pieces = this.otherTranscripts.slice(turn, through);
       const text = joinTranscriptText(pieces);
-      if (through <= this.requestedThrough || !text || isFiller(text)) return [];
+      if (!this.hasUnasked(turn, through)) return [];
       return {
         ...h,
         turn,
@@ -618,9 +631,32 @@ class TranscriptService {
     });
   }
 
+  /** Whether these words hold any not asked about yet. An "okay" said after a question is none. */
+  private hasUnasked(from: number, end: number): boolean {
+    const start = Math.max(from, this.requestedThrough);
+    const text = joinTranscriptText(this.otherTranscripts.slice(start, end));
+    return text !== '' && !isFiller(text);
+  }
+
+  /** What is left of a held question once the words from `end` on belong to a later turn. */
+  private upTo(h: HeldQuestion, end: number): HeldQuestion[] {
+    if (h.through <= end) return [h];
+    const pieces = this.otherTranscripts.slice(h.turn, end);
+    if (!this.hasUnasked(h.turn, end)) return [];
+    return [
+      {
+        ...h,
+        text: joinTranscriptText(pieces),
+        through: end,
+        askedAt: pieces[pieces.length - 1].endTimestamp,
+      },
+    ];
+  }
+
   private markRequested(h: HeldQuestion): void {
     if (h.through < this.requestedThrough) return;
     this.requestedThrough = h.through;
+    this.requestedTurn = h.turn;
     this.requestedQuestion = h.verdict === RequestTurnVerdict.Answer;
   }
 
@@ -725,6 +761,7 @@ class TranscriptService {
     this.answeredThrough = 0;
     this.answeredEnds.clear();
     this.requestedThrough = 0;
+    this.requestedTurn = 0;
     this.requestedQuestion = false;
     this.splits.clear();
     this.firstHeardAt.clear();

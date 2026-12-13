@@ -816,6 +816,49 @@ async function runServices(check) {
       requests === 1 && lastHeard(0) === 'We use Kafka in our team.'
     );
 
+    // The candidate's final lands after the question and moves where their reply ended.
+    await reset();
+    await asks('We moved to Kafka recently.');
+    await pass(1000);
+    await answers('Nice, I used it too.');
+    await say('ch_1', 'partial', 'Let me', 6000);
+    await asks('Okay.', 1500);
+    await say('ch_0', 'partial', 'What about', 400);
+    await asks('What about the queue?', 500);
+    await say('ch_1', 'final', 'Let me think about that.', 600);
+    await pass(4000);
+    check(
+      'a question keeps its turn when a late reply moves the one before it',
+      cards().some((c) => c.last_question.includes('the queue')) &&
+        turns().every((t) => !t.text.includes('the queue'))
+    );
+
+    await reset();
+    await asks('We moved to Kafka recently.');
+    await pass(1000);
+    await asks('Right.', 500);
+    await say('ch_1', 'partial', 'Let me', 3000);
+    await asks('We moved to Redis recently.', 500);
+    await answers('Nice, I used it too.');
+    await say('ch_1', 'final', 'Let me think.', 500);
+    await pass(4000);
+    check(
+      'an okay after words already asked about does not ask them again',
+      requests === 2 && lastHeard(1) === 'We moved to Redis recently.'
+    );
+
+    await reset();
+    await asks('How did you scale Kafka?');
+    await asks('and the part with Redis', 500);
+    streams.at(-1).enqueue(new TextEncoder().encode('**Sharding**\n- by customer'));
+    await settle();
+    await asks('Right.', 200);
+    await pass(3000);
+    check(
+      'words waiting in two turns at once are asked about once',
+      requests === 2 && lastHeard(1).startsWith('and the part with Redis')
+    );
+
     // A listening noise is one in every language.
     await reset();
     await asks('Erzählen Sie mir, wie Sie in Ihrem letzten Projekt');
