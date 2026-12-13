@@ -13,61 +13,71 @@ export function mayBeWithdrawn(partial: string): boolean {
   return WITHDRAWABLE.test(partial);
 }
 
-// A word, or one character of a script written without spaces.
+// A figure with its separators, one character of a script written without spaces, or a word.
 const WORDS =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])[\p{L}\p{M}\p{N}])+/gu;
+  /\p{Nd}+(?:[.,]\p{Nd}+)+|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}])[\p{L}\p{M}\p{N}])+/gu;
 
-const wordsOf = (text: string): string[] => text.toLowerCase().match(WORDS) ?? [];
+// Turkish "İ" lowercases to an "i" and a combining dot, and is heard as either.
+const wordsOf = (text: string): string[] =>
+  text
+    .toLowerCase()
+    .replace(/\u0307/g, '')
+    .replace(/ı/g, 'i')
+    .match(WORDS) ?? [];
 
 // Fillers come and go between a partial and its final, most often the "Um" it opens on.
 const contentOf = (text: string): string[] =>
   wordsOf(text).filter((word) => classifyInterviewerTurn(word) !== TurnVerdict.Skip);
 
-// "one hundred twenty five" is written 125.
-const NUMBER_WORDS = 4;
+const isFigure = (word: string): boolean => /\p{Nd}/u.test(word);
 
-/** Whether `next` opens with all of `old`, its numbers possibly written in figures by now. */
-function opensWith(next: string[], old: string[]): boolean {
-  let at = 0;
-  for (const [i, word] of next.entries()) {
-    if (at >= old.length) return true;
-    if (word === old[at] || (at === old.length - 1 && word.startsWith(old[at]))) {
-      at++;
-    } else if (/\p{Nd}/u.test(word)) {
-      const after = next[i + 1];
-      const resumes = after === undefined ? old.length : old.indexOf(after, at + 1);
-      // Going on with words that were not heard, it can only stand for the last one that was.
-      if (resumes < 0 && at < old.length - 1) return false;
-      const end = resumes < 0 ? old.length : resumes;
-      // Figures that were heard as such are not rewritten: 25 and 30 are two things said.
-      if (end - at > NUMBER_WORDS || old.slice(at, end).some((w) => /\p{Nd}/u.test(w)))
-        return false;
-      at = end;
-    } else {
-      return false;
-    }
-  }
-  return at >= old.length;
-}
+// "one hundred twenty five thousand" is written 125,000.
+const NUMBER_WORDS = 5;
 
 /**
- * Whether `next` is `stale` again, after a stall held it back, rather than something new. All of the
- * old words have to be there, numbers aside. Likeness is not enough: "I would add a cache to the
- * database" and the same with an index differ in two, and a sentence shown twice costs less than one
+ * How many words of `next` repeat all of `old`, or -1 when they do not.
+ *
+ * Every word has to be there, with one exception: numbers are heard as words and written as figures.
+ * A figure stands for what was heard between two words that did match, and never for the end of it,
+ * where "our biggest problem is latency" and "is 3 services" would be one.
+ */
+function repeatedWords(next: string[], old: string[]): number {
+  let at = 0;
+  for (const [i, word] of next.entries()) {
+    if (at === old.length) return i;
+    if (word === old[at]) {
+      at++;
+      continue;
+    }
+    const resumes = isFigure(word) && i + 1 < next.length ? old.indexOf(next[i + 1], at + 1) : -1;
+    if (resumes < 0 || resumes - at > NUMBER_WORDS) return -1;
+    // Heard as a figure already, it is not rewritten: 25 and 30 are two things said.
+    if (old.slice(at, resumes).some(isFigure)) return -1;
+    at = resumes;
+  }
+  return at === old.length ? next.length : -1;
+}
+
+// Less than this without its fillers could be the start of anything.
+const FEW_WORDS = 3;
+
+/**
+ * Whether `next` is `stale` again, after a stall held it back, rather than something new. Being alike
+ * is not enough: a sentence shown twice, because some word of it was corrected, costs less than one
  * that is lost.
  */
 export function isSameUtterance(stale: string, next: string): boolean {
-  const old = contentOf(stale);
+  const old = wordsOf(stale);
   if (old.length === 0) return false;
-  const words = contentOf(next);
-  // Joined too, since a name may be split differently: "node js" and "Node.js", "back end".
-  return words.join('').startsWith(old.join('')) || opensWith(words, old);
+  if (repeatedWords(wordsOf(next), old) >= 0) return true;
+  const content = contentOf(stale);
+  return content.length >= FEW_WORDS && repeatedWords(contentOf(next), content) >= 0;
 }
 
 // Letters of one character each in a script that packs a word into one or two of them.
 const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
-const sizeOf = (text: string): number =>
-  [...wordsOf(text).join('')].reduce((size, char) => size + (DENSE.test(char) ? 4 : 1), 0);
+const sizeOf = (words: string[]): number =>
+  [...words.join('')].reduce((size, char) => size + (DENSE.test(char) ? 4 : 1), 0);
 // About two words.
 const FEW_LETTERS = 12;
 // "Why?"
@@ -78,7 +88,11 @@ const SHORTEST_QUESTION = 3;
  * on for more than a word or two, or was no question until those came ("... at peak. Why?").
  */
 export function hasGrown(before: string, after: string): boolean {
-  const added = sizeOf(after) - sizeOf(before);
+  const old = wordsOf(before);
+  const words = wordsOf(after);
+  const repeated = repeatedWords(words, old);
+  // Corrected on the way, only its length says what was added.
+  const added = repeated >= 0 ? sizeOf(words.slice(repeated)) : sizeOf(words) - sizeOf(old);
   // Less than a word is the end of the last one, and the question mark came with the final.
   if (added < SHORTEST_QUESTION) return false;
   return (

@@ -337,6 +337,43 @@ export async function run() {
     check('a question pressed for too early is asked once it is whole', requests.length === 1);
     Date.now = now;
 
+    // Asked during the wait, and a new screenshot that fails while the old one hangs.
+    await reset();
+    void service.captureScreenshot();
+    grabs[0].ok();
+    await settle();
+    let cap;
+    globalThis.setTimeout = (fn, ms, ...rest) =>
+      ms > 29_000 && ms <= 30_000 ? ((cap = fn), 0) : realSetTimeout(fn, ms, ...rest);
+    await trigger();
+    globalThis.setTimeout = realSetTimeout;
+    await transcriptService.ingest('ch_0', 'final', 'What is its complexity?');
+    Date.now = () => now() + 31_000;
+    cap();
+    await settle();
+    check('the wait ends with a word about the screenshot', requests.length === 0);
+    void service.captureAndTrigger();
+    grabs[1].ok();
+    await settle();
+    uploads[1].fail();
+    await settle();
+    check('a capture that fails is not asked about, with one hanging', requests.length === 0);
+    await trigger();
+    check('a question asked during the wait can be', requests.length === 1);
+    Date.now = now;
+
+    // Held up by a stall before the key was pressed.
+    await reset();
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test');
+    Date.now = () => now() + 6000;
+    await transcriptService.ingest('ch_0', 'partial', 'how would you test a payment');
+    await trigger();
+    Date.now = () => now() + 7000;
+    await transcriptService.ingest('ch_0', 'final', 'How would you test a payment?');
+    await trigger();
+    Date.now = now;
+    check('one that stalled before it was asked about is the same', requests.length === 1);
+
     await reset();
     void service.captureScreenshot();
     await transcriptService.ingest('ch_0', 'final', 'How would you solve this?');

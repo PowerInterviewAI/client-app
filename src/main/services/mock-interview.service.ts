@@ -452,6 +452,8 @@ class MockInterviewService {
     } else if (hearing === 'no-microphone' && this.answerPartialTimer) {
       clearTimeout(this.answerPartialTimer);
       this.answerPartialTimer = null;
+    } else if (hearing === 'ok' && this.answerPartial) {
+      this.setAnswerPartial(this.answerPartial.text);
     }
     this.armSilenceTimer(MOCK_LISTENING_SILENCE_MS);
     this.broadcast();

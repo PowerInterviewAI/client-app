@@ -61,9 +61,6 @@ export interface SaidSince {
   newTurn: boolean;
 }
 
-const marked = (arriving: Transcript | null): AskedQuestion['arriving'] =>
-  arriving && { startedAt: arriving.timestamp, text: arriving.text };
-
 // The question the candidate is stalling on, and the last thing said since.
 const MAX_HELD = 2;
 // One more when what followed is questions: the first may be a remark, and dropping one of two
@@ -207,6 +204,10 @@ class TranscriptService {
   // The start of a sentence held up by a stall, by the start it was given when it came again.
   private firstHeardAt = new Map<number, number>();
 
+  private startOf(t: Transcript): number {
+    return this.firstHeardAt.get(t.timestamp) ?? t.timestamp;
+  }
+
   /** The words still arriving, once they can be neither a filler nor a cough. */
   private arrivingWords(): Transcript | null {
     const partial = this.otherPartialTranscript;
@@ -223,14 +224,15 @@ class TranscriptService {
     const arriving = this.arrivingWords();
     const pieces = arriving ? [...this.otherTranscripts, arriving] : this.otherTranscripts;
     const heard = this.otherTranscripts.length;
+    const asked = arriving && { startedAt: this.startOf(arriving), text: arriving.text };
     const starts = turnStarts(pieces, this.replies, this.answeredEnds, this.drawnSplits());
     let end = pieces.length;
     for (const start of starts.reverse()) {
       const text = joinTranscriptText(pieces.slice(start, end));
-      if (text && !isFiller(text)) return { text, start, heard, arriving: marked(arriving) };
+      if (text && !isFiller(text)) return { text, start, heard, arriving: asked };
       end = start;
     }
-    return { text: '', start: null, heard, arriving: marked(arriving) };
+    return { text: '', start: null, heard, arriving: asked };
   }
 
   /**
@@ -242,8 +244,7 @@ class TranscriptService {
     const since = this.otherTranscripts.slice(asked.heard);
     if (arriving) since.push(arriving);
     // A final keeps the start of the partial it completes.
-    const isRest = (t: Transcript): boolean =>
-      (this.firstHeardAt.get(t.timestamp) ?? t.timestamp) === asked.arriving?.startedAt;
+    const isRest = (t: Transcript): boolean => this.startOf(t) === asked.arriving?.startedAt;
     const rest = since.find(isRest);
     const now = this.currentQuestion();
     return {
@@ -312,7 +313,7 @@ class TranscriptService {
       if (mayBeWithdrawn(left.text)) {
         this.dropPartial(speaker);
       } else if (isSameUtterance(left.text, text)) {
-        this.firstHeardAt.set(now, this.firstHeardAt.get(left.timestamp) ?? left.timestamp);
+        this.firstHeardAt.set(now, this.startOf(left));
         this.dropPartial(speaker);
       } else {
         this.promotePartial(speaker);

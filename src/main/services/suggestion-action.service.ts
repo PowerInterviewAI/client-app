@@ -47,7 +47,7 @@ class EmptyAnswerError extends Error {}
 interface Capture {
   name: string | null;
   startedAt: number;
-  /** The question when the candidate was told that it is still going up. */
+  /** The question when the candidate first pressed for it and was told that it is still going up. */
   overdueAt?: AskedQuestion;
   /** A trigger went ahead without it, so it no longer shows what is on screen. */
   leftBehind?: boolean;
@@ -283,6 +283,7 @@ export class ActionSuggestionService {
 
     // Capture then trigger is the ordinary sequence, and the second press usually lands before the
     // screenshot has gone up. One that has had its time already is not waited for again.
+    const asked = transcriptService.currentQuestion();
     const awaited = this.awaitedCaptures();
     if (awaited.length > 0) {
       const waitMs = ACTION_TIMEOUT_MS - (Date.now() - awaited[awaited.length - 1].startedAt);
@@ -301,7 +302,7 @@ export class ActionSuggestionService {
       this.waitingTrigger = null;
       // The screenshot this was about failed, which has been reported. Answering without it would be
       // answering something else.
-      if (!this.hasCaptures()) return;
+      if (!this.hasReadyCaptures() && !awaited.some((c) => this.captures.includes(c))) return;
       if (appStateService.getState().runningState !== RunningState.Running) return;
     }
 
@@ -311,7 +312,7 @@ export class ActionSuggestionService {
     const movedOn = since !== undefined && (since.grew || asksSomethingElse(since));
     if (newest && !this.hasReadyCaptures() && !movedOn) {
       // Once: moved on with every press, it would come to include the question being asked.
-      newest.overdueAt ??= transcriptService.currentQuestion();
+      newest.overdueAt ??= asked;
       this.warn(uiStrings().actionBlocked(uiStrings().actionNames.screenshotCapture));
       return;
     }

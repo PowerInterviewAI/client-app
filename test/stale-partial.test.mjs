@@ -1,0 +1,58 @@
+/**
+ * Telling a sentence that comes again after a stall from a new one (`utils/stale-partial.ts`). Taken
+ * for the same, the first is dropped, so a wrong yes loses a question or part of a scored answer and
+ * a wrong no only shows a sentence twice.
+ */
+import { createChecker, loadMain } from './helpers.mjs';
+
+const SAME = [
+  ['how would you test', 'How would you test a payment?'],
+  ['Um tell me about a time you failed', 'Tell me about a time you failed.'],
+  ['We have about twenty five engineers on the team', 'We have about 25 engineers on the team'],
+  [
+    'how would you handle ten thousand requests a second',
+    'How would you handle 10,000 requests a second?',
+  ],
+  ['do you use node js', 'Do you use Node.js?'],
+  ['iyi bir test nasıl yazılır', 'İyi bir test nasıl yazılır?'],
+  ['二十五人のチームでした', '25人のチームでした。'],
+];
+
+const DIFFERENT = [
+  ['What is your experience with React', 'What is your experience with Docker'],
+  ['I would add a cache to the database', 'I would add an index to the database.'],
+  ['we used 25 servers', 'We used 30 servers.'],
+  ['We need five people', 'We need 5 engineers.'],
+  ['Our biggest problem is latency', 'Our biggest problem is 3 services calling each other.'],
+  ['I would use a hash map', 'I would use 2'],
+  ['Okay, and you?', 'Your last project used Kafka.'],
+  ['Okay, and you?', 'You used Kafka.'],
+  ['你为什么想来我们公司', '你为什么离开上一家公司？'],
+];
+
+const GROWN = [
+  ['what is your', 'What is your experience with Kafka?'],
+  ['it falls over at peak', 'It falls over at peak. Why?'],
+  [
+    'we have one hundred twenty five thousand users on the platform',
+    'We have 125,000 users on the platform. How would you scale it?',
+  ],
+];
+
+const NOT_GROWN = [
+  ['how would you test', 'How would you test it?'],
+  ['how would you deploy this to cooper netties', 'How would you deploy this to Kubernetes?'],
+  ['how would you use this with node', 'How would you use this with Node.js?'],
+];
+
+export async function run() {
+  const { check, failures } = createChecker('stale-partial');
+  const { hasGrown, isSameUtterance } = await loadMain('utils/stale-partial.js');
+
+  for (const [old, next] of SAME) check(`again: ${next}`, isSameUtterance(old, next));
+  for (const [old, next] of DIFFERENT) check(`new: ${next}`, !isSameUtterance(old, next));
+  for (const [old, next] of GROWN) check(`more was asked: ${next}`, hasGrown(old, next));
+  for (const [old, next] of NOT_GROWN) check(`only finished: ${next}`, !hasGrown(old, next));
+
+  return failures;
+}
