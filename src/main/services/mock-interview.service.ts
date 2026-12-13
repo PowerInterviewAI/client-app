@@ -782,6 +782,7 @@ class MockInterviewService {
 
   private async finishToScoring(seq: number): Promise<void> {
     if (seq !== this.sessionSeq) return;
+    this.stopLiveHint();
 
     // The mock analogue of the export guard: a billed report call over a session with no real
     // answers would produce a document scoring an interview that did not happen.
@@ -793,6 +794,8 @@ class MockInterviewService {
     // `error` on that screen, and this is the same kind of dead end.
     if (!this.hasRealAnswers()) {
       const answered = this.session.answers.length > 0;
+      // The hint just stopped still has a last write to make, and it would land in the empty session.
+      this.hintsByTimestamp.clear();
       this.session = {
         ...initialSession(),
         error: answered ? uiStrings().mockErrors.nothingRecorded : null,

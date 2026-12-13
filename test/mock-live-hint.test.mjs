@@ -221,6 +221,22 @@ export async function run() {
     await failing([429]);
     check('a refusal is not retried', hintRequests.length === 1 && hints()[0].state === 'error');
 
+    // --- a session reset because nobody was heard takes its hint with it --------------------
+    mockInterviewService.clear();
+    hintHangs = true;
+    await mockInterviewService.start({ ...setup, question_count: 1 });
+    await toListening();
+    await waitFor(() => hints().length === 1);
+    await mockInterviewService.skipQuestion();
+    await wait(50);
+    const reset = mockInterviewService.getState();
+    check(
+      'a session with nothing recorded resets without its hint',
+      reset.state === 'idle' && reset.liveHints.length === 0 && hints().length === 0
+    );
+    check('and stops writing it', mockInterviewService.hintAbortController === null);
+    hintHangs = false;
+
     // --- clearing a session drops its hints ------------------------------------------------
     configStore.updateConfig({ mockLiveHintsEnabled: true });
     mockInterviewService.clear();
