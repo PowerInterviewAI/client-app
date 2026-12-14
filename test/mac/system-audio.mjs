@@ -30,7 +30,13 @@ ipcMain.handle('permissions:check-all', () => ({ mic: 'granted', screen: 'grante
 
 const { check, failures } = createChecker(`mac-system-audio (${allowed ? 'allowed' : 'refused'})`);
 
-/** How loud the microphone is while another app speaks, in dB, once the canceller has settled. */
+/**
+ * How loud the microphone is while another app speaks, in dB, once the canceller has settled.
+ *
+ * The middle quarter-second and not the average. These virtual Macs drop bits of what the microphone
+ * hears, up to two a second, while the system's own copy arrives whole. The canceller has to find the
+ * echo again after each one, and a few such moments outweigh all the rest in an average.
+ */
 async function echoLevel(js, echoCancellation) {
   const opened = await js(`(async () => {
     const all = await navigator.mediaDevices.enumerateDevices();
@@ -43,19 +49,23 @@ async function echoLevel(js, echoCancellation) {
     const analyser = ctx.createAnalyser();
     ctx.createMediaStreamSource(stream).connect(analyser);
     const samples = new Float32Array(analyser.fftSize);
-    let sum = 0, count = 0;
+    const parts = [];
     const openedAt = Date.now();
     const timer = setInterval(() => {
-      if (Date.now() - openedAt < 4000) return;
+      const part = Math.floor((Date.now() - openedAt - 4000) / 250);
+      if (part < 0) return;
+      const at = (parts[part] ??= [0, 0]);
       analyser.getFloatTimeDomainData(samples);
-      for (const s of samples) sum += s * s;
-      count += samples.length;
+      for (const s of samples) at[0] += s * s;
+      at[1] += samples.length;
     }, 40);
     window.finish = () => {
       clearInterval(timer);
       const state = track.readyState;
       track.stop();
-      return { state, db: Math.round(10 * Math.log10(sum / count + 1e-10)) };
+      const levels = parts.filter(Boolean).map(([sum, count]) => 10 * Math.log10(sum / count + 1e-10));
+      levels.sort((a, b) => a - b);
+      return { state, db: Math.round(levels[levels.length >> 1]) };
     };
     return track.getSettings().echoCancellation;
   })()`);

@@ -21,6 +21,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const shots = path.join(root, 'mac-shots');
 fs.mkdirSync(shots, { recursive: true });
 
+// Run with `--disable-features=SystemLoopbackAsAecReference` as well: shows that a quiet microphone is
+// the canceller's doing and not a microphone that sends nothing.
+const cancellerOff = process.argv.includes('canceller-off');
+
 const QUESTION = 'Tell me about a product decision that changed the numbers.';
 const ANSWER = 'Activation went from 31 to 52 percent in two quarters.';
 const SPEECH = `Thanks for joining today. ${QUESTION} What did you measure, who did you work with, and what would you do differently if you had to do it all again?`;
@@ -210,6 +214,7 @@ async function interview() {
   const [quiet, loud] = [...levels].sort((a, b) => a - b);
   console.log(`  info what the backend heard: microphone ${quiet} dB, interviewer ${loud} dB`);
   check('interview: the interviewer reaches the backend', loud > -45);
+  if (cancellerOff) return check('without the canceller, is in the microphone too', quiet > -45);
   check('interview: and is not in the microphone as well', loud - quiet >= 15);
 
   const interviewer = backend.sockets[levels.indexOf(loud)];
@@ -265,11 +270,16 @@ app.whenReady().then(async () => {
 
     await chrome();
     await interview();
-    await stealth();
+    if (!cancellerOff) {
+      await stealth();
 
-    if (press(KEY.q)) {
-      check('⌃⌥Q stops the interview', await until(() => running() === 'idle', 20_000));
-      check('and hangs up both channels', await until(() => backend.sockets.every((s) => !s.open)));
+      if (press(KEY.q)) {
+        check('⌃⌥Q stops the interview', await until(() => running() === 'idle', 20_000));
+        check(
+          'and hangs up both channels',
+          await until(() => backend.sockets.every((s) => !s.open))
+        );
+      }
     }
     await shot('8-after');
     console.log(failures.length ? `\n${failures.length} failed.` : '\nAll checks passed.');

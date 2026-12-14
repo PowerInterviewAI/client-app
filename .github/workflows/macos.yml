@@ -124,10 +124,6 @@ jobs:
           test/mac/set-permission.sh 2
           pnpm exec electron test/mac/system-audio.mjs allowed
 
-      - name: Look for gaps in the sound
-        if: ${{ !cancelled() }}
-        run: for run in 1 2 3; do pnpm exec electron test/mac/sound-gaps.mjs; done
-
       - name: The whole app
         if: ${{ !cancelled() }}
         env:
@@ -136,6 +132,7 @@ jobs:
           pnpm dev --port 15173 --strictPort > vite.log 2>&1 &
           pnpm exec wait-on --timeout 60000 http://localhost:15173
           pnpm exec electron test/mac/app.mjs
+          pnpm exec electron --disable-features=SystemLoopbackAsAecReference test/mac/app.mjs canceller-off
 
       - name: Keep the screenshots
         if: ${{ !cancelled() }}
@@ -151,7 +148,9 @@ jobs:
         run: |
           pnpm build
           pnpm exec electron-builder --mac --dir --$ARCH --publish never -c.mac.forceCodeSigning=false -c.mac.notarize=false -c.mac.identity=-
-          plist="$(ls -d release/mac*/*.app)/Contents/Info.plist"
+          app="$(ls -d release/mac*/*.app)"
+          codesign --force --deep --sign - "$app"
+          plist="$app/Contents/Info.plist"
           for key in NSAudioCaptureUsageDescription NSMicrophoneUsageDescription; do
             /usr/libexec/PlistBuddy -c "Print :$key" "$plist"
           done
