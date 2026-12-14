@@ -70,11 +70,8 @@ jobs:
           - name: macOS 26, Apple silicon
             os: macos-26
             arch: arm64
-          - name: macOS 15, Apple silicon
-            os: macos-15
-            arch: arm64
-          - name: macOS 15, Intel
-            os: macos-15-intel
+          - name: macOS 26, Intel
+            os: macos-26-intel
             arch: x64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
