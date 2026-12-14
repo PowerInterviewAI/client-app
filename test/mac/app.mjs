@@ -210,7 +210,10 @@ async function interview() {
   await sleep(4_000);
   backend.sockets.forEach((socket) => socket.reset());
   await speaking;
-  const levels = backend.sockets.map((socket) => socket.level());
+  // The middle one and not the average, for the reason given in `system-audio.mjs`.
+  const middle = (parts) => [...parts].sort((a, b) => a - b)[parts.length >> 1] ?? -100;
+  const levels = backend.sockets.map((socket) => middle(socket.levels()));
+  for (const socket of backend.sockets) console.log('  info dB:', socket.levels().join(' '));
   const [quiet, loud] = [...levels].sort((a, b) => a - b);
   console.log(`  info what the backend heard: microphone ${quiet} dB, interviewer ${loud} dB`);
   check('interview: the interviewer reaches the backend', loud > -45);

@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 
 const DAY = 86_400_000;
+const QUARTER = 4_000; // samples, at the 16 kHz the app sends
 
 export async function startBackend({ question, answer }) {
   const state = { sockets: [], images: 0, suggestionsAsked: 0 };
@@ -67,11 +68,18 @@ export async function startBackend({ question, answer }) {
     );
     const channel = {
       open: true,
-      sum: 0,
-      samples: 0,
-      /** Loudness of the audio received since the last `reset`, in dB. */
-      level: () => Math.round(10 * Math.log10(channel.sum / Math.max(1, channel.samples) + 1e-10)),
-      reset: () => ((channel.sum = 0), (channel.samples = 0)),
+      samples: [],
+      /** Loudness of each quarter-second received since the last `reset`, in dB. */
+      levels() {
+        const parts = [];
+        for (let at = 0; at + QUARTER <= channel.samples.length; at += QUARTER) {
+          let sum = 0;
+          for (let i = at; i < at + QUARTER; i++) sum += channel.samples[i] ** 2;
+          parts.push(Math.round(10 * Math.log10(sum / QUARTER + 1e-10)));
+        }
+        return parts;
+      },
+      reset: () => (channel.samples = []),
       send(message) {
         const data = Buffer.from(JSON.stringify(message));
         const head =
@@ -112,9 +120,7 @@ export async function startBackend({ question, answer }) {
         if (opcode !== 2) continue;
         for (let i = 0; i < data.length; i++) data[i] ^= mask[i & 3];
         for (let i = 0; i + 1 < data.length; i += 2) {
-          const sample = data.readInt16LE(i) / 32768;
-          channel.sum += sample * sample;
-          channel.samples++;
+          channel.samples.push(data.readInt16LE(i) / 32768);
         }
       }
     });
