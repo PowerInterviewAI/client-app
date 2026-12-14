@@ -24,21 +24,6 @@ const A1 =
   '**Activation: 31% to 52% in two quarters**\n\n- **Problem:** most new teams never finished setup\n- **Your call:** rebuild the *first-run flow*, one step at a time\n- **Team:** two engineers, one designer\n- **Link:** Northwind wants *experiments*, so end on how you tested it\n';
 const A2 =
   '**Small test, clear deadline**\n\n- Say **what would change your mind**\n- **Pilot first:** three stores before sixty at Lumen\n- Set a *date to decide*, then commit\n';
-const NOTES = `Northwind Travel, second round
-
-Senior Product Manager, Growth
-With the hiring manager, 45 minutes
-
-They want
-  Experiments, not opinions
-  Someone who works well with engineering
-  Calm decisions with incomplete data
-
-Ask them
-  What does a good first quarter look like?
-  How do product and data share the roadmap?
-`;
-
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'power-interview-'));
 app.setName('Power Interview AI');
 app.setPath('userData', profile);
@@ -126,23 +111,23 @@ async function shoot(name, only) {
   console.log('  took', name);
 }
 
-const placeDocument = ({ x, y, width, height }) =>
-  system(
-    `tell application "TextEdit" to set bounds of front window to {${x}, ${y}, ${x + width}, ${y + height}}`
+/** Notes in a Chrome window of their own, in the app's sample story. Gives back the process. */
+async function notes(x, y, width, height) {
+  const chrome = spawn(
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    [
+      `--app=${pathToFileURL(path.join(root, 'test/mac/notes.html')).href}`,
+      `--user-data-dir=${fs.mkdtempSync(path.join(profile, 'chrome-'))}`,
+      `--window-position=${x},${y}`,
+      `--window-size=${width},${height}`,
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--use-mock-keychain',
+    ],
+    { stdio: 'ignore' }
   );
-
-/** A document in TextEdit at a place of its own, in the app's sample story. */
-async function document(name, text, { x, y, width, height }) {
-  const file = path.join(profile, name);
-  const size = Math.round(30 * zoom);
-  const body = text.replace(/[\\{}]/g, '\\$&').replace(/\n/g, '\\par\n');
-  fs.writeFileSync(
-    file,
-    `{\\rtf1\\ansi{\\fonttbl\\f0\\fswiss Helvetica;}\\f0\\fs${size}\\sl300\\slmult1 ${body}}`
-  );
-  execFileSync('open', ['-a', 'TextEdit', file]);
-  await sleep(3_000);
-  placeDocument({ x, y, width, height });
+  await sleep(8_000);
+  return chrome;
 }
 
 async function take() {
@@ -227,12 +212,7 @@ async function take() {
     const gap = 24;
     const notesWidth = Math.round(area.width * 0.31);
     const height = Math.round(area.height - 2 * gap);
-    await document('Interview notes.rtf', NOTES, {
-      x: area.x + gap,
-      y: area.y + gap,
-      width: notesWidth,
-      height,
-    });
+    let chrome = await notes(area.x + gap, area.y + gap, notesWidth, height);
     win.setBounds({
       x: area.x + notesWidth + 2 * gap,
       y: area.y + gap,
@@ -244,18 +224,14 @@ async function take() {
     await shoot('desktop-interview');
 
     // Stealth floats over what one is working in.
-    placeDocument({
-      x: area.x + gap,
-      y: area.y + gap,
-      width: area.width - 2 * gap,
-      height,
-    });
+    chrome.kill();
+    await sleep(2_000);
     events('key code 46 using {control down, option down}');
     await until('stealth', () => !app.dock.isVisible());
-    execFileSync('open', ['-a', 'TextEdit']);
-    await sleep(1_500);
+    chrome = await notes(area.x + gap, area.y + gap, area.width - 2 * gap, height);
     await shoot('desktop-stealth');
     await shoot('window-stealth', true);
+    chrome.kill();
   } finally {
     process.kill(-speaking.pid);
   }

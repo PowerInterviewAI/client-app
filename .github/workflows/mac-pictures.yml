@@ -72,7 +72,6 @@ jobs:
             echo 'ZOOM=1.4' >> "$GITHUB_ENV"
           fi
           defaults write com.apple.finder CreateDesktop -bool false
-          defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
           defaults write com.apple.dock show-recents -bool false
           defaults write com.apple.dock tilesize -int 56
           defaults write com.apple.dock persistent-apps -array
