@@ -199,7 +199,10 @@ async function take() {
   await until('the interview', () => appStateService.getState().runningState === 'running', 60_000);
 
   // The interviewer speaks throughout, so the meter moves; the louder channel is theirs.
-  const speaking = spawn('sh', ['-c', `while :; do say '${Q1} ${Q2}'; done`], { detached: true });
+  // From a file, because `say` can be silent for many seconds before it speaks.
+  const voice = path.join(profile, 'voice.aiff');
+  execFileSync('say', ['-o', voice, `${Q1} ${Q2}`]);
+  const speaking = spawn('sh', ['-c', `while :; do afplay '${voice}'; done`], { detached: true });
   try {
     // The first seconds do not count: the microphone still hears the speakers then.
     await until(
