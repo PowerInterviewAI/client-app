@@ -136,6 +136,7 @@ async function document(name, text, { x, y, width, height }) {
     `{\\rtf1\\ansi{\\fonttbl\\f0\\fswiss Helvetica;}\\f0\\fs${size}\\sl300\\slmult1 ${body}}`
   );
   execFileSync('open', ['-a', 'TextEdit', file]);
+  await sleep(3_000);
   await until('TextEdit', () => {
     try {
       return Number(events('count windows of process "TextEdit"')) > 0;

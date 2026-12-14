@@ -71,20 +71,29 @@ jobs:
             displayplacer "id:$id $plain scaling:off"
             echo 'ZOOM=1.4' >> "$GITHUB_ENV"
           fi
-          defaults write com.apple.dock persistent-apps -array
+          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
+          brew install dockutil
+          dockutil --remove all --no-restart
           for app in /Applications/Safari.app /System/Applications/{Mail,Calendar,Notes,FaceTime}.app; do
-            defaults write com.apple.dock persistent-apps -array-add "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$app</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"
+            dockutil --add "$app" --no-restart
           done
-          defaults write com.apple.dock persistent-others -array
           defaults write com.apple.dock show-recents -bool false
           defaults write com.apple.dock tilesize -int 56
           defaults write com.apple.finder CreateDesktop -bool false
-          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
+          # What TextEdit shows is a document, never its Open window.
+          defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
           killall Dock Finder || true
-          sleep 3
+          sleep 15
           node test/mac/wallpaper.mjs "$RUNNER_TEMP/wallpaper.bmp"
           sips -s format png "$RUNNER_TEMP/wallpaper.bmp" --out "$RUNNER_TEMP/wallpaper.png"
           osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$RUNNER_TEMP/wallpaper.png\""
+          open -a TextEdit
+          sleep 10
+          mkdir -p mac-pictures
+          screencapture -x mac-pictures/setup.png
+          osascript -e 'tell application "System Events" to count windows of process "TextEdit"'
+          osascript -e 'tell application "System Events" to get name of every UI element of list 1 of process "Dock"'
+          osascript -e 'tell application "TextEdit" to quit' || true
 
       # The menu bar shows the name Electron's own bundle carries.
       - name: The app's name
