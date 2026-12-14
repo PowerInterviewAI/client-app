@@ -742,6 +742,11 @@ export const zh: Translation = {
     screenGranted: '已授权',
     screenNotDetermined: '开始录制时会请求授权',
     screenBlocked: '请在系统设置中开启，然后重启应用使其生效',
+    systemAudio: '系统音频',
+    systemAudioRequired: '用于听到面试官的声音。会播放一声短促轻微的提示音。',
+    systemAudioChecking: '正在检测提示音… 如果 macOS 询问，请允许访问。',
+    systemAudioNotHeard:
+      '没有检测到提示音。请在系统设置中开启，然后点击“重新检查”。你仍可以直接开始，但可能听不到面试官的声音。',
     restartApp: '重启应用',
     checking: '检查中…',
     checkAgain: '重新检查',

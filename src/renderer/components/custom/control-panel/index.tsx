@@ -249,7 +249,7 @@ export default function ControlPanel() {
         const screenOk =
           (perms.screen === 'granted' || perms.screen === 'not-determined') &&
           !perms.screenNeedsRelaunch;
-        if (!micOk || !screenOk) {
+        if (!micOk || !screenOk || !config?.systemAudioHeard) {
           setPermGateOpen(true);
           return;
         }

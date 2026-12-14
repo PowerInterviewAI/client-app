@@ -763,6 +763,11 @@ export const ko: Translation = {
     screenGranted: '허용됨',
     screenNotDetermined: '녹화를 시작할 때 요청됩니다',
     screenBlocked: '시스템 설정에서 허용한 뒤 앱을 다시 시작해 적용하세요',
+    systemAudio: '시스템 오디오',
+    systemAudioRequired: '면접관의 목소리를 듣는 데 필요합니다. 짧고 작은 소리를 재생합니다.',
+    systemAudioChecking: '소리를 확인하는 중… macOS에서 물으면 접근을 허용하세요.',
+    systemAudioNotHeard:
+      '소리가 감지되지 않았습니다. 시스템 설정에서 허용한 뒤 다시 확인을 클릭하세요. 그대로 시작할 수 있지만 면접관의 목소리가 들리지 않을 수 있습니다.',
     restartApp: '앱 다시 시작',
     checking: '확인 중…',
     checkAgain: '다시 확인',

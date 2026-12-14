@@ -805,6 +805,11 @@ export const en = {
     screenGranted: 'Access granted',
     screenNotDetermined: 'Will be requested when recording starts',
     screenBlocked: 'Enable in System Settings, then restart the app to apply',
+    systemAudio: 'System Audio',
+    systemAudioRequired: 'Needed to hear the interviewer. Plays a short, quiet tone.',
+    systemAudioChecking: 'Listening for the tone… If macOS asks, allow access.',
+    systemAudioNotHeard:
+      'The tone was not heard. Enable it in System Settings, then click Check Again. You can start without it, but the interviewer may not be heard.',
     restartApp: 'Restart App',
     checking: 'Checking…',
     checkAgain: 'Check Again',

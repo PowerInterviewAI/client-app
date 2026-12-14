@@ -770,6 +770,11 @@ export const ja: Translation = {
     screenGranted: '許可されています',
     screenNotDetermined: '録画開始時に許可を求められます',
     screenBlocked: 'システム設定で許可してから、アプリを再起動して反映してください',
+    systemAudio: 'システム音声',
+    systemAudioRequired: '面接官の声を聞き取るために必要です。短く小さな音を再生します。',
+    systemAudioChecking: '音を確認しています… macOS に確認されたら、アクセスを許可してください。',
+    systemAudioNotHeard:
+      '音を検出できませんでした。システム設定で許可してから「再確認」をクリックしてください。このまま開始できますが、面接官の声を聞き取れない場合があります。',
     restartApp: 'アプリを再起動',
     checking: '確認中…',
     checkAgain: '再確認',

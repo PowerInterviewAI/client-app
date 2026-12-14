@@ -181,7 +181,7 @@ Releases from v1.9.5 are signed and notarized by Apple and open normally. For ol
 xattr -cr "/Applications/Power Interview AI.app"
 ```
 
-On first use, macOS asks for microphone and screen-recording permission. Both are needed to hear the call.
+On first use, macOS asks for microphone, screen-recording and system-audio permission. All three are needed to hear the call.
 </details>
 
 > [!TIP]

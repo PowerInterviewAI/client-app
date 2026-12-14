@@ -787,6 +787,11 @@ export const de: Translation = {
     screenGranted: 'Zugriff erlaubt',
     screenNotDetermined: 'Wird beim Start der Aufnahme angefragt',
     screenBlocked: 'In den Systemeinstellungen erlauben, dann die App neu starten',
+    systemAudio: 'Systemaudio',
+    systemAudioRequired: 'Nötig, um den Interviewer zu hören. Spielt einen kurzen, leisen Ton ab.',
+    systemAudioChecking: 'Warte auf den Ton… Wenn macOS fragt, erlaube den Zugriff.',
+    systemAudioNotHeard:
+      'Der Ton war nicht zu hören. In den Systemeinstellungen erlauben, dann auf Erneut prüfen klicken. Du kannst trotzdem starten, aber der Interviewer ist dann vielleicht nicht zu hören.',
     restartApp: 'App neu starten',
     checking: 'Wird geprüft…',
     checkAgain: 'Erneut prüfen',

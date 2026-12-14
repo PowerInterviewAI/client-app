@@ -776,6 +776,11 @@ export const pt: Translation = {
     screenGranted: 'Acesso concedido',
     screenNotDetermined: 'Será pedido quando a gravação começar',
     screenBlocked: 'Ative em Ajustes do Sistema e reinicie o app para aplicar',
+    systemAudio: 'Áudio do sistema',
+    systemAudioRequired: 'Necessário para ouvir o entrevistador. Toca um som curto e baixo.',
+    systemAudioChecking: 'Ouvindo o som… Se o macOS pedir, permita o acesso.',
+    systemAudioNotHeard:
+      'O som não foi ouvido. Ative em Ajustes do Sistema e clique em Verificar de novo. Você pode começar assim mesmo, mas talvez o entrevistador não seja ouvido.',
     restartApp: 'Reiniciar app',
     checking: 'Verificando…',
     checkAgain: 'Verificar de novo',

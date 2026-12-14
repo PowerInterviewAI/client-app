@@ -793,6 +793,11 @@ export const fr: Translation = {
     screenNotDetermined: 'Sera demandé au début de l’enregistrement',
     screenBlocked:
       'Activez-le dans Réglages Système, puis redémarrez l’application pour l’appliquer',
+    systemAudio: 'Audio du système',
+    systemAudioRequired: 'Nécessaire pour entendre le recruteur. Joue un son bref et discret.',
+    systemAudioChecking: 'Écoute du son… Si macOS le demande, autorisez l’accès.',
+    systemAudioNotHeard:
+      'Le son n’a pas été entendu. Activez l’accès dans Réglages Système, puis cliquez sur Vérifier à nouveau. Vous pouvez commencer quand même, mais le recruteur ne sera peut-être pas entendu.',
     restartApp: 'Redémarrer l’application',
     checking: 'Vérification…',
     checkAgain: 'Vérifier à nouveau',

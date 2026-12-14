@@ -447,6 +447,20 @@ used to leave the candidate on an inert console. A notice takes an `onCancel` se
 they are asked before any service is touched. `startAfterNotice` holds everything after the screen
 capture notice, so the notice can hand the start back without duplicating those checks.
 
+### System audio permission (macOS)
+
+Since Electron 39 system audio comes through Core Audio taps, behind a permission of their own.
+**macOS cannot be asked whether an app has it, and a refusal raises no error**: the capture arrives
+ended, or stays silent, and the interviewer is never heard. So the gate's *System Audio* row finds
+out: `canHearSystemAudio` ([system-audio.ts](src/renderer/lib/system-audio.ts)) plays a quiet tone
+and listens for it, and its first capture is what raises the macOS prompt.
+
+- A success is kept as `systemAudioHeard`, so the gate is not raised before every session. A live
+  start whose capture is refused clears it, and the next start asks again.
+- A failure is shown but does not block Start. A Mac with no usable output fails it too.
+- It never runs while a fresh Screen Recording grant waits for a relaunch (see `permissions.ts`), nor
+  on regaining focus, since it can be heard.
+
 ### Audio input device
 
 **The microphone can be changed mid-interview**, and for the same reason the language can: the case
