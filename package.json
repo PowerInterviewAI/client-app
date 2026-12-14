@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "format": "prettier --write . && eslint --fix .",
     "test:main": "pnpm electron:build-main && node test/run.mjs",
+    "test:mac-gate": "pnpm electron:build-main && vite build -c test/mac/vite.config.ts && electron test/mac/permission-gate.mjs",
     "start": "pnpm electron:dev"
   },
   "dependencies": {
