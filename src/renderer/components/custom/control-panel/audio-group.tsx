@@ -52,14 +52,11 @@ export function AudioGroup({
   const { config, updateConfig } = useConfigStore();
   const { deviceName, switching, failedDeviceName, setDevice, clearFailedDevice } =
     useAudioInputDevice();
-  // A virtual device is never the default (below), but the one already chosen stays in the list,
-  // the same rule as MicrophoneField: it is a device the user picked on purpose.
-  const usableAudioInputDevices = audioInputDevices.filter(
-    (d) => !d.name.toLowerCase().includes('virtual') || d.name === deviceName
-  );
 
-  // First usable device as the default, once. In an effect rather than in the render body: a
-  // store write during render re-enters React mid-commit, and because `updateConfig` rolls the
+  // The first device that is not virtual as the default, once. Virtual ones are listed, the same
+  // rule as MicrophoneField, but only the user picks one.
+  //
+  // In an effect rather than in the render body: a store write during render re-enters React mid-commit, and because `updateConfig` rolls the
   // optimistic value back when the IPC call fails, the condition that triggered it is true again
   // on the very next render - a failed write repeated for every frame, each one an unhandled
   // rejection. `pickedDefault` also stops it re-picking after the user clears the selection or
@@ -170,7 +167,7 @@ export function AudioGroup({
                 <SelectValue placeholder={t.audioGroup.selectPlaceholder} />
               </SelectTrigger>
               <SelectContent>
-                {usableAudioInputDevices.map((device) => (
+                {audioInputDevices.map((device) => (
                   <SelectItem key={device.name} value={`${device.name}`}>
                     {device.name}
                   </SelectItem>

@@ -97,6 +97,17 @@ export async function openMicrophone(constraints: MediaStreamConstraints): Promi
   }
 }
 
+// Virtual cables and mixers. Another app plays the candidate's voice into them.
+const VIRTUAL_MICROPHONE = /virtual|voicemeeter|vb-audio/i;
+
+async function isVirtualMicrophone(deviceId: string | null): Promise<boolean> {
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const device = devices.find(
+    (d) => d.kind === 'audioinput' && d.deviceId === (deviceId ?? 'default')
+  );
+  return VIRTUAL_MICROPHONE.test(device?.label ?? '');
+}
+
 /**
  * The candidate's microphone for a live interview, with the call cancelled out of it where the
  * system can.
@@ -106,10 +117,13 @@ export async function openMicrophone(constraints: MediaStreamConstraints): Promi
  * plays. Chromium has it from Windows 11 on, and falls back to the default by itself on Windows 10.
  * Not asked for on macOS until it has been tried on a Mac: it depends on the System Audio Recording
  * permission there, and without it the canceller may get silence and report nothing.
+ *
+ * Nor for a virtual microphone. What the candidate says reaches one by being played into it, so it
+ * is part of what the system plays, and all of it was cancelled.
  */
-async function openLiveMicrophone(deviceId: string | null | undefined): Promise<MediaStream> {
+async function openLiveMicrophone(deviceId: string | null): Promise<MediaStream> {
   const device = deviceId ? { deviceId: { exact: deviceId } } : null;
-  if (!isMac) {
+  if (!isMac && !(await isVirtualMicrophone(deviceId))) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         // The DOM types still have this as a boolean only.
