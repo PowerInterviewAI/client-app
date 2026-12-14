@@ -57,8 +57,7 @@ export const es: Translation = {
       microphone: {
         label: 'Micrófono',
         title: 'Elige tu micrófono',
-        description:
-          'Elige el micrófono por el que vas a hablar y pruébalo. Usa auriculares: con altavoces la aplicación puede dejar de responder.',
+        description: 'Elige el micrófono por el que vas a hablar y pruébalo.',
       },
       mode: {
         label: 'Sugerencias',
@@ -518,7 +517,7 @@ export const es: Translation = {
       'Opciones de audio: no se pudo cambiar de micrófono, se sigue usando el anterior',
     optionsDeviceNotFound: 'Opciones de audio: no se encontró el micrófono seleccionado',
     dialogTitle: 'Opciones de audio',
-    dialogDescription: 'Selecciona el micrófono físico que usas.',
+    dialogDescription: 'Elige el micrófono por el que hablas.',
     microphone: 'Micrófono',
     selectPlaceholder: 'Selecciona un micrófono',
     switching: 'Cambiando de micrófono…',
@@ -755,20 +754,6 @@ export const es: Translation = {
     start: 'Empezar',
   },
 
-  headphoneNotice: {
-    title: 'Se necesitan auriculares',
-    description:
-      'Póntelos antes de empezar. La voz del entrevistador debe llegar solo a tus oídos, nunca a tus altavoces.',
-    liveSpeakers: 'Con altavoces, tu micrófono oye al entrevistador igual que tú.',
-    liveConsequence:
-      'Entonces la aplicación toma su pregunta como algo que dijiste tú y deja de responderla, sin ningún error que te diga por qué.',
-    mockSpeakers:
-      'Con altavoces, la pregunta que acabas de oír puede colarse como eco al principio de tu respuesta.',
-    mockConsequence:
-      'Tu micrófono se silencia mientras habla el entrevistador, pero la reverberación de la sala puede colarse después como palabras sueltas.',
-    proceed: 'Ya tengo los auriculares puestos',
-  },
-
   contextReminder: {
     title: 'No has añadido contexto de la entrevista',
     description:
@@ -799,6 +784,11 @@ export const es: Translation = {
     screenGranted: 'Acceso concedido',
     screenNotDetermined: 'Se pedirá cuando empiece la grabación',
     screenBlocked: 'Actívalo en Ajustes del Sistema y reinicia la aplicación para aplicarlo',
+    systemAudio: 'Audio del sistema',
+    systemAudioRequired: 'Necesario para oír al entrevistador. Reproduce un tono breve y suave.',
+    systemAudioChecking: 'Escuchando el tono… Si macOS lo pide, permite el acceso.',
+    systemAudioNotHeard:
+      'No se ha oído el tono. Actívalo en Ajustes del Sistema y pulsa Comprobar de nuevo. Puedes empezar igualmente, pero quizá no se oiga al entrevistador.',
     restartApp: 'Reiniciar aplicación',
     checking: 'Comprobando…',
     checkAgain: 'Comprobar de nuevo',

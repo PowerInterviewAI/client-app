@@ -1,4 +1,7 @@
+import { useConfigStore } from '@/hooks/use-config-store';
 import { currentTranslation } from '@/i18n';
+import { isMac } from '@/lib/consts';
+import { openSystemAudio } from '@/lib/system-audio';
 import { getElectron } from '@/lib/utils';
 import { DEFAULT_LANGUAGE, Language } from '@/types/language';
 
@@ -10,7 +13,6 @@ const WS_OPEN_TIMEOUT_MS = 5000;
 const WS_RETRY_MAX_ATTEMPTS = 5;
 const WS_RETRY_BASE_DELAY_MS = 1000;
 const WS_RETRY_MAX_DELAY_MS = 8000;
-const GET_DISPLAY_MEDIA_TIMEOUT_MS = 20000;
 
 // Capture health, checked once a second per channel while a session runs. See `checkCapture`.
 const CAPTURE_CHECK_INTERVAL_MS = 1000;
@@ -94,6 +96,91 @@ export async function openMicrophone(constraints: MediaStreamConstraints): Promi
     console.error('[LiveTranscription] microphone could not be opened:', error);
     throw new Error(currentTranslation().assistant.microphoneUnavailable, { cause: error });
   }
+}
+
+/** Calls back for a track that arrives ended or ends at once. Not for our own `track.stop()`. */
+function onRefused(track: MediaStreamTrack | undefined, callback: () => void): void {
+  if (!track) return;
+  if (track.readyState === 'ended') {
+    callback();
+    return;
+  }
+  const openedAt = Date.now();
+  track.addEventListener('ended', () => {
+    if (Date.now() - openedAt <= CAPTURE_REFUSED_WINDOW_MS) callback();
+  });
+}
+
+// Virtual cables and mixers. Another app plays the candidate's voice into them.
+const VIRTUAL_MICROPHONE =
+  /virtual|voicemeeter|vb-audio|vb-cable|blackhole|soundflower|loopback audio/i;
+
+// A track that ends this soon after opening was refused, not unplugged: the microphone's by its
+// echo canceller, the system audio's by macOS.
+const CAPTURE_REFUSED_WINDOW_MS = 5_000;
+
+async function isVirtualMicrophone(deviceId: string | null): Promise<boolean> {
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const device = devices.find(
+    (d) => d.kind === 'audioinput' && d.deviceId === (deviceId ?? 'default')
+  );
+  return VIRTUAL_MICROPHONE.test(device?.label ?? '');
+}
+
+/**
+ * The candidate's microphone for a live interview, with the call cancelled out of it where the
+ * system can.
+ *
+ * By default Chromium cancels only what this app plays, and the interviewer is played by another
+ * one, so on speakers their words came back as the candidate's. `all` cancels everything the system
+ * plays. Chromium has it on Windows 11 and macOS 14.2, and falls back to the default by itself on
+ * Windows 10. On macOS it listens through the same System Audio Recording permission as the
+ * interviewer's channel.
+ *
+ * Not asked for on a virtual microphone. What the candidate says reaches one by being played into
+ * it, so it is part of what the system plays, and all of it was cancelled.
+ *
+ * Chromium ends the microphone when the canceller cannot listen to the system, and that can come
+ * after the microphone was handed over. Reopened the same way it would end again, so
+ * `canceller.failed` is set and the rest of the session goes without.
+ */
+async function openLiveMicrophone(
+  deviceId: string | null,
+  canceller: { failed: boolean }
+): Promise<MediaStream> {
+  const device = deviceId ? { deviceId: { exact: deviceId } } : null;
+  if (!canceller.failed && !(await isVirtualMicrophone(deviceId))) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        // The DOM types still have this as a boolean only.
+        audio: { ...device, echoCancellation: 'all' as unknown as boolean },
+        video: false,
+      });
+      const track = stream.getAudioTracks()[0];
+      const applied: unknown = track?.getSettings().echoCancellation;
+      console.info(`[LiveTranscription] microphone echoCancellation=${applied}`);
+      if (applied === 'all') {
+        onRefused(track, () => {
+          console.warn('[LiveTranscription] microphone ended by its echo canceller');
+          canceller.failed = true;
+        });
+      }
+      return stream;
+    } catch (error) {
+      // A microphone with echo is better than none.
+      console.warn('[LiveTranscription] no system-wide echo cancellation:', error);
+    }
+  }
+  return openMicrophone({ audio: device ?? true, video: false });
+}
+
+/** Has the next start ask for the System Audio Recording permission again. */
+function forgetSystemAudio(): void {
+  const { config, updateConfig } = useConfigStore.getState();
+  if (!config?.systemAudioHeard) return;
+  updateConfig({ systemAudioHeard: false }).catch((error) => {
+    console.error('[LiveTranscription] could not forget the system audio check:', error);
+  });
 }
 
 export interface AudioWsStreamOptions {
@@ -1002,6 +1089,8 @@ class LiveTranscriptionService {
   // Two changes in flight resolve in completion order, not request order, so without this the
   // slower one lands last and the session ends up on a device the user already moved off.
   private micSwitchSeq = 0;
+  /** This session's system-wide echo canceller. See `openLiveMicrophone`. */
+  private canceller = { failed: false };
 
   // Both channels close for credits within an interval of each other, and the session must end
   // once, with one prompt and one toast - so the event is per session, not per channel.
@@ -1068,12 +1157,11 @@ class LiveTranscriptionService {
 
     this.micDeviceName = audioInputDeviceName;
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
-    this.micStream = await openMicrophone({
-      audio: micDeviceId ? { deviceId: { exact: micDeviceId } } : true,
-      video: false,
-    });
+    this.canceller = { failed: false };
+    this.micStream = await openLiveMicrophone(micDeviceId, this.canceller);
 
-    this.loopbackStream = await this.acquireLoopbackStream();
+    this.loopbackStream = await openSystemAudio();
+    if (isMac) onRefused(this.loopbackStream.getAudioTracks()[0], forgetSystemAudio);
 
     const onTranscript = async (payload: {
       channel: Channel;
@@ -1125,36 +1213,6 @@ class LiveTranscriptionService {
   }
 
   /**
-   * The system-audio stream ch_0 transcribes: loopback through `getDisplayMedia`, video dropped.
-   */
-  private async acquireLoopbackStream(): Promise<MediaStream> {
-    const electron = getElectron();
-    if (!electron) throw new Error('Electron API not available');
-
-    let displayStream: MediaStream;
-    try {
-      await electron.transcription.enableLoopbackAudio();
-      displayStream = await Promise.race([
-        navigator.mediaDevices.getDisplayMedia({ audio: true, video: true }),
-        new Promise<never>((_, reject) =>
-          window.setTimeout(
-            () => reject(new Error(currentTranslation().assistant.screenCaptureTimedOut)),
-            GET_DISPLAY_MEDIA_TIMEOUT_MS
-          )
-        ),
-      ]);
-    } finally {
-      await electron.transcription.disableLoopbackAudio().catch(() => {});
-    }
-
-    displayStream.getVideoTracks().forEach((track) => {
-      track.stop();
-      displayStream.removeTrack(track);
-    });
-    return displayStream;
-  }
-
-  /**
    * Replace a loopback stream whose track ended - which is what Windows does to it when another
    * app takes the output device in exclusive mode (#164). Acquire first, swap, then release, the
    * same order the microphone path keeps.
@@ -1163,7 +1221,7 @@ class LiveTranscriptionService {
     const channel = this.loopbackChannel;
     if (!channel) return;
 
-    const nextStream = await this.acquireLoopbackStream();
+    const nextStream = await openSystemAudio();
     if (this.loopbackChannel !== channel) {
       nextStream.getTracks().forEach((track) => track.stop());
       return;
@@ -1203,10 +1261,7 @@ class LiveTranscriptionService {
     const seq = ++this.micSwitchSeq;
 
     const deviceId = await resolveMicDeviceId(deviceName);
-    const nextStream = await navigator.mediaDevices.getUserMedia({
-      audio: deviceId ? { deviceId: { exact: deviceId } } : true,
-      video: false,
-    });
+    const nextStream = await openLiveMicrophone(deviceId, this.canceller);
 
     // Stopped, or superseded by a later change, while getUserMedia was resolving. Releasing the
     // stream here matters in both cases: nothing else holds a reference to it, so the device

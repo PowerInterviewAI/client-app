@@ -1,0 +1,174 @@
+name: macOS
+
+# What only shows up on a Mac, run on real ones: the permission gate, the system audio capture and echo
+# cancellation, the whole app through a live interview, and the built app. Every release runs it first
+# (release.yml) and goes no further if it fails. A pull request runs it when it touches anything
+# Mac-related, and cannot be merged until the last job here, `macOS`, has passed.
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Decided here and not with `paths`, because a workflow that never starts leaves a required check
+  # waiting for good.
+  changes:
+    name: Look for Mac changes
+    runs-on: ubuntu-latest
+    outputs:
+      mac: ${{ steps.mac.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # A source file is Mac-related when it mentions the Mac, before or after the change.
+      - name: Look for Mac changes
+        id: mac
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit
+          fi
+          changed=false
+          from="$(git merge-base "$BASE" HEAD)"
+          files="$(git diff --name-only --no-renames "$from" HEAD)"
+          while IFS= read -r file; do
+            case "$file" in
+              package.json | pnpm-lock.yaml | pnpm-workspace.yaml | .npmrc | build/* | test/mac/* | .github/workflows/macos.yml) ;;
+              src/*/locales/*) continue ;;
+              src/*)
+                { git show "$from:$file" 2>/dev/null || true; git show "HEAD:$file" 2>/dev/null || true; } |
+                  grep -ciE 'isMac|darwin|macos|loopback|systemAudio|electron-updater' >/dev/null || continue
+                ;;
+              *) continue ;;
+            esac
+            echo "Mac-related: $file"
+            changed=true
+          done <<< "$files"
+          echo "changed=$changed" | tee -a "$GITHUB_OUTPUT"
+
+  test:
+    name: ${{ matrix.name }}
+    needs: changes
+    if: needs.changes.outputs.mac == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS 26, Apple silicon
+            os: macos-26
+            arch: arm64
+          - name: macOS 26, Intel
+            os: macos-26-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The machine has no sound output. BlackHole is one, and what is played into it comes back in
+      # through its microphone. The main-process tests mostly wait, so they share the time.
+      - name: Main-process tests, permission gate, and a sound output
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+        run: |
+          pnpm electron:build-main
+          node test/run.mjs > main-tests.log 2>&1 & main=$!
+          brew install blackhole-2ch switchaudio-osx > brew.log 2>&1 & brew=$!
+          gate=0; pnpm test:mac-gate || gate=$?
+          wait $brew || { cat brew.log; exit 1; }
+          sudo killall coreaudiod
+          sleep 3
+          SwitchAudioSource -t output -s 'BlackHole 2ch'
+          SwitchAudioSource -t input -s 'BlackHole 2ch'
+          wait $main || { cat main-tests.log; exit 1; }
+          echo 'Main-process tests passed.'
+          exit $gate
+
+      - name: System audio, refused
+        run: |
+          test/mac/set-permission.sh 0
+          pnpm exec electron test/mac/system-audio.mjs refused
+
+      - name: System audio, allowed
+        run: |
+          test/mac/set-permission.sh 2
+          pnpm exec electron test/mac/system-audio.mjs allowed
+
+      - name: The whole app
+        if: ${{ !cancelled() }}
+        env:
+          NODE_ENV: development
+        run: |
+          pnpm dev --port 15173 --strictPort > vite.log 2>&1 &
+          pnpm exec wait-on --timeout 60000 http://localhost:15173
+          pnpm exec electron test/mac/app.mjs
+          pnpm exec electron --disable-features=SystemLoopbackAsAecReference test/mac/app.mjs canceller-off
+
+      - name: Keep the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots ${{ matrix.name }}
+          path: mac-shots
+          if-no-files-found: ignore
+
+      - name: Build the app
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          pnpm build
+          pnpm exec electron-builder --mac --dir --$ARCH --publish never -c.mac.forceCodeSigning=false -c.mac.notarize=false -c.mac.identity=-
+          app="$(ls -d release/mac*/*.app)"
+          codesign --force --deep --sign - "$app"
+          plist="$app/Contents/Info.plist"
+          for key in NSAudioCaptureUsageDescription NSMicrophoneUsageDescription; do
+            /usr/libexec/PlistBuddy -c "Print :$key" "$plist"
+          done
+
+      - name: The built app loads its native parts and starts
+        run: |
+          node test/verify-packaged-sharp.mjs release
+          node test/smoke-packaged-launch.mjs release
+
+  macos:
+    name: macOS
+    needs: [changes, test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every Mac passed, or none was needed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          NEEDED: ${{ needs.changes.outputs.mac }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "changes: $CHANGES, Macs needed: $NEEDED, tests: $TEST"
+          [ "$CHANGES" = success ]
+          [ "$TEST" = success ] || { [ "$NEEDED" = false ] && [ "$TEST" = skipped ]; }

@@ -1,4 +1,4 @@
-import { CheckCircle, Loader, Mic, Monitor, XCircle } from 'lucide-react';
+import { CheckCircle, Circle, Loader, Mic, Monitor, Volume2, XCircle } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -20,7 +20,6 @@ interface PermissionGateDialogProps {
   /** Backed out of, by Cancel, Esc or the overlay. Not called on the way to `onProceed`. */
   onCancel?: () => void;
   /** Defaults to the locale's own "Start"; the mock flow passes its own word. */
-  proceedLabel?: string;
 }
 
 export default function PermissionGateDialog({
@@ -28,10 +27,10 @@ export default function PermissionGateDialog({
   onOpenChange,
   onProceed,
   onCancel,
-  proceedLabel,
 }: PermissionGateDialogProps) {
   const t = useT();
-  const { status, loading, allGranted, recheck } = usePermissions(open);
+  const { status, systemAudio, loading, screenOk, canStart, recheck, checkSystemAudio } =
+    usePermissions(open);
   const { screenNeedsRelaunch } = status;
   const [requesting, setRequesting] = useState(false);
 
@@ -129,17 +128,55 @@ export default function PermissionGateDialog({
               ) : null
             }
           />
+
+          <PermissionRow
+            icon={<Volume2 className="h-4 w-4" />}
+            label={t.permissionGate.systemAudio}
+            status={systemAudio}
+            note={
+              systemAudio === 'unknown'
+                ? t.permissionGate.systemAudioChecking
+                : systemAudio === 'granted'
+                  ? t.permissionGate.micGranted
+                  : systemAudio === 'denied'
+                    ? t.permissionGate.systemAudioNotHeard
+                    : t.permissionGate.systemAudioRequired
+            }
+            action={
+              systemAudio === 'not-determined' ? (
+                // Capturing before a fresh Screen Recording grant has applied can crash macOS audio.
+                <Button size="sm" onClick={checkSystemAudio} disabled={!screenOk}>
+                  {t.permissionGate.grantAccess}
+                </Button>
+              ) : systemAudio === 'denied' ? (
+                <div className="flex flex-col gap-1.5">
+                  {/* macOS lists system audio on the Screen Recording page. */}
+                  <Button size="sm" variant="outline" onClick={() => openSettings('screen')}>
+                    {t.permissionGate.openSettings}
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={relaunch}>
+                    {t.permissionGate.restartApp}
+                  </Button>
+                </div>
+              ) : null
+            }
+          />
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" size="sm" onClick={recheck} disabled={loading}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={recheck}
+            disabled={loading || systemAudio === 'unknown'}
+          >
             {loading ? t.permissionGate.checking : t.permissionGate.checkAgain}
           </Button>
           <Button variant="ghost" size="sm" onClick={handleCancel}>
             {t.common.cancel}
           </Button>
-          <Button size="sm" onClick={handleProceed} disabled={!allGranted || loading}>
-            {proceedLabel ?? t.permissionGate.start}
+          <Button size="sm" onClick={handleProceed} disabled={!canStart || loading}>
+            {t.permissionGate.start}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -171,12 +208,14 @@ function PermissionRow({
           ) : status === 'unknown' ? (
             <Loader className="h-3.5 w-3.5 text-muted-foreground/40 animate-spin shrink-0" />
           ) : status === 'not-determined' ? (
-            <CheckCircle className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+            <Circle className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
           ) : (
             <XCircle className="h-3.5 w-3.5 text-destructive shrink-0" />
           )}
         </div>
-        <p className="text-xs text-muted-foreground mt-0.5">{note}</p>
+        <p className="text-xs text-muted-foreground mt-0.5" aria-live="polite">
+          {note}
+        </p>
       </div>
       {action && <div className="shrink-0 ml-2">{action}</div>}
     </div>

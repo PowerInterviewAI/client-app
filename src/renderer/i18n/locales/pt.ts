@@ -58,8 +58,7 @@ export const pt: Translation = {
       microphone: {
         label: 'Microfone',
         title: 'Escolha seu microfone',
-        description:
-          'Escolha o microfone em que você vai falar e teste-o. Use fones de ouvido: com alto-falantes o app pode parar de responder.',
+        description: 'Escolha o microfone em que você vai falar e teste-o.',
       },
       mode: {
         label: 'Sugestões',
@@ -510,7 +509,7 @@ export const pt: Translation = {
       'Opções de áudio: não foi possível trocar o microfone, o anterior continua em uso',
     optionsDeviceNotFound: 'Opções de áudio: o microfone selecionado não foi encontrado',
     dialogTitle: 'Opções de áudio',
-    dialogDescription: 'Selecione o microfone físico que você usa.',
+    dialogDescription: 'Escolha o microfone em que você fala.',
     microphone: 'Microfone',
     selectPlaceholder: 'Selecione um microfone',
     switching: 'Trocando de microfone…',
@@ -747,20 +746,6 @@ export const pt: Translation = {
     start: 'Começar',
   },
 
-  headphoneNotice: {
-    title: 'Fones de ouvido são obrigatórios',
-    description:
-      'Coloque-os antes de começar. A voz do entrevistador deve chegar só aos seus ouvidos, nunca aos alto-falantes.',
-    liveSpeakers: 'Com alto-falantes, seu microfone ouve o entrevistador tão bem quanto você.',
-    liveConsequence:
-      'Aí o app entende a pergunta dele como algo que você disse e para de respondê-la, sem nenhum erro dizendo por quê.',
-    mockSpeakers:
-      'Com alto-falantes, a pergunta que você acabou de ouvir pode ecoar no começo da sua resposta.',
-    mockConsequence:
-      'Seu microfone fica mudo enquanto o entrevistador fala, mas o eco da sala depois disso ainda pode entrar como palavras soltas.',
-    proceed: 'Estou de fones',
-  },
-
   contextReminder: {
     title: 'Nenhum contexto da entrevista',
     description:
@@ -791,6 +776,11 @@ export const pt: Translation = {
     screenGranted: 'Acesso concedido',
     screenNotDetermined: 'Será pedido quando a gravação começar',
     screenBlocked: 'Ative em Ajustes do Sistema e reinicie o app para aplicar',
+    systemAudio: 'Áudio do sistema',
+    systemAudioRequired: 'Necessário para ouvir o entrevistador. Toca um som curto e baixo.',
+    systemAudioChecking: 'Ouvindo o som… Se o macOS pedir, permita o acesso.',
+    systemAudioNotHeard:
+      'O som não foi ouvido. Ative em Ajustes do Sistema e clique em Verificar de novo. Você pode começar assim mesmo, mas talvez o entrevistador não seja ouvido.',
     restartApp: 'Reiniciar app',
     checking: 'Verificando…',
     checkAgain: 'Verificar de novo',

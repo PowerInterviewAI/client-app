@@ -44,20 +44,15 @@ export function MicrophoneField() {
   const [testStarting, setTestStarting] = useState(false);
   const [testError, setTestError] = useState<string | null>(null);
 
-  // The control bar applies the same filter: a virtual device is a loopback or a mixer, never the
-  // physical microphone the candidate is speaking into, so it is never picked by default. The one
-  // already chosen stays listed, though: someone who routes their microphone through a virtual
-  // cable picked it on purpose, the control bar and the live session accept it, and filtering it
-  // here reported a connected device as "not connected any more" over an empty picker.
-  const usableDevices = devices.filter(
-    (d) => !d.name.toLowerCase().includes('virtual') || d.name === deviceName
-  );
+  // The control bar follows the same rule: a virtual device is a loopback or a mixer, rarely the
+  // microphone the candidate is speaking into, so it is never picked by default. It is listed,
+  // though: someone who routes their microphone through a virtual cable has to be able to pick it.
   const firstUsableDeviceName = devices.find(
     (d) => !d.name.toLowerCase().includes('virtual')
   )?.name;
 
   const running = runningState !== RunningState.Idle;
-  const noDevices = ready && usableDevices.length === 0;
+  const noDevices = ready && devices.length === 0;
   // Against every device, as the control bar decides it: whether the chosen one is plugged in.
   const deviceNotFound =
     ready && devices.length > 0 && deviceName !== '' && !devices.some((d) => d.name === deviceName);
@@ -141,7 +136,7 @@ export function MicrophoneField() {
                 />
               </SelectTrigger>
               <SelectContent>
-                {usableDevices.map((device) => (
+                {devices.map((device) => (
                   <SelectItem key={device.name} value={device.name}>
                     {device.name}
                   </SelectItem>

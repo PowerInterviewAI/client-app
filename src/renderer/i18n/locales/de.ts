@@ -58,8 +58,7 @@ export const de: Translation = {
       microphone: {
         label: 'Mikrofon',
         title: 'Wähle dein Mikrofon',
-        description:
-          'Wähle das Mikrofon, in das du sprichst, und teste es. Nutze Kopfhörer - über Lautsprecher kann die App aufhören zu antworten.',
+        description: 'Wähle das Mikrofon, in das du sprichst, und teste es.',
       },
       mode: {
         label: 'Vorschläge',
@@ -521,7 +520,7 @@ export const de: Translation = {
       'Audio-Optionen - Mikrofonwechsel fehlgeschlagen, das bisherige wird weiter genutzt',
     optionsDeviceNotFound: 'Audio-Optionen - das gewählte Mikrofon wurde nicht gefunden',
     dialogTitle: 'Audio-Optionen',
-    dialogDescription: 'Wähle das physische Mikrofon, das du nutzt.',
+    dialogDescription: 'Wähle das Mikrofon, in das du sprichst.',
     microphone: 'Mikrofon',
     selectPlaceholder: 'Mikrofon auswählen',
     switching: 'Mikrofon wird gewechselt…',
@@ -758,20 +757,6 @@ export const de: Translation = {
     start: 'Starten',
   },
 
-  headphoneNotice: {
-    title: 'Kopfhörer sind Pflicht',
-    description:
-      'Setz sie auf, bevor du startest. Die Stimme des Interviewers darf nur in deinen Ohren landen - nie in den Lautsprechern.',
-    liveSpeakers: 'Über Lautsprecher hört dein Mikrofon den Interviewer genauso gut wie du.',
-    liveConsequence:
-      'Dann hält die App seine Frage für etwas, das du gesagt hast, und beantwortet sie nicht mehr - ohne Fehlermeldung, die dir den Grund nennt.',
-    mockSpeakers:
-      'Über Lautsprecher kann die gerade gehörte Frage als Echo in den Anfang deiner Antwort geraten.',
-    mockConsequence:
-      'Dein Mikrofon ist stumm, solange der Interviewer spricht, aber der Nachhall im Raum kann danach noch als einzelne Wörter durchrutschen.',
-    proceed: 'Meine Kopfhörer sind auf',
-  },
-
   contextReminder: {
     title: 'Kein Interviewkontext hinterlegt',
     description:
@@ -802,6 +787,11 @@ export const de: Translation = {
     screenGranted: 'Zugriff erlaubt',
     screenNotDetermined: 'Wird beim Start der Aufnahme angefragt',
     screenBlocked: 'In den Systemeinstellungen erlauben, dann die App neu starten',
+    systemAudio: 'Systemaudio',
+    systemAudioRequired: 'Nötig, um den Interviewer zu hören. Spielt einen kurzen, leisen Ton ab.',
+    systemAudioChecking: 'Warte auf den Ton… Wenn macOS fragt, erlaube den Zugriff.',
+    systemAudioNotHeard:
+      'Der Ton war nicht zu hören. In den Systemeinstellungen erlauben, dann auf Erneut prüfen klicken. Du kannst trotzdem starten, aber der Interviewer ist dann vielleicht nicht zu hören.',
     restartApp: 'App neu starten',
     checking: 'Wird geprüft…',
     checkAgain: 'Erneut prüfen',

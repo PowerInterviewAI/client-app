@@ -38,6 +38,9 @@ export interface Config {
   // Let screen capture see the main window. The only input; stealth mode does not override it.
   allowScreenCapture: boolean;
 
+  // macOS: the app has heard what the computer plays, so its System Audio Recording permission works.
+  systemAudioHeard: boolean;
+
   // Window opacity while a live interview runs out of stealth, 20-100% in 20% steps.
   liveOpacity: number;
 }

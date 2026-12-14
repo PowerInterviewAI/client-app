@@ -55,8 +55,7 @@ export const ja: Translation = {
       microphone: {
         label: 'マイク',
         title: 'マイクを選択',
-        description:
-          '話すときに使うマイクを選んでテストしてください。ヘッドホンを使用してください - スピーカーだとアプリが回答しなくなることがあります。',
+        description: '話すときに使うマイクを選んでテストしてください。',
       },
       mode: {
         label: '提案',
@@ -507,7 +506,7 @@ export const ja: Translation = {
     optionsSwapFailed: 'オーディオ設定 - マイクを切り替えられず、以前のマイクを使用中です',
     optionsDeviceNotFound: 'オーディオ設定 - 選択したマイクが見つかりません',
     dialogTitle: 'オーディオ設定',
-    dialogDescription: '使用する物理マイクを選択してください。',
+    dialogDescription: '話すときに使うマイクを選択してください。',
     microphone: 'マイク',
     selectPlaceholder: 'マイクを選択',
     switching: 'マイクを切り替えています…',
@@ -742,20 +741,6 @@ export const ja: Translation = {
     start: '開始',
   },
 
-  headphoneNotice: {
-    title: 'ヘッドホンが必要です',
-    description:
-      '始める前に装着してください。面接官の声はあなたの耳にだけ届くようにし、スピーカーからは絶対に流さないでください。',
-    liveSpeakers: 'スピーカーを使うと、マイクがあなたと同じくらいはっきり面接官の声を拾います。',
-    liveConsequence:
-      'するとアプリは相手の質問をあなたの発言と判断し、その質問に答えなくなります - 理由を示すエラーも一切出ません。',
-    mockSpeakers:
-      'スピーカーを使うと、直前に聞いた質問が回答の冒頭にこだまとして入ることがあります。',
-    mockConsequence:
-      '面接官が話している間はマイクがミュートされますが、その後の部屋の残響が余計な言葉として入り込むことがあります。',
-    proceed: 'ヘッドホンを装着しました',
-  },
-
   contextReminder: {
     title: '面接の背景情報が未設定です',
     description: '応募する職種がわからないまま、プロフィールだけを元に提案が作成されます。',
@@ -785,6 +770,11 @@ export const ja: Translation = {
     screenGranted: '許可されています',
     screenNotDetermined: '録画開始時に許可を求められます',
     screenBlocked: 'システム設定で許可してから、アプリを再起動して反映してください',
+    systemAudio: 'システム音声',
+    systemAudioRequired: '面接官の声を聞き取るために必要です。短く小さな音を再生します。',
+    systemAudioChecking: '音を確認しています… macOS に確認されたら、アクセスを許可してください。',
+    systemAudioNotHeard:
+      '音を検出できませんでした。システム設定で許可してから「再確認」をクリックしてください。このまま開始できますが、面接官の声を聞き取れない場合があります。',
     restartApp: 'アプリを再起動',
     checking: '確認中…',
     checkAgain: '再確認',

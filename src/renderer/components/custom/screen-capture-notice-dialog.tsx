@@ -19,13 +19,16 @@ interface ScreenCaptureNoticeDialogProps {
   status: Exclude<ScreenCaptureStatus, 'protected'>;
   onOpenChange: (open: boolean) => void;
   onProceed: () => void;
-  /** Cancel, Esc and an overlay click. Same contract as `HeadphoneNoticeDialog.onCancel`. */
+  /**
+   * Cancel, Esc and an overlay click. Separate from `onOpenChange(false)`, which proceeding also
+   * goes through.
+   */
   onCancel?: () => void;
 }
 
 /**
  * Raised before a live session when a screen share could show the window. Asked every session
- * rather than once, for the reason the headphone notice is: whether a share is about to happen is
+ * rather than once: whether a share is about to happen is
  * a property of the meeting, and the setting may have been turned on for a demo and forgotten.
  */
 export default function ScreenCaptureNoticeDialog({

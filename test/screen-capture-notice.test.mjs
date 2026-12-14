@@ -21,17 +21,13 @@ export async function run() {
   );
   check('only Windows is reported as protected', /isWindows \? 'protected' : 'limited'/.test(hook));
 
-  const confirmed = panel.indexOf('const handleHeadphonesConfirmed');
-  const confirmedBody = panel.slice(confirmed, panel.indexOf('const startAfterNotice'));
-  check('the headphone notice hands off to the capture check', confirmed !== -1);
+  const start = panel.indexOf('const handleStartClick');
+  const startBody = panel.slice(start, panel.indexOf('const handleStartCancelled'));
+  check('a live start is found', start !== -1);
   check(
     'a capturable window opens the notice instead of starting',
-    confirmedBody.includes("captureStatus === 'protected'") &&
-      confirmedBody.includes('setCaptureNoticeOpen(true)')
-  );
-  check(
-    'the headphone notice no longer starts directly',
-    /onProceed=\{handleHeadphonesConfirmed\}/.test(panel)
+    startBody.includes("captureStatus === 'protected'") &&
+      startBody.includes('setCaptureNoticeOpen(true)')
   );
   check(
     'cancelling the capture notice backs out of the start',

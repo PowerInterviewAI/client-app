@@ -36,7 +36,6 @@ export function useMockInterviewSetupForm(onStart: (setup: MockInterviewSetup) =
   const [difficulty, setDifficulty] = useState<MockDifficulty>(MockDifficulty.Standard);
   const [questionCount, setQuestionCount] = useState(8);
   const [starting, setStarting] = useState(false);
-  const [headphoneNoticeOpen, setHeadphoneNoticeOpen] = useState(false);
   const [contextReminderOpen, setContextReminderOpen] = useState(false);
 
   const credits = appState?.credits;
@@ -88,7 +87,7 @@ export function useMockInterviewSetupForm(onStart: (setup: MockInterviewSetup) =
     return true;
   };
 
-  const startAfterNotice = async () => {
+  const start = async () => {
     setStarting(true);
     try {
       // Empty rather than absent, and never collected: the account's job context already
@@ -116,7 +115,7 @@ export function useMockInterviewSetupForm(onStart: (setup: MockInterviewSetup) =
     setContextReminderOpen(true);
   };
 
-  const confirmContext = () => setHeadphoneNoticeOpen(true);
+  const confirmContext = () => void start();
 
   const editContext = () => navigate('/account');
 
@@ -131,15 +130,12 @@ export function useMockInterviewSetupForm(onStart: (setup: MockInterviewSetup) =
     creditsPerMinute,
     subscribed,
     starting,
-    headphoneNoticeOpen,
-    setHeadphoneNoticeOpen,
     hasContext: appState?.interviewConfig?.hasContextData ?? false,
     contextReminderOpen,
     setContextReminderOpen,
     confirmContext,
     editContext,
     handleStartClick,
-    startAfterNotice,
   };
 }
 

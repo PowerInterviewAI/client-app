@@ -7,7 +7,6 @@ import { LoadingPage } from '@/components/custom/loading';
 import ActionSuggestionsPanel from '@/components/custom/panels/action-suggestions-panel';
 import { AwaitingFirstQuestion } from '@/components/custom/panels/awaiting-first-question';
 import LiveSuggestionsPanel from '@/components/custom/panels/live-suggestions-panel';
-import PermissionGateDialog from '@/components/custom/permission-gate-dialog';
 import StatusPanel from '@/components/custom/status-panel';
 import { TransitionOverlay } from '@/components/custom/transition-overlay';
 import TrialUserNotice from '@/components/custom/trial-user-notice';
@@ -19,11 +18,9 @@ import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useSuggestionMode } from '@/hooks/use-suggestion-mode';
 import { useT } from '@/i18n';
 import { isPendingPrompt } from '@/lib/action-suggestions';
-import { isMac } from '@/lib/consts';
 import { visibleLiveSuggestions } from '@/lib/live-turns';
 import { subscriptionOf } from '@/lib/subscription';
 import { newestTimestamp } from '@/lib/suggestions';
-import { getElectron } from '@/lib/utils';
 import { RunningState, UserRole } from '@/types/app-state';
 
 export default function MainPage() {
@@ -110,23 +107,6 @@ export default function MainPage() {
   const askedAt = newestTimestamp(actionSuggestions.filter((s) => !isPendingPrompt(s)));
   // With nothing else to show it stays up, empty, rather than leaving the screen blank.
   const showLivePanel = hasLiveContent || liveShownWhileRunning || !hasActionSuggestions;
-
-  const [startupPermGateOpen, setStartupPermGateOpen] = useState(false);
-  const startupPermChecked = useRef(false);
-
-  useEffect(() => {
-    if (!isMac || startupPermChecked.current) return;
-    if (configLoading || !appState?.isBackendLive || appState.isLoggedIn !== true) return;
-    startupPermChecked.current = true;
-    getElectron()
-      ?.permissions.checkAll()
-      .then((perms) => {
-        const micBlocked = perms.mic === 'denied' || perms.mic === 'restricted';
-        const screenBlocked = perms.screen === 'denied' || perms.screen === 'restricted';
-        if (micBlocked || screenBlocked) setStartupPermGateOpen(true);
-      })
-      .catch(() => {});
-  }, [configLoading, appState?.isBackendLive, appState?.isLoggedIn]);
 
   // Redirect to login if not logged in
   const _redirectedToLogin = useRef(false);
@@ -218,12 +198,6 @@ export default function MainPage() {
         />
       )}
 
-      <PermissionGateDialog
-        open={startupPermGateOpen}
-        onOpenChange={setStartupPermGateOpen}
-        onProceed={() => {}}
-        proceedLabel={t.common.continue}
-      />
       <TransitionOverlay />
     </div>
   );

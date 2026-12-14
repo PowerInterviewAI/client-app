@@ -68,8 +68,7 @@ export const en = {
       microphone: {
         label: 'Microphone',
         title: 'Choose your microphone',
-        description:
-          'Pick the microphone you will speak into and test it. Use headphones - on speakers the app can stop answering.',
+        description: 'Pick the microphone you will speak into and test it.',
       },
       mode: {
         label: 'Suggestions',
@@ -531,7 +530,7 @@ export const en = {
     optionsSwapFailed: 'Audio options - could not switch microphone, still using the previous one',
     optionsDeviceNotFound: 'Audio options - the selected microphone was not found',
     dialogTitle: 'Audio Options',
-    dialogDescription: 'Select physical microphone that you use.',
+    dialogDescription: 'Choose the microphone you speak into.',
     microphone: 'Microphone',
     selectPlaceholder: 'Select microphone',
     switching: 'Switching microphone…',
@@ -776,21 +775,6 @@ export const en = {
     start: 'Start',
   },
 
-  headphoneNotice: {
-    title: 'Headphones are required',
-    description:
-      "Put them on before you start. The interviewer's voice must reach your ears only - never your speakers.",
-    liveSpeakers: 'On speakers, your microphone hears the interviewer as well as you do.',
-    /** The failure is the quiet one, so it is named rather than left as "quality issues". */
-    liveConsequence:
-      'The app then reads their question as something you said, and stops answering it - with no error to tell you why.',
-    mockSpeakers:
-      'On speakers, the question you just heard can echo into the start of your answer.',
-    mockConsequence:
-      'Your mic is muted while the interviewer speaks, but room reverb after it stops can still slip in as stray words.',
-    proceed: 'My headphones are on',
-  },
-
   contextReminder: {
     title: 'No interview context set',
     description:
@@ -821,6 +805,11 @@ export const en = {
     screenGranted: 'Access granted',
     screenNotDetermined: 'Will be requested when recording starts',
     screenBlocked: 'Enable in System Settings, then restart the app to apply',
+    systemAudio: 'System Audio',
+    systemAudioRequired: 'Needed to hear the interviewer. Plays a short, quiet tone.',
+    systemAudioChecking: 'Listening for the tone… If macOS asks, allow access.',
+    systemAudioNotHeard:
+      'The tone was not heard. Enable it in System Settings, then click Check Again. You can start without it, but the interviewer may not be heard.',
     restartApp: 'Restart App',
     checking: 'Checking…',
     checkAgain: 'Check Again',

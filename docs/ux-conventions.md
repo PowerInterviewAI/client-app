@@ -36,7 +36,7 @@ part of the primary loop.
 
 ## 3. Dialog vs. page
 
-A **transient, in-context action** (a headphone notice, a permission prompt, a save-before-
+A **transient, in-context action** (a screen capture notice, a permission prompt, a save-before-
 leaving guard) is a dialog. A **destination** — somewhere a user goes to do a batch of related
 things, or that outlives the screen it was opened from — is a routed page, composing the shared
 `components/custom/page-header.tsx`: a sticky header with a back button, content below. Use that
@@ -46,7 +46,7 @@ wizard (`pages/onboarding/index.tsx`) are pages for this reason; the hotkey chea
 stays a dialog because it's a quick glance meant not to lose your place mid-session.
 
 The app has several independently hand-built dialogs (`context-reminder-dialog.tsx`,
-`headphone-notice-dialog.tsx`, `mock-interview-setup-dialog.tsx`, `permission-gate-dialog.tsx`,
+`mock-interview-setup-dialog.tsx`, `permission-gate-dialog.tsx`,
 `save-history-dialog.tsx`, `screen-capture-notice-dialog.tsx`) and notices (`connecting-notice.tsx`, `trial-user-notice.tsx`). Each
 composes `components/ui/dialog.tsx` independently today, which is how small inconsistencies
 (header spacing, footer button order, scroll behavior) drift in over time.

@@ -19,7 +19,6 @@ import { getElectron } from '@/lib/utils';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
 
-import HeadphoneNoticeDialog from '../headphone-notice-dialog';
 import PermissionGateDialog from '../permission-gate-dialog';
 import { ScreenCaptureBadge } from '../screen-capture-badge';
 import ScreenCaptureNoticeDialog from '../screen-capture-notice-dialog';
@@ -42,7 +41,6 @@ export default function ControlPanel() {
   const { config } = useConfigStore();
   const { confirmDiscard } = useSaveHistoryGuard();
   const [permGateOpen, setPermGateOpen] = useState(false);
-  const [headphoneNoticeOpen, setHeadphoneNoticeOpen] = useState(false);
   const [captureNoticeOpen, setCaptureNoticeOpen] = useState(false);
   const captureStatus = useScreenCaptureStatus();
   const [returnHomePending, setReturnHomePending] = useState(false);
@@ -231,18 +229,8 @@ export default function ControlPanel() {
     if (returnHomePending && runningState === RunningState.Idle) navigate('/');
   }, [returnHomePending, runningState, navigate]);
 
-  // Second notice, after headphones: a screen share is the other thing that can go wrong
-  // silently, and it is decided by a setting the user may have turned on and forgotten.
-  const handleHeadphonesConfirmed = () => {
-    if (captureStatus === 'protected') {
-      void startAfterNotice();
-      return;
-    }
-    setCaptureNoticeOpen(true);
-  };
-
-  // Everything after the notices. Split out so they can hand the start back once the user
-  // acknowledges them, without duplicating what follows.
+  // Everything after the screen capture notice. Split out so the notice can hand the start back once
+  // the user acknowledges it, without duplicating what follows.
   const startAfterNotice = async () => {
     // `startAssistant` opens with `clearAll()`, so the previous interview is gone the moment
     // this goes ahead. Asked before the permission gate rather than after: a user who is about
@@ -261,7 +249,7 @@ export default function ControlPanel() {
         const screenOk =
           (perms.screen === 'granted' || perms.screen === 'not-determined') &&
           !perms.screenNeedsRelaunch;
-        if (!micOk || !screenOk) {
+        if (!micOk || !screenOk || !config?.systemAudioHeard) {
           setPermGateOpen(true);
           return;
         }
@@ -271,15 +259,16 @@ export default function ControlPanel() {
     await doStart();
   };
 
-  const handleStartClick = async () => {
+  const handleStartClick = () => {
     if (!checkCanStart()) return;
 
-    // Before the permission gate, and before anything opens a socket: on speakers the echo is
-    // already in the audio by the time the first question is asked, and the failure it causes
-    // is silent. Nothing here can detect the output route, so the user is asked - every session,
-    // since whether the call is on speakers is a property of the machine and the meeting, not a
-    // setting that stays true once answered.
-    setHeadphoneNoticeOpen(true);
+    // A screen share that can see the app goes wrong silently, and it is decided by a setting the
+    // user may have turned on and forgotten.
+    if (captureStatus === 'protected') {
+      void startAfterNotice();
+      return;
+    }
+    setCaptureNoticeOpen(true);
   };
 
   // Backing out of any question Start asks backs out of the whole start, and this screen only
@@ -378,13 +367,6 @@ export default function ControlPanel() {
           <ZoomControl />
         </div>
       </div>
-
-      <HeadphoneNoticeDialog
-        open={headphoneNoticeOpen}
-        onOpenChange={setHeadphoneNoticeOpen}
-        onProceed={handleHeadphonesConfirmed}
-        onCancel={handleStartCancelled}
-      />
 
       {captureStatus !== 'protected' && (
         <ScreenCaptureNoticeDialog

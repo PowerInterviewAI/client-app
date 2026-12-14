@@ -54,8 +54,7 @@ export const zh: Translation = {
       microphone: {
         label: '麦克风',
         title: '选择麦克风',
-        description:
-          '选择你要使用的麦克风并测试一下。请佩戴耳机 - 使用扬声器时应用可能会停止回答。',
+        description: '选择你要使用的麦克风并测试一下。',
       },
       mode: {
         label: '建议',
@@ -483,7 +482,7 @@ export const zh: Translation = {
     optionsSwapFailed: '音频选项 - 无法切换麦克风，仍在使用之前的麦克风',
     optionsDeviceNotFound: '音频选项 - 找不到所选麦克风',
     dialogTitle: '音频选项',
-    dialogDescription: '选择你使用的实体麦克风。',
+    dialogDescription: '选择你说话时使用的麦克风。',
     microphone: '麦克风',
     selectPlaceholder: '选择麦克风',
     switching: '正在切换麦克风…',
@@ -714,17 +713,6 @@ export const zh: Translation = {
     start: '开始',
   },
 
-  headphoneNotice: {
-    title: '必须佩戴耳机',
-    description: '开始前请戴上耳机。面试官的声音只能传到你的耳朵里 - 绝不能从扬声器放出来。',
-    liveSpeakers: '使用扬声器时，麦克风听到面试官的声音和你一样清楚。',
-    liveConsequence:
-      '应用会把对方的问题当成你说的话，从而不再回答它 - 而且不会有任何报错告诉你原因。',
-    mockSpeakers: '使用扬声器时，刚听到的问题可能会以回声的形式混进你回答的开头。',
-    mockConsequence: '面试官说话时麦克风是静音的，但之后房间里的混响仍可能被识别成零散的词语。',
-    proceed: '我已戴好耳机',
-  },
-
   contextReminder: {
     title: '尚未设置面试背景',
     description: '建议将仅根据你的个人资料生成，而不了解你应聘的职位。',
@@ -754,6 +742,11 @@ export const zh: Translation = {
     screenGranted: '已授权',
     screenNotDetermined: '开始录制时会请求授权',
     screenBlocked: '请在系统设置中开启，然后重启应用使其生效',
+    systemAudio: '系统音频',
+    systemAudioRequired: '用于听到面试官的声音。会播放一声短促轻微的提示音。',
+    systemAudioChecking: '正在检测提示音… 如果 macOS 询问，请允许访问。',
+    systemAudioNotHeard:
+      '没有检测到提示音。请在系统设置中开启，然后点击“重新检查”。你仍可以直接开始，但可能听不到面试官的声音。',
     restartApp: '重启应用',
     checking: '检查中…',
     checkAgain: '重新检查',

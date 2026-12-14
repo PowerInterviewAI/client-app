@@ -53,6 +53,10 @@ export interface RuntimeConfig {
   // user opts out here. This is the only input - stealth mode does not override it.
   allowScreenCapture: boolean;
 
+  // macOS: the app has heard what the computer plays, so its System Audio Recording permission
+  // works. Remembered because macOS cannot be asked, and finding out plays a tone.
+  systemAudioHeard: boolean;
+
   // Window opacity while a live interview runs out of stealth, 20-100% in 20% steps. Stealth has its
   // own, cycled by hotkey and kept under `window.stealthOpacity`.
   liveOpacity: number;
@@ -95,6 +99,7 @@ const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = {
   mockLiveHintsEnabled: true,
   hideTaskbarWhileRunning: false,
   allowScreenCapture: false,
+  systemAudioHeard: false,
   liveOpacity: LIVE_OPACITY_DEFAULT,
 };
 
@@ -336,6 +341,7 @@ export const configStore = new ConfigStore();
   }
   if (raw?.hideTaskbarWhileRunning === undefined) migration.hideTaskbarWhileRunning = false;
   if (raw?.allowScreenCapture === undefined) migration.allowScreenCapture = false;
+  if (raw?.systemAudioHeard === undefined) migration.systemAudioHeard = false;
   if (raw?.liveOpacity === undefined) migration.liveOpacity = LIVE_OPACITY_DEFAULT;
   // perform migration only if there are values to set
   if (Object.keys(migration).length > 0) {
@@ -381,10 +387,8 @@ scrubRetiredKey('professionalMode');
 // above reads it one last time. Scrubbed after that, so the two can never disagree.
 scrubRetiredKey('mockLiveSuggestionsEnabled');
 
-// `headphoneNoticeAcknowledged` was replaced by the mock-interview-aware `HeadphoneNoticeDialog`
-// variant, which no longer has a "do not show this again" option to acknowledge (see its own
-// docstring for why). Not sensitive, but left here for the same reason `llmConf` is: nothing else
-// will ever remove it.
+// `headphoneNoticeAcknowledged` belonged to a notice asking for headphones, which is gone. Not
+// sensitive, but left here for the same reason `llmConf` is: nothing else will ever remove it.
 scrubRetiredKey('headphoneNoticeAcknowledged');
 
 // The live transcript dock is gone; the live panel shows what the interviewer says.

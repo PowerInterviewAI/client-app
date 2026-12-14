@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "format": "prettier --write . && eslint --fix .",
     "test:main": "pnpm electron:build-main && node test/run.mjs",
+    "test:mac-gate": "pnpm electron:build-main && vite build -c test/mac/vite.config.ts && electron test/mac/permission-gate.mjs",
     "start": "pnpm electron:dev"
   },
   "dependencies": {
@@ -152,6 +153,7 @@
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.inherit.plist",
       "extendInfo": {
+        "NSAudioCaptureUsageDescription": "Power Interview AI needs system audio access to transcribe the interviewer's voice during interviews.",
         "NSMicrophoneUsageDescription": "Power Interview AI needs microphone access to transcribe your voice during interviews.",
         "NSScreenRecordingUsageDescription": "Power Interview AI needs screen recording access to capture system audio during interviews."
       }

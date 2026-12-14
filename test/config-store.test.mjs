@@ -146,6 +146,11 @@ export async function run(userDataDir) {
     'allowScreenCapture defaults to off',
     store.configStore.getConfig().allowScreenCapture === false
   );
+  // An install that never ran the check has to be asked for the permission.
+  check(
+    'systemAudioHeard defaults to off',
+    store.configStore.getConfig().systemAudioHeard === false
+  );
 
   // `lastSessionMode` backed the control bar's split Start button, which no longer exists.
   // Seeded above, so this pins the scrub rather than merely that RuntimeConfig stopped declaring

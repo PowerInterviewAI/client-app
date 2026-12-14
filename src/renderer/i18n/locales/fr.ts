@@ -59,8 +59,7 @@ export const fr: Translation = {
       microphone: {
         label: 'Micro',
         title: 'Choisissez votre micro',
-        description:
-          'Choisissez le micro dans lequel vous allez parler et testez-le. Utilisez un casque : avec des haut-parleurs, l’application peut cesser de répondre.',
+        description: 'Choisissez le micro dans lequel vous allez parler et testez-le.',
       },
       mode: {
         label: 'Suggestions',
@@ -525,7 +524,7 @@ export const fr: Translation = {
     optionsSwapFailed: 'Options audio : impossible de changer de micro, le précédent reste utilisé',
     optionsDeviceNotFound: 'Options audio : le micro choisi est introuvable',
     dialogTitle: 'Options audio',
-    dialogDescription: 'Choisissez le micro physique que vous utilisez.',
+    dialogDescription: 'Choisissez le micro dans lequel vous parlez.',
     microphone: 'Micro',
     selectPlaceholder: 'Choisir un micro',
     switching: 'Changement de micro…',
@@ -763,20 +762,6 @@ export const fr: Translation = {
     start: 'Démarrer',
   },
 
-  headphoneNotice: {
-    title: 'Un casque est indispensable',
-    description:
-      'Mettez-le avant de commencer. La voix du recruteur ne doit arriver qu’à vos oreilles, jamais à vos haut-parleurs.',
-    liveSpeakers: 'Avec des haut-parleurs, votre micro entend le recruteur aussi bien que vous.',
-    liveConsequence:
-      'L’application prend alors sa question pour quelque chose que vous avez dit, et cesse d’y répondre - sans aucune erreur pour vous dire pourquoi.',
-    mockSpeakers:
-      'Avec des haut-parleurs, la question que vous venez d’entendre peut résonner au début de votre réponse.',
-    mockConsequence:
-      'Votre micro est coupé pendant que le recruteur parle, mais la réverbération de la pièce peut encore se glisser ensuite sous forme de mots parasites.',
-    proceed: 'J’ai mis mon casque',
-  },
-
   contextReminder: {
     title: 'Aucun contexte d’entretien',
     description:
@@ -808,6 +793,11 @@ export const fr: Translation = {
     screenNotDetermined: 'Sera demandé au début de l’enregistrement',
     screenBlocked:
       'Activez-le dans Réglages Système, puis redémarrez l’application pour l’appliquer',
+    systemAudio: 'Audio du système',
+    systemAudioRequired: 'Nécessaire pour entendre le recruteur. Joue un son bref et discret.',
+    systemAudioChecking: 'Écoute du son… Si macOS le demande, autorisez l’accès.',
+    systemAudioNotHeard:
+      'Le son n’a pas été entendu. Activez l’accès dans Réglages Système, puis cliquez sur Vérifier à nouveau. Vous pouvez commencer quand même, mais le recruteur ne sera peut-être pas entendu.',
     restartApp: 'Redémarrer l’application',
     checking: 'Vérification…',
     checkAgain: 'Vérifier à nouveau',

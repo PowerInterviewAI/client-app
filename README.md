@@ -181,11 +181,11 @@ Releases from v1.9.5 are signed and notarized by Apple and open normally. For ol
 xattr -cr "/Applications/Power Interview AI.app"
 ```
 
-On first use, macOS asks for microphone and screen-recording permission. Both are needed to hear the call.
+On first use, macOS asks for microphone, screen-recording and system-audio permission. All three are needed to hear the call.
 </details>
 
 > [!TIP]
-> **Wear headphones.** On speakers your microphone also hears the interviewer, and hints for their questions can be suppressed. The [best practices guide](https://www.powerinterviewai.com/docs/best-practices) has more tips.
+> **Speakers are fine on Windows 11**, where the app takes the interviewer's voice out of your microphone. Windows 10 and macOS cannot do that yet, so hints can be suppressed there when you listen on speakers. The [best practices guide](https://www.powerinterviewai.com/docs/best-practices) has more tips.
 
 ## Pricing
 

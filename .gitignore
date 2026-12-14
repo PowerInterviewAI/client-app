@@ -18,6 +18,7 @@ dist
 dist-ssr
 electron-dist
 release
+mac-shots
 *.local
 
 # Editor directories and files

@@ -25,7 +25,7 @@ interface MainGroupProps {
  *
  * **The label does not change with the running state.** It says Stop in every state and is
  * enabled in exactly one of them. Idle, Starting and Stopping have nothing to stop - Idle because
- * the start was cancelled at the headphone notice or the permission gate, or the route was opened
+ * the start was cancelled at the screen capture notice or the permission gate, or the route was opened
  * directly, the other two because a stop is already in flight or the session has not opened yet.
  * Relabelling it "Starting" and "Stopping" made the primary slot read as a progress indicator
  * that had swapped itself in for the control, when what is actually true is simpler and is what

@@ -56,8 +56,7 @@ export const ko: Translation = {
       microphone: {
         label: '마이크',
         title: '마이크 선택',
-        description:
-          '말할 때 사용할 마이크를 고르고 테스트하세요. 헤드폰을 사용하세요 - 스피커로 들으면 앱이 답변을 멈출 수 있습니다.',
+        description: '말할 때 사용할 마이크를 고르고 테스트하세요.',
       },
       mode: {
         label: '제안',
@@ -500,7 +499,7 @@ export const ko: Translation = {
     optionsSwapFailed: '오디오 옵션 - 마이크를 바꾸지 못해 이전 마이크를 계속 사용합니다',
     optionsDeviceNotFound: '오디오 옵션 - 선택한 마이크를 찾을 수 없습니다',
     dialogTitle: '오디오 옵션',
-    dialogDescription: '사용하는 실제 마이크를 선택하세요.',
+    dialogDescription: '말할 때 사용하는 마이크를 선택하세요.',
     microphone: '마이크',
     selectPlaceholder: '마이크 선택',
     switching: '마이크를 바꾸는 중…',
@@ -735,19 +734,6 @@ export const ko: Translation = {
     start: '시작',
   },
 
-  headphoneNotice: {
-    title: '헤드폰이 필요합니다',
-    description:
-      '시작하기 전에 착용하세요. 면접관의 목소리는 귀로만 들어야 하며, 절대 스피커로 나오면 안 됩니다.',
-    liveSpeakers: '스피커를 쓰면 마이크도 면접관의 목소리를 회원님만큼 또렷하게 듣습니다.',
-    liveConsequence:
-      '그러면 앱이 상대의 질문을 회원님이 한 말로 받아들여 답하지 않게 됩니다 - 이유를 알려 주는 오류도 전혀 없이요.',
-    mockSpeakers: '스피커를 쓰면 방금 들은 질문이 메아리처럼 답변 앞부분에 섞일 수 있습니다.',
-    mockConsequence:
-      '면접관이 말하는 동안은 마이크가 음소거되지만, 그 뒤 방 안의 울림이 엉뚱한 단어로 섞여 들어갈 수 있습니다.',
-    proceed: '헤드폰을 착용했습니다',
-  },
-
   contextReminder: {
     title: '면접 배경 정보가 설정되지 않았습니다',
     description: '지원하는 직무를 모른 채 프로필만으로 제안이 작성됩니다.',
@@ -777,6 +763,11 @@ export const ko: Translation = {
     screenGranted: '허용됨',
     screenNotDetermined: '녹화를 시작할 때 요청됩니다',
     screenBlocked: '시스템 설정에서 허용한 뒤 앱을 다시 시작해 적용하세요',
+    systemAudio: '시스템 오디오',
+    systemAudioRequired: '면접관의 목소리를 듣는 데 필요합니다. 짧고 작은 소리를 재생합니다.',
+    systemAudioChecking: '소리를 확인하는 중… macOS에서 물으면 접근을 허용하세요.',
+    systemAudioNotHeard:
+      '소리가 감지되지 않았습니다. 시스템 설정에서 허용한 뒤 다시 확인을 클릭하세요. 그대로 시작할 수 있지만 면접관의 목소리가 들리지 않을 수 있습니다.',
     restartApp: '앱 다시 시작',
     checking: '확인 중…',
     checkAgain: '다시 확인',

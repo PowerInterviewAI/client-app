@@ -21,8 +21,8 @@ interface ContextReminderDialogProps {
   onProceed: () => void;
   onEditContext: () => void;
   /**
-   * Esc or a click on the overlay. Kept apart from `onOpenChange(false)` for the same reason the
-   * headphone notice keeps it apart: both buttons close through that too.
+   * Esc or a click on the overlay. Kept apart from `onOpenChange(false)` because both buttons close
+   * through that too.
    */
   onCancel?: () => void;
 }
@@ -43,7 +43,7 @@ const PREVIEW_CHARS = 400;
  * The context is one account-wide value that outlives the interview it was written for, so a
  * set context is not a current one: a candidate moving between applications starts the next
  * interview against the last job description, and every suggestion is quietly tailored to the
- * wrong role. Nothing downstream can tell, so it is asked every time, like the headphone notice.
+ * wrong role. Nothing downstream can tell, so it is asked every time.
  *
  * The opening of each field is shown so the answer is a glance rather than a recollection. It is
  * fetched over `account:get` on open, because the app state carries only a summary.
