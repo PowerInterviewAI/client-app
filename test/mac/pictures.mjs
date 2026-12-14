@@ -190,6 +190,11 @@ async function take() {
   const speaking = spawn('sh', ['-c', `while :; do say '${Q1} ${Q2}'; done`], { detached: true });
   try {
     // The first seconds do not count: the microphone still hears the speakers then.
+    await until(
+      'the interviewer heard',
+      () => backend.sockets.some((socket) => socket.levels().some((level) => level > -45)),
+      90_000
+    );
     await sleep(6_000);
     for (const socket of backend.sockets) socket.reset();
     await sleep(8_000);
