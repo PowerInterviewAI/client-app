@@ -125,11 +125,11 @@ jobs:
           pnpm exec electron test/mac/system-audio.mjs allowed
 
       - name: Look for gaps in the sound
-        if: always()
+        if: ${{ !cancelled() }}
         run: for run in 1 2 3; do pnpm exec electron test/mac/sound-gaps.mjs; done
 
       - name: The whole app
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           NODE_ENV: development
         run: |
@@ -138,7 +138,7 @@ jobs:
           pnpm exec electron test/mac/app.mjs
 
       - name: Keep the screenshots
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: screenshots ${{ matrix.name }}
