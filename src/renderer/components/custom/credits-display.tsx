@@ -68,13 +68,13 @@ function SubscribedSummary({
   const days = daysLeft(expiresAt, now);
   const ending = days <= EXPIRY_WARNING_DAYS;
 
+  // The end date alone: the pass length is billing detail, and on the stealth status panel it was
+  // width the voice indicator needs. It stays one hover away, and in full on the plan page.
   return (
     <>
-      <span className="text-muted-foreground">{planLabel}</span>
-      <hr className="h-4 border border-border" />
       <span
         className={ending ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}
-        title={t.creditsDisplay.dateTime(expiresAt)}
+        title={`${planLabel} - ${t.creditsDisplay.dateTime(expiresAt)}`}
       >
         {ending
           ? t.creditsDisplay.endsIn(days)
