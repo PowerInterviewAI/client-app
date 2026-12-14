@@ -30,9 +30,11 @@ interface InputView {
 
 const IDLE: InputView = { stream: null, health: 'ok' };
 
+// Lost first: a capture that has died must not hide behind a socket that happens to be closed,
+// or the input reads as a reconnect that will sort itself out while its audio is gone.
 function healthOf(state: LiveInputState): InputHealth {
-  if (!state.connected) return 'reconnecting';
-  return state.stalled ? 'lost' : 'ok';
+  if (state.stalled) return 'lost';
+  return state.connected ? 'ok' : 'reconnecting';
 }
 
 function readInput(input: LiveInput): InputView {
