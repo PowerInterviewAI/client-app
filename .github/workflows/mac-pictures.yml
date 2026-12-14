@@ -21,7 +21,8 @@ concurrency:
 jobs:
   take:
     name: Take the pictures
-    runs-on: macos-26
+    # Intel, because GitHub often has no Apple silicon Mac free.
+    runs-on: macos-26-intel
     timeout-minutes: 25
     steps:
       - name: Checkout
