@@ -164,7 +164,8 @@ export const RAISE_INTERVAL_MS = 2000;
 
 // Window opacity in stealth mode, highest first: each press of the hotkey steps down 20% and wraps
 // back to the top, and the choice is remembered. Starts at the top, since the window is still read.
-export const STEALTH_OPACITY_LEVELS = [0.95, 0.75, 0.55, 0.35] as const;
+// The top is 80%, never opaque: stealth is laid over the call, which has to show through.
+export const STEALTH_OPACITY_LEVELS = [0.8, 0.6, 0.4, 0.2] as const;
 export const STEALTH_OPACITY_DEFAULT = STEALTH_OPACITY_LEVELS[0];
 
 /** The stealth level nearest `value`, so a level saved by an older build lands on the current set. */
@@ -174,14 +175,12 @@ export function nearestStealthOpacity(value: number): number {
   );
 }
 
-// Window opacity while a live interview runs out of stealth: 10% steps anchored on the 95% default,
-// plus fully opaque at the top. Mirrored in src/renderer/lib/opacity.ts for the controls.
-export const LIVE_OPACITY_LEVELS = [
-  0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1,
-] as const;
+// Window opacity while a live interview runs out of stealth, in 20% steps up to fully opaque.
+// Mirrored in src/renderer/lib/opacity.ts for the controls.
+export const LIVE_OPACITY_LEVELS = [0.2, 0.4, 0.6, 0.8, 1] as const;
 export const LIVE_OPACITY_MIN = LIVE_OPACITY_LEVELS[0];
 export const LIVE_OPACITY_MAX = 1;
-export const LIVE_OPACITY_DEFAULT = 0.95;
+export const LIVE_OPACITY_DEFAULT = 0.8;
 
 // Zoom feature constants
 export const ZOOM_STEP = 0.1; // factor increment/decrement

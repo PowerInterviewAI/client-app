@@ -48,7 +48,7 @@ export interface RuntimeConfig {
   // user opts out here. This is the only input - stealth mode does not override it.
   allowScreenCapture: boolean;
 
-  // Window opacity while a live interview runs out of stealth, 15-95% in 10% steps plus 100%. Stealth has its
+  // Window opacity while a live interview runs out of stealth, 20-100% in 20% steps. Stealth has its
   // own, cycled by hotkey and kept under `window.stealthOpacity`.
   liveOpacity: number;
 }

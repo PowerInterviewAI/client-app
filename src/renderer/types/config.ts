@@ -38,6 +38,6 @@ export interface Config {
   // Let screen capture see the main window. The only input; stealth mode does not override it.
   allowScreenCapture: boolean;
 
-  // Window opacity while a live interview runs out of stealth, 15-95% in 10% steps plus 100%.
+  // Window opacity while a live interview runs out of stealth, 20-100% in 20% steps.
   liveOpacity: number;
 }
