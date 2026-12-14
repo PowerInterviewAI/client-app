@@ -1,4 +1,4 @@
-import { type LucideIcon, Mic, Volume2 } from 'lucide-react';
+import { Loader, type LucideIcon, Mic, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -17,6 +17,11 @@ const BAR_COUNT = 4;
 const POLL_MS = 1000;
 
 type InputHealth = 'ok' | 'reconnecting' | 'lost';
+
+// Reconnecting is amber and lost is red, and the difference is the point: a socket coming back
+// is in hand and asks nothing of the candidate, while audio that is not reaching transcription may
+// need them to act. One alarm for both had a two-second reconnect looking like a dead microphone.
+const AMBER_TEXT = 'text-amber-700 dark:text-amber-400';
 
 interface InputView {
   stream: MediaStream | null;
@@ -99,19 +104,19 @@ export function LiveSignal({
 
   const signal = t.controlPanel.signal;
   const healthy = mic.health === 'ok' && system.health === 'ok';
+  const reconnecting = mic.health === 'reconnecting' || system.health === 'reconnecting';
   // A dropped socket is reported first: it is what any audio fix would be waiting on. Both lost
   // at once is not named after either: speakers taken in exclusive mode stall both captures
   // (#164), and "Microphone lost" there sends the candidate to change a microphone that works.
-  const label =
-    mic.health === 'reconnecting' || system.health === 'reconnecting'
-      ? signal.reconnecting
-      : mic.health === 'lost' && system.health === 'lost'
-        ? signal.bothLost
-        : mic.health === 'lost'
-          ? signal.micLost
-          : system.health === 'lost'
-            ? signal.systemLost
-            : signal.listening;
+  const label = reconnecting
+    ? signal.reconnecting
+    : mic.health === 'lost' && system.health === 'lost'
+      ? signal.bothLost
+      : mic.health === 'lost'
+        ? signal.micLost
+        : system.health === 'lost'
+          ? signal.systemLost
+          : signal.listening;
 
   const stateText = (health: InputHealth) =>
     health === 'reconnecting'
@@ -123,12 +128,11 @@ export function LiveSignal({
     `${signal.mic}: ${stateText(mic.health)}`,
     `${signal.system}: ${stateText(system.health)}`,
   ];
-  const hint =
-    mic.health === 'reconnecting' || system.health === 'reconnecting'
-      ? signal.reconnectingHint
-      : !healthy
-        ? signal.lostHint
-        : signal.meterHint;
+  const hint = reconnecting
+    ? signal.reconnectingHint
+    : !healthy
+      ? signal.lostHint
+      : signal.meterHint;
 
   return (
     <Tooltip>
@@ -141,22 +145,31 @@ export function LiveSignal({
             variant === 'bar' ? 'h-8 rounded-lg px-2.5' : 'h-6 rounded px-2',
             healthy
               ? 'border-border text-muted-foreground'
-              : 'border-destructive/40 bg-destructive/10 text-foreground',
+              : reconnecting
+                ? 'border-amber-500/40 bg-amber-500/10 text-foreground'
+                : 'border-destructive/40 bg-destructive/10 text-foreground',
             className
           )}
         >
-          <span
-            aria-hidden="true"
-            className={cn(
-              'h-2 w-2 shrink-0 rounded-full',
-              healthy ? 'bg-emerald-500' : 'animate-pulse bg-destructive'
-            )}
-          />
+          {reconnecting ? (
+            <Loader
+              aria-hidden="true"
+              className={cn('h-3 w-3 shrink-0 animate-spin', AMBER_TEXT)}
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className={cn(
+                'h-2 w-2 shrink-0 rounded-full',
+                healthy ? 'bg-emerald-500' : 'animate-pulse bg-destructive'
+              )}
+            />
+          )}
           {/* Healthy, the two meters fit the control bar at its 840px minimum with about 50px to
               spare (measured in the running app). Below 1000px a label shown only on a failure took
               it to a second row, moving every control at the moment something went wrong, so there
-              the label is dropped in every state: the pill turns red, the failing input's icon pulses,
-              and the tooltip holds the words. The stealth panel has room, and a candidate glancing
+              the label is dropped in every state: the pill changes colour, so does the affected
+              input's icon, and the tooltip holds the words. The stealth panel has room, and a candidate glancing
               at an overlay mid-call should not have to hover it to learn what broke, so a failure
               is always spelled out there. */}
           <span
@@ -211,7 +224,13 @@ function InputMeter({ icon: Icon, view }: { icon: LucideIcon; view: InputView })
 
   return (
     <span aria-hidden="true" className="flex items-center gap-1">
-      <Icon className={cn('h-3.5 w-3.5 shrink-0', !ok && 'animate-pulse text-destructive')} />
+      <Icon
+        className={cn(
+          'h-3.5 w-3.5 shrink-0',
+          view.health === 'reconnecting' && AMBER_TEXT,
+          view.health === 'lost' && 'animate-pulse text-destructive'
+        )}
+      />
       {ok && (
         <span className="flex h-3.5 items-end gap-[2px]">
           {Array.from({ length: BAR_COUNT }, (_, i) => (
