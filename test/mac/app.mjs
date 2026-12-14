@@ -83,6 +83,7 @@ const click = async (text) => {
 };
 /** The screen as a person sees it, traffic lights included. */
 async function shot(name) {
+  if (cancellerOff) return; // the full run's pictures are the ones to keep
   await sleep(500);
   win.setContentProtection(false);
   await sleep(300);
