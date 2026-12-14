@@ -65,9 +65,15 @@ let win;
 const js = (code) => win.webContents.executeJavaScript(code, true);
 const seen = (text) => js(`document.body.innerText.includes(${JSON.stringify(text)})`);
 const button = (text) =>
-  `[...document.querySelectorAll('button')].filter((b) => b.getClientRects().length && ((b.getAttribute('aria-label') ?? '') + ' ' + b.innerText).includes(${JSON.stringify(text)})).at(-1)`;
+  `[...document.querySelectorAll('button,[role=button]')].filter((b) => b.getClientRects().length && ((b.getAttribute('aria-label') ?? '') + ' ' + b.innerText).includes(${JSON.stringify(text)})).at(-1)`;
 const click = async (text) => {
-  if (!(await until(() => js(`${button(text)}?.disabled === false`))))
+  if (
+    !(await until(() =>
+      js(
+        `(() => { const b = ${button(text)}; return !!b && !b.disabled && b.ariaDisabled !== 'true'; })()`
+      )
+    ))
+  )
     throw new Error(`no button "${text}"; on screen: ${await js('document.body.innerText')}`);
   await js(`${button(text)}.click()`);
 };
@@ -83,15 +89,12 @@ async function shot(name) {
   }
   win.setContentProtection(true);
 }
-/** A real key press, through the system, with Control and Option held. */
-function press(keyCode) {
+/** A real key press, through the system, with Control and Option held unless told otherwise. */
+function press(keyCode, modifiers = 'control down, option down') {
   try {
     execFileSync(
       'osascript',
-      [
-        '-e',
-        `tell application "System Events" to key code ${keyCode} using {control down, option down}`,
-      ],
+      ['-e', `tell application "System Events" to key code ${keyCode} using {${modifiers}}`],
       { timeout: 10_000 }
     );
     return true;
@@ -100,7 +103,7 @@ function press(keyCode) {
     return false;
   }
 }
-const KEY = { m: 46, f9: 101, q: 12 };
+const KEY = { k: 40, m: 46, f9: 101, q: 12 };
 
 async function chrome() {
   const menu = Menu.getApplicationMenu();
@@ -115,25 +118,25 @@ async function chrome() {
     !(await js(`!!${button('Minimize')}`)) && !(await js(`!!${button('Maximize')}`))
   );
   // The last of the three buttons ends about 60 px in.
-  const left = await js(`Math.min(...[...document.querySelectorAll('*')]
-    .filter((e) => !e.children.length && e.innerText?.trim() === 'Power Interview AI')
+  const left = await js(`Math.min(...[...document.querySelectorAll('button,img,svg,span,p')]
     .map((e) => e.getBoundingClientRect())
-    .filter((r) => r.width && r.top < 36).map((r) => r.left))`);
-  check(`title bar: the name is clear of the window buttons (${Math.round(left)} px)`, left >= 60);
-  check('home: shows ⌘K', await seen('⌘K'));
-  win.focus();
-  await js(
-    `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }))`
-  );
+    .filter((r) => r.width && r.height && r.bottom <= 37).map((r) => r.left))`);
   check(
-    '⌘K opens search',
-    await until(() => js(`!!document.querySelector('[role=dialog] input')`), 4_000)
+    `title bar: nothing under the window buttons (first thing at ${Math.round(left)} px)`,
+    left >= 60 && Number.isFinite(left)
   );
+  check('home: shows ⌘K', await seen('⌘K'));
+  const searching = () => js(`!!document.querySelector('[role=dialog] input')`);
+  app.focus({ steal: true });
+  win.focus();
+  await sleep(500);
+  press(KEY.k, 'command down');
+  check('⌘K opens search', await until(searching, 5_000));
+  await sleep(1_000);
+  check('⌘K: search stays open', await searching());
   await shot('2-search');
-  await js(
-    `document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`
-  );
-  await until(() => js(`!document.querySelector('[role=dialog]')`), 4_000);
+  press(KEY.k, 'command down');
+  check('⌘K again closes it', await until(async () => !(await searching()), 5_000));
 
   const base = 'Control+Alt';
   const wanted = [

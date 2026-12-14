@@ -45,6 +45,8 @@ export async function startBackend({ question, answer }) {
     if (url.endsWith('/ping-client')) return json(ping);
     if (url.endsWith('/subscription-plans')) return json([]);
     if (url.startsWith('/api/users/me')) return json(account);
+    // How the app finds out that the backend has mock interviews.
+    if (url.includes('/api/mock-interview/')) return json({}, 405);
     if (url.endsWith('/upload-image')) return json(`shot-${state.images++}.png`);
     if (url.endsWith('/live-suggestion')) {
       state.suggestionsAsked++;

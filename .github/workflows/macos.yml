@@ -75,7 +75,12 @@ jobs:
           test/mac/set-permission.sh 2
           pnpm exec electron test/mac/system-audio.mjs allowed
 
+      - name: Measure the echo canceller
+        if: always()
+        run: for delay in 170 350 500; do pnpm exec electron test/mac/echo-delay.mjs $delay; done
+
       - name: The whole app
+        if: always()
         env:
           NODE_ENV: development
         run: |
