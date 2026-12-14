@@ -196,8 +196,13 @@ export class HealthCheckService {
         let nextInterval = SUCCESS_INTERVAL;
 
         try {
+          const sentToken = configStore.getConfig().sessionToken;
           const res = await this.client.pingClient();
-          if (res.status === 401) {
+          if (configStore.getConfig().sessionToken !== sentToken) {
+            // Signed out, and maybe in again, while this was in flight. The answer is about the old
+            // session: its 401 must not end the new one, nor its balance show on it.
+            nextInterval = FAILURE_INTERVAL;
+          } else if (res.status === 401) {
             console.warn('[HealthCheckService] Session expired (401) - logging out');
             pushNotificationService.pushNotification({
               type: 'warning',

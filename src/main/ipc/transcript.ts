@@ -4,6 +4,7 @@ import loopbackPkg from 'electron-audio-loopback';
 import { BACKEND_BASE_URL } from '../consts.js';
 import { mockInterviewService } from '../services/mock-interview.service.js';
 import { transcriptService } from '../services/transcript.service.js';
+import { configStore } from '../store/config.store.js';
 
 let loopbackInitialized = false;
 const { initMain: initAudioLoopback } = loopbackPkg;
@@ -32,7 +33,9 @@ export function registerTranscriptHandlers(): void {
     if (!mockInterviewService.isActive()) transcriptService.handleChannelDisconnected(channel);
   });
   ipcMain.handle('transcription:set-session-token', async (_event, sessionToken: string) => {
-    if (!sessionToken) return;
+    // Read by the renderer some steps ago: a sign-out since then has removed this cookie, and
+    // writing it back would keep the ended session's token in the cookie jar.
+    if (!sessionToken || sessionToken !== configStore.getConfig().sessionToken) return;
     const url = BACKEND_BASE_URL.replace(/^ws/i, 'http');
     const isSecure = url.startsWith('https://');
     await session.defaultSession.cookies.set({

@@ -14,6 +14,19 @@ export const WEBSITE_BASE_URL = EnvUtil.isDev() ? 'http://localhost:3000' : WEBS
  */
 export const HANDOFF_TIMEOUT_MS = 8000;
 
+/**
+ * The sign-in, sign-up and recovery forms. A server that accepts the connection and never answers
+ * held the form's spinner for the network stack's own timeout, minutes. Generous, because giving up
+ * on a sign-up or a reset that did go through makes the retry read as a failure.
+ */
+export const AUTH_TIMEOUT_MS = 45_000;
+
+/**
+ * Sign-out clears the app only once this request settles, so the account and its interview stay on
+ * screen for as long as it takes.
+ */
+export const LOGOUT_TIMEOUT_MS = 8000;
+
 // GitHub repo the release/publish workflow ships to. macOS reads releases from here directly
 // (see mac-update.util.ts) since Squirrel.Mac's silent update needs real Developer ID signing,
 // which installs from before v1.9.5 do not have.

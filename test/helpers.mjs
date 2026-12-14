@@ -55,6 +55,18 @@ const app = {
   dockCalls,
 };
 const ipcMain = { on: () => {}, handle: () => {} };
+const setCookies = [];
+const removedCookies = [];
+const session = {
+  defaultSession: {
+    cookies: {
+      set: async (cookie) => { setCookies.push(cookie); },
+      remove: async (url, name) => { removedCookies.push({ url, name }); },
+    },
+  },
+  setCookies,
+  removedCookies,
+};
 // Named imports are resolved at link time, so a module under test that merely *mentions* one of
 // these fails to load even on paths that never call it. tools.service reaches the export guard
 // before it touches the save dialog, and pulls in the capture service on the way.
@@ -87,8 +99,8 @@ const safeStorage = {
     return Buffer.from(buf.subarray(MARK.length).map((b) => b ^ 0x5a)).toString('utf8');
   },
 };
-export { app, BrowserWindow, desktopCapturer, dialog, ipcMain, safeStorage, screen, shell };
-export default { app, BrowserWindow, desktopCapturer, dialog, ipcMain, safeStorage, screen, shell };`,
+export { app, BrowserWindow, desktopCapturer, dialog, ipcMain, safeStorage, screen, session, shell };
+export default { app, BrowserWindow, desktopCapturer, dialog, ipcMain, safeStorage, screen, session, shell };`,
       };
     },
   });

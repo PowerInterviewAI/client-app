@@ -2,6 +2,7 @@ import { UsersApi } from '../api/users.js';
 import {
   claimLegacyInterviewConf,
   clearLegacyInterviewConf,
+  configStore,
   getLegacyInterviewConf,
   getLegacyInterviewConfOwner,
 } from '../store/config.store.js';
@@ -184,6 +185,7 @@ export class AccountService {
     profileData: string,
     context: string
   ): Promise<{ success: boolean; error?: string }> {
+    const { sessionToken } = configStore.getConfig();
     try {
       const response = await this.client.updateInterviewConfig({
         full_name: fullName,
@@ -196,6 +198,9 @@ export class AccountService {
           error: response.error.message || uiStrings().accountErrors.updateFailed,
         };
       }
+
+      // Saved, but for an account that has since signed out: the state is the next one's now.
+      if (configStore.getConfig().sessionToken !== sessionToken) return { success: true };
 
       // Mirror what the backend stored, not what was sent: it truncates oversized fields,
       // so echoing the request would leave the app showing a value the account does not have.
@@ -274,6 +279,7 @@ export class AccountService {
    * also the one screen they could not leave except by skipping it.
    */
   async setOnboardingCompleted(completed: boolean): Promise<{ success: boolean; error?: string }> {
+    const { sessionToken } = configStore.getConfig();
     try {
       const response = await this.client.updateOnboarding({ completed });
       if (response.error && response.status !== 404) {
@@ -282,6 +288,8 @@ export class AccountService {
           error: response.error.message || uiStrings().accountErrors.onboardingFailed,
         };
       }
+
+      if (configStore.getConfig().sessionToken !== sessionToken) return { success: true };
 
       // Bumped for the same reason `updateConfig` bumps it: a pull that started before this
       // write is now stale, and letting it land afterwards would put the wizard back in front of

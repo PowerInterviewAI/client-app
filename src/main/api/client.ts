@@ -49,12 +49,14 @@ export class ApiClient {
     };
   }
 
-  setAuthToken(token: string): void {
-    this.headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  clearAuthToken(): void {
-    delete this.headers['Authorization'];
+  /**
+   * The stored token as it is now, signed out included: each client keeps its headers between calls,
+   * so one that only ever set the token went on sending the account that had signed out.
+   */
+  private syncAuthToken(): void {
+    const { sessionToken } = configStore.getConfig();
+    if (sessionToken) this.headers['Authorization'] = `Bearer ${sessionToken}`;
+    else delete this.headers['Authorization'];
   }
 
   async get<T>(
@@ -73,10 +75,7 @@ export class ApiClient {
   ): Promise<ApiResponse<T>> {
     const url = this.buildUrl(path);
     try {
-      const sessionToken = configStore.getConfig().sessionToken;
-      if (sessionToken) {
-        this.setAuthToken(sessionToken);
-      }
+      this.syncAuthToken();
 
       // FormData must not have Content-Type set — the browser sets it with the boundary
       const formDataHeaders: Record<string, string> = {
@@ -148,10 +147,7 @@ export class ApiClient {
   ): Promise<ArrayBuffer | null> {
     const url = this.buildUrl(path);
     try {
-      const sessionToken = configStore.getConfig().sessionToken;
-      if (sessionToken) {
-        this.setAuthToken(sessionToken);
-      }
+      this.syncAuthToken();
 
       const response = await fetch(url, {
         method: 'POST',
@@ -210,10 +206,7 @@ export class ApiClient {
     timeoutMs?: number
   ): Promise<ApiResponse<T>> {
     try {
-      const sessionToken = configStore.getConfig().sessionToken;
-      if (sessionToken) {
-        this.setAuthToken(sessionToken);
-      }
+      this.syncAuthToken();
 
       const response = await fetch(url, {
         method,
@@ -265,10 +258,7 @@ export class ApiClient {
     signal?: AbortSignal
   ): Promise<ReadableStream<Uint8Array> | null> {
     try {
-      const sessionToken = configStore.getConfig().sessionToken;
-      if (sessionToken) {
-        this.setAuthToken(sessionToken);
-      }
+      this.syncAuthToken();
 
       const response = await fetch(url, {
         method,

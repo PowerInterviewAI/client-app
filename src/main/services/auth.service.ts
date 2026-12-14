@@ -1,4 +1,7 @@
+import { session } from 'electron';
+
 import { AuthApi } from '../api/auth.js';
+import { BACKEND_BASE_URL } from '../consts.js';
 import { configStore } from '../store/config.store.js';
 import { CLEARED_BALANCE } from '../utils/balance.js';
 import { uiStrings } from '../utils/ui-strings.js';
@@ -155,6 +158,13 @@ export class AuthService {
           };
         }
 
+        // A 200 whose body was cut off, or is not the backend's (a captive portal's page), carries
+        // no token, and storing none would show the app signed in until the next ping signed it out.
+        const sessionToken = response.data?.session_token;
+        if (!sessionToken) {
+          return { success: false, error: uiStrings().authErrors.loginFailed };
+        }
+
         // persist credentials in the config store only if rememberMe is enabled
         const config = configStore.getConfig();
         if (config.rememberMe) {
@@ -164,7 +174,7 @@ export class AuthService {
           configStore.updateConfig({ email: '' });
           clearPassword();
         }
-        configStore.updateConfig({ sessionToken: response.data?.session_token });
+        configStore.updateConfig({ sessionToken });
 
         // update app state to logged in
         appStateService.updateState({ isLoggedIn: true, ...CLEARED_BALANCE });
@@ -220,6 +230,11 @@ export class AuthService {
       disableStealth();
       // clear session token and update app state
       configStore.updateConfig({ sessionToken: '' });
+      // The speech sockets sign in with a cookie copy of the token (`ipc/transcript.ts`), which
+      // would outlive a sign-out the backend never heard about.
+      session.defaultSession.cookies
+        .remove(BACKEND_BASE_URL, 'session_token')
+        .catch((e: unknown) => console.warn('Failed to clear the session cookie:', e));
       appStateService.updateState({ isLoggedIn: false, ...CLEARED_BALANCE });
       accountService.clearState();
 
