@@ -71,41 +71,23 @@ jobs:
             displayplacer "id:$id $plain scaling:off"
             echo 'ZOOM=1.4' >> "$GITHUB_ENV"
           fi
-          defaults write com.apple.finder CreateDesktop -bool false
-          defaults write com.apple.dock show-recents -bool false
-          defaults write com.apple.dock tilesize -int 56
+          mkdir -p mac-pictures
+          shot() { screencapture -x "mac-pictures/$1.png"; echo "  dock step $1 $(date +%T)"; pgrep -lx Dock || true; }
+          shot 0-before
+          open -a TextEdit; sleep 15; shot 1-textedit-untouched
+          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
+          sleep 10; shot 2-dark
+          open -a Calculator; sleep 20; shot 3-calculator-after-dark
           defaults write com.apple.dock persistent-apps -array
           defaults write com.apple.dock persistent-others -array
-          # No apps pinned to it: the Dock of this Mac does not come back with any.
-          killall Dock Finder || true
-          node test/mac/dock-shown.mjs
-          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
-          node test/mac/dock-shown.mjs
-          # Out of the way: the Dock of this Mac does not show the app that runs.
-          osascript -e 'tell application "System Events" to tell dock preferences to set autohide to true'
-
-          node test/mac/wallpaper.mjs "$RUNNER_TEMP/wallpaper.bmp"
-          sips -s format png "$RUNNER_TEMP/wallpaper.bmp" --out "$RUNNER_TEMP/wallpaper.png"
-          osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$RUNNER_TEMP/wallpaper.png\""
-          sleep 5
-          mkdir -p mac-pictures
-          screencapture -x mac-pictures/setup.png
-
-      # The menu bar shows the name Electron's own bundle carries.
-      - name: The app's name
-        run: |
-          app="$(cd node_modules/electron/dist && pwd -P)/Electron.app"
-          for key in CFBundleName CFBundleDisplayName; do
-            /usr/libexec/PlistBuddy -c "Set :$key 'Power Interview AI'" "$app/Contents/Info.plist"
-          done
-
-      - name: Take the pictures
-        env:
-          NODE_ENV: development
-        run: |
-          pnpm dev --port 15173 --strictPort > vite.log 2>&1 &
-          pnpm exec wait-on --timeout 60000 http://localhost:15173
-          pnpm exec electron test/mac/pictures.mjs
+          defaults write com.apple.dock show-recents -bool false
+          defaults write com.apple.dock tilesize -int 56
+          killall Dock; sleep 20; shot 4-restarted
+          open -a Stickies; sleep 20; shot 5-stickies-after-restart
+          sleep 40; shot 6-later
+          time "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --app="file://$PWD/test/mac/notes.html" --user-data-dir="$RUNNER_TEMP/chrome" --window-position=24,55 --window-size=600,900 --no-first-run --no-default-browser-check --use-mock-keychain > /dev/null 2>&1 &
+          for i in 1 2 3 4 5; do sleep 15; shot "7-chrome-$i"; done
+          ls ~/Library/Logs/DiagnosticReports | grep -i dock || true
 
       - name: Keep the pictures
         if: ${{ !cancelled() }}
