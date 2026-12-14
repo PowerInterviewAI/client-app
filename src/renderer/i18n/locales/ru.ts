@@ -542,7 +542,7 @@ export const ru: Translation = {
     optionsSwapFailed: 'Настройки звука - не удалось сменить микрофон, используется предыдущий',
     optionsDeviceNotFound: 'Настройки звука - выбранный микрофон не найден',
     dialogTitle: 'Настройки звука',
-    dialogDescription: 'Выберите микрофон, которым вы пользуетесь.',
+    dialogDescription: 'Выберите микрофон, в который вы говорите.',
     microphone: 'Микрофон',
     selectPlaceholder: 'Выберите микрофон',
     switching: 'Меняем микрофон…',

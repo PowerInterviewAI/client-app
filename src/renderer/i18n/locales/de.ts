@@ -520,7 +520,7 @@ export const de: Translation = {
       'Audio-Optionen - Mikrofonwechsel fehlgeschlagen, das bisherige wird weiter genutzt',
     optionsDeviceNotFound: 'Audio-Optionen - das gewählte Mikrofon wurde nicht gefunden',
     dialogTitle: 'Audio-Optionen',
-    dialogDescription: 'Wähle das physische Mikrofon, das du nutzt.',
+    dialogDescription: 'Wähle das Mikrofon, in das du sprichst.',
     microphone: 'Mikrofon',
     selectPlaceholder: 'Mikrofon auswählen',
     switching: 'Mikrofon wird gewechselt…',

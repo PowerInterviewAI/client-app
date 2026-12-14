@@ -499,7 +499,7 @@ export const ko: Translation = {
     optionsSwapFailed: '오디오 옵션 - 마이크를 바꾸지 못해 이전 마이크를 계속 사용합니다',
     optionsDeviceNotFound: '오디오 옵션 - 선택한 마이크를 찾을 수 없습니다',
     dialogTitle: '오디오 옵션',
-    dialogDescription: '사용하는 실제 마이크를 선택하세요.',
+    dialogDescription: '말할 때 사용하는 마이크를 선택하세요.',
     microphone: '마이크',
     selectPlaceholder: '마이크 선택',
     switching: '마이크를 바꾸는 중…',

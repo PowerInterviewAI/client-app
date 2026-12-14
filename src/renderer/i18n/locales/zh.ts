@@ -482,7 +482,7 @@ export const zh: Translation = {
     optionsSwapFailed: '音频选项 - 无法切换麦克风，仍在使用之前的麦克风',
     optionsDeviceNotFound: '音频选项 - 找不到所选麦克风',
     dialogTitle: '音频选项',
-    dialogDescription: '选择你使用的实体麦克风。',
+    dialogDescription: '选择你说话时使用的麦克风。',
     microphone: '麦克风',
     selectPlaceholder: '选择麦克风',
     switching: '正在切换麦克风…',

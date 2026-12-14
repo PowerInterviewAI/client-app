@@ -524,7 +524,7 @@ export const fr: Translation = {
     optionsSwapFailed: 'Options audio : impossible de changer de micro, le précédent reste utilisé',
     optionsDeviceNotFound: 'Options audio : le micro choisi est introuvable',
     dialogTitle: 'Options audio',
-    dialogDescription: 'Choisissez le micro physique que vous utilisez.',
+    dialogDescription: 'Choisissez le micro dans lequel vous parlez.',
     microphone: 'Micro',
     selectPlaceholder: 'Choisir un micro',
     switching: 'Changement de micro…',

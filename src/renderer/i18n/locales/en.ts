@@ -530,7 +530,7 @@ export const en = {
     optionsSwapFailed: 'Audio options - could not switch microphone, still using the previous one',
     optionsDeviceNotFound: 'Audio options - the selected microphone was not found',
     dialogTitle: 'Audio Options',
-    dialogDescription: 'Select physical microphone that you use.',
+    dialogDescription: 'Choose the microphone you speak into.',
     microphone: 'Microphone',
     selectPlaceholder: 'Select microphone',
     switching: 'Switching microphone…',

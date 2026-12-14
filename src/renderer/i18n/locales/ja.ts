@@ -506,7 +506,7 @@ export const ja: Translation = {
     optionsSwapFailed: 'オーディオ設定 - マイクを切り替えられず、以前のマイクを使用中です',
     optionsDeviceNotFound: 'オーディオ設定 - 選択したマイクが見つかりません',
     dialogTitle: 'オーディオ設定',
-    dialogDescription: '使用する物理マイクを選択してください。',
+    dialogDescription: '話すときに使うマイクを選択してください。',
     microphone: 'マイク',
     selectPlaceholder: 'マイクを選択',
     switching: 'マイクを切り替えています…',

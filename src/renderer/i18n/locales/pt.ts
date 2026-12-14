@@ -509,7 +509,7 @@ export const pt: Translation = {
       'Opções de áudio: não foi possível trocar o microfone, o anterior continua em uso',
     optionsDeviceNotFound: 'Opções de áudio: o microfone selecionado não foi encontrado',
     dialogTitle: 'Opções de áudio',
-    dialogDescription: 'Selecione o microfone físico que você usa.',
+    dialogDescription: 'Escolha o microfone em que você fala.',
     microphone: 'Microfone',
     selectPlaceholder: 'Selecione um microfone',
     switching: 'Trocando de microfone…',
