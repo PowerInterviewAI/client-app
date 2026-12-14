@@ -45,6 +45,9 @@ export default function StatusPanel({
     // whether the session is healthy on the left, read together at a glance; the mode and the
     // hotkeys on the right, pinned so they never move; and the plan between them, which is what
     // gives way, a whole item at a time, when the voice indicator spells out a failure.
+    // The two outer zones do not shrink, and do not need to: measured at the 840px minimum in German
+    // and Russian with the voice indicator's longest label showing (it is capped at max-w-28), they
+    // leave about 228px between them.
     <div
       id="status-panel"
       className="flex h-8 shrink-0 items-center gap-3 whitespace-nowrap text-muted-foreground p-1"

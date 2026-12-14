@@ -8,9 +8,9 @@ import { cn } from '@/lib/utils';
 interface ScreenCaptureBadgeProps {
   /**
    * `bar` is icon-only, because the control bar is already full at the 840px minimum width.
-   * `status` adds a label from 1000px up, sized for the stealth status panel's badge row. That row
-   * is already full at the 840px minimum in German and Russian, so below it the icon and the
-   * tooltip carry the state.
+   * `status` adds a label from 1000px up, sized for the stealth status panel's badge row. Below
+   * that the icon and the tooltip carry the state: at the 840px minimum in German and Russian this
+   * label is the one piece that would crowd the plan out of the row.
    */
   variant: 'bar' | 'status';
   className?: string;
