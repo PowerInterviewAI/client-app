@@ -142,7 +142,7 @@ electron-updater publishes to GitHub Releases under `PowerInterviewAI/client-app
 ## Project Structure
 
 ```
-power-interview-client/
+power-interview-ai-client/
   src/
     main/
     renderer/
