@@ -96,8 +96,14 @@ app.whenReady().then(async () => {
 
     const before = await echoLevel(js, true);
     console.log('  info microphone, only this app cancelled:', JSON.stringify(before));
-    const after = await echoLevel(js, 'all').catch((e) => ({ error: String(e) }));
-    console.log('  info microphone, whole system cancelled:', JSON.stringify(after));
+    // Up to three times, because on a bad stretch the dropped sound described above leaves the
+    // canceller no time to settle. One that does not work fails them all: the echo stays as it was.
+    let after;
+    for (let attempt = 1; attempt <= (allowed ? 3 : 1); attempt++) {
+      after = await echoLevel(js, 'all').catch((e) => ({ error: String(e) }));
+      console.log(`  info microphone, whole system cancelled (${attempt}):`, JSON.stringify(after));
+      if (before.db - after.db >= 15) break;
+    }
     if (allowed) {
       check('another app is heard in the microphone without it', before.db > -50);
       check('macOS grants system-wide echo cancellation', after.applied === 'all');

@@ -233,17 +233,24 @@ async function interview() {
     await until(() => backend.sockets.filter((s) => s.open).length === 2)
   );
 
-  // The canceller needs a moment of sound before it has the echo.
-  const speaking = new Promise((resolve) => spawn('say', [SPEECH]).on('exit', resolve));
-  await sleep(4_000);
-  backend.sockets.forEach((socket) => socket.reset());
-  await speaking;
-  // The middle one and not the average, for the reason given in `system-audio.mjs`.
+  // The middle one and not the average, and up to three times, for the reasons given in
+  // `system-audio.mjs`.
   const middle = (parts) => [...parts].sort((a, b) => a - b)[parts.length >> 1] ?? -100;
-  const levels = backend.sockets.map((socket) => middle(socket.levels()));
-  for (const socket of backend.sockets) console.log('  info dB:', socket.levels().join(' '));
-  const [quiet, loud] = [...levels].sort((a, b) => a - b);
-  console.log(`  info what the backend heard: microphone ${quiet} dB, interviewer ${loud} dB`);
+  let levels, quiet, loud;
+  for (let attempt = 1; attempt <= (cancellerOff ? 1 : 3); attempt++) {
+    // The canceller needs a moment of sound before it has the echo.
+    const speaking = new Promise((resolve) => spawn('say', [SPEECH]).on('exit', resolve));
+    await sleep(4_000);
+    backend.sockets.forEach((socket) => socket.reset());
+    await speaking;
+    levels = backend.sockets.map((socket) => middle(socket.levels()));
+    for (const socket of backend.sockets) console.log('  info dB:', socket.levels().join(' '));
+    [quiet, loud] = [...levels].sort((a, b) => a - b);
+    console.log(
+      `  info what the backend heard (${attempt}): microphone ${quiet} dB, interviewer ${loud} dB`
+    );
+    if (loud - quiet >= 15) break;
+  }
   check('interview: the interviewer reaches the backend', loud > -45);
   if (cancellerOff) return check('without the canceller, is in the microphone too', quiet > -45);
   check('interview: and is not in the microphone as well', loud - quiet >= 15);
