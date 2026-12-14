@@ -1,18 +1,23 @@
 name: macOS
 
-# What only shows up on a Mac, run on real ones before anything is merged: the permission gate, the
-# system audio capture and echo cancellation, the whole app through a live interview, and the built
-# app. No signing secrets, so a signed build still needs trying by hand.
+# What only shows up on a Mac, run on real ones before every release: the permission gate, the system
+# audio capture and echo cancellation, the whole app through a live interview, and the built app.
+# release.yml calls this first and goes no further if it fails. On a pull request it runs only when
+# the Mac tests themselves change.
 on:
+  workflow_call:
+  workflow_dispatch:
   pull_request:
     branches: [main]
-  workflow_dispatch:
+    paths:
+      - '.github/workflows/macos.yml'
+      - 'test/mac/**'
 
 permissions:
   contents: read
 
 concurrency:
-  group: macos-${{ github.ref }}
+  group: macos-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -111,13 +116,3 @@ jobs:
         run: |
           node test/verify-packaged-sharp.mjs release
           node test/smoke-packaged-launch.mjs release
-
-  # One name for the merge rule to require, whatever Macs the list above holds.
-  mac:
-    name: macOS
-    if: always()
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Every Mac passed
-        run: test "${{ needs.test.result }}" = success

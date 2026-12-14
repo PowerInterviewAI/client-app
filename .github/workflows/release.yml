@@ -19,8 +19,16 @@ on:
         type: boolean
 
 jobs:
+  # Before the version bump, so a release the Macs turn down leaves nothing behind.
+  macos:
+    name: macOS
+    uses: ./.github/workflows/macos.yml
+    permissions:
+      contents: read
+
   prepare:
     name: Bump version
+    needs: macos
     runs-on: ubuntu-latest
     permissions:
       contents: write
