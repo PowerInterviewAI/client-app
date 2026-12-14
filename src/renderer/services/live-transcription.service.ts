@@ -1,4 +1,5 @@
 import { currentTranslation } from '@/i18n';
+import { isMac } from '@/lib/consts';
 import { getElectron } from '@/lib/utils';
 import { DEFAULT_LANGUAGE, Language } from '@/types/language';
 
@@ -94,6 +95,36 @@ export async function openMicrophone(constraints: MediaStreamConstraints): Promi
     console.error('[LiveTranscription] microphone could not be opened:', error);
     throw new Error(currentTranslation().assistant.microphoneUnavailable, { cause: error });
   }
+}
+
+/**
+ * The candidate's microphone for a live interview, with the call cancelled out of it where the
+ * system can.
+ *
+ * By default Chromium cancels only what this app plays, and the interviewer is played by another
+ * one, so on speakers their words came back as the candidate's. `all` cancels everything the system
+ * plays. Chromium has it from Windows 11 on, and falls back to the default by itself on Windows 10.
+ * Not asked for on macOS until it has been tried on a Mac: it depends on the System Audio Recording
+ * permission there, and without it the canceller may get silence and report nothing.
+ */
+async function openLiveMicrophone(deviceId: string | null | undefined): Promise<MediaStream> {
+  const device = deviceId ? { deviceId: { exact: deviceId } } : null;
+  if (!isMac) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        // The DOM types still have this as a boolean only.
+        audio: { ...device, echoCancellation: 'all' as unknown as boolean },
+        video: false,
+      });
+      const applied = stream.getAudioTracks()[0]?.getSettings().echoCancellation;
+      console.info(`[LiveTranscription] microphone echoCancellation=${applied}`);
+      return stream;
+    } catch (error) {
+      // A microphone with echo is better than none.
+      console.warn('[LiveTranscription] no system-wide echo cancellation:', error);
+    }
+  }
+  return openMicrophone({ audio: device ?? true, video: false });
 }
 
 export interface AudioWsStreamOptions {
@@ -1068,10 +1099,7 @@ class LiveTranscriptionService {
 
     this.micDeviceName = audioInputDeviceName;
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
-    this.micStream = await openMicrophone({
-      audio: micDeviceId ? { deviceId: { exact: micDeviceId } } : true,
-      video: false,
-    });
+    this.micStream = await openLiveMicrophone(micDeviceId);
 
     this.loopbackStream = await this.acquireLoopbackStream();
 
@@ -1203,10 +1231,7 @@ class LiveTranscriptionService {
     const seq = ++this.micSwitchSeq;
 
     const deviceId = await resolveMicDeviceId(deviceName);
-    const nextStream = await navigator.mediaDevices.getUserMedia({
-      audio: deviceId ? { deviceId: { exact: deviceId } } : true,
-      video: false,
-    });
+    const nextStream = await openLiveMicrophone(deviceId);
 
     // Stopped, or superseded by a later change, while getUserMedia was resolving. Releasing the
     // stream here matters in both cases: nothing else holds a reference to it, so the device

@@ -23,7 +23,7 @@ export async function run() {
   const body = methodBody(source, 'async setAudioInputDevice(');
   check('setAudioInputDevice exists', body.length > 0);
 
-  const acquire = body.indexOf('getUserMedia');
+  const acquire = body.indexOf('await openLiveMicrophone');
   const swap = body.indexOf('channel.setStream');
   const stopPrevious = body.indexOf('previous?.getTracks()');
 
@@ -63,8 +63,8 @@ export async function run() {
     /const seq = \+\+this\.micSwitchSeq;/.test(bodyCode)
   );
   check(
-    'the generation is taken before getUserMedia',
-    bodyCode.indexOf('this.micSwitchSeq') < bodyCode.indexOf('getUserMedia')
+    'the generation is taken before the microphone is opened',
+    bodyCode.indexOf('this.micSwitchSeq') < bodyCode.indexOf('await openLiveMicrophone')
   );
   check(
     'a superseded swap is abandoned rather than applied',
