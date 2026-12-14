@@ -20,7 +20,6 @@ interface PermissionGateDialogProps {
   /** Backed out of, by Cancel, Esc or the overlay. Not called on the way to `onProceed`. */
   onCancel?: () => void;
   /** Defaults to the locale's own "Start"; the mock flow passes its own word. */
-  proceedLabel?: string;
 }
 
 export default function PermissionGateDialog({
@@ -28,7 +27,6 @@ export default function PermissionGateDialog({
   onOpenChange,
   onProceed,
   onCancel,
-  proceedLabel,
 }: PermissionGateDialogProps) {
   const t = useT();
   const { status, systemAudio, loading, screenOk, canStart, recheck, checkSystemAudio } =
@@ -178,7 +176,7 @@ export default function PermissionGateDialog({
             {t.common.cancel}
           </Button>
           <Button size="sm" onClick={handleProceed} disabled={!canStart || loading}>
-            {proceedLabel ?? t.permissionGate.start}
+            {t.permissionGate.start}
           </Button>
         </DialogFooter>
       </DialogContent>
