@@ -71,16 +71,13 @@ jobs:
             displayplacer "id:$id $plain scaling:off"
             echo 'ZOOM=1.4' >> "$GITHUB_ENV"
           fi
-          brew install dockutil
           defaults write com.apple.finder CreateDesktop -bool false
           defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
           defaults write com.apple.dock show-recents -bool false
           defaults write com.apple.dock tilesize -int 56
-          dockutil --remove all --no-restart
-          for app in /System/Applications/{Mail,Calendar,Notes,FaceTime}.app; do
-            dockutil --add "$app" --no-restart
-          done
-          # Dark only afterwards: a Dock started again in dark mode does not come back on these Macs.
+          defaults write com.apple.dock persistent-apps -array
+          defaults write com.apple.dock persistent-others -array
+          # No apps pinned to it: the Dock of this Mac does not come back with any.
           killall Dock Finder || true
           node test/mac/dock-shown.mjs
           osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
