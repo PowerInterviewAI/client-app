@@ -168,11 +168,14 @@ export const RAISE_INTERVAL_MS = 2000;
 export const STEALTH_OPACITY_LEVELS = [0.8, 0.6, 0.4, 0.2] as const;
 export const STEALTH_OPACITY_DEFAULT = STEALTH_OPACITY_LEVELS[0];
 
-/** The stealth level nearest `value`, so a level saved by an older build lands on the current set. */
-export function nearestStealthOpacity(value: number): number {
-  return STEALTH_OPACITY_LEVELS.reduce((best, level) =>
-    Math.abs(level - value) < Math.abs(best - value) ? level : best
-  );
+/**
+ * The highest of `levels` at or below `value`, or the lowest when `value` is under all of them.
+ * A saved opacity that is not a current level (an older build's) rounds down, never up: the window
+ * is laid over a call, and coming back more see-through than it was is the safer surprise.
+ */
+export function opacityLevelAtOrBelow(levels: readonly number[], value: number): number {
+  const fits = levels.filter((level) => level <= value + 1e-9);
+  return fits.length > 0 ? Math.max(...fits) : Math.min(...levels);
 }
 
 // Window opacity while a live interview runs out of stealth, in 20% steps up to fully opaque.

@@ -28,12 +28,13 @@ export async function run() {
     LIVE_OPACITY_LEVELS.join() === '0.2,0.4,0.6,0.8,1'
   );
   check(
-    'snaps to the nearest level',
-    resolveLiveOpacity(0.34) === 0.4 &&
+    'a value between levels rounds down to the one below',
+    resolveLiveOpacity(0.34) === 0.2 &&
       resolveLiveOpacity(0.66) === 0.6 &&
-      resolveLiveOpacity(0.98) === 1
+      resolveLiveOpacity(0.98) === 0.8
   );
-  check('an older finer-grid value lands on a level', resolveLiveOpacity(0.75) === 0.8);
+  check('a level is kept as it is', resolveLiveOpacity(0.6) === 0.6 && resolveLiveOpacity(1) === 1);
+  check('the old 95% default reads as 80%', resolveLiveOpacity(0.95) === 0.8);
   check('never below 0.2', resolveLiveOpacity(0) === 0.2 && resolveLiveOpacity(-3) === 0.2);
   check('never above 1', resolveLiveOpacity(5) === 1);
   check(
@@ -58,9 +59,16 @@ export async function run() {
   );
   configStore.setStealthOpacity(0.55);
   check(
-    "an older build's level is snapped onto the current ones",
-    configStore.getStealthOpacity() === 0.6
+    "an older build's level rounds down onto the current ones",
+    configStore.getStealthOpacity() === 0.4
   );
+  configStore.setStealthOpacity(0.35);
+  check(
+    'the old most see-through 35% stays at least as see-through',
+    configStore.getStealthOpacity() === 0.2
+  );
+  configStore.setStealthOpacity(1);
+  check('opaque is never a stealth level', configStore.getStealthOpacity() === 0.8);
   configStore.setStealthOpacity(0.95);
   check('the old 95% top is read as the new 80% top', configStore.getStealthOpacity() === 0.8);
   store.delete('window.stealthOpacity');
