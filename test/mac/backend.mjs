@@ -5,7 +5,8 @@ import http from 'node:http';
 const DAY = 86_400_000;
 const QUARTER = 4_000; // samples, at the 16 kHz the app sends
 
-export async function startBackend({ question, answer }) {
+/** `answers` are pairs: words of the interviewer's, and the suggestion for them. The later one wins. */
+export async function startBackend({ answers }) {
   const state = { sockets: [], images: 0, suggestionsAsked: 0 };
   const account = {
     _id: 'sample',
@@ -52,7 +53,8 @@ export async function startBackend({ question, answer }) {
     if (url.endsWith('/live-suggestion')) {
       state.suggestionsAsked++;
       res.writeHead(200, { 'content-type': 'text/plain' });
-      return res.end(body.includes(question) ? answer : 'NO_SUGGESTION_NEEDED');
+      const known = answers.findLast(([question]) => body.includes(question));
+      return res.end(known ? known[1] : 'NO_SUGGESTION_NEEDED');
     }
     return json({ detail: 'Not found' }, 404);
   });

@@ -39,7 +39,7 @@ fs.writeFileSync(
   })
 );
 
-const backend = await startBackend({ question: QUESTION, answer: ANSWER });
+const backend = await startBackend({ answers: [[QUESTION, ANSWER]] });
 const { check, failures } = createChecker('mac-app');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function until(test, timeoutMs = 15_000) {

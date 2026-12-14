@@ -1,0 +1,107 @@
+name: Mac pictures
+
+# Pictures of the app on a Mac for the website, kept with the run. Run it by hand after the look of the
+# app has changed; a pull request runs it only when it changes how they are taken.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/mac-pictures.yml'
+      - 'test/mac/pictures.mjs'
+      - 'test/mac/wallpaper.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  take:
+    name: Take the pictures
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the main process
+        run: pnpm electron:build-main
+
+      - name: Sound and permissions
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+        run: |
+          brew install blackhole-2ch switchaudio-osx displayplacer
+          sudo killall coreaudiod
+          sleep 3
+          SwitchAudioSource -t output -s 'BlackHole 2ch'
+          SwitchAudioSource -t input -s 'BlackHole 2ch'
+          test/mac/set-permission.sh 2
+
+      # A sharp (Retina) mode when there is one, or else the largest up to 1920 wide with the app zoomed.
+      - name: A desktop fit to be seen
+        run: |
+          displayplacer list
+          id="$(displayplacer list | awk -F': ' '/Persistent screen id/ {print $2; exit}')"
+          modes="$(displayplacer list | grep -oE 'res:[0-9]+x[0-9]+.*' | tr -d '\r' || true)"
+          sharp="$(echo "$modes" | grep 'scaling:on' | grep -oE 'res:[0-9]+x[0-9]+' | sort -t: -k2 -n | awk -F'[:x]' '$2>=1280 && $2<=1728' | tail -1 || true)"
+          plain="$(echo "$modes" | grep -v 'scaling:on' | grep -oE 'res:[0-9]+x[0-9]+' | sort -t: -k2 -n | awk -F'[:x]' '$2<=1920' | tail -1 || true)"
+          echo "sharp: $sharp, plain: $plain"
+          if [ -n "$sharp" ]; then
+            displayplacer "id:$id $sharp scaling:on"
+            echo 'ZOOM=1' >> "$GITHUB_ENV"
+          else
+            displayplacer "id:$id $plain scaling:off"
+            echo 'ZOOM=1.4' >> "$GITHUB_ENV"
+          fi
+          defaults write com.apple.dock persistent-apps -array
+          defaults write com.apple.dock persistent-others -array
+          defaults write com.apple.dock show-recents -bool false
+          defaults write com.apple.dock tilesize -int 56
+          defaults write com.apple.finder CreateDesktop -bool false
+          defaults write -g AppleInterfaceStyle Dark
+          killall Dock Finder || true
+          sleep 3
+          node test/mac/wallpaper.mjs "$RUNNER_TEMP/wallpaper.bmp"
+          sips -s format png "$RUNNER_TEMP/wallpaper.bmp" --out "$RUNNER_TEMP/wallpaper.png"
+          osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$RUNNER_TEMP/wallpaper.png\""
+
+      # The menu bar shows the name Electron's own bundle carries.
+      - name: The app's name
+        run: |
+          app="$(cd node_modules/electron/dist && pwd -P)/Electron.app"
+          for key in CFBundleName CFBundleDisplayName; do
+            /usr/libexec/PlistBuddy -c "Set :$key 'Power Interview AI'" "$app/Contents/Info.plist"
+          done
+          codesign --force --deep --sign - "$app"
+
+      - name: Take the pictures
+        env:
+          NODE_ENV: development
+        run: |
+          pnpm dev --port 15173 --strictPort > vite.log 2>&1 &
+          pnpm exec wait-on --timeout 60000 http://localhost:15173
+          pnpm exec electron test/mac/pictures.mjs
+
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mac-pictures
+          path: mac-pictures
