@@ -1,0 +1,278 @@
+/**
+ * The whole app on a Mac, from home into a live interview and back, with real system audio, real
+ * key presses and a stand-in backend. Covers what the app does differently on macOS.
+ *
+ *   NODE_ENV=development electron test/mac/app.mjs     (with `pnpm dev` on port 15173)
+ *
+ * Same machine as `system-audio.mjs`: permissions allowed, sound output BlackHole. Screenshots go to
+ * `mac-shots/`.
+ */
+import { app, BrowserWindow, globalShortcut, Menu } from 'electron';
+import { execFileSync, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { createChecker } from '../helpers.mjs';
+import { startBackend } from './backend.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const shots = path.join(root, 'mac-shots');
+fs.mkdirSync(shots, { recursive: true });
+
+const QUESTION = 'Tell me about a product decision that changed the numbers.';
+const ANSWER = 'Activation went from 31 to 52 percent in two quarters.';
+const SPEECH = `Thanks for joining today. ${QUESTION} What did you measure, who did you work with, and what would you do differently if you had to do it all again?`;
+
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'power-interview-'));
+app.setPath('userData', profile);
+fs.writeFileSync(
+  path.join(profile, 'config.json'),
+  JSON.stringify({
+    window: { bounds: { x: 60, y: 60, width: 1000, height: 640 } },
+    runtime: { sessionToken: 'sample', uiLanguage: 'en', language: 'en', audioInputDeviceName: '' },
+  })
+);
+
+const backend = await startBackend({ question: QUESTION, answer: ANSWER });
+const { check, failures } = createChecker('mac-app');
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function until(test, timeoutMs = 15_000) {
+  const end = Date.now() + timeoutMs;
+  while (Date.now() < end) {
+    if (await test()) return true;
+    await sleep(150);
+  }
+  return false;
+}
+
+app.on('browser-window-created', (_event, window) => {
+  window.webContents.openDevTools = () => {};
+  window.webContents.on('console-message', (event) => {
+    if (/LiveTranscription|AudioWsStream|Failed|rror/.test(event.message))
+      console.log('  app ', event.message.slice(0, 200));
+  });
+});
+
+await import(pathToFileURL(path.join(root, 'electron-dist/index.js')).href);
+const load = (file) => import(pathToFileURL(path.join(root, 'electron-dist', file)).href);
+const { appStateService } = await load('services/app-state.service.js');
+const { configStore } = await load('store/config.store.js');
+const running = () => appStateService.getState().runningState;
+
+let win;
+const js = (code) => win.webContents.executeJavaScript(code, true);
+const seen = (text) => js(`document.body.innerText.includes(${JSON.stringify(text)})`);
+const button = (text) =>
+  `[...document.querySelectorAll('button')].filter((b) => b.getClientRects().length && ((b.getAttribute('aria-label') ?? '') + ' ' + b.innerText).includes(${JSON.stringify(text)})).at(-1)`;
+const click = async (text) => {
+  if (!(await until(() => js(`${button(text)}?.disabled === false`))))
+    throw new Error(`no button "${text}"; on screen: ${await js('document.body.innerText')}`);
+  await js(`${button(text)}.click()`);
+};
+/** The screen as a person sees it, traffic lights included. */
+async function shot(name) {
+  await sleep(500);
+  win.setContentProtection(false);
+  await sleep(300);
+  try {
+    execFileSync('screencapture', ['-x', path.join(shots, `${name}.png`)], { timeout: 10_000 });
+  } catch (error) {
+    console.log('  info no screenshot:', error.message.split('\n')[0]);
+  }
+  win.setContentProtection(true);
+}
+/** A real key press, through the system, with Control and Option held. */
+function press(keyCode) {
+  try {
+    execFileSync(
+      'osascript',
+      [
+        '-e',
+        `tell application "System Events" to key code ${keyCode} using {control down, option down}`,
+      ],
+      { timeout: 10_000 }
+    );
+    return true;
+  } catch (error) {
+    console.log('  info key press refused:', error.message.split('\n')[0]);
+    return false;
+  }
+}
+const KEY = { m: 46, f9: 101, q: 12 };
+
+async function chrome() {
+  const menu = Menu.getApplicationMenu();
+  const edit = menu?.items.find((item) => item.label === 'Edit');
+  const roles = edit?.submenu.items.map((item) => item.role) ?? [];
+  check(
+    'menu: copy, paste and select all work from the keyboard',
+    ['copy', 'paste', 'selectall'].every((role) => roles.includes(role))
+  );
+  check(
+    'title bar: macOS draws the window buttons, the app does not',
+    !(await js(`!!${button('Minimize')}`)) && !(await js(`!!${button('Maximize')}`))
+  );
+  // The last of the three buttons ends about 60 px in.
+  const left = await js(`Math.min(...[...document.querySelectorAll('*')]
+    .filter((e) => !e.children.length && e.innerText?.trim() === 'Power Interview AI')
+    .map((e) => e.getBoundingClientRect())
+    .filter((r) => r.width && r.top < 36).map((r) => r.left))`);
+  check(`title bar: the name is clear of the window buttons (${Math.round(left)} px)`, left >= 60);
+  check('home: shows ⌘K', await seen('⌘K'));
+  win.focus();
+  await js(
+    `window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }))`
+  );
+  check(
+    '⌘K opens search',
+    await until(() => js(`!!document.querySelector('[role=dialog] input')`), 4_000)
+  );
+  await shot('2-search');
+  await js(
+    `document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`
+  );
+  await until(() => js(`!document.querySelector('[role=dialog]')`), 4_000);
+
+  const base = 'Control+Alt';
+  const wanted = [
+    ...[
+      'Q',
+      'M',
+      'N',
+      'F7',
+      '=',
+      '-',
+      '0',
+      'J',
+      'K',
+      'L',
+      'U',
+      'I',
+      'O',
+      'F9',
+      'F10',
+      'F11',
+      'F12',
+    ],
+    ...Array.from({ length: 9 }, (_, i) => String(i + 1)),
+  ].map((key) => `${base}+${key}`);
+  for (const arrow of ['Up', 'Down', 'Left', 'Right'])
+    wanted.push(`Control+Alt+Shift+${arrow}`, `Control+Alt+Super+${arrow}`);
+  const missing = wanted.filter((accelerator) => !globalShortcut.isRegistered(accelerator));
+  check(
+    `shortcuts: macOS gives the app all ${wanted.length} (missing: ${missing.join(', ') || 'none'})`,
+    !missing.length
+  );
+}
+
+async function interview() {
+  await click('Start live assistant');
+  await click('It is up to date');
+  check(
+    'start: warns that a screen share may show the window',
+    await until(() => js(`!!${button('Start anyway')}`))
+  );
+  await shot('3-capture-notice');
+  await click('Start anyway');
+
+  check(
+    'start: asks for system audio the first time',
+    await until(() => seen('Permissions Required'))
+  );
+  await shot('4-permissions');
+  await click('Grant Access');
+  check(
+    'start: macOS lets the app hear the Mac',
+    await until(() => configStore.getConfig().systemAudioHeard === true, 25_000)
+  );
+  await shot('5-permissions-granted');
+  await js(
+    `[...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText === 'Start').click()`
+  );
+  check('interview: runs', await until(() => running() === 'running', 40_000));
+  check(
+    'interview: both channels are connected',
+    await until(() => backend.sockets.filter((s) => s.open).length === 2)
+  );
+
+  // The canceller needs a moment of sound before it has the echo.
+  const speaking = new Promise((resolve) => spawn('say', [SPEECH]).on('exit', resolve));
+  await sleep(4_000);
+  backend.sockets.forEach((socket) => socket.reset());
+  await speaking;
+  const levels = backend.sockets.map((socket) => socket.level());
+  const [quiet, loud] = [...levels].sort((a, b) => a - b);
+  console.log(`  info what the backend heard: microphone ${quiet} dB, interviewer ${loud} dB`);
+  check('interview: the interviewer reaches the backend', loud > -45);
+  check('interview: and is not in the microphone as well', loud - quiet >= 15);
+
+  const interviewer = backend.sockets[levels.indexOf(loud)];
+  interviewer.send({ type: 'final', content: QUESTION });
+  check('interview: the question gets a suggestion', await until(() => seen('31 to 52 percent')));
+  await shot('6-interview');
+}
+
+async function stealth() {
+  const docked = () => app.dock.isVisible();
+  check('stealth: the Dock icon is there before', docked());
+  if (!press(KEY.m)) return check('stealth: the shortcut can be pressed', false);
+  check('stealth: ⌃⌥M hides the Dock icon', await until(() => !docked(), 5_000));
+  check('stealth: stays above other apps', win.isAlwaysOnTop());
+  check('stealth: follows to every Space and over full screen', win.isVisibleOnAllWorkspaces());
+  await shot('7-stealth');
+  await sleep(1_500);
+  press(KEY.m);
+  check('stealth: ⌃⌥M brings the Dock icon back', await until(docked, 6_000));
+  check(
+    'stealth: and lets other windows on top again',
+    await until(() => !win.isAlwaysOnTop(), 3_000)
+  );
+
+  const before = backend.images;
+  press(KEY.f9);
+  check('⌃⌥F9 captures the screen', await until(() => backend.images > before, 15_000));
+}
+
+app.whenReady().then(async () => {
+  let code = 1;
+  try {
+    await until(() => (win = BrowserWindow.getAllWindows()[0]));
+    if (win.webContents.isLoading())
+      await new Promise((resolve) => win.webContents.once('did-finish-load', resolve));
+    // BlackHole is a virtual microphone, which the app rightly leaves alone. Named like the Mac's own
+    // it gets what the Mac's own would; the sound is the same.
+    const page = win.webContents.debugger;
+    page.attach('1.3');
+    await page.sendCommand('Page.enable');
+    await page.sendCommand('Page.addScriptToEvaluateOnNewDocument', {
+      source: `{ const list = MediaDevices.prototype.enumerateDevices;
+        MediaDevices.prototype.enumerateDevices = async function () {
+          return (await list.call(this)).filter((d) => d.kind !== 'audioinput' || d.label.startsWith('BlackHole'))
+            .map((d) => ({ deviceId: d.deviceId, groupId: d.groupId, kind: d.kind,
+              label: d.kind === 'audioinput' ? 'MacBook Pro Microphone' : d.label }));
+        }; }`,
+    });
+    win.webContents.reload();
+    if (!(await until(() => seen('Start live assistant').catch(() => false), 60_000)))
+      throw new Error(`no home screen: ${await js('document.body.innerText')}`);
+    await shot('1-home');
+
+    await chrome();
+    await interview();
+    await stealth();
+
+    if (press(KEY.q)) {
+      check('⌃⌥Q stops the interview', await until(() => running() === 'idle', 20_000));
+      check('and hangs up both channels', await until(() => backend.sockets.every((s) => !s.open)));
+    }
+    await shot('8-after');
+    console.log(failures.length ? `\n${failures.length} failed.` : '\nAll checks passed.');
+    code = failures.length ? 1 : 0;
+  } catch (error) {
+    console.error('  FAIL', error);
+    if (win) await shot('failed').catch(() => {});
+  }
+  app.exit(code);
+});

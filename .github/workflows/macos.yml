@@ -1,22 +1,11 @@
 name: macOS
 
-# What only shows up on a Mac: the permission gate, the permission texts in the built app, and the
-# system audio capture itself. No signing secrets, so a signed build still needs trying by hand.
+# What only shows up on a Mac, run on real ones before anything is merged: the permission gate, the
+# system audio capture and echo cancellation, the whole app through a live interview, and the built
+# app. No signing secrets, so a signed build still needs trying by hand.
 on:
-  push:
-    paths:
-      - '.github/workflows/macos.yml'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'build/**'
-      - 'test/mac/**'
-      - 'src/main/ipc/permissions.ts'
-      - 'src/main/ipc/transcript.ts'
-      - 'src/main/preload.cts'
-      - 'src/renderer/components/custom/permission-gate-dialog.tsx'
-      - 'src/renderer/hooks/use-permissions.ts'
-      - 'src/renderer/lib/system-audio.ts'
-      - 'src/renderer/i18n/locales/en.ts'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -27,10 +16,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  permissions:
-    name: Permission gate and system audio
-    runs-on: macos-latest
-    timeout-minutes: 25
+  test:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS 26, Apple silicon
+            os: macos-26
+            arch: arm64
+          - name: macOS 15, Apple silicon
+            os: macos-15
+            arch: arm64
+          - name: macOS 15, Intel
+            os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -50,33 +52,67 @@ jobs:
       - name: Main-process tests
         run: pnpm test:main
 
-      # The machine has no sound output. BlackHole is one, and what is played into it can be captured.
+      - name: Permission gate
+        run: pnpm test:mac-gate
+
+      # The machine has no sound output. BlackHole is one, and what is played into it comes back in
+      # through its microphone.
       - name: Give the machine a sound output
         run: |
           brew install blackhole-2ch switchaudio-osx
           sudo killall coreaudiod
           sleep 3
           SwitchAudioSource -t output -s 'BlackHole 2ch'
-          SwitchAudioSource -a
-
-      - name: Permission gate
-        run: pnpm test:mac-gate
-
-      - name: System audio, allowed
-        run: |
-          test/mac/set-permission.sh 2
-          pnpm exec electron test/mac/system-audio.mjs allowed
+          SwitchAudioSource -t input -s 'BlackHole 2ch'
 
       - name: System audio, refused
         run: |
           test/mac/set-permission.sh 0
           pnpm exec electron test/mac/system-audio.mjs refused
 
-      - name: Permission texts in the built app
+      - name: System audio, allowed
+        run: |
+          test/mac/set-permission.sh 2
+          pnpm exec electron test/mac/system-audio.mjs allowed
+
+      - name: The whole app
+        env:
+          NODE_ENV: development
+        run: |
+          pnpm dev --port 15173 --strictPort > vite.log 2>&1 &
+          pnpm exec wait-on --timeout 60000 http://localhost:15173
+          pnpm exec electron test/mac/app.mjs
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots ${{ matrix.name }}
+          path: mac-shots
+          if-no-files-found: ignore
+
+      - name: Build the app
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
           pnpm build
-          pnpm exec electron-builder --mac --dir --arm64 --publish never -c.mac.forceCodeSigning=false -c.mac.notarize=false -c.mac.identity=-
+          pnpm exec electron-builder --mac --dir --$ARCH --publish never -c.mac.forceCodeSigning=false -c.mac.notarize=false -c.mac.identity=-
           plist="$(ls -d release/mac*/*.app)/Contents/Info.plist"
           for key in NSAudioCaptureUsageDescription NSMicrophoneUsageDescription; do
             /usr/libexec/PlistBuddy -c "Print :$key" "$plist"
           done
+
+      - name: The built app loads its native parts and starts
+        run: |
+          node test/verify-packaged-sharp.mjs release
+          node test/smoke-packaged-launch.mjs release
+
+  # One name for the merge rule to require, whatever Macs the list above holds.
+  mac:
+    name: macOS
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every Mac passed
+        run: test "${{ needs.test.result }}" = success
