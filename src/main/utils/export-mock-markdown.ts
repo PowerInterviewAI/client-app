@@ -6,12 +6,15 @@ import {
   MockReport,
 } from '../types/mock-interview.js';
 import { getExportLabels } from './export-labels.js';
+import { buildAppVersionLine } from './export-markdown.js';
 
 interface ExportMockMarkdownInput {
   setup: MockInterviewSetup;
   answers: MockAnswer[];
   report: MockReport | null;
   language: Language;
+  /** Version of the app writing the report. */
+  appVersion: string;
 }
 
 /**
@@ -27,8 +30,8 @@ interface ExportMockMarkdownInput {
  * **The heading levels are the live export's, not a second scheme.** Both documents are rendered
  * by the same `convertMarkdownToDocx` options (`MOCK_DOCX_OPTIONS` in `tools.service.ts`), which
  * centre H1 and H5 and leave everything else ranged left - a style sheet written for the live
- * report's shape: an H1 title, one centred H5 carrying the timestamp under it, and `#### ***…***`
- * for every labelled entry inside a section.
+ * report's shape: an H1 title, centred H5s carrying the timestamp and the app version under it,
+ * and `#### ***…***` for every labelled entry inside a section.
  *
  * This file used to ignore that and pick levels by depth instead: `##` for the score, `###` for
  * strengths, `####` for each question and `#####` for "Your Answer", "Score" and "Stronger
@@ -43,6 +46,7 @@ export function buildMockExportMarkdown({
   answers,
   report,
   language,
+  appVersion,
 }: ExportMockMarkdownInput): string {
   const labels = getExportLabels(language);
   const datetimeNow = new Date().toLocaleString();
@@ -54,11 +58,13 @@ export function buildMockExportMarkdown({
 
   const lines: string[] = [];
 
-  // Title and timestamp, in the two levels the docx style centres - the same pair the live
-  // export produces by splicing its H5 date line under the summary's own H1.
+  // Title, timestamp and app version, in the two levels the docx style centres - the same block
+  // the live export produces by splicing its H5 lines under the summary's own H1.
   lines.push(`# **${labels.mockInterview}${role ? ` - ${role}` : ''}**`);
   lines.push('');
   lines.push(`##### ${labels.dateTime}: ${datetimeNow}`);
+  lines.push('');
+  lines.push(buildAppVersionLine(appVersion));
   lines.push('');
 
   if (report) {

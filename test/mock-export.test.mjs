@@ -44,6 +44,7 @@ export async function run() {
       ],
     },
     language: Language.English,
+    appVersion: '1.2.3',
   });
 
   check(
@@ -66,6 +67,7 @@ export async function run() {
     ],
     report: null,
     language: Language.English,
+    appVersion: '1.2.3',
   });
 
   check('a missing role does not reach the title', !withoutRole.includes('undefined'));
@@ -75,18 +77,20 @@ export async function run() {
     answers: [],
     report: null,
     language: Language.English,
+    appVersion: '1.2.3',
   });
 
   check('a blank role is treated as absent', withBlankRole.includes('# **Mock Interview**\n'));
 
   // Both documents are rendered by one docx style sheet that centres H1 and H5 and leaves the
   // rest ranged left, so the level a label is written at is what decides whether it comes out
-  // centred over its own body text. H5 belongs to the timestamp line and to nothing else: this
-  // file used to reach for it for "Your Answer", "Score" and "Stronger Answer", which put three
+  // centred over its own body text. H5 belongs to the timestamp and app version lines and to nothing else:
+  // this file used to reach for it for "Your Answer", "Score" and "Stronger Answer", which put three
   // centred labels in every question of every exported report.
   const h5Lines = withReport.split('\n').filter((line) => line.startsWith('#####'));
-  check('the only centred sub-heading is the timestamp', h5Lines.length === 1);
-  check('and it is the timestamp', h5Lines[0].includes('Date/Time'));
+  check('the only centred sub-headings are the two under the title', h5Lines.length === 2);
+  check('the first is the timestamp', h5Lines[0].includes('Date/Time'));
+  check('the second is the app version', h5Lines[1] === '##### Power Interview AI v1.2.3');
   check('includes the overall score', withReport.includes('Score: 82/100'));
   check('includes strengths', withReport.includes('Clear communication'));
   check('includes gaps', withReport.includes('Limited depth on scaling'));
@@ -107,6 +111,7 @@ export async function run() {
     ],
     report: null,
     language: Language.English,
+    appVersion: '1.2.3',
   });
   check(
     'a missing report still includes the question',
@@ -122,6 +127,7 @@ export async function run() {
     answers: [{ question: 'Skipped one.', kind: 'technical', answer: '', skipped: true }],
     report: null,
     language: Language.English,
+    appVersion: '1.2.3',
   });
   check('a skipped question renders a placeholder rather than nothing', withSkip.endsWith('\n-'));
 

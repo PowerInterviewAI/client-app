@@ -1,5 +1,6 @@
 import { convertMarkdownToDocx } from '@mohtasham/md-to-docx';
 import { createHash } from 'crypto';
+import { app } from 'electron';
 import fs from 'fs/promises';
 
 import { LLMApi } from '../api/llm.js';
@@ -102,6 +103,7 @@ class ToolsService {
       // Same setting the summary was requested in, so the words this file adds around it are in
       // the language the rest of the document is written in.
       language: conf.language,
+      appVersion: app.getVersion(),
     });
 
     const isMarkdown = format === 'md';
@@ -148,6 +150,7 @@ class ToolsService {
       answers: session.answers,
       report: session.report,
       language: mockInterviewService.getLanguage(),
+      appVersion: app.getVersion(),
     });
 
     const isMarkdown = format === 'md';
@@ -155,7 +158,7 @@ class ToolsService {
     const strings = uiStrings();
     const { canceled, filePath } = await showSaveDialog({
       title: strings.saveMockReportTitle,
-      defaultPath: generateExportFilename(format, 'mock-interview'),
+      defaultPath: generateExportFilename(format, 'pia-mock'),
       filters: isMarkdown
         ? [{ name: strings.markdownFilter, extensions: ['md'] }]
         : [{ name: strings.wordFilter, extensions: ['docx'] }],

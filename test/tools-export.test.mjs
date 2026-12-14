@@ -36,10 +36,17 @@ export async function run() {
     transcripts,
     suggestions,
     language: Language.English,
+    appVersion: '1.2.3',
   });
 
   check('keeps the summary', md.includes('# **Report**'));
   check('stamps the export time under the title', md.includes('##### Date/Time:'));
+  check(
+    'and the app version under that',
+    /^# \*\*Report\*\*\n\n##### Date\/Time: .+\n\n##### Power Interview AI v1\.2\.3\nBody text\./.test(
+      md
+    )
+  );
   check('emits the transcripts section', md.includes('# **Transcripts**'));
   check('emits the suggestions section', md.includes('# **Suggestions**'));
   check('labels the candidate by name', md.includes('| Ada Lovelace***'));
@@ -68,6 +75,7 @@ export async function run() {
     transcripts,
     suggestions: [...unfinished, ...suggestions],
     language: Language.English,
+    appVersion: '1.2.3',
   });
   check(
     'keeps finished suggestions',
@@ -89,10 +97,16 @@ export async function run() {
       { ...turnAnswer(4, 1, 'Half'), state: 'stopped' },
     ],
     language: Language.English,
+    appVersion: '1.2.3',
   });
   check(
     'a question that grew is exported once, with its newest finished answer',
     !grown.includes('Replaced.') && grown.includes('Covers both.') && grown.includes('Next turn.')
+  );
+
+  check(
+    'a report with no summary still carries the app version',
+    grown.startsWith('##### Date/Time:') && grown.includes('##### Power Interview AI v1.2.3\n')
   );
 
   const onlyUnfinished = buildExportMarkdown({
@@ -101,6 +115,7 @@ export async function run() {
     transcripts,
     suggestions: unfinished,
     language: Language.English,
+    appVersion: '1.2.3',
   });
   check(
     'omits the suggestions heading when none finished',
@@ -113,6 +128,7 @@ export async function run() {
     transcripts: [],
     suggestions: [],
     language: Language.English,
+    appVersion: '1.2.3',
   });
   check('omits the transcripts heading when there are none', !empty.includes('# **Transcripts**'));
   check('omits the suggestions heading when there are none', !empty.includes('# **Suggestions**'));
@@ -127,6 +143,7 @@ export async function run() {
     transcripts,
     suggestions,
     language: Language.Spanish,
+    appVersion: '1.2.3',
   });
   check(
     'the transcripts heading follows the interview language',
@@ -194,9 +211,24 @@ export async function run() {
   check('names the Word export .docx', docxName.endsWith('.docx'));
   check('names the Markdown export .md', mdName.endsWith('.md'));
   check(
-    'keeps the report-<timestamp> stem',
-    /^report-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.(docx|md)$/.test(mdName)
+    'names the live report pia-live_<date>_<time>',
+    /^pia-live_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}m\d{2}\.md$/.test(mdName)
   );
+  const dated = (...parts) => generateExportFilename('docx', 'pia-mock', new Date(...parts));
+  check(
+    'takes the mock prefix, and zero-pads the date and time',
+    dated(2026, 0, 5, 0, 7, 9) === 'pia-mock_2026-01-05_00h07m09.docx'
+  );
+  const inOrder = [
+    dated(2025, 11, 31, 23, 59),
+    dated(2026, 0, 5, 9, 5),
+    dated(2026, 0, 5, 13, 0, 5),
+    dated(2026, 0, 5, 13, 0, 40),
+    dated(2026, 0, 10, 1, 0),
+    dated(2026, 9, 1, 0, 0),
+  ];
+  check('two exports in one minute get different names', new Set(inOrder).size === inOrder.length);
+  check('sorting by name sorts by date', [...inOrder].reverse().sort().join() === inOrder.join());
   // `format` crosses IPC from the renderer, where the type annotation is erased.
   check(
     'falls back to docx for an unknown format',

@@ -10,6 +10,16 @@ interface ExportMarkdownInput {
   suggestions: LiveSuggestion[];
   /** Interview language. Decides the words this file adds around the model's summary. */
   language: Language;
+  /** Version of the app writing the report. Passed in, since this file cannot import `electron`. */
+  appVersion: string;
+}
+
+/**
+ * The line under the export timestamp that says which build wrote the report. Shared by both
+ * exports. It is a product name and a number, so it has no entry in `export-labels.ts`.
+ */
+export function buildAppVersionLine(appVersion: string): string {
+  return `##### Power Interview AI v${appVersion}`;
 }
 
 /**
@@ -22,21 +32,22 @@ export function buildExportMarkdown({
   transcripts,
   suggestions,
   language,
+  appVersion,
 }: ExportMarkdownInput): string {
   // The summary already arrives in the interview language, headings included - the summarize
   // prompt asks for that explicitly. These are the words this file adds on top of it, and
   // leaving them English is what made the export a half-translated document.
   const labels = getExportLabels(language);
 
-  // Add Date/Time to summary (insert after first line)
-  let summaryPart = summary;
-  if (summaryPart) {
-    const lines = summaryPart.split('\n');
-    if (lines.length > 0) {
-      const datetimeNow = new Date().toLocaleString();
-      lines.splice(1, 0, `\n##### ${labels.dateTime}: ${datetimeNow}`);
-      summaryPart = lines.join('\n');
-    }
+  // Add Date/Time and the app version to the summary (insert after first line). With no summary
+  // there is no title to go under, and they open the document instead.
+  const datetimeNow = new Date().toLocaleString();
+  const stamp = `##### ${labels.dateTime}: ${datetimeNow}\n\n${buildAppVersionLine(appVersion)}`;
+  let summaryPart = stamp;
+  if (summary) {
+    const lines = summary.split('\n');
+    lines.splice(1, 0, `\n${stamp}`);
+    summaryPart = lines.join('\n');
   }
 
   // Build Transcripts section
@@ -71,22 +82,27 @@ export function buildExportMarkdown({
   return `${summaryPart}\n\n${transcripts.length > 0 ? transcriptsPart : ''}\n\n${finished.length > 0 ? suggestionsPart : ''}`.trim();
 }
 
-export function generateExportFilename(format: ExportFormat, prefix: string = 'report'): string {
-  const d = new Date();
-
+/**
+ * `2026-12-13_23h53m07`, in local time. Year first, zero-padded and on a 24-hour clock, so sorting
+ * by name is sorting by date. Letters split the time because Windows refuses a colon. The seconds
+ * keep a second export in the same minute from suggesting the first one's name.
+ */
+function formatFilenameDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
+  const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return `${day}_${pad(d.getHours())}h${pad(d.getMinutes())}m${pad(d.getSeconds())}`;
+}
 
-  const yyyy = d.getFullYear();
-  const mm = pad(d.getMonth() + 1);
-  const dd = pad(d.getDate());
-  const hh = pad(d.getHours());
-  const min = pad(d.getMinutes());
-  const ss = pad(d.getSeconds());
-
+/** `<prefix>_<date>_<time>.<ext>` */
+export function generateExportFilename(
+  format: ExportFormat,
+  prefix: string = 'pia-live',
+  date: Date = new Date()
+): string {
   // Anything that is not an explicit `md` falls back to docx: `format` arrives over IPC from the
   // renderer, where the type annotation is erased, so an unexpected value must not reach the
   // extension.
   const ext = format === 'md' ? 'md' : 'docx';
 
-  return `${prefix}-${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}.${ext}`;
+  return `${prefix}_${formatFilenameDate(date)}.${ext}`;
 }
