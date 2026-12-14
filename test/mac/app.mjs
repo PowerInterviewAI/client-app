@@ -175,10 +175,11 @@ async function interview() {
   await click('It is up to date');
   check(
     'start: warns that a screen share may show the window',
-    await until(() => js(`!!${button('Start anyway')}`))
+    await until(() => seen('Hiding is limited on macOS'))
   );
   await shot('3-capture-notice');
-  await click('Start anyway');
+  const start = `[...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText === 'Start')`;
+  await js(`${start}.click()`);
 
   check(
     'start: asks for system audio the first time',

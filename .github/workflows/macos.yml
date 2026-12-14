@@ -124,9 +124,9 @@ jobs:
           test/mac/set-permission.sh 2
           pnpm exec electron test/mac/system-audio.mjs allowed
 
-      - name: Measure the echo canceller
+      - name: Look for gaps in the sound
         if: always()
-        run: for delay in 170 350 500; do pnpm exec electron test/mac/echo-delay.mjs $delay; done
+        run: for run in 1 2 3; do pnpm exec electron test/mac/sound-gaps.mjs; done
 
       - name: The whole app
         if: always()
