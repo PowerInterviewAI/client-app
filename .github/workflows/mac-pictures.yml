@@ -20,13 +20,8 @@ concurrency:
 
 jobs:
   take:
-    name: Take the pictures (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        # Either will do; GitHub is often short of one of them.
-        os: [macos-26, macos-15-intel]
-    runs-on: ${{ matrix.os }}
+    name: Take the pictures
+    runs-on: macos-26
     timeout-minutes: 25
     steps:
       - name: Checkout
@@ -94,7 +89,6 @@ jobs:
           for key in CFBundleName CFBundleDisplayName; do
             /usr/libexec/PlistBuddy -c "Set :$key 'Power Interview AI'" "$app/Contents/Info.plist"
           done
-          codesign --force --deep --sign - "$app"
 
       - name: Take the pictures
         env:
@@ -108,5 +102,5 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: mac-pictures ${{ matrix.os }}
+          name: mac-pictures
           path: mac-pictures
