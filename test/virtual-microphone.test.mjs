@@ -73,10 +73,18 @@ export async function run() {
       live
     )
   );
-  check('live session: macOS is not left out of echo cancellation', !/\bisMac\b/.test(live));
+  check(
+    'live session: macOS is not left out of echo cancellation',
+    !/\bisMac\b/.test(
+      live.slice(
+        live.indexOf('async function openLiveMicrophone'),
+        live.indexOf("echoCancellation: 'all'")
+      )
+    )
+  );
   check(
     'live session: a canceller that ends the microphone is not asked for again',
-    /addEventListener\('ended'[\s\S]*?canceller\.failed = true/.test(live) &&
+    /onRefused\(track, \(\) => \{[\s\S]*?canceller\.failed = true/.test(live) &&
       live.includes('openLiveMicrophone(deviceId, this.canceller)')
   );
 

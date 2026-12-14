@@ -1,4 +1,7 @@
+import { useConfigStore } from '@/hooks/use-config-store';
 import { currentTranslation } from '@/i18n';
+import { isMac } from '@/lib/consts';
+import { openSystemAudio } from '@/lib/system-audio';
 import { getElectron } from '@/lib/utils';
 import { DEFAULT_LANGUAGE, Language } from '@/types/language';
 
@@ -10,7 +13,6 @@ const WS_OPEN_TIMEOUT_MS = 5000;
 const WS_RETRY_MAX_ATTEMPTS = 5;
 const WS_RETRY_BASE_DELAY_MS = 1000;
 const WS_RETRY_MAX_DELAY_MS = 8000;
-const GET_DISPLAY_MEDIA_TIMEOUT_MS = 20000;
 
 // Capture health, checked once a second per channel while a session runs. See `checkCapture`.
 const CAPTURE_CHECK_INTERVAL_MS = 1000;
@@ -96,12 +98,26 @@ export async function openMicrophone(constraints: MediaStreamConstraints): Promi
   }
 }
 
+/** Calls back for a track that arrives ended or ends at once. Not for our own `track.stop()`. */
+function onRefused(track: MediaStreamTrack | undefined, callback: () => void): void {
+  if (!track) return;
+  if (track.readyState === 'ended') {
+    callback();
+    return;
+  }
+  const openedAt = Date.now();
+  track.addEventListener('ended', () => {
+    if (Date.now() - openedAt <= CAPTURE_REFUSED_WINDOW_MS) callback();
+  });
+}
+
 // Virtual cables and mixers. Another app plays the candidate's voice into them.
 const VIRTUAL_MICROPHONE =
   /virtual|voicemeeter|vb-audio|vb-cable|blackhole|soundflower|loopback audio/i;
 
-// A microphone whose track ends this soon after opening was ended by its echo canceller.
-const CANCELLER_FAILURE_WINDOW_MS = 5_000;
+// A track that ends this soon after opening was refused, not unplugged: the microphone's by its
+// echo canceller, the system audio's by macOS.
+const CAPTURE_REFUSED_WINDOW_MS = 5_000;
 
 async function isVirtualMicrophone(deviceId: string | null): Promise<boolean> {
   const devices = await navigator.mediaDevices.enumerateDevices();
@@ -144,10 +160,7 @@ async function openLiveMicrophone(
       const applied: unknown = track?.getSettings().echoCancellation;
       console.info(`[LiveTranscription] microphone echoCancellation=${applied}`);
       if (applied === 'all') {
-        const openedAt = Date.now();
-        // Not fired by our own `track.stop()`.
-        track.addEventListener('ended', () => {
-          if (Date.now() - openedAt > CANCELLER_FAILURE_WINDOW_MS) return;
+        onRefused(track, () => {
           console.warn('[LiveTranscription] microphone ended by its echo canceller');
           canceller.failed = true;
         });
@@ -159,6 +172,15 @@ async function openLiveMicrophone(
     }
   }
   return openMicrophone({ audio: device ?? true, video: false });
+}
+
+/** Has the next start ask for the System Audio Recording permission again. */
+function forgetSystemAudio(): void {
+  const { config, updateConfig } = useConfigStore.getState();
+  if (!config?.systemAudioHeard) return;
+  updateConfig({ systemAudioHeard: false }).catch((error) => {
+    console.error('[LiveTranscription] could not forget the system audio check:', error);
+  });
 }
 
 export interface AudioWsStreamOptions {
@@ -1138,7 +1160,8 @@ class LiveTranscriptionService {
     this.canceller = { failed: false };
     this.micStream = await openLiveMicrophone(micDeviceId, this.canceller);
 
-    this.loopbackStream = await this.acquireLoopbackStream();
+    this.loopbackStream = await openSystemAudio();
+    if (isMac) onRefused(this.loopbackStream.getAudioTracks()[0], forgetSystemAudio);
 
     const onTranscript = async (payload: {
       channel: Channel;
@@ -1190,36 +1213,6 @@ class LiveTranscriptionService {
   }
 
   /**
-   * The system-audio stream ch_0 transcribes: loopback through `getDisplayMedia`, video dropped.
-   */
-  private async acquireLoopbackStream(): Promise<MediaStream> {
-    const electron = getElectron();
-    if (!electron) throw new Error('Electron API not available');
-
-    let displayStream: MediaStream;
-    try {
-      await electron.transcription.enableLoopbackAudio();
-      displayStream = await Promise.race([
-        navigator.mediaDevices.getDisplayMedia({ audio: true, video: true }),
-        new Promise<never>((_, reject) =>
-          window.setTimeout(
-            () => reject(new Error(currentTranslation().assistant.screenCaptureTimedOut)),
-            GET_DISPLAY_MEDIA_TIMEOUT_MS
-          )
-        ),
-      ]);
-    } finally {
-      await electron.transcription.disableLoopbackAudio().catch(() => {});
-    }
-
-    displayStream.getVideoTracks().forEach((track) => {
-      track.stop();
-      displayStream.removeTrack(track);
-    });
-    return displayStream;
-  }
-
-  /**
    * Replace a loopback stream whose track ended - which is what Windows does to it when another
    * app takes the output device in exclusive mode (#164). Acquire first, swap, then release, the
    * same order the microphone path keeps.
@@ -1228,7 +1221,7 @@ class LiveTranscriptionService {
     const channel = this.loopbackChannel;
     if (!channel) return;
 
-    const nextStream = await this.acquireLoopbackStream();
+    const nextStream = await openSystemAudio();
     if (this.loopbackChannel !== channel) {
       nextStream.getTracks().forEach((track) => track.stop());
       return;
