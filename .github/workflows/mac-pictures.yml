@@ -81,6 +81,8 @@ jobs:
           node test/mac/dock-shown.mjs
           osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
           node test/mac/dock-shown.mjs
+          # Out of the way: the Dock of this Mac does not show the app that runs.
+          osascript -e 'tell application "System Events" to tell dock preferences to set autohide to true'
 
           node test/mac/wallpaper.mjs "$RUNNER_TEMP/wallpaper.bmp"
           sips -s format png "$RUNNER_TEMP/wallpaper.bmp" --out "$RUNNER_TEMP/wallpaper.png"

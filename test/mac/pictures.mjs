@@ -4,7 +4,7 @@
  *
  *   NODE_ENV=development electron test/mac/pictures.mjs     (with `pnpm dev` on port 15173)
  */
-import { app, BrowserWindow, screen, systemPreferences } from 'electron';
+import { app, BrowserWindow, desktopCapturer, screen, systemPreferences } from 'electron';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,7 +33,7 @@ fs.writeFileSync(
     window: {
       bounds: { x: 60, y: 60, width: 1000, height: 640 },
       zoomFactor: zoom,
-      stealthOpacity: 0.75,
+      stealthOpacity: 0.8,
     },
     runtime: {
       sessionToken: 'sample',
@@ -126,7 +126,19 @@ async function notes(x, y, width, height) {
     ],
     { stdio: 'ignore' }
   );
-  await sleep(8_000);
+  // Chrome takes its time when it is opened for the first time.
+  await until(
+    'the notes',
+    async () =>
+      (
+        await desktopCapturer.getSources({
+          types: ['window'],
+          thumbnailSize: { width: 0, height: 0 },
+        })
+      ).some((source) => source.name.includes('Northwind Travel')),
+    90_000
+  );
+  await sleep(4_000);
   return chrome;
 }
 
@@ -224,8 +236,11 @@ async function take() {
       width: area.width - notesWidth - 3 * gap,
       height,
     });
-    app.focus({ steal: true });
-    win.focus();
+    await until('the app in front', () => {
+      app.focus({ steal: true });
+      win.focus();
+      return win.isFocused();
+    });
     await shoot('desktop-interview');
 
     // Stealth floats over what one is working in.
