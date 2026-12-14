@@ -40,6 +40,11 @@ function readInput(input: LiveInput): InputView {
   };
 }
 
+/** Ends a phrase for the aria-label, unless it already ends on its own punctuation. */
+function sentence(text: string): string {
+  return /[.…!?。！？]$/.test(text) ? text : `${text}.`;
+}
+
 function sameView(a: InputView, b: InputView): boolean {
   return a.stream === b.stream && a.health === b.health;
 }
@@ -126,7 +131,7 @@ export function LiveSignal({
       <TooltipTrigger asChild>
         <div
           role="status"
-          aria-label={`${label}. ${lines.join('. ')}. ${hint}`}
+          aria-label={[label, ...lines, hint].map(sentence).join(' ')}
           className={cn(
             'flex items-center gap-2 border text-xs font-medium',
             variant === 'bar' ? 'h-8 rounded-lg px-2.5' : 'h-6 rounded px-2',
@@ -143,21 +148,21 @@ export function LiveSignal({
               healthy ? 'bg-emerald-500' : 'animate-pulse bg-destructive'
             )}
           />
-          {/* The bar is full at the 840px minimum width, so "Listening" - the state nobody needs
-              to read - is dropped there and the meters carry it, with the tooltip and the
-              aria-label holding the words. A problem always shows: it is the one to notice. */}
-          <span className={cn('max-w-28 truncate', healthy && 'hidden min-[1000px]:inline')}>
-            {label}
-          </span>
+          {/* The bar is full below 1000px, and a label shown only on a failure took it to a
+              second row, moving every control at the moment something went wrong. So the label
+              is dropped there in every state: the pill turns red and the failing input's icon
+              pulses, and the tooltip and the aria-label hold the words. */}
+          <span className="hidden max-w-28 truncate min-[1000px]:inline">{label}</span>
           <InputMeter icon={Mic} view={mic} />
           <InputMeter icon={Volume2} view={system} />
         </div>
       </TooltipTrigger>
-      <TooltipContent>
+      <TooltipContent className="max-w-80">
         {lines.map((line) => (
           <p key={line}>{line}</p>
         ))}
-        <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+        {/* The locales use " - " where a dash would go; a wrap there started a line on it. */}
+        <p className="mt-1 text-xs text-muted-foreground">{hint.replace(/ - /g, ' - ')}</p>
       </TooltipContent>
     </Tooltip>
   );
