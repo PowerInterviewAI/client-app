@@ -158,7 +158,8 @@ async function take() {
   app.setActivationPolicy('regular');
   await app.dock.show();
   app.dock.setIcon(path.join(root, 'build/icon.png'));
-  await sleep(4_000);
+  // Long enough for the Dock to take up the app.
+  await sleep(30_000);
   await refreshDock();
   app.focus({ steal: true });
   win.focus();

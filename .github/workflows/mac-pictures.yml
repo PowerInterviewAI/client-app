@@ -19,7 +19,11 @@ concurrency:
 
 jobs:
   take:
-    name: Take the pictures
+    name: Take the pictures (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [windows, stealth]
     # Intel, because GitHub often has no Apple silicon Mac free.
     runs-on: macos-26-intel
     timeout-minutes: 25
@@ -74,25 +78,15 @@ jobs:
           killall Finder || true
 
           # One of Apple's own desktop pictures. The Dock stays as a new Mac has it: it is full of icons.
-          mkdir -p mac-pictures/wallpapers
-          find '/System/Library/Desktop Pictures' -maxdepth 2 -iname '*.heic' -o -maxdepth 2 -iname '*.jpg' | sort | tee wallpapers.txt
-          while read -r picture; do
-            sips -s format jpeg -Z 480 "$picture" --out "mac-pictures/wallpapers/$(basename "${picture%.*}").jpg" > /dev/null || true
-          done < wallpapers.txt
-          for name in Tahoe Sequoia Sonoma Ventura Monterey 'Big Sur' .; do
-            picture="$(grep -i "/[^/]*$name[^/]*$" wallpapers.txt | head -1 || true)"
-            [ -n "$picture" ] && break
-          done
-          echo "  wallpaper $picture"
-          sips -s format png -Z 2560 "$picture" --out "$RUNNER_TEMP/wallpaper.png"
-          osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$RUNNER_TEMP/wallpaper.png\""
+          osascript -e 'tell application "System Events" to tell every desktop to set picture to "/System/Library/Desktop Pictures/Sonoma.heic"'
 
-          # Chrome, which shows the notes, is slow the first time.
-          '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' --user-data-dir="$RUNNER_TEMP/chrome" --no-first-run --no-default-browser-check --use-mock-keychain about:blank > /dev/null 2>&1 &
+          # Chrome, which shows the notes, is slow the first time. The Dock of these Macs takes up one
+          # app and then no more: that is ours, except in stealth, where it has no icon.
+          '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' ${{ matrix.part != 'stealth' && '--headless=new' || '' }} \
+            --user-data-dir="$RUNNER_TEMP/chrome" --no-first-run --no-default-browser-check --use-mock-keychain about:blank > /dev/null 2>&1 &
           sleep 25
           kill %1
           sleep 3
-          screencapture -x mac-pictures/setup.png
 
       # The menu bar shows the name Electron's own bundle carries.
       - name: The app's name
@@ -114,5 +108,5 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: mac-pictures
+          name: mac-pictures-${{ matrix.part }}
           path: mac-pictures
