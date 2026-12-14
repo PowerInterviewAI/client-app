@@ -81,6 +81,13 @@ const click = async (text) => {
     throw new Error(`no button "${text}"; on screen: ${await js('document.body.innerText')}`);
   await js(`${button(text)}.click()`);
 };
+/** The open dialog's Start, once it can be pressed. */
+async function clickStart() {
+  const start = `[...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText === 'Start')`;
+  if (!(await until(() => js(`${start}?.disabled === false`))))
+    throw new Error('Start cannot be pressed');
+  await js(`${start}.click()`);
+}
 /** The screen as a person sees it, traffic lights included. */
 async function shot(name) {
   if (cancellerOff) return; // the full run's pictures are the ones to keep
@@ -183,8 +190,7 @@ async function interview() {
     await until(() => seen('Hiding is limited on macOS'))
   );
   await shot('3-capture-notice');
-  const start = `[...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText === 'Start')`;
-  await js(`${start}.click()`);
+  await clickStart();
 
   check(
     'start: asks for system audio the first time',
@@ -197,9 +203,7 @@ async function interview() {
     await until(() => configStore.getConfig().systemAudioHeard === true, 25_000)
   );
   await shot('5-permissions-granted');
-  await js(
-    `[...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText === 'Start').click()`
-  );
+  await clickStart();
   check('interview: runs', await until(() => running() === 'running', 40_000));
   check(
     'interview: both channels are connected',
