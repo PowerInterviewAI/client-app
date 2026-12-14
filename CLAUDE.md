@@ -423,12 +423,17 @@ the damaging half is the suggestion. The echo lands as `Self` speech, so `sendHe
 was just asked**, with no error anywhere. The question itself stays on screen.
 See #111.
 
-**On Windows 11 the echo is taken out before it is transcribed.** The live microphone is opened with
+**On Windows 11 and macOS the echo is taken out before it is transcribed.** The live microphone is opened with
 `echoCancellation: 'all'` (`openLiveMicrophone` in
 [live-transcription.service.ts](src/renderer/services/live-transcription.service.ts)), which cancels
 everything the system plays. The default cancels only what this app plays, and the interviewer is
-played by another one. Windows 10 falls back to the default by itself, and macOS is left on it until
-it has been tried there, so on those the echo is as described above.
+played by another one. Windows 10 falls back to the default by itself, so there the echo is as
+described above.
+
+**Not yet tried on a Mac.** It needs the System Audio Recording permission
+(`NSAudioCaptureUsageDescription`), and without it the canceller can be fed silence and report
+nothing. Where it cannot listen at all, Chromium ends the microphone; `canceller.failed` then opens
+it without for the rest of the session, since reopening it the same way would end it again.
 
 Off for a virtual microphone: the candidate's voice is *played into* a cable, so it counts as system
 audio, and all of it was cancelled.

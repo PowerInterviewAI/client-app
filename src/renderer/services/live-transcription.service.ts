@@ -1,5 +1,4 @@
 import { currentTranslation } from '@/i18n';
-import { isMac } from '@/lib/consts';
 import { getElectron } from '@/lib/utils';
 import { DEFAULT_LANGUAGE, Language } from '@/types/language';
 
@@ -98,7 +97,11 @@ export async function openMicrophone(constraints: MediaStreamConstraints): Promi
 }
 
 // Virtual cables and mixers. Another app plays the candidate's voice into them.
-const VIRTUAL_MICROPHONE = /virtual|voicemeeter|vb-audio/i;
+const VIRTUAL_MICROPHONE =
+  /virtual|voicemeeter|vb-audio|vb-cable|blackhole|soundflower|loopback audio/i;
+
+// A microphone whose track ends this soon after opening was ended by its echo canceller.
+const CANCELLER_FAILURE_WINDOW_MS = 5_000;
 
 async function isVirtualMicrophone(deviceId: string | null): Promise<boolean> {
   const devices = await navigator.mediaDevices.enumerateDevices();
@@ -114,24 +117,41 @@ async function isVirtualMicrophone(deviceId: string | null): Promise<boolean> {
  *
  * By default Chromium cancels only what this app plays, and the interviewer is played by another
  * one, so on speakers their words came back as the candidate's. `all` cancels everything the system
- * plays. Chromium has it from Windows 11 on, and falls back to the default by itself on Windows 10.
- * Not asked for on macOS until it has been tried on a Mac: it depends on the System Audio Recording
- * permission there, and without it the canceller may get silence and report nothing.
+ * plays. Chromium has it on Windows 11 and macOS 14.2, and falls back to the default by itself on
+ * Windows 10. On macOS it listens through the same System Audio Recording permission as the
+ * interviewer's channel.
  *
- * Nor for a virtual microphone. What the candidate says reaches one by being played into it, so it
- * is part of what the system plays, and all of it was cancelled.
+ * Not asked for on a virtual microphone. What the candidate says reaches one by being played into
+ * it, so it is part of what the system plays, and all of it was cancelled.
+ *
+ * Chromium ends the microphone when the canceller cannot listen to the system, and that can come
+ * after the microphone was handed over. Reopened the same way it would end again, so
+ * `canceller.failed` is set and the rest of the session goes without.
  */
-async function openLiveMicrophone(deviceId: string | null): Promise<MediaStream> {
+async function openLiveMicrophone(
+  deviceId: string | null,
+  canceller: { failed: boolean }
+): Promise<MediaStream> {
   const device = deviceId ? { deviceId: { exact: deviceId } } : null;
-  if (!isMac && !(await isVirtualMicrophone(deviceId))) {
+  if (!canceller.failed && !(await isVirtualMicrophone(deviceId))) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         // The DOM types still have this as a boolean only.
         audio: { ...device, echoCancellation: 'all' as unknown as boolean },
         video: false,
       });
-      const applied = stream.getAudioTracks()[0]?.getSettings().echoCancellation;
+      const track = stream.getAudioTracks()[0];
+      const applied: unknown = track?.getSettings().echoCancellation;
       console.info(`[LiveTranscription] microphone echoCancellation=${applied}`);
+      if (applied === 'all') {
+        const openedAt = Date.now();
+        // Not fired by our own `track.stop()`.
+        track.addEventListener('ended', () => {
+          if (Date.now() - openedAt > CANCELLER_FAILURE_WINDOW_MS) return;
+          console.warn('[LiveTranscription] microphone ended by its echo canceller');
+          canceller.failed = true;
+        });
+      }
       return stream;
     } catch (error) {
       // A microphone with echo is better than none.
@@ -1047,6 +1067,8 @@ class LiveTranscriptionService {
   // Two changes in flight resolve in completion order, not request order, so without this the
   // slower one lands last and the session ends up on a device the user already moved off.
   private micSwitchSeq = 0;
+  /** This session's system-wide echo canceller. See `openLiveMicrophone`. */
+  private canceller = { failed: false };
 
   // Both channels close for credits within an interval of each other, and the session must end
   // once, with one prompt and one toast - so the event is per session, not per channel.
@@ -1113,7 +1135,8 @@ class LiveTranscriptionService {
 
     this.micDeviceName = audioInputDeviceName;
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
-    this.micStream = await openLiveMicrophone(micDeviceId);
+    this.canceller = { failed: false };
+    this.micStream = await openLiveMicrophone(micDeviceId, this.canceller);
 
     this.loopbackStream = await this.acquireLoopbackStream();
 
@@ -1245,7 +1268,7 @@ class LiveTranscriptionService {
     const seq = ++this.micSwitchSeq;
 
     const deviceId = await resolveMicDeviceId(deviceName);
-    const nextStream = await openLiveMicrophone(deviceId);
+    const nextStream = await openLiveMicrophone(deviceId, this.canceller);
 
     // Stopped, or superseded by a later change, while getUserMedia was resolving. Releasing the
     // stream here matters in both cases: nothing else holds a reference to it, so the device
