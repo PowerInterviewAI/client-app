@@ -72,11 +72,14 @@ jobs:
             echo 'ZOOM=1.4' >> "$GITHUB_ENV"
           fi
           defaults write com.apple.dock persistent-apps -array
+          for app in /Applications/Safari.app /System/Applications/{Mail,Calendar,Notes,FaceTime}.app; do
+            defaults write com.apple.dock persistent-apps -array-add "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$app</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"
+          done
           defaults write com.apple.dock persistent-others -array
           defaults write com.apple.dock show-recents -bool false
           defaults write com.apple.dock tilesize -int 56
           defaults write com.apple.finder CreateDesktop -bool false
-          defaults write -g AppleInterfaceStyle Dark
+          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
           killall Dock Finder || true
           sleep 3
           node test/mac/wallpaper.mjs "$RUNNER_TEMP/wallpaper.bmp"

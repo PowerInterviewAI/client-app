@@ -163,6 +163,10 @@ async function take() {
   };
 
   place(975, 638);
+  app.setActivationPolicy('regular');
+  await app.dock.show();
+  app.dock.setIcon(path.join(root, 'build/icon.png'));
+  await sleep(4_000);
   app.focus({ steal: true });
   win.focus();
   await shoot('desktop-home');
@@ -202,10 +206,15 @@ async function take() {
   // The interviewer speaks throughout, so the meter moves; the louder channel is theirs.
   const speaking = spawn('sh', ['-c', `while :; do say '${Q1} ${Q2}'; done`], { detached: true });
   try {
+    // The first seconds do not count: the microphone still hears the speakers then.
+    await sleep(6_000);
+    for (const socket of backend.sockets) socket.reset();
     await sleep(8_000);
-    const loudness = (socket) =>
-      socket.levels().reduce((sum, level) => sum + 10 ** (level / 10), 0);
-    const interviewer = [...backend.sockets].sort((a, b) => loudness(b) - loudness(a))[0];
+    const loudness = (socket) => socket.levels().sort((a, b) => a - b)[socket.levels().length >> 1];
+    console.log('  loudness', backend.sockets.map(loudness).join(', '));
+    const interviewer = backend.sockets
+      .filter((socket) => socket.open)
+      .sort((a, b) => loudness(b) - loudness(a))[0];
     const asked = async (question, inAnswer) => {
       interviewer.send({ type: 'final', content: question });
       await until(`the answer to "${question}"`, () => seen(inAnswer));
@@ -253,7 +262,6 @@ app.whenReady().then(async () => {
   let code = 1;
   try {
     await until('a window', () => (win = BrowserWindow.getAllWindows()[0]));
-    app.dock.setIcon(path.join(root, 'build/icon.png'));
     if (win.webContents.isLoading())
       await new Promise((resolve) => win.webContents.once('did-finish-load', resolve));
     // The cable that stands in for the microphone gets the name of a real one.
@@ -275,6 +283,8 @@ app.whenReady().then(async () => {
     code = 0;
   } catch (error) {
     console.error(error);
+    win?.setContentProtection(false);
+    await sleep(500);
     execFileSync('screencapture', ['-x', path.join(shots, 'failed.png')]);
   }
   app.exit(code);
