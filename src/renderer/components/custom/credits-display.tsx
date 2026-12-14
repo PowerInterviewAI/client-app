@@ -21,7 +21,18 @@ interface CreditsDisplayProps {
   creditsPerMinute?: number;
   className?: string;
   style?: React.CSSProperties;
+  /**
+   * For a one-line `flex-wrap overflow-hidden` container that drops items whole when it runs short.
+   * The first item cannot wrap on its own - it is always on the first line - so without this it is
+   * clipped mid-word instead of going.
+   */
+  dropWhole?: boolean;
 }
+
+// The divider is drawn on the item after it rather than as an element of its own, so where the
+// stealth panel runs short and wraps an item out of sight, its divider goes with it instead of
+// being left at the end of the line.
+const DIVIDED = 'border-l-2 border-border pl-2';
 
 export default function CreditsDisplay({
   credits,
@@ -29,6 +40,7 @@ export default function CreditsDisplay({
   creditsPerMinute,
   className,
   style,
+  dropWhole = false,
 }: CreditsDisplayProps) {
   const t = useT();
   const now = useNow();
@@ -36,6 +48,10 @@ export default function CreditsDisplay({
 
   return (
     <div className={cn('flex text-xs font-bold gap-2', className)} style={style}>
+      {/* An empty first item whose negative margin cancels the gap after it, so the real first
+          item starts where it would have and is free to wrap out of sight like the others. It is a
+          line tall, or the first line would collapse and the second show through. */}
+      {dropWhole && <span aria-hidden="true" className="-mr-2 h-4 w-0" />}
       {subscribed && subscription.expiresAt !== null ? (
         <SubscribedSummary
           subscription={subscription}
@@ -46,8 +62,7 @@ export default function CreditsDisplay({
         <FreeSummary credits={credits} creditsPerMinute={creditsPerMinute} />
       )}
       {/* The tier, never the backend's exact model name. */}
-      <hr className="h-4 border border-border" />
-      <span className="text-muted-foreground">
+      <span className={cn('text-muted-foreground', DIVIDED)}>
         {subscribed ? t.creditsDisplay.sotaModel : t.creditsDisplay.freeModel}
       </span>
     </div>
@@ -71,16 +86,14 @@ function SubscribedSummary({
   // The end date alone: the pass length is billing detail, and on the stealth status panel it was
   // width the voice indicator needs. It stays one hover away, and in full on the plan page.
   return (
-    <>
-      <span
-        className={ending ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}
-        title={`${planLabel} - ${t.creditsDisplay.dateTime(expiresAt)}`}
-      >
-        {ending
-          ? t.creditsDisplay.endsIn(days)
-          : t.creditsDisplay.unlimitedUntil(t.creditsDisplay.date(expiresAt))}
-      </span>
-    </>
+    <span
+      className={ending ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}
+      title={`${planLabel} - ${t.creditsDisplay.dateTime(expiresAt)}`}
+    >
+      {ending
+        ? t.creditsDisplay.endsIn(days)
+        : t.creditsDisplay.unlimitedUntil(t.creditsDisplay.date(expiresAt))}
+    </span>
   );
 }
 
@@ -98,9 +111,9 @@ function FreeSummary({
   return (
     <>
       <span className="text-muted-foreground">{t.creditsDisplay.freePlan}</span>
-      <hr className="h-4 border border-border" />
       <span
         className={cn(
+          DIVIDED,
           availableMinutes >= 5
             ? 'text-muted-foreground'
             : availableMinutes >= 1

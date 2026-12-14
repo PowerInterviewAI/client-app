@@ -58,7 +58,8 @@ export default function StatusPanel({
         credits={credits}
         subscription={subscription}
         creditsPerMinute={creditsPerMinute}
-        className="ml-auto h-4 min-w-0 flex-wrap justify-end overflow-hidden font-medium"
+        className="ml-auto h-4 min-w-0 flex-wrap overflow-hidden font-medium"
+        dropWhole
       />
       <div className="flex shrink-0 items-center gap-1.5">
         <Tooltip>
