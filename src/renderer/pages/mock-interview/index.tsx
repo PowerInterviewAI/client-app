@@ -60,8 +60,8 @@ export default function MockInterviewPage() {
     isMockInterviewSessionActive(session) && session?.state !== MockInterviewState.Scoring
   );
 
-  // The control bar's setup dialog has already collected and validated a setup and shown its own
-  // headphone notice by the time it navigates here - it hands the result off through router state
+  // The control bar's setup dialog has already collected and validated a setup and confirmed
+  // the context by the time it navigates here - it hands the result off through router state
   // rather than calling `startSession` itself, so only one `useMockInterview()` instance is ever
   // mounted while the session starts (see the dialog's own comment on this).
   const pendingSetup = (location.state as { pendingSetup?: MockInterviewSetup } | null)

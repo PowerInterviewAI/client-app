@@ -54,7 +54,7 @@ export function useMockInterview() {
     // its `finally`, and that release schedules the `MOCK_TTS_TAIL_MS` tail covering room reverb
     // and Deepgram's lookahead; `stop()` force releases, which clears that timer. Calling it here
     // therefore cancelled the tail on the *normal* path, every question, leaving exactly the
-    // "reverb slipping in as stray words" the mock headphone notice warns about unmitigated.
+    // room reverb slipping into the start of the answer as stray words.
     if (state !== MockInterviewState.Speaking && state !== MockInterviewState.Listening) {
       mockTtsService.stop();
     }

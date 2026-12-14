@@ -1,5 +1,4 @@
 import ContextReminderDialog from '@/components/custom/context-reminder-dialog';
-import HeadphoneNoticeDialog from '@/components/custom/headphone-notice-dialog';
 import { MockInterviewSetupFields } from '@/components/custom/mock-interview-setup-fields';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,30 +39,24 @@ export function MockInterviewSetupDialog({
   const form = useMockInterviewSetupForm(onStart);
   const {
     starting,
-    headphoneNoticeOpen,
-    setHeadphoneNoticeOpen,
     hasContext,
     contextReminderOpen,
     setContextReminderOpen,
     confirmContext,
     editContext,
     handleStartClick,
-    startAfterNotice,
   } = form;
 
   return (
     <>
-      {/* Handed off to the headphone notice rather than stacked under it. Two modal dialogs open
+      {/* Handed off to the context reminder rather than stacked under it. Two modal dialogs open
           at once each hold their own scroll lock and pointer-events layer, and here they would
           both unmount in the same commit as a route change - the shape that already left this app
           unclickable once with menus, which is why every menu in it is `modal={false}`.
 
           Only `open` is computed; this component stays mounted either way, so the form state
-          lives through the notice and comes back untouched if the candidate cancels out of it. */}
-      <Dialog
-        open={open && !headphoneNoticeOpen && !contextReminderOpen}
-        onOpenChange={onOpenChange}
-      >
+          lives through the reminder and comes back untouched if the candidate cancels out of it. */}
+      <Dialog open={open && !contextReminderOpen} onOpenChange={onOpenChange}>
         {/* Only the fields scroll. The buttons used to scroll away with them at the minimum window
             size, leaving a form with no visible way to start. */}
         <DialogContent className="max-h-[calc(100%-2rem)] max-w-2xl">
@@ -98,13 +91,6 @@ export function MockInterviewSetupDialog({
           onOpenChange(false);
           editContext();
         }}
-      />
-
-      <HeadphoneNoticeDialog
-        open={headphoneNoticeOpen}
-        onOpenChange={setHeadphoneNoticeOpen}
-        onProceed={() => void startAfterNotice()}
-        variant="mock"
       />
     </>
   );

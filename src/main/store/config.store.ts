@@ -381,10 +381,8 @@ scrubRetiredKey('professionalMode');
 // above reads it one last time. Scrubbed after that, so the two can never disagree.
 scrubRetiredKey('mockLiveSuggestionsEnabled');
 
-// `headphoneNoticeAcknowledged` was replaced by the mock-interview-aware `HeadphoneNoticeDialog`
-// variant, which no longer has a "do not show this again" option to acknowledge (see its own
-// docstring for why). Not sensitive, but left here for the same reason `llmConf` is: nothing else
-// will ever remove it.
+// `headphoneNoticeAcknowledged` belonged to a notice asking for headphones, which is gone. Not
+// sensitive, but left here for the same reason `llmConf` is: nothing else will ever remove it.
 scrubRetiredKey('headphoneNoticeAcknowledged');
 
 // The live transcript dock is gone; the live panel shows what the interviewer says.

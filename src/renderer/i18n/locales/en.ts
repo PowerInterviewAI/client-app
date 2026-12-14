@@ -68,8 +68,7 @@ export const en = {
       microphone: {
         label: 'Microphone',
         title: 'Choose your microphone',
-        description:
-          'Pick the microphone you will speak into and test it. Use headphones - on speakers the app can stop answering.',
+        description: 'Pick the microphone you will speak into and test it.',
       },
       mode: {
         label: 'Suggestions',
@@ -774,21 +773,6 @@ export const en = {
     startAnyway: 'Start anyway',
     hideAndStart: 'Hide and start',
     start: 'Start',
-  },
-
-  headphoneNotice: {
-    title: 'Headphones are required',
-    description:
-      "Put them on before you start. The interviewer's voice must reach your ears only - never your speakers.",
-    liveSpeakers: 'On speakers, your microphone hears the interviewer as well as you do.',
-    /** The failure is the quiet one, so it is named rather than left as "quality issues". */
-    liveConsequence:
-      'The app then reads their question as something you said, and stops answering it - with no error to tell you why.',
-    mockSpeakers:
-      'On speakers, the question you just heard can echo into the start of your answer.',
-    mockConsequence:
-      'Your mic is muted while the interviewer speaks, but room reverb after it stops can still slip in as stray words.',
-    proceed: 'My headphones are on',
   },
 
   contextReminder: {

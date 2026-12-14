@@ -54,8 +54,7 @@ export const zh: Translation = {
       microphone: {
         label: '麦克风',
         title: '选择麦克风',
-        description:
-          '选择你要使用的麦克风并测试一下。请佩戴耳机 - 使用扬声器时应用可能会停止回答。',
+        description: '选择你要使用的麦克风并测试一下。',
       },
       mode: {
         label: '建议',
@@ -712,17 +711,6 @@ export const zh: Translation = {
     startAnyway: '仍然开始',
     hideAndStart: '隐藏并开始',
     start: '开始',
-  },
-
-  headphoneNotice: {
-    title: '必须佩戴耳机',
-    description: '开始前请戴上耳机。面试官的声音只能传到你的耳朵里 - 绝不能从扬声器放出来。',
-    liveSpeakers: '使用扬声器时，麦克风听到面试官的声音和你一样清楚。',
-    liveConsequence:
-      '应用会把对方的问题当成你说的话，从而不再回答它 - 而且不会有任何报错告诉你原因。',
-    mockSpeakers: '使用扬声器时，刚听到的问题可能会以回声的形式混进你回答的开头。',
-    mockConsequence: '面试官说话时麦克风是静音的，但之后房间里的混响仍可能被识别成零散的词语。',
-    proceed: '我已戴好耳机',
   },
 
   contextReminder: {

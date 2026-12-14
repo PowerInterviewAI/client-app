@@ -58,8 +58,7 @@ export const de: Translation = {
       microphone: {
         label: 'Mikrofon',
         title: 'Wähle dein Mikrofon',
-        description:
-          'Wähle das Mikrofon, in das du sprichst, und teste es. Nutze Kopfhörer - über Lautsprecher kann die App aufhören zu antworten.',
+        description: 'Wähle das Mikrofon, in das du sprichst, und teste es.',
       },
       mode: {
         label: 'Vorschläge',
@@ -756,20 +755,6 @@ export const de: Translation = {
     startAnyway: 'Trotzdem starten',
     hideAndStart: 'Verbergen und starten',
     start: 'Starten',
-  },
-
-  headphoneNotice: {
-    title: 'Kopfhörer sind Pflicht',
-    description:
-      'Setz sie auf, bevor du startest. Die Stimme des Interviewers darf nur in deinen Ohren landen - nie in den Lautsprechern.',
-    liveSpeakers: 'Über Lautsprecher hört dein Mikrofon den Interviewer genauso gut wie du.',
-    liveConsequence:
-      'Dann hält die App seine Frage für etwas, das du gesagt hast, und beantwortet sie nicht mehr - ohne Fehlermeldung, die dir den Grund nennt.',
-    mockSpeakers:
-      'Über Lautsprecher kann die gerade gehörte Frage als Echo in den Anfang deiner Antwort geraten.',
-    mockConsequence:
-      'Dein Mikrofon ist stumm, solange der Interviewer spricht, aber der Nachhall im Raum kann danach noch als einzelne Wörter durchrutschen.',
-    proceed: 'Meine Kopfhörer sind auf',
   },
 
   contextReminder: {

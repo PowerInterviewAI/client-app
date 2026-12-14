@@ -55,8 +55,7 @@ export const ja: Translation = {
       microphone: {
         label: 'マイク',
         title: 'マイクを選択',
-        description:
-          '話すときに使うマイクを選んでテストしてください。ヘッドホンを使用してください - スピーカーだとアプリが回答しなくなることがあります。',
+        description: '話すときに使うマイクを選んでテストしてください。',
       },
       mode: {
         label: '提案',
@@ -740,20 +739,6 @@ export const ja: Translation = {
     startAnyway: 'このまま開始',
     hideAndStart: '隠して開始',
     start: '開始',
-  },
-
-  headphoneNotice: {
-    title: 'ヘッドホンが必要です',
-    description:
-      '始める前に装着してください。面接官の声はあなたの耳にだけ届くようにし、スピーカーからは絶対に流さないでください。',
-    liveSpeakers: 'スピーカーを使うと、マイクがあなたと同じくらいはっきり面接官の声を拾います。',
-    liveConsequence:
-      'するとアプリは相手の質問をあなたの発言と判断し、その質問に答えなくなります - 理由を示すエラーも一切出ません。',
-    mockSpeakers:
-      'スピーカーを使うと、直前に聞いた質問が回答の冒頭にこだまとして入ることがあります。',
-    mockConsequence:
-      '面接官が話している間はマイクがミュートされますが、その後の部屋の残響が余計な言葉として入り込むことがあります。',
-    proceed: 'ヘッドホンを装着しました',
   },
 
   contextReminder: {

@@ -57,8 +57,7 @@ export const es: Translation = {
       microphone: {
         label: 'Micrófono',
         title: 'Elige tu micrófono',
-        description:
-          'Elige el micrófono por el que vas a hablar y pruébalo. Usa auriculares: con altavoces la aplicación puede dejar de responder.',
+        description: 'Elige el micrófono por el que vas a hablar y pruébalo.',
       },
       mode: {
         label: 'Sugerencias',
@@ -753,20 +752,6 @@ export const es: Translation = {
     startAnyway: 'Empezar igualmente',
     hideAndStart: 'Ocultar y empezar',
     start: 'Empezar',
-  },
-
-  headphoneNotice: {
-    title: 'Se necesitan auriculares',
-    description:
-      'Póntelos antes de empezar. La voz del entrevistador debe llegar solo a tus oídos, nunca a tus altavoces.',
-    liveSpeakers: 'Con altavoces, tu micrófono oye al entrevistador igual que tú.',
-    liveConsequence:
-      'Entonces la aplicación toma su pregunta como algo que dijiste tú y deja de responderla, sin ningún error que te diga por qué.',
-    mockSpeakers:
-      'Con altavoces, la pregunta que acabas de oír puede colarse como eco al principio de tu respuesta.',
-    mockConsequence:
-      'Tu micrófono se silencia mientras habla el entrevistador, pero la reverberación de la sala puede colarse después como palabras sueltas.',
-    proceed: 'Ya tengo los auriculares puestos',
   },
 
   contextReminder: {

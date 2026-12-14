@@ -412,7 +412,7 @@ The new locales were written by Claude and want a native-speaker pass before the
 
 One meaning each, the same wherever it appears: `Sparkles` a suggested answer and the key that asks for one, `List` / `AlignLeft` hint-only / full sentences, `Radio` a live interview, `MessagesSquare` a mock, `Trash2` clearing captures, `CircleStop` an answer cut off, a filled `Square` stop, `FileText` / `FileCode` Word / Markdown, `Briefcase` the interview context, `Loader` (not `Loader2`) anything in progress. A button spaces its own icon, so no `mr-2` on one inside `Button`.
 
-### Headphones
+### Speaker echo
 
 `ch_0` is a loopback of the system's render endpoint, which is the same sound the speakers are
 playing. So on speakers the microphone hears the interviewer a fraction of a second after the
@@ -421,42 +421,26 @@ the damaging half is the suggestion. The echo lands as `Self` speech, so `sendHe
 [transcript.service.ts](src/main/services/transcript.service.ts) waits on it, and an echo longer than
 `SELF_STALL_MAX_MS` reads as the candidate answering and drops the suggestion **for the question that
 was just asked**, with no error anywhere. The question itself stays on screen.
-See #111 for the measurements and the longer-term suppression work.
+See #111.
 
-[headphone-notice-dialog.tsx](src/renderer/components/custom/headphone-notice-dialog.tsx) is shown
-before every session until the user silences it, and it says what actually goes wrong rather than
-recommending headphones for "best results" - the cost of ignoring it is answers that never appear.
+**On Windows 11 the echo is taken out before it is transcribed.** The live microphone is opened with
+`echoCancellation: 'all'` (`openLiveMicrophone` in
+[live-transcription.service.ts](src/renderer/services/live-transcription.service.ts)), which cancels
+everything the system plays. The default cancels only what this app plays, and the interviewer is
+played by another one. Windows 10 falls back to the default by itself, and macOS is left on it until
+it has been tried there, so on those the echo is as described above.
 
-**Nothing here detects the output route, and the dialog does not pretend to.**
-`enumerateDevices()` reports what exists, not what the sound is coming out of, and a label match on
-"headset" would be wrong in both directions: it would clear a user whose headphones are plugged in
-but not selected, and nag one whose USB interface is named after a mixer. The user's answer is the
-only signal available, so it is asked for.
+Off for a virtual microphone: the candidate's voice is *played into* a cable, so it counts as system
+audio, and all of it was cancelled.
 
-It is the first thing Start asks, ahead of the save prompt and the macOS permission gate, because
-on speakers the echo is already in the audio before the first question and because it is the
-cheapest of the three to back out of - cancelling here means the other two were never asked.
-`startAfterNotice` holds everything after it so the dialog can hand the start back without
-duplicating those checks.
+Nothing asks for headphones. A notice used to, before every live and mock session.
 
-**Cancelling it goes home, because backing out of the notice is backing out of the whole start.**
-`/main` is only ever arrived at for a session that is starting or running, and it carries no Start
-of its own - so cancelling used to leave the candidate on an inert console whose one enabled
-control was a way back they had not asked for. Home is where both kinds of session are chosen,
-which is the decision cancelling re-opens. The dialog takes an `onCancel` separate from
-`onOpenChange(false)`, since proceeding closes through that too and a caller reading a close as a
-cancel would run both halves on the one path where the user said yes; Cancel, Esc and a click on
-the overlay all reach it. Nothing is torn down on the way out - the notice is asked before any
-service is touched, and `runningState` is still Idle. The mock setup dialog passes no `onCancel`
-and so still falls back to its own form, which is where cancelling there should land.
-
-Shown before every session, deliberately with no "don't show again": whether the call is on
-speakers is a property of the machine and the meeting, not a setting, and it can change between
-any two sessions on the same install - a permanent silence option would contradict the one fact
-this dialog exists to establish. A `variant` prop (`'live' | 'mock'`) swaps the copy rather than
-the mechanism: the live session's failure mode is a suppressed suggestion (the mic hears its own
-question), while a mock session has no suggestion to suppress, only the transcribed answer's own
-echo tail - so the mock variant names that instead of borrowing the live copy.
+**Cancelling any notice Start raises goes home, because it backs out of the whole start.** `/main` is
+only arrived at for a session that is starting or running and has no Start of its own, so cancelling
+used to leave the candidate on an inert console. A notice takes an `onCancel` separate from
+`onOpenChange(false)`, since proceeding closes through that too. Nothing is torn down on the way out:
+they are asked before any service is touched. `startAfterNotice` holds everything after the screen
+capture notice, so the notice can hand the start back without duplicating those checks.
 
 ### Audio input device
 
@@ -860,7 +844,7 @@ Whether the *shell* actually acts on `setSkipTaskbar` is not something a unit te
 
 Stealth mode does **not** decide screen capture. The main process emits `stealth-changed`; the preload script toggles a `stealth` CSS class on `document.body`, and stealth means taskbar/Dock hiding, the on-top pin and click-through - nothing about capture. Whether other apps can capture the window is the `allowScreenCapture` setting alone (Configuration, off by default), applied through `setContentProtection` by `applyContentProtection()` inside `applySurfaceVisibility()`, so the setting applies live and skips no-op calls like the z-order does. Stealth used to force protection on, which implied a promise the OS does not keep: on macOS `setContentProtection` sets `NSWindowSharingNone`, and apps built on ScreenCaptureKit (newer recorders, several meeting apps) capture the window anyway, by design. The old `--disable-content-protection` launch flag is gone with it.
 
-The app is honest about it instead. `useScreenCaptureStatus()` reports `capturable` (setting on), `protected` (setting off on Windows) or `limited` (setting off anywhere else - macOS for the ScreenCaptureKit reason, Linux because Electron has no protection there at all). Anything but `protected` raises `ScreenCaptureNoticeDialog` before a live start - after the headphone notice, before the save prompt, with Cancel going home the same way - offering *Hide and start* (turns the setting off) beside *Start anyway*. During the session `ScreenCaptureBadge` sits on the control bar and in the stealth `StatusPanel` and shows all three states - red, amber, and a green "Invisible to capture" - so protection can be confirmed at a glance rather than inferred from a missing warning. Green is only ever shown where the OS honours the protection, which is why macOS reads as amber. `test/screen-capture-notice.test.mjs` pins the ordering and both badges.
+The app is honest about it instead. `useScreenCaptureStatus()` reports `capturable` (setting on), `protected` (setting off on Windows) or `limited` (setting off anywhere else - macOS for the ScreenCaptureKit reason, Linux because Electron has no protection there at all). Anything but `protected` raises `ScreenCaptureNoticeDialog` before a live start - before the save prompt, with Cancel going home the same way - offering *Hide and start* (turns the setting off) beside *Start anyway*. During the session `ScreenCaptureBadge` sits on the control bar and in the stealth `StatusPanel` and shows all three states - red, amber, and a green "Invisible to capture" - so protection can be confirmed at a glance rather than inferred from a missing warning. Green is only ever shown where the OS honours the protection, which is why macOS reads as amber. `test/screen-capture-notice.test.mjs` pins the ordering and both badges.
 
 The app's own action-suggestion screenshot still goes through `withContentProtection()`, which protects the window for the capture and waits `CAPTURE_PROTECTION_SETTLE_MS` when it had to switch: the setting is about other apps seeing the window, and that screenshot exists to show the model what is behind it - with the window in it, it can cover the question and feed the model its own earlier answers. `test/content-protection.test.mjs` pins that stealth leaves protection alone and that the own capture still protects.
 

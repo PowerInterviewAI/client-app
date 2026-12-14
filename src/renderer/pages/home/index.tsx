@@ -115,7 +115,7 @@ function LaunchCard({
  * screen, so what is left here is only the choice it exists for.
  *
  * Both launch cards start a session; neither implements starting one. Live hands off to `/main`,
- * which owns the whole start sequence - the microphone checks, the headphone notice, the macOS
+ * which owns the whole start sequence - the microphone checks, the screen capture notice, the macOS
  * permission gate and the save-history guard - and mock hands off to `/mock-interview` with the
  * setup this page's dialog collected. Duplicating either flow here is how the two would drift
  * apart.
@@ -222,7 +222,7 @@ export default function HomePage() {
     else setLiveContextOpen(true);
   };
 
-  // The dialog has already validated and shown its own headphone notice by the time this runs.
+  // The dialog has already validated the setup and confirmed the context by the time this runs.
   // Starting the session itself happens on `/mock-interview`, not here, so that only one
   // `useMockInterview()` instance is ever mounted at once - starting it from this page as well
   // would leave two instances reacting to the same `Speaking` transition for the moment before

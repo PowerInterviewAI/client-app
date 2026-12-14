@@ -58,8 +58,7 @@ export const pt: Translation = {
       microphone: {
         label: 'Microfone',
         title: 'Escolha seu microfone',
-        description:
-          'Escolha o microfone em que você vai falar e teste-o. Use fones de ouvido: com alto-falantes o app pode parar de responder.',
+        description: 'Escolha o microfone em que você vai falar e teste-o.',
       },
       mode: {
         label: 'Sugestões',
@@ -745,20 +744,6 @@ export const pt: Translation = {
     startAnyway: 'Começar assim mesmo',
     hideAndStart: 'Esconder e começar',
     start: 'Começar',
-  },
-
-  headphoneNotice: {
-    title: 'Fones de ouvido são obrigatórios',
-    description:
-      'Coloque-os antes de começar. A voz do entrevistador deve chegar só aos seus ouvidos, nunca aos alto-falantes.',
-    liveSpeakers: 'Com alto-falantes, seu microfone ouve o entrevistador tão bem quanto você.',
-    liveConsequence:
-      'Aí o app entende a pergunta dele como algo que você disse e para de respondê-la, sem nenhum erro dizendo por quê.',
-    mockSpeakers:
-      'Com alto-falantes, a pergunta que você acabou de ouvir pode ecoar no começo da sua resposta.',
-    mockConsequence:
-      'Seu microfone fica mudo enquanto o entrevistador fala, mas o eco da sala depois disso ainda pode entrar como palavras soltas.',
-    proceed: 'Estou de fones',
   },
 
   contextReminder: {
