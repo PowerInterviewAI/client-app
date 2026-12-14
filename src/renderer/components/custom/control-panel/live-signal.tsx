@@ -148,11 +148,20 @@ export function LiveSignal({
               healthy ? 'bg-emerald-500' : 'animate-pulse bg-destructive'
             )}
           />
-          {/* The bar is full below 1000px, and a label shown only on a failure took it to a
-              second row, moving every control at the moment something went wrong. So the label
-              is dropped there in every state: the pill turns red and the failing input's icon
-              pulses, and the tooltip and the aria-label hold the words. */}
-          <span className="hidden max-w-28 truncate min-[1000px]:inline">{label}</span>
+          {/* The control bar is full below 1000px, and a label shown only on a failure took it to
+              a second row, moving every control at the moment something went wrong. So there the
+              label is dropped in every state: the pill turns red, the failing input's icon pulses,
+              and the tooltip holds the words. The stealth panel has room, and a candidate glancing
+              at an overlay mid-call should not have to hover it to learn what broke, so a failure
+              is always spelled out there. */}
+          <span
+            className={cn(
+              'max-w-28 truncate',
+              variant === 'status' && !healthy ? 'inline' : 'hidden min-[1000px]:inline'
+            )}
+          >
+            {label}
+          </span>
           <InputMeter icon={Mic} view={mic} />
           <InputMeter icon={Volume2} view={system} />
         </div>
