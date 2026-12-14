@@ -501,6 +501,7 @@ export const de: Translation = {
       reconnecting: 'Verbindet neu…',
       micLost: 'Mikrofon verloren - wird wiederhergestellt…',
       systemLost: 'Anrufton verloren - wird wiederhergestellt…',
+      bothLost: 'Audio verloren - wird wiederhergestellt…',
       mic: 'Ihr Mikrofon',
       system: 'Interviewer (Anrufton)',
       inputConnected: 'verbunden',

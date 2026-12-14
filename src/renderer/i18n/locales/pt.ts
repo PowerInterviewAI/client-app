@@ -491,6 +491,7 @@ export const pt: Translation = {
       reconnecting: 'Reconectando…',
       micLost: 'Microfone perdido - recuperando…',
       systemLost: 'Áudio da chamada perdido - recuperando…',
+      bothLost: 'Áudio perdido - recuperando…',
       mic: 'Seu microfone',
       system: 'Entrevistador (áudio da chamada)',
       inputConnected: 'conectado',

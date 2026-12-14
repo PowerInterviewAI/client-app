@@ -482,6 +482,7 @@ export const ko: Translation = {
       reconnecting: '다시 연결 중…',
       micLost: '마이크 끊김 - 복구 중…',
       systemLost: '통화 오디오 끊김 - 복구 중…',
+      bothLost: '오디오 끊김 - 복구 중…',
       mic: '내 마이크',
       system: '면접관(통화 오디오)',
       inputConnected: '연결됨',

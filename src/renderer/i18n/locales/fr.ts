@@ -507,6 +507,7 @@ export const fr: Translation = {
       reconnecting: 'Reconnexion…',
       micLost: 'Micro perdu - récupération…',
       systemLost: 'Son de l’appel perdu - récupération…',
+      bothLost: 'Audio perdu - récupération…',
       mic: 'Votre micro',
       system: 'Recruteur (son de l’appel)',
       inputConnected: 'connecté',

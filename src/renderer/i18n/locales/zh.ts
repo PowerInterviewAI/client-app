@@ -466,6 +466,7 @@ export const zh: Translation = {
       reconnecting: '正在重新连接…',
       micLost: '麦克风已丢失 - 正在恢复…',
       systemLost: '通话音频已丢失 - 正在恢复…',
+      bothLost: '音频中断 - 正在恢复…',
       mic: '你的麦克风',
       system: '面试官（通话音频）',
       inputConnected: '已连接',

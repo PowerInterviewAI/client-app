@@ -99,15 +99,19 @@ export function LiveSignal({
 
   const signal = t.controlPanel.signal;
   const healthy = mic.health === 'ok' && system.health === 'ok';
-  // A dropped socket is reported first: it is what any audio fix would be waiting on.
+  // A dropped socket is reported first: it is what any audio fix would be waiting on. Both lost
+  // at once is not named after either: speakers taken in exclusive mode stall both captures
+  // (#164), and "Microphone lost" there sends the candidate to change a microphone that works.
   const label =
     mic.health === 'reconnecting' || system.health === 'reconnecting'
       ? signal.reconnecting
-      : mic.health === 'lost'
-        ? signal.micLost
-        : system.health === 'lost'
-          ? signal.systemLost
-          : signal.listening;
+      : mic.health === 'lost' && system.health === 'lost'
+        ? signal.bothLost
+        : mic.health === 'lost'
+          ? signal.micLost
+          : system.health === 'lost'
+            ? signal.systemLost
+            : signal.listening;
 
   const stateText = (health: InputHealth) =>
     health === 'reconnecting'
@@ -148,9 +152,10 @@ export function LiveSignal({
               healthy ? 'bg-emerald-500' : 'animate-pulse bg-destructive'
             )}
           />
-          {/* The control bar is full below 1000px, and a label shown only on a failure took it to
-              a second row, moving every control at the moment something went wrong. So there the
-              label is dropped in every state: the pill turns red, the failing input's icon pulses,
+          {/* Healthy, the two meters fit the control bar at its 840px minimum with about 50px to
+              spare (measured in the running app). Below 1000px a label shown only on a failure took
+              it to a second row, moving every control at the moment something went wrong, so there
+              the label is dropped in every state: the pill turns red, the failing input's icon pulses,
               and the tooltip holds the words. The stealth panel has room, and a candidate glancing
               at an overlay mid-call should not have to hover it to learn what broke, so a failure
               is always spelled out there. */}

@@ -489,6 +489,7 @@ export const ja: Translation = {
       reconnecting: '再接続中…',
       micLost: 'マイクが失われました - 復旧中…',
       systemLost: '通話音声が失われました - 復旧中…',
+      bothLost: '音声が途切れました - 復旧中…',
       mic: 'あなたのマイク',
       system: '面接官（通話音声）',
       inputConnected: '接続済み',

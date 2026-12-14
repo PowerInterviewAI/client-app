@@ -513,6 +513,7 @@ export const en = {
       reconnecting: 'Reconnecting…',
       micLost: 'Microphone lost - recovering…',
       systemLost: 'Call audio lost - recovering…',
+      bothLost: 'Audio lost - recovering…',
       mic: 'Your microphone',
       system: 'Interviewer (call audio)',
       inputConnected: 'connected',
