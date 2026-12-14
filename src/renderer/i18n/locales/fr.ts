@@ -505,11 +505,17 @@ export const fr: Translation = {
     signal: {
       listening: 'À l’écoute',
       reconnecting: 'Reconnexion…',
-      listeningHint: 'Le micro et la transcription sont connectés',
+      micLost: 'Micro perdu - récupération…',
+      systemLost: 'Son de l’appel perdu - récupération…',
+      mic: 'Votre micro',
+      system: 'Recruteur (son de l’appel)',
+      inputConnected: 'connecté',
+      inputReconnecting: 'reconnexion…',
+      inputLost: 'aucun son - récupération…',
       reconnectingHint: 'Connexion de transcription perdue - reconnexion automatique',
-      audioLost: 'Audio perdu - récupération…',
-      audioLostHint:
-        'Aucun son ne parvient à la transcription - récupération automatique. Une autre application a peut-être pris le micro ou les haut-parleurs.',
+      lostHint: 'Une autre application a peut-être pris le micro ou les haut-parleurs.',
+      meterHint:
+        'Les barres bougent quand chaque entrée capte du son. Si les vôtres restent immobiles pendant que vous parlez, choisissez un autre micro.',
     },
   },
 

@@ -489,11 +489,17 @@ export const pt: Translation = {
     signal: {
       listening: 'Ouvindo',
       reconnecting: 'Reconectando…',
-      listeningHint: 'Microfone e transcrição conectados',
+      micLost: 'Microfone perdido - recuperando…',
+      systemLost: 'Áudio da chamada perdido - recuperando…',
+      mic: 'Seu microfone',
+      system: 'Entrevistador (áudio da chamada)',
+      inputConnected: 'conectado',
+      inputReconnecting: 'reconectando…',
+      inputLost: 'sem áudio - recuperando…',
       reconnectingHint: 'Conexão de transcrição perdida - reconectando automaticamente',
-      audioLost: 'Áudio perdido - recuperando…',
-      audioLostHint:
-        'Nenhum áudio está chegando à transcrição - recuperando automaticamente. Outro aplicativo pode ter assumido o microfone ou os alto-falantes.',
+      lostHint: 'Outro aplicativo pode ter assumido o microfone ou os alto-falantes.',
+      meterHint:
+        'As barras se movem quando cada entrada capta som. Se as suas ficarem paradas enquanto você fala, escolha outro microfone.',
     },
   },
 

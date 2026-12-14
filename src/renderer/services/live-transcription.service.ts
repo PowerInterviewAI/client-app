@@ -1024,19 +1024,6 @@ class LiveTranscriptionService {
     return this.micStream;
   }
 
-  /**
-   * Whether both channels' sockets are open. False while stopped, and briefly false during a
-   * language switch or a reconnect - which is exactly what the control bar's indicator reports.
-   */
-  isConnected(): boolean {
-    return this.running && this.channels.length > 0 && this.channels.every((c) => c.connected);
-  }
-
-  /** Whether either channel has lost its audio source and is recovering it. */
-  isCaptureStalled(): boolean {
-    return this.running && this.channels.some((c) => c.stalled);
-  }
-
   /** The system-audio stream currently feeding ch_0, or null when stopped. Read-only. */
   getLoopbackStream(): MediaStream | null {
     return this.loopbackStream;
