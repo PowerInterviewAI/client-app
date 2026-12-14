@@ -6,8 +6,7 @@
  *   pnpm test:mac-gate
  *
  * On another system it says it is a Mac, which is enough to work on the logic. What macOS itself
- * does - its prompt, and whether a signed build is let through - still needs a person and a Mac;
- * the last section only reports what this machine's real capture does.
+ * does with the real permission is in `system-audio.mjs`.
  */
 import { app, BrowserWindow, ipcMain, shell, systemPreferences } from 'electron';
 import path from 'node:path';
@@ -16,8 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createChecker } from '../helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const onMac = process.platform === 'darwin';
-if (!onMac) Object.defineProperty(process, 'platform', { value: 'darwin' });
+if (process.platform !== 'darwin') Object.defineProperty(process, 'platform', { value: 'darwin' });
 
 // --- What macOS would say -------------------------------------------------------------------
 const mac = { microphone: 'granted', screen: 'not-determined' };
@@ -208,16 +206,6 @@ app.whenReady().then(async () => {
       },
     });
     await states(window);
-
-    // Reported, not judged: a build machine may have no sound output and cannot answer a prompt.
-    await open(window, {});
-    const heard = await Promise.race([
-      js(`canHearSystemAudio(0).catch((e) => 'failed: ' + e.message)`),
-      sleep(40_000).then(() => 'no answer in 40 s'),
-    ]);
-    console.log(
-      `  info the real system audio on this ${onMac ? 'Mac' : 'computer'}: heard=${heard}`
-    );
 
     console.log(failures.length ? `\n${failures.length} failed.` : '\nAll checks passed.');
     code = failures.length ? 1 : 0;

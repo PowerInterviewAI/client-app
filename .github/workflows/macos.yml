@@ -59,31 +59,23 @@ jobs:
           SwitchAudioSource -t output -s 'BlackHole 2ch'
           SwitchAudioSource -a
 
-      # Stands in for a person allowing the prompts. Only possible because this machine is thrown
-      # away after the run.
-      - name: Allow screen and system audio recording
-        run: |
-          sw_vers; csrutil status
-          for db in "/Library/Application Support/com.apple.TCC/TCC.db" "$HOME/Library/Application Support/com.apple.TCC/TCC.db"; do
-            for service in kTCCServiceScreenCapture kTCCServiceAudioCapture; do
-              for client in com.github.Electron:0 /bin/bash:1 /usr/local/opt/runner/provisioner/provisioner:1 /opt/off/opt/runner/provisioner/provisioner:1; do
-                sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags) VALUES ('$service', '${client%:*}', ${client##*:}, 2, 3, 1, 'UNUSED', 0);"
-              done
-            done
-            echo "== $db"
-            sudo sqlite3 "$db" "SELECT service, client, auth_value FROM access WHERE service IN ('kTCCServiceScreenCapture', 'kTCCServiceAudioCapture', 'kTCCServiceMicrophone');"
-          done
-          sudo killall tccd || true
-
       - name: Permission gate
         run: pnpm test:mac-gate
 
+      - name: System audio, allowed
+        run: |
+          test/mac/set-permission.sh 2
+          pnpm exec electron test/mac/system-audio.mjs allowed
+
+      - name: System audio, refused
+        run: |
+          test/mac/set-permission.sh 0
+          pnpm exec electron test/mac/system-audio.mjs refused
+
       - name: Permission texts in the built app
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           pnpm build
-          pnpm exec electron-builder --mac --dir --arm64 --publish never -c.forceCodeSigning=false -c.mac.notarize=false
+          pnpm exec electron-builder --mac --dir --arm64 --publish never -c.mac.forceCodeSigning=false -c.mac.notarize=false -c.mac.identity=-
           plist="$(ls -d release/mac*/*.app)/Contents/Info.plist"
           for key in NSAudioCaptureUsageDescription NSMicrophoneUsageDescription; do
             /usr/libexec/PlistBuddy -c "Print :$key" "$plist"
