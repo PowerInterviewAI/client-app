@@ -1,8 +1,8 @@
 name: macOS
 
 # What only shows up on a Mac, run on real ones: the permission gate, the system audio capture and echo
-# cancellation, the whole app through a live interview, and the built app. Every release runs it first
-# (release.yml) and goes no further if it fails. A pull request runs it when it touches anything
+# cancellation, the whole app through a live interview, and the built app. Every release runs it too
+# (release.yml), and nothing is published if it fails. A pull request runs it when it touches anything
 # Mac-related, and cannot be merged until the last job here, `macOS`, has passed.
 on:
   workflow_call:

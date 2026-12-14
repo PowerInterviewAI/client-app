@@ -19,7 +19,8 @@ on:
         type: boolean
 
 jobs:
-  # Before the version bump, so a release the Macs turn down leaves nothing behind.
+  # Runs beside the build to save time. The version bump and the release wait for it, so a release the
+  # Macs turn down leaves nothing behind.
   macos:
     name: macOS
     uses: ./.github/workflows/macos.yml
@@ -27,35 +28,21 @@ jobs:
       contents: read
 
   prepare:
-    name: Bump version
-    needs: macos
+    name: Next version
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     outputs:
       new_version: ${{ steps.bump.outputs.new_version }}
-      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Bump version
+      - name: Next version
         id: bump
         run: |
           NEW_VERSION=$(npm version ${{ github.event.inputs.version_bump }} --no-git-tag-version | sed 's/^v//')
           echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
-
-      - name: Commit version bump
-        id: commit
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add package.json
-          git commit -m "Bump version to ${{ steps.bump.outputs.new_version }}"
-          git push origin HEAD:${{ github.ref_name }}
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build ${{ matrix.platform }} on ${{ matrix.os }}
@@ -74,8 +61,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.prepare.outputs.sha }}
+
+      # The same change that `bump` commits once everything has passed.
+      - name: Set the version
+        run: npm version ${{ needs.prepare.outputs.new_version }} --no-git-tag-version
+        shell: bash
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -178,10 +168,46 @@ jobs:
             release/*.blockmap
           if-no-files-found: error
 
+  bump:
+    name: Bump version
+    needs: [macos, prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The tag goes on this commit, which is exactly what was tested and built. When the branch has
+      # moved on since, the commit is merged into it.
+      - name: Commit version bump
+        id: commit
+        env:
+          VERSION: ${{ needs.prepare.outputs.new_version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          npm version "$VERSION" --no-git-tag-version
+          git add package.json
+          git commit -m "Bump version to $VERSION"
+          SHA="$(git rev-parse HEAD)"
+          if ! git push origin "HEAD:$BRANCH"; then
+            git fetch origin "$BRANCH"
+            git checkout --detach FETCH_HEAD
+            git merge --no-edit -m "Merge the version bump to $VERSION" "$SHA"
+            git push origin "HEAD:$BRANCH"
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
   publish:
     if: ${{ inputs.publish }}
     name: Publish GitHub Release
-    needs: [prepare, build]
+    needs: [prepare, build, bump]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -189,7 +215,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ needs.prepare.outputs.sha }}
+          ref: ${{ needs.bump.outputs.sha }}
 
       # The installers were uploaded unzipped. Without skip-decompress the mac update .zip files
       # would be extracted instead of uploaded to the release as-is.
