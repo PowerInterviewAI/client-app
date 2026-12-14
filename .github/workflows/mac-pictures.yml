@@ -71,29 +71,36 @@ jobs:
             displayplacer "id:$id $plain scaling:off"
             echo 'ZOOM=1.4' >> "$GITHUB_ENV"
           fi
-          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
           brew install dockutil
-          dockutil --remove all --no-restart
-          for app in /Applications/Safari.app /System/Applications/{Mail,Calendar,Notes,FaceTime}.app; do
-            dockutil --add "$app" --no-restart
-          done
+          defaults write com.apple.finder CreateDesktop -bool false
+          defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
           defaults write com.apple.dock show-recents -bool false
           defaults write com.apple.dock tilesize -int 56
-          defaults write com.apple.finder CreateDesktop -bool false
-          # What TextEdit shows is a document, never its Open window.
-          defaults write com.apple.TextEdit NSShowAppCentricOpenPanelInsteadOfUntitledFile -bool false
+          dockutil --remove all --no-restart
           killall Dock Finder || true
-          sleep 15
+          node test/mac/dock-shown.mjs
+
+          # Either of these can leave this kind of Mac without a Dock; then it goes without them.
+          dark() { osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $1"; }
+          dark true
+          node test/mac/dock-shown.mjs || { echo '  no dark mode'; dark false; killall Dock; }
+          for app in /System/Applications/{Mail,Calendar,Notes,FaceTime}.app; do
+            dockutil --add "$app" --no-restart
+          done
+          killall Dock
+          node test/mac/dock-shown.mjs || {
+            echo '  no apps in the Dock'
+            dockutil --remove all --no-restart
+            killall Dock
+            node test/mac/dock-shown.mjs
+          }
+
           node test/mac/wallpaper.mjs "$RUNNER_TEMP/wallpaper.bmp"
           sips -s format png "$RUNNER_TEMP/wallpaper.bmp" --out "$RUNNER_TEMP/wallpaper.png"
           osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$RUNNER_TEMP/wallpaper.png\""
-          open -a TextEdit
-          sleep 10
+          sleep 5
           mkdir -p mac-pictures
           screencapture -x mac-pictures/setup.png
-          osascript -e 'tell application "System Events" to count windows of process "TextEdit"'
-          osascript -e 'tell application "System Events" to get name of every UI element of list 1 of process "Dock"'
-          osascript -e 'tell application "TextEdit" to quit' || true
 
       # The menu bar shows the name Electron's own bundle carries.
       - name: The app's name

@@ -126,6 +126,11 @@ async function shoot(name, only) {
   console.log('  took', name);
 }
 
+const placeDocument = ({ x, y, width, height }) =>
+  system(
+    `tell application "TextEdit" to set bounds of front window to {${x}, ${y}, ${x + width}, ${y + height}}`
+  );
+
 /** A document in TextEdit at a place of its own, in the app's sample story. */
 async function document(name, text, { x, y, width, height }) {
   const file = path.join(profile, name);
@@ -137,15 +142,7 @@ async function document(name, text, { x, y, width, height }) {
   );
   execFileSync('open', ['-a', 'TextEdit', file]);
   await sleep(3_000);
-  await until('TextEdit', () => {
-    try {
-      return Number(events('count windows of process "TextEdit"')) > 0;
-    } catch {
-      return false;
-    }
-  });
-  events(`set position of window 1 of process "TextEdit" to {${x}, ${y}}`);
-  events(`set size of window 1 of process "TextEdit" to {${width}, ${height}}`);
+  placeDocument({ x, y, width, height });
 }
 
 async function take() {
@@ -247,7 +244,12 @@ async function take() {
     await shoot('desktop-interview');
 
     // Stealth floats over what one is working in.
-    events(`set size of window 1 of process "TextEdit" to {${area.width - 2 * gap}, ${height}}`);
+    placeDocument({
+      x: area.x + gap,
+      y: area.y + gap,
+      width: area.width - 2 * gap,
+      height,
+    });
     events('key code 46 using {control down, option down}');
     await until('stealth', () => !app.dock.isVisible());
     execFileSync('open', ['-a', 'TextEdit']);
