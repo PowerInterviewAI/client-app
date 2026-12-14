@@ -4,7 +4,7 @@
  *
  *   NODE_ENV=development electron test/mac/pictures.mjs     (with `pnpm dev` on port 15173)
  */
-import { app, BrowserWindow, desktopCapturer, screen, systemPreferences } from 'electron';
+import { app, BrowserWindow, screen, systemPreferences } from 'electron';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -111,6 +111,14 @@ async function shoot(name, only) {
   console.log('  took', name);
 }
 
+/** The Dock of these Macs shows an app that was opened only once the Mac goes from light to dark. */
+async function refreshDock() {
+  for (const dark of [false, true]) {
+    events(`tell appearance preferences to set dark mode to ${dark}`);
+    await sleep(3_000);
+  }
+}
+
 /** Notes in a Chrome window of their own, in the app's sample story. Gives back the process. */
 async function notes(x, y, width, height) {
   const chrome = spawn(
@@ -126,19 +134,8 @@ async function notes(x, y, width, height) {
     ],
     { stdio: 'ignore' }
   );
-  // Chrome takes its time when it is opened for the first time.
-  await until(
-    'the notes',
-    async () =>
-      (
-        await desktopCapturer.getSources({
-          types: ['window'],
-          thumbnailSize: { width: 0, height: 0 },
-        })
-      ).some((source) => source.name.includes('Northwind Travel')),
-    90_000
-  );
-  await sleep(4_000);
+  await sleep(12_000);
+  await refreshDock();
   return chrome;
 }
 
@@ -162,6 +159,7 @@ async function take() {
   await app.dock.show();
   app.dock.setIcon(path.join(root, 'build/icon.png'));
   await sleep(4_000);
+  await refreshDock();
   app.focus({ steal: true });
   win.focus();
   await shoot('desktop-home');
