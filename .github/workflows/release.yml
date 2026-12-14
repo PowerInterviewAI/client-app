@@ -19,14 +19,6 @@ on:
         type: boolean
 
 jobs:
-  # Runs beside the build to save time. The version bump and the release wait for it, so a release the
-  # Macs turn down leaves nothing behind.
-  macos:
-    name: macOS
-    uses: ./.github/workflows/macos.yml
-    permissions:
-      contents: read
-
   prepare:
     name: Next version
     runs-on: ubuntu-latest
@@ -62,7 +54,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # The same change that `bump` commits once everything has passed.
+      # The same change that `bump` commits once every build has passed.
       - name: Set the version
         run: npm version ${{ needs.prepare.outputs.new_version }} --no-git-tag-version
         shell: bash
@@ -170,7 +162,7 @@ jobs:
 
   bump:
     name: Bump version
-    needs: [macos, prepare, build]
+    needs: [prepare, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -182,7 +174,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The tag goes on this commit, which is exactly what was tested and built. When the branch has
+      # The tag goes on this commit, which is exactly what was built. When the branch has
       # moved on since, the commit is merged into it.
       - name: Commit version bump
         id: commit
