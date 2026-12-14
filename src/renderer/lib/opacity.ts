@@ -2,12 +2,10 @@
  * Mirrors `LIVE_OPACITY_*` in src/main/consts.ts. Main resolves whatever it is sent onto the same
  * grid; these exist so the controls disable at the ends rather than looking broken there.
  */
-export const LIVE_OPACITY_LEVELS = [
-  0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1,
-] as const;
+export const LIVE_OPACITY_LEVELS = [0.2, 0.4, 0.6, 0.8, 1] as const;
 export const LIVE_OPACITY_MIN = LIVE_OPACITY_LEVELS[0];
 export const LIVE_OPACITY_MAX = 1;
-export const LIVE_OPACITY_DEFAULT = 0.95;
+export const LIVE_OPACITY_DEFAULT = 0.8;
 
 /** The next level up or down from the nearest one to `current`, stopping at either end. */
 export function stepLiveOpacity(current: number, direction: 1 | -1): number {

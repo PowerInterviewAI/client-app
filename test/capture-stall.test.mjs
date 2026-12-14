@@ -229,6 +229,18 @@ export async function run() {
       /readInput\('system'\)/.test(signal) &&
       /getLoopbackStream\(\)/.test(signal)
   );
+  // Lost audio outranks a reconnect, within an input and across the two: it may need the
+  // candidate to act, and the calm amber reconnect says it does not.
+  const health = codeOnly(methodBody(signal, 'function healthOf('));
+  check(
+    'an input with lost audio reads as lost even while its socket is down',
+    health.indexOf('state.stalled') > -1 &&
+      health.indexOf('state.stalled') < health.indexOf('state.connected')
+  );
+  check(
+    'the indicator is only amber when no input has lost audio',
+    /const reconnecting =\s*!lost &&/.test(signal)
+  );
   const inputState = codeOnly(methodBody(source, 'getInputState(input: LiveInput)'));
   check(
     'each input reads its own channel',

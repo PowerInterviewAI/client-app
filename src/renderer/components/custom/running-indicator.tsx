@@ -54,7 +54,11 @@ export function RunningIndicator({
   }
 
   return (
-    <div className={`flex items-center gap-2 px-2 py-1 w-28 rounded-md bg-muted/50 ${className}`}>
+    // A visible edge and centred content, the same chip as the status panel's others: the width is
+    // fixed for the longest locale, and with no edge the unused part read as a stray gap.
+    <div
+      className={`flex h-6 w-28 items-center justify-center gap-2 rounded border border-border bg-muted/50 px-2 ${className}`}
+    >
       <div className={`h-2.5 w-2.5 rounded-full ${dotClass}`} />
       <span className={`text-xs font-bold uppercase ${labelClass}`}>{label}</span>
     </div>
