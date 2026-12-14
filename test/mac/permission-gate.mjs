@@ -8,14 +8,18 @@
  * On another system it says it is a Mac, which is enough to work on the logic. What macOS itself
  * does with the real permission is in `system-audio.mjs`.
  */
-import { app, BrowserWindow, ipcMain, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, shell, systemPreferences } from 'electron';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { createChecker } from '../helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-if (process.platform !== 'darwin') Object.defineProperty(process, 'platform', { value: 'darwin' });
+if (process.platform !== 'darwin') {
+  // First, or Electron builds its default menu the Mac way, which fails with an error window.
+  Menu.setApplicationMenu(null);
+  Object.defineProperty(process, 'platform', { value: 'darwin' });
+}
 
 // --- What macOS would say -------------------------------------------------------------------
 const mac = { microphone: 'granted', screen: 'not-determined' };

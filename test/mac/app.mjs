@@ -7,7 +7,7 @@
  * Same machine as `system-audio.mjs`: permissions allowed, sound output BlackHole. Screenshots go to
  * `mac-shots/`.
  */
-import { app, BrowserWindow, globalShortcut, Menu } from 'electron';
+import { app, BrowserWindow, globalShortcut, Menu, systemPreferences } from 'electron';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -185,6 +185,26 @@ async function chrome() {
   );
 }
 
+/** Screen Recording refused, as far as the app can tell. */
+async function refused() {
+  const { getMediaAccessStatus } = systemPreferences;
+  systemPreferences.getMediaAccessStatus = (type) => (type === 'screen' ? 'denied' : 'granted');
+  await click('Start live assistant');
+  await click('It is up to date');
+  await until(() => seen('Hiding is limited on macOS'));
+  await clickStart();
+  await until(() => seen('Permissions Required'));
+  await sleep(1_000);
+  const gates = await js(`[...document.querySelectorAll('[role=dialog]')]
+    .filter((d) => d.innerText.includes('Permissions Required')).length`);
+  check(`screen recording refused: one permission window opens (${gates})`, gates === 1);
+  check('screen recording refused: it says so', await seen('Open Settings'));
+  await shot('3-screen-recording-refused');
+  systemPreferences.getMediaAccessStatus = getMediaAccessStatus;
+  await click('Cancel');
+  check('screen recording refused: Cancel goes home', await until(() => seen('Search actions')));
+}
+
 async function interview() {
   await click('Start live assistant');
   await click('It is up to date');
@@ -192,20 +212,20 @@ async function interview() {
     'start: warns that a screen share may show the window',
     await until(() => seen('Hiding is limited on macOS'))
   );
-  await shot('3-capture-notice');
+  await shot('4-capture-notice');
   await clickStart();
 
   check(
     'start: asks for system audio the first time',
     await until(() => seen('Permissions Required'))
   );
-  await shot('4-permissions');
+  await shot('5-permissions');
   await click('Grant Access');
   check(
     'start: macOS lets the app hear the Mac',
     await until(() => configStore.getConfig().systemAudioHeard === true, 25_000)
   );
-  await shot('5-permissions-granted');
+  await shot('6-permissions-granted');
   await clickStart();
   check('interview: runs', await until(() => running() === 'running', 40_000));
   check(
@@ -231,7 +251,7 @@ async function interview() {
   const interviewer = backend.sockets[levels.indexOf(loud)];
   interviewer.send({ type: 'final', content: QUESTION });
   check('interview: the question gets a suggestion', await until(() => seen('31 to 52 percent')));
-  await shot('6-interview');
+  await shot('7-interview');
 }
 
 async function stealth() {
@@ -241,7 +261,7 @@ async function stealth() {
   check('stealth: ⌃⌥M hides the Dock icon', await until(() => !docked(), 5_000));
   check('stealth: stays above other apps', win.isAlwaysOnTop());
   check('stealth: follows to every Space and over full screen', win.isVisibleOnAllWorkspaces());
-  await shot('7-stealth');
+  await shot('8-stealth');
   await sleep(1_500);
   press(KEY.m);
   check('stealth: ⌃⌥M brings the Dock icon back', await until(docked, 6_000));
@@ -280,6 +300,7 @@ app.whenReady().then(async () => {
     await shot('1-home');
 
     await chrome();
+    if (!cancellerOff) await refused();
     await interview();
     if (!cancellerOff) {
       await stealth();
@@ -292,7 +313,7 @@ app.whenReady().then(async () => {
         );
       }
     }
-    await shot('8-after');
+    await shot('9-after');
     console.log(failures.length ? `\n${failures.length} failed.` : '\nAll checks passed.');
     code = failures.length ? 1 : 0;
   } catch (error) {
