@@ -8,7 +8,9 @@
  * `.github/workflows/macos.yml`.
  */
 import { app, BrowserWindow, ipcMain } from 'electron';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -19,6 +21,10 @@ const allowed = process.argv.at(-1) === 'allowed';
 const SPEECH =
   'Thanks for joining today. To start, tell me about a product decision that changed the numbers. ' +
   'What did you measure, who did you work with, and what would you do differently if you had to do it again?';
+
+// From a file: on a slow Mac `say` is silent for seconds before it speaks, and that was measured.
+const voice = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'voice-')), 'voice.aiff');
+execFileSync('say', ['-o', voice, SPEECH]);
 
 const { initializeAudioLoopback } = await import(
   pathToFileURL(path.join(root, 'electron-dist/ipc/transcript.js')).href
@@ -69,7 +75,7 @@ async function echoLevel(js, echoCancellation) {
     };
     return track.getSettings().echoCancellation;
   })()`);
-  await new Promise((resolve) => spawn('say', [SPEECH]).on('exit', resolve));
+  await new Promise((resolve) => spawn('afplay', [voice]).on('exit', resolve));
   return { applied: opened, ...(await js('window.finish()')) };
 }
 
@@ -89,7 +95,10 @@ app.whenReady().then(async () => {
     const js = (source) => window.webContents.executeJavaScript(source, true);
 
     const startedAt = Date.now();
-    const heard = await js(`window.canHearSystemAudio(0).catch((e) => String(e))`);
+    // As long as the app itself goes on trying, the first time it asks.
+    const heard = await js(
+      `window.canHearSystemAudio(${allowed ? 15_000 : 0}).catch((e) => String(e))`
+    );
     console.log(`  info heard=${heard} after ${Date.now() - startedAt} ms`);
     if (allowed) check('the app hears what the Mac plays', heard === true);
     else check('the app notices that it cannot hear', heard !== true);

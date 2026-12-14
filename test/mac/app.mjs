@@ -237,9 +237,12 @@ async function interview() {
   // `system-audio.mjs`.
   const middle = (parts) => [...parts].sort((a, b) => a - b)[parts.length >> 1] ?? -100;
   let levels, quiet, loud;
+  // From a file: on a slow Mac `say` is silent for seconds before it speaks, and that was measured.
+  const voice = path.join(profile, 'voice.aiff');
+  execFileSync('say', ['-o', voice, SPEECH]);
   for (let attempt = 1; attempt <= (cancellerOff ? 1 : 3); attempt++) {
     // The canceller needs a moment of sound before it has the echo.
-    const speaking = new Promise((resolve) => spawn('say', [SPEECH]).on('exit', resolve));
+    const speaking = new Promise((resolve) => spawn('afplay', [voice]).on('exit', resolve));
     await sleep(4_000);
     backend.sockets.forEach((socket) => socket.reset());
     await speaking;
@@ -249,7 +252,7 @@ async function interview() {
     console.log(
       `  info what the backend heard (${attempt}): microphone ${quiet} dB, interviewer ${loud} dB`
     );
-    if (loud - quiet >= 15) break;
+    if (loud > -45 && loud - quiet >= 15) break;
   }
   check('interview: the interviewer reaches the backend', loud > -45);
   if (cancellerOff) return check('without the canceller, is in the microphone too', quiet > -45);
