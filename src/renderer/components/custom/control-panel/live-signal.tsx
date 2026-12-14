@@ -104,19 +104,25 @@ export function LiveSignal({
 
   const signal = t.controlPanel.signal;
   const healthy = mic.health === 'ok' && system.health === 'ok';
-  const reconnecting = mic.health === 'reconnecting' || system.health === 'reconnecting';
-  // A dropped socket is reported first: it is what any audio fix would be waiting on. Both lost
-  // at once is not named after either: speakers taken in exclusive mode stall both captures
-  // (#164), and "Microphone lost" there sends the candidate to change a microphone that works.
-  const label = reconnecting
-    ? signal.reconnecting
-    : mic.health === 'lost' && system.health === 'lost'
+  const lost = mic.health === 'lost' || system.health === 'lost';
+  // Lost audio outranks a reconnect everywhere - the pill's colour, its dot and its words - since it
+  // is the one that may need the candidate to act. One input reconnecting beside another that had
+  // lost its audio read as an amber "Reconnecting…" that asks nothing of anyone. So the amber state
+  // is a reconnect with nothing lost; the tooltip still gives each input its own state.
+  const reconnecting = !lost && (mic.health === 'reconnecting' || system.health === 'reconnecting');
+  // Both lost at once is not named after either: speakers taken in exclusive mode stall both
+  // captures (#164), and "Microphone lost" there sends the candidate to change a microphone that
+  // works.
+  const label =
+    mic.health === 'lost' && system.health === 'lost'
       ? signal.bothLost
       : mic.health === 'lost'
         ? signal.micLost
         : system.health === 'lost'
           ? signal.systemLost
-          : signal.listening;
+          : reconnecting
+            ? signal.reconnecting
+            : signal.listening;
 
   const stateText = (health: InputHealth) =>
     health === 'reconnecting'
@@ -128,11 +134,7 @@ export function LiveSignal({
     `${signal.mic}: ${stateText(mic.health)}`,
     `${signal.system}: ${stateText(system.health)}`,
   ];
-  const hint = reconnecting
-    ? signal.reconnectingHint
-    : !healthy
-      ? signal.lostHint
-      : signal.meterHint;
+  const hint = lost ? signal.lostHint : reconnecting ? signal.reconnectingHint : signal.meterHint;
 
   return (
     <Tooltip>
