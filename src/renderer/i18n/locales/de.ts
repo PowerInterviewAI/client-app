@@ -499,12 +499,19 @@ export const de: Translation = {
     signal: {
       listening: 'Hört zu',
       reconnecting: 'Verbindet neu…',
-      listeningHint: 'Mikrofon und Transkription sind verbunden',
+      micLost: 'Mikrofon verloren - wird wiederhergestellt…',
+      systemLost: 'Anrufton verloren - wird wiederhergestellt…',
+      bothLost: 'Audio verloren - wird wiederhergestellt…',
+      mic: 'Ihr Mikrofon',
+      system: 'Interviewer (Anrufton)',
+      inputConnected: 'verbunden',
+      inputReconnecting: 'verbindet neu…',
+      inputLost: 'kein Audio - wird wiederhergestellt…',
       reconnectingHint:
         'Transkriptionsverbindung unterbrochen - wird automatisch wiederhergestellt',
-      audioLost: 'Audio verloren - wird wiederhergestellt…',
-      audioLostHint:
-        'Bei der Transkription kommt kein Audio an - wird automatisch wiederhergestellt. Eine andere App hat möglicherweise Mikrofon oder Lautsprecher übernommen.',
+      lostHint: 'Eine andere App hat möglicherweise Mikrofon oder Lautsprecher übernommen.',
+      meterHint:
+        'Die Balken bewegen sich, wenn ein Eingang Ton empfängt. Bleiben Ihre still, während Sie sprechen, wählen Sie ein anderes Mikrofon.',
     },
   },
 

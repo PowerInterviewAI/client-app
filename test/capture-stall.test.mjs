@@ -221,7 +221,19 @@ export async function run() {
       new URL('../src/renderer/components/custom/control-panel/live-signal.tsx', import.meta.url)
     )
   );
-  check('the control bar reports a stalled capture', /isCaptureStalled\(\)/.test(signal));
+  check('the control bar reports a stalled capture', /getInputState\(input\)/.test(signal));
+  // Per input, never merged: a session that hears only the interviewer looked healthy as a whole.
+  check(
+    'the control bar shows the microphone and the call audio separately',
+    /readInput\('mic'\)/.test(signal) &&
+      /readInput\('system'\)/.test(signal) &&
+      /getLoopbackStream\(\)/.test(signal)
+  );
+  const inputState = codeOnly(methodBody(source, 'getInputState(input: LiveInput)'));
+  check(
+    'each input reads its own channel',
+    /this\.micChannel/.test(inputState) && /this\.loopbackChannel/.test(inputState)
+  );
 
   return failures;
 }

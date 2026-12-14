@@ -511,11 +511,18 @@ export const en = {
     signal: {
       listening: 'Listening',
       reconnecting: 'Reconnecting…',
-      listeningHint: 'Microphone and transcription are connected',
+      micLost: 'Microphone lost - recovering…',
+      systemLost: 'Call audio lost - recovering…',
+      bothLost: 'Audio lost - recovering…',
+      mic: 'Your microphone',
+      system: 'Interviewer (call audio)',
+      inputConnected: 'connected',
+      inputReconnecting: 'reconnecting…',
+      inputLost: 'no audio - recovering…',
       reconnectingHint: 'Transcription connection dropped - reconnecting automatically',
-      audioLost: 'Audio lost - recovering…',
-      audioLostHint:
-        'No audio is reaching transcription - getting it back automatically. Another app may have taken the microphone or speakers.',
+      lostHint: 'Another app may have taken the microphone or speakers.',
+      meterHint:
+        'The bars move when each input picks up sound. If yours stay still while you talk, choose another microphone.',
     },
   },
 

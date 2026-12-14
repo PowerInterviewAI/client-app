@@ -480,11 +480,18 @@ export const ko: Translation = {
     signal: {
       listening: '듣는 중',
       reconnecting: '다시 연결 중…',
-      listeningHint: '마이크와 전사가 연결되어 있습니다',
+      micLost: '마이크 끊김 - 복구 중…',
+      systemLost: '통화 오디오 끊김 - 복구 중…',
+      bothLost: '오디오 끊김 - 복구 중…',
+      mic: '내 마이크',
+      system: '면접관(통화 오디오)',
+      inputConnected: '연결됨',
+      inputReconnecting: '다시 연결 중…',
+      inputLost: '오디오 없음 - 복구 중…',
       reconnectingHint: '전사 연결이 끊어졌습니다 - 자동으로 다시 연결하는 중',
-      audioLost: '오디오 끊김 - 복구 중…',
-      audioLostHint:
-        '전사에 오디오가 들어오지 않습니다 - 자동으로 복구하는 중입니다. 다른 앱이 마이크나 스피커를 점유했을 수 있습니다.',
+      lostHint: '다른 앱이 마이크나 스피커를 사용하고 있을 수 있습니다.',
+      meterHint:
+        '각 입력이 소리를 받으면 막대가 움직입니다. 말하는 동안 내 막대가 움직이지 않으면 다른 마이크를 선택하세요.',
     },
   },
 

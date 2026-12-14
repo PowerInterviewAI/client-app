@@ -237,6 +237,16 @@ registerProcessor('audio-sender-worklet', AudioSenderWorklet);
 
 export type Channel = 'ch_0' | 'ch_1';
 
+/** A live session's two voice inputs: the candidate's microphone and the call's system audio. */
+export type LiveInput = 'mic' | 'system';
+
+export interface LiveInputState {
+  /** The input's transcription socket is open. */
+  connected: boolean;
+  /** The input's audio source is lost and being recovered. */
+  stalled: boolean;
+}
+
 /**
  * Resolve a stored device name to its current `deviceId`, or the system default if unset/unknown.
  *
@@ -1014,17 +1024,26 @@ class LiveTranscriptionService {
     return this.micStream;
   }
 
-  /**
-   * Whether both channels' sockets are open. False while stopped, and briefly false during a
-   * language switch or a reconnect - which is exactly what the control bar's indicator reports.
-   */
-  isConnected(): boolean {
-    return this.running && this.channels.length > 0 && this.channels.every((c) => c.connected);
+  /** The system-audio stream currently feeding ch_0, or null when stopped. Read-only. */
+  getLoopbackStream(): MediaStream | null {
+    return this.loopbackStream;
   }
 
-  /** Whether either channel has lost its audio source and is recovering it. */
-  isCaptureStalled(): boolean {
-    return this.running && this.channels.some((c) => c.stalled);
+  /**
+   * One input's health, for the control bar: `mic` is ch_1 (the candidate), `system` is ch_0
+   * (the interviewer, from the call's audio). Reported per input rather than merged, because a
+   * session that hears only one side looks healthy as a whole - the interviewer's questions keep
+   * arriving while every word the candidate says is lost, and nothing on screen says so.
+   *
+   * `connected` is false while stopped, and briefly during a language switch or a reconnect.
+   * `stalled` is true while the channel has lost its audio source and is recovering it.
+   */
+  getInputState(input: LiveInput): LiveInputState {
+    const channel = input === 'mic' ? this.micChannel : this.loopbackChannel;
+    return {
+      connected: this.running && channel !== null && channel.connected,
+      stalled: this.running && channel !== null && channel.stalled,
+    };
   }
 
   /** Whether the session ended because a newer interview on this account replaced it. */

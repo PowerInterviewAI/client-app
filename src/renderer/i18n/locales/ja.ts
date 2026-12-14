@@ -487,11 +487,18 @@ export const ja: Translation = {
     signal: {
       listening: '聞き取り中',
       reconnecting: '再接続中…',
-      listeningHint: 'マイクと文字起こしは接続されています',
+      micLost: 'マイクが失われました - 復旧中…',
+      systemLost: '通話音声が失われました - 復旧中…',
+      bothLost: '音声が途切れました - 復旧中…',
+      mic: 'あなたのマイク',
+      system: '面接官（通話音声）',
+      inputConnected: '接続済み',
+      inputReconnecting: '再接続中…',
+      inputLost: '音声なし - 復旧中…',
       reconnectingHint: '文字起こしの接続が切れました - 自動で再接続しています',
-      audioLost: '音声が途切れました - 復旧中…',
-      audioLostHint:
-        '文字起こしに音声が届いていません - 自動で復旧しています。別のアプリがマイクまたはスピーカーを占有している可能性があります。',
+      lostHint: '別のアプリがマイクまたはスピーカーを使用している可能性があります。',
+      meterHint:
+        '各入力が音を拾うとバーが動きます。話しているのに自分のバーが動かない場合は、別のマイクを選んでください。',
     },
   },
 

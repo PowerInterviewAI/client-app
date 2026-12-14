@@ -1,3 +1,4 @@
+import { type LucideIcon, Mic, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -5,24 +6,60 @@ import { useAppState } from '@/hooks/use-app-state';
 import { useMicLevel } from '@/hooks/use-mic-level';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { liveTranscriptionService } from '@/services/live-transcription.service';
+import {
+  type LiveInput,
+  type LiveInputState,
+  liveTranscriptionService,
+} from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
 
 const BAR_COUNT = 4;
 const POLL_MS = 1000;
 
+type InputHealth = 'ok' | 'reconnecting' | 'lost';
+
+interface InputView {
+  stream: MediaStream | null;
+  health: InputHealth;
+}
+
+const IDLE: InputView = { stream: null, health: 'ok' };
+
+function healthOf(state: LiveInputState): InputHealth {
+  if (!state.connected) return 'reconnecting';
+  return state.stalled ? 'lost' : 'ok';
+}
+
+function readInput(input: LiveInput): InputView {
+  return {
+    stream:
+      input === 'mic'
+        ? liveTranscriptionService.getMicStream()
+        : liveTranscriptionService.getLoopbackStream(),
+    health: healthOf(liveTranscriptionService.getInputState(input)),
+  };
+}
+
+/** Ends a phrase for the aria-label, unless it already ends on its own punctuation. */
+function sentence(text: string): string {
+  return /[.…!?。！？]$/.test(text) ? text : `${text}.`;
+}
+
+function sameView(a: InputView, b: InputView): boolean {
+  return a.stream === b.stream && a.health === b.health;
+}
+
 /**
- * Says, at a glance, that the session can hear: a small live microphone meter and whether the
- * transcription sockets are up. Without it a dead microphone or a dropped connection is invisible
- * until answers stop appearing - which is the one moment a candidate cannot afford to debug.
+ * Says, at a glance, that the session can hear both sides: the candidate's microphone and the
+ * call's audio, each with its own level meter and health. One merged status hid the failure that
+ * matters most - a microphone that is open but not the one being spoken into reads as healthy,
+ * the interviewer's questions keep arriving, and every word of the candidate's is lost. Its meter
+ * staying still while they talk is what gives it away.
  *
- * Reads the service by polling rather than subscribing: the service has no events for either
- * value, and adding them would mean touching the socket lifecycle the language and device switches
- * depend on. Once a second is plenty for a connection status. The stream is polled too, because a
- * mid-session device change swaps it.
- *
- * The meter writes bar heights to the DOM from its own animation frame, the same way
- * `MicLevelMeter` does, so the control bar does not re-render at frame rate.
+ * Reads the service by polling rather than subscribing: the service has no events for these
+ * values, and adding them would mean touching the socket lifecycle the language and device
+ * switches depend on. Streams are polled too, because a device change or a loopback recovery
+ * swaps them.
  *
  * `status` is the stealth status panel's row: the control bar is hidden there, and nothing else on
  * that screen would show a dropped connection.
@@ -38,68 +75,67 @@ export function LiveSignal({
   const { runningState } = useAppState();
   const running = runningState === RunningState.Running;
 
-  const [stream, setStream] = useState<MediaStream | null>(null);
-  const [connected, setConnected] = useState(true);
-  // Socket up but no audio reaching it - another app took the microphone or speakers (#164).
-  const [audioLost, setAudioLost] = useState(false);
+  const [mic, setMic] = useState<InputView>(IDLE);
+  const [system, setSystem] = useState<InputView>(IDLE);
 
   useEffect(() => {
     if (!running) {
-      setStream(null);
-      setConnected(true);
-      setAudioLost(false);
+      setMic(IDLE);
+      setSystem(IDLE);
       return;
     }
     const poll = () => {
-      setStream(liveTranscriptionService.getMicStream());
-      setConnected(liveTranscriptionService.isConnected());
-      setAudioLost(liveTranscriptionService.isCaptureStalled());
+      const nextMic = readInput('mic');
+      const nextSystem = readInput('system');
+      setMic((prev) => (sameView(prev, nextMic) ? prev : nextMic));
+      setSystem((prev) => (sameView(prev, nextSystem) ? prev : nextSystem));
     };
     poll();
     const id = window.setInterval(poll, POLL_MS);
     return () => window.clearInterval(id);
   }, [running]);
 
-  const levelRef = useMicLevel(running ? stream : null);
-  const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
-
-  useEffect(() => {
-    if (!running) return;
-    let raf = 0;
-    const tick = () => {
-      // Amplified like MicLevelMeter: ordinary speech sits well under a tenth of full scale.
-      const level = Math.min(1, levelRef.current * 4);
-      barsRef.current.forEach((bar, i) => {
-        if (!bar) return;
-        // Each bar lights at a higher threshold, so the meter reads as a level, not a pulse.
-        const threshold = (i + 0.5) / BAR_COUNT;
-        const on = level >= threshold * 0.8;
-        bar.style.opacity = on ? '1' : '0.25';
-      });
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [running, levelRef]);
-
   if (!running) return null;
 
   const signal = t.controlPanel.signal;
-  // A dropped socket is reported first: it is what any audio fix would be waiting on.
-  const healthy = connected && !audioLost;
-  const label = !connected ? signal.reconnecting : audioLost ? signal.audioLost : signal.listening;
-  const hint = !connected
-    ? signal.reconnectingHint
-    : audioLost
-      ? signal.audioLostHint
-      : signal.listeningHint;
+  const healthy = mic.health === 'ok' && system.health === 'ok';
+  // A dropped socket is reported first: it is what any audio fix would be waiting on. Both lost
+  // at once is not named after either: speakers taken in exclusive mode stall both captures
+  // (#164), and "Microphone lost" there sends the candidate to change a microphone that works.
+  const label =
+    mic.health === 'reconnecting' || system.health === 'reconnecting'
+      ? signal.reconnecting
+      : mic.health === 'lost' && system.health === 'lost'
+        ? signal.bothLost
+        : mic.health === 'lost'
+          ? signal.micLost
+          : system.health === 'lost'
+            ? signal.systemLost
+            : signal.listening;
+
+  const stateText = (health: InputHealth) =>
+    health === 'reconnecting'
+      ? signal.inputReconnecting
+      : health === 'lost'
+        ? signal.inputLost
+        : signal.inputConnected;
+  const lines = [
+    `${signal.mic}: ${stateText(mic.health)}`,
+    `${signal.system}: ${stateText(system.health)}`,
+  ];
+  const hint =
+    mic.health === 'reconnecting' || system.health === 'reconnecting'
+      ? signal.reconnectingHint
+      : !healthy
+        ? signal.lostHint
+        : signal.meterHint;
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <div
           role="status"
-          aria-label={`${label}. ${hint}`}
+          aria-label={[label, ...lines, hint].map(sentence).join(' ')}
           className={cn(
             'flex items-center gap-2 border text-xs font-medium',
             variant === 'bar' ? 'h-8 rounded-lg px-2.5' : 'h-6 rounded px-2',
@@ -116,31 +152,80 @@ export function LiveSignal({
               healthy ? 'bg-emerald-500' : 'animate-pulse bg-destructive'
             )}
           />
-          {/* The bar is full at the 840px minimum width, so "Listening" - the state nobody needs
-              to read - is dropped there and the dot and meter carry it, with the tooltip and the
-              aria-label holding the words. "Reconnecting" always shows: it is the one to notice. */}
-          <span className={cn('max-w-28 truncate', healthy && 'hidden min-[1000px]:inline')}>
+          {/* Healthy, the two meters fit the control bar at its 840px minimum with about 50px to
+              spare (measured in the running app). Below 1000px a label shown only on a failure took
+              it to a second row, moving every control at the moment something went wrong, so there
+              the label is dropped in every state: the pill turns red, the failing input's icon pulses,
+              and the tooltip holds the words. The stealth panel has room, and a candidate glancing
+              at an overlay mid-call should not have to hover it to learn what broke, so a failure
+              is always spelled out there. */}
+          <span
+            className={cn(
+              'max-w-28 truncate',
+              variant === 'status' && !healthy ? 'inline' : 'hidden min-[1000px]:inline'
+            )}
+          >
             {label}
           </span>
-          {healthy && (
-            <span aria-hidden="true" className="flex h-3.5 items-end gap-[2px]">
-              {Array.from({ length: BAR_COUNT }, (_, i) => (
-                <span
-                  key={i}
-                  ref={(el) => {
-                    barsRef.current[i] = el;
-                  }}
-                  className="w-[3px] rounded-full bg-primary opacity-25 transition-opacity duration-75"
-                  style={{ height: `${40 + i * 20}%` }}
-                />
-              ))}
-            </span>
-          )}
+          <InputMeter icon={Mic} view={mic} />
+          <InputMeter icon={Volume2} view={system} />
         </div>
       </TooltipTrigger>
-      <TooltipContent>
-        <p>{hint}</p>
+      <TooltipContent className="max-w-80">
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        {/* The locales use " - " where a dash would go; a wrap there started a line on it. */}
+        <p className="mt-1 text-xs text-muted-foreground">{hint.replace(/ - /g, ' - ')}</p>
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+/**
+ * One input's icon and level. The meter writes bar heights to the DOM from its own animation
+ * frame, the same way `MicLevelMeter` does, so the control bar does not re-render at frame rate.
+ */
+function InputMeter({ icon: Icon, view }: { icon: LucideIcon; view: InputView }) {
+  const ok = view.health === 'ok';
+  const levelRef = useMicLevel(ok ? view.stream : null);
+  const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
+
+  useEffect(() => {
+    if (!ok) return;
+    let raf = 0;
+    const tick = () => {
+      // Amplified like MicLevelMeter: ordinary speech sits well under a tenth of full scale.
+      const level = Math.min(1, levelRef.current * 4);
+      barsRef.current.forEach((bar, i) => {
+        if (!bar) return;
+        // Each bar lights at a higher threshold, so the meter reads as a level, not a pulse.
+        const threshold = (i + 0.5) / BAR_COUNT;
+        bar.style.opacity = level >= threshold * 0.8 ? '1' : '0.25';
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ok, levelRef]);
+
+  return (
+    <span aria-hidden="true" className="flex items-center gap-1">
+      <Icon className={cn('h-3.5 w-3.5 shrink-0', !ok && 'animate-pulse text-destructive')} />
+      {ok && (
+        <span className="flex h-3.5 items-end gap-[2px]">
+          {Array.from({ length: BAR_COUNT }, (_, i) => (
+            <span
+              key={i}
+              ref={(el) => {
+                barsRef.current[i] = el;
+              }}
+              className="w-[3px] rounded-full bg-primary opacity-25 transition-opacity duration-75"
+              style={{ height: `${40 + i * 20}%` }}
+            />
+          ))}
+        </span>
+      )}
+    </span>
   );
 }
