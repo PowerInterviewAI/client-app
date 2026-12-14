@@ -83,10 +83,13 @@ const click = async (text) => {
 };
 /** The open dialog's Start, once it can be pressed. */
 async function clickStart() {
-  const start = `[...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText === 'Start')`;
-  if (!(await until(() => js(`${start}?.disabled === false`))))
-    throw new Error('Start cannot be pressed');
-  await js(`${start}.click()`);
+  const pressed = () =>
+    js(`(() => { const start = [...document.querySelectorAll('[role=dialog] button')]
+      .find((b) => b.innerText === 'Start');
+      if (!start || start.disabled) return false;
+      start.click();
+      return true; })()`);
+  if (!(await until(pressed))) throw new Error('Start cannot be pressed');
 }
 /** The screen as a person sees it, traffic lights included. */
 async function shot(name) {

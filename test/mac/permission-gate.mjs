@@ -114,6 +114,10 @@ async function states(window) {
   );
   check('first run: Start still waits for system audio', !(await enabled(T.start)));
   await capture('sound');
+  await js(`{ const start = ${button(T.start)}.at(-1);
+    window.startTurned = [];
+    new MutationObserver(() => window.startTurned.push(start.disabled ? 'off' : 'on'))
+      .observe(start, { attributes: true, attributeFilter: ['disabled'] }); }`);
   await click(T.grant, 'System Audio');
   check(
     'first run: the tone is heard and system audio turns granted',
@@ -121,6 +125,10 @@ async function states(window) {
   );
   check('first run: that is remembered', config.systemAudioHeard === true);
   check('first run: Start opens up', await until(() => enabled(T.start)));
+  await sleep(500);
+  // A press in between would be lost.
+  const turned = await js(`window.startTurned.join(' ')`);
+  check(`first run: Start stays open once it is (${turned})`, turned === 'on');
   await click(T.start);
   check(
     'first run: Start starts the session',

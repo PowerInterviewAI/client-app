@@ -67,14 +67,15 @@ export function usePermissions(active: boolean) {
     setSystemAudioCheck('unknown');
     let heard = false;
     try {
-      heard = await canHearSystemAudio(giveUpAfterMs);
+      // Checks the others again because the same capture can raise the Screen Recording prompt.
+      // Before the answer is stored, which enables Start: the check disables it meanwhile, and a
+      // press in between would be lost.
+      heard = await canHearSystemAudio(giveUpAfterMs).finally(check);
       if (heard) await updateConfig({ systemAudioHeard: true });
     } catch (error) {
       console.error('Failed to check the system audio permission:', error);
     }
     setSystemAudioCheck(heard ? 'granted' : 'denied');
-    // The same capture can raise the Screen Recording prompt.
-    await check();
   };
 
   // Not the system audio on regaining focus: that plays a tone, so it waits for a click.
