@@ -157,9 +157,8 @@ outside the `try` as an unhandled rejection.
 
 `useMediaDevices` reports `ready` alongside the device list because an empty list means two
 different things - `enumerateDevices()` has not answered yet, and this machine has none - and the
-control panel renders a destructive badge and refuses the start on the second. Reading them as one
-put a red `!` on a working microphone for the first frames after every launch, and refused a start
-requested quickly with a message naming a device that was there all along. An unset
+control panel renders a destructive badge on the second. Reading them as one put a red `!` on a
+working microphone for the first frames after every launch. An unset
 `audioInputDeviceName` is a third state again, and also not "missing": `AudioGroup` is choosing
 the default at that moment, in an effect - never in the render body, where the store write
 re-enters React mid-commit and a failed IPC call rolls the value back into the same condition that
@@ -440,12 +439,26 @@ audio, and all of it was cancelled.
 
 Nothing asks for headphones. A notice used to, before every live and mock session.
 
-**Cancelling any notice Start raises goes home, because it backs out of the whole start.** `/main` is
-only arrived at for a session that is starting or running and has no Start of its own, so cancelling
-used to leave the candidate on an inert console. A notice takes an `onCancel` separate from
-`onOpenChange(false)`, since proceeding closes through that too. Nothing is torn down on the way out:
-they are asked before any service is touched. `startAfterNotice` holds everything after the screen
-capture notice, so the notice can hand the start back without duplicating those checks.
+**Everything a live start asks is asked on the home screen, and `/main` opens only after it**
+([live-start-flow.tsx](src/renderer/components/custom/live-start-flow.tsx)): the account, profile and
+credit checks, the context reminder, the screen capture notice, the save prompt, the macOS
+permissions and, last, the microphone check. It all used to run on `/main` after arriving, so a
+missing profile or a microphone nobody could hear was found on a console with nothing to do but go
+back. The home card and the command palette both call `begin()`; backing out of any step stays on
+home, and nothing is torn down since no service has been touched. A notice takes an `onCancel`
+separate from `onOpenChange(false)`, since proceeding closes through that too. `/main` starts the
+session on arrival (`autoStartLive`) and shows "Starting your interview" in the waiting screen's
+layout until it runs, because the panels hold placeholder copy until then.
+
+**The microphone check** ([mic-check-dialog.tsx](src/renderer/components/custom/mic-check-dialog.tsx),
+#185) is the last step of both starts, live and mock, and it has no Skip. It opens the microphone
+exactly as the session will (`openLiveMicrophone` / `openMockMicrophone`), streams it to a
+`kind=mic-check` socket the backend does not bill, and passes as soon as enough of a short sentence
+in the interview language is heard (`micCheckPassed`, partials included), then goes on by itself
+after a short pause. The picker and the language are in the dialog, because a wrong one is the
+usual reason it fails; the tested device is stored when the saved one is not connected, so the
+session opens what was heard. `test/mic-check.test.mjs` pins the rule, the sentences and the
+order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
 
 ### System audio permission (macOS)
 
