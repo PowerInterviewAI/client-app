@@ -85,7 +85,7 @@ app.whenReady().then(async () => {
       js(`(() => {
         const dialog = document.querySelector('[role=dialog]');
         if (!dialog) return null;
-        const feedback = [...dialog.querySelectorAll('[role=status]')].at(-1);
+        const feedback = [...dialog.querySelectorAll('[role=status]:not([data-mic-check-passed])')].at(-1);
         return {
           status: [...(feedback?.querySelectorAll('p:not([data-heard])') ?? [])].map((p) => p.innerText).join(' '),
           heard: feedback?.querySelector('[data-heard]')?.innerText ?? '',

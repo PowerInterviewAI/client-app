@@ -31,8 +31,8 @@ import { systemWideCancellerUsable } from '@/lib/system-audio';
 import { cn } from '@/lib/utils';
 import { getLanguageOption } from '@/types/language';
 
-/** How long "We can hear you" stays up before the interview starts by itself. */
-const PASSED_PAUSE_MS = 900;
+/** How long the success panel stays up before the interview starts by itself: long enough to read. */
+const PASSED_PAUSE_MS = 1600;
 
 interface MicCheckDialogProps {
   open: boolean;
@@ -173,87 +173,124 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
           </DialogDescription>
         </DialogHeader>
 
-        <div className="-mx-6 min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-1">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label id="mic-check-microphone-label">{t.micCheck.microphone}</Label>
-              {noDevices ? (
-                <p className="flex items-start gap-1.5 text-xs text-destructive">
-                  <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>{t.microphoneField.noDevices}</span>
-                </p>
-              ) : (
-                <Select
-                  value={deviceName}
-                  disabled={switching || !ready || passed}
-                  onValueChange={(name) => void setDevice(name)}
-                >
-                  <SelectTrigger aria-labelledby="mic-check-microphone-label" className="w-full">
-                    <SelectValue
-                      placeholder={
-                        ready
-                          ? t.microphoneField.selectPlaceholder
-                          : t.microphoneField.lookingPlaceholder
-                      }
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {devices.map((device) => (
-                      // A made-up name ("Input Device 2") cannot be opened or stored: it matches
-                      // no device. Its real label arrives once the check opens the microphone.
-                      <SelectItem key={device.name} value={device.name} disabled={!device.labelled}>
-                        <span className="truncate">{device.name}</span>
-                        {device.isSystemDefault && (
-                          <span className="shrink-0 text-xs text-muted-foreground">
-                            {t.micCheck.systemDefault}
-                          </span>
-                        )}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-
-            <LanguageField description={null} showVoice={kind === 'mock'} disabled={passed} />
-          </div>
-
-          <div className="space-y-3 rounded-xl border bg-muted/40 p-4">
-            <p className="text-xs font-medium text-muted-foreground">
-              {sentence ? t.micCheck.readAloud : t.micCheck.sayAnything(languageOption.nativeName)}
-            </p>
-            {parts && (
-              <p dir="auto" lang={language} className="text-lg leading-relaxed font-medium">
-                {parts.map((part, index) => (
-                  <span
-                    key={index}
-                    className={cn(
-                      'transition-colors duration-200',
-                      part.word !== null && matched.has(index) && 'text-primary'
-                    )}
+        <div className="relative -mx-6 flex min-h-0 flex-1 flex-col">
+          <div
+            className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-1"
+            inert={passed}
+            aria-hidden={passed || undefined}
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label id="mic-check-microphone-label">{t.micCheck.microphone}</Label>
+                {noDevices ? (
+                  <p className="flex items-start gap-1.5 text-xs text-destructive">
+                    <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{t.microphoneField.noDevices}</span>
+                  </p>
+                ) : (
+                  <Select
+                    value={deviceName}
+                    disabled={switching || !ready || passed}
+                    onValueChange={(name) => void setDevice(name)}
                   >
-                    {part.text}
-                  </span>
-                ))}
-              </p>
-            )}
-            {/* Kept for its height but hidden once passed: the microphone is let go then, and
-                "Silent" under "We can hear you" reads as a problem. */}
-            <div className={cn(passed && 'invisible')} aria-hidden={passed || undefined}>
-              <MicLevelMeter stream={stream} />
-            </div>
-          </div>
+                    <SelectTrigger aria-labelledby="mic-check-microphone-label" className="w-full">
+                      <SelectValue
+                        placeholder={
+                          ready
+                            ? t.microphoneField.selectPlaceholder
+                            : t.microphoneField.lookingPlaceholder
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {devices.map((device) => (
+                        // A made-up name ("Input Device 2") cannot be opened or stored: it matches
+                        // no device. Its real label arrives once the check opens the microphone.
+                        <SelectItem
+                          key={device.name}
+                          value={device.name}
+                          disabled={!device.labelled}
+                        >
+                          <span className="truncate">{device.name}</span>
+                          {device.isSystemDefault && (
+                            <span className="shrink-0 text-xs text-muted-foreground">
+                              {t.micCheck.systemDefault}
+                            </span>
+                          )}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
 
-          {/* What was heard and what to do about it, in one place, right under the sentence:
+              <LanguageField description={null} showVoice={kind === 'mock'} disabled={passed} />
+            </div>
+
+            <div className="space-y-3 rounded-xl border bg-muted/40 p-4">
+              <p className="text-xs font-medium text-muted-foreground">
+                {sentence
+                  ? t.micCheck.readAloud
+                  : t.micCheck.sayAnything(languageOption.nativeName)}
+              </p>
+              {parts && (
+                <p dir="auto" lang={language} className="text-lg leading-relaxed font-medium">
+                  {parts.map((part, index) => (
+                    <span
+                      key={index}
+                      className={cn(
+                        'transition-colors duration-200',
+                        part.word !== null && matched.has(index) && 'text-primary'
+                      )}
+                    >
+                      {part.text}
+                    </span>
+                  ))}
+                </p>
+              )}
+              {/* Kept for its height but hidden once passed: the microphone is let go then, and
+                "Silent" under "We can hear you" reads as a problem. */}
+              <div className={cn(passed && 'invisible')} aria-hidden={passed || undefined}>
+                <MicLevelMeter stream={stream} />
+              </div>
+            </div>
+
+            {/* What was heard and what to do about it, in one place, right under the sentence:
               at the minimum window size a status line of its own was scrolled out of view, and
               it carries the hint the candidate needs most when nothing is working. */}
-          <Feedback
-            phase={noDevices ? 'failed' : phase}
-            heard={heard}
-            language={language}
-            hint={hintDue ? (soundSeen ? t.micCheck.noWords : t.micCheck.noSound) : null}
-            error={noDevices ? t.microphoneField.noDevices : error}
-          />
+            <Feedback
+              phase={noDevices ? 'failed' : phase}
+              heard={heard}
+              language={language}
+              hint={hintDue ? (soundSeen ? t.micCheck.noWords : t.micCheck.noSound) : null}
+              error={noDevices ? t.microphoneField.noDevices : error}
+            />
+          </div>
+
+          {/* The pass is its own moment, not a line in the status box: it covers the form in place,
+            so the dialog keeps its size, and says which microphone was heard. */}
+          {passed && (
+            <div
+              role="status"
+              data-mic-check-passed
+              className="absolute inset-0 flex animate-in flex-col items-center justify-center gap-3 bg-popover px-6 text-center duration-300 fade-in-0 zoom-in-95"
+            >
+              <span className="flex size-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="size-8" aria-hidden="true" />
+              </span>
+              <p className="text-lg font-semibold">{t.micCheck.passed}</p>
+              {deviceName && (
+                <p className="flex max-w-full items-center gap-1.5 text-sm text-muted-foreground">
+                  <Mic className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{deviceName}</span>
+                </p>
+              )}
+              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Loader className="size-3.5 animate-spin" aria-hidden="true" />
+                {t.micCheck.starting}
+              </p>
+            </div>
+          )}
         </div>
 
         <DialogFooter>

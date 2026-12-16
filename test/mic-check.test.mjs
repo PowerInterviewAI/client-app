@@ -253,6 +253,13 @@ export async function run(userDataDir) {
       'systemWideCancellerUsable(config?.systemAudioHeard)'
     ) && readSource(LIVE).includes('this.canceller = { failed: !systemWideCanceller };')
   );
+  // The pass is shown as its own panel over the form, long enough to read, then the interview opens.
+  check(
+    'a pass covers the form with a success panel before going on',
+    readSource(DIALOG).includes('data-mic-check-passed') &&
+      /const PASSED_PAUSE_MS = 1600;/.test(readSource(DIALOG)) &&
+      readSource(DIALOG).includes('inert={passed}')
+  );
   // Once passed nothing is left to change, and the released microphone must not read "Silent".
   check(
     'a pass holds both pickers and hides the meter',
