@@ -1,7 +1,7 @@
 import { BACKEND_URL, WEBSITE_URL } from './domain.js';
 import { EnvUtil } from './utils/env.js';
 
-export const BACKEND_BASE_URL = EnvUtil.isDev() ? 'http://localhost:8080' : BACKEND_URL;
+export const BACKEND_BASE_URL = EnvUtil.isDev() ? 'http://localhost' : BACKEND_URL;
 
 // The website, whose account area is where billing, payment history and the password are managed.
 // The app links there rather than keeping its own copy (see web-account.service.ts).
