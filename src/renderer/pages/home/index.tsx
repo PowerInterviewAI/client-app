@@ -157,6 +157,7 @@ export default function HomePage() {
   const [mockSetupOpen, setMockSetupOpen] = useState(false);
   // A setup waiting on the microphone check. The setup dialog closes for it rather than stacking.
   const [mockSetupToCheck, setMockSetupToCheck] = useState<MockInterviewSetup | null>(null);
+  const mockStartOpen = mockSetupOpen || mockSetupToCheck !== null;
   const liveStart = useLiveStartFlow();
 
   // "Practise again" on the mock report has nowhere of its own to configure the next session, so
@@ -178,11 +179,13 @@ export default function HomePage() {
     if (navState.openLiveStart) {
       if (liveSessionEnding) return;
       if (liveSessionActive) navigate('/main');
-      else if (!mockSessionActive) liveStart.begin();
+      // Not over a mock start either: two checks would hold the microphone and two sockets, and
+      // race each other to their interviews.
+      else if (!mockSessionActive && !mockStartOpen) liveStart.begin();
       return;
     }
 
-    if (liveSessionActive) return;
+    if (liveSessionActive || liveStart.busy) return;
     // "Practise again" sits on a report the candidate is still reading when the backend can be
     // rolled back under them.
     if (mockUnsupported) return;

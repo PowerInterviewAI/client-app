@@ -34,7 +34,7 @@ const ACCOUNT_WAIT_MS = 8000;
  * the macOS permissions, and the microphone check, which goes on by itself once it hears them.
  * Backing out of any step backs out of the start and leaves the user where they were.
  */
-export function useLiveStartFlow(): { begin: () => void; dialogs: ReactNode } {
+export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs: ReactNode } {
   const t = useT();
   const navigate = useNavigate();
   const { appState } = useAppState();
@@ -214,5 +214,8 @@ export function useLiveStartFlow(): { begin: () => void; dialogs: ReactNode } {
     </>
   );
 
-  return { begin, dialogs };
+  // Under way: a mock start must not open its own check beside this one.
+  const busy = step !== null || waitingForAccount;
+
+  return { begin, busy, dialogs };
 }
