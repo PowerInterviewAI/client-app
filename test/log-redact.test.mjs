@@ -74,41 +74,9 @@ export async function run() {
   circular.self = circular;
   check('a circular object does not recurse forever', redactValue(circular) !== undefined);
 
-  // A per-frame line collapses to the line and a count, so a flood neither fills the file nor
-  // costs main a write per audio frame.
-  const { repeatFilter, REPEAT_WINDOW_MS } = await loadMain('utils/log-repeat.js');
-  let clock = 0;
-  const filter = repeatFilter(() => clock);
-  const burst = ['buffer full', 'buffer full', 'buffer full', 'buffer full'].map((line) => {
-    clock += 10;
-    return filter.admit(line);
-  });
-  check(
-    'a burst writes its first line only',
-    burst.map((r) => r.write).join() === 'true,false,false,false'
-  );
-  clock += 10;
-  const after = filter.admit('socket closed');
-  check(
-    'the next line is written with the count before it',
-    after.write && after.flush === '(previous line repeated 3 more times)'
-  );
-  clock += REPEAT_WINDOW_MS + 1;
-  check(
-    'the same line after a pause is written again',
-    filter.admit('socket closed').write && filter.admit('x').flush === null
-  );
-  check('different lines all go through', filter.admit('a').write && filter.admit('b').write);
-
   // The setup: every line through the hook, everything into the file, nothing on a dialog.
   const logging = codeOnly(readSource(LOGGING));
   check('every line goes through redaction', /log\.hooks\.push\([\s\S]*?redactValue/.test(logging));
-  check(
-    "the renderer's lines go to the file, not main's stdout",
-    /transportName === 'console' && message\.variables\?\.processType === 'renderer'\)\s*return false/.test(
-      logging
-    )
-  );
   check(
     'console is routed into the log',
     logging.includes('Object.assign(console, log.functions)')
@@ -119,9 +87,11 @@ export async function run() {
     /startCatching\(\{\s*showDialog: false\s*\}\)/.test(logging)
   );
   check('crashes and hangs are logged', logging.includes('log.eventLogger.startLogging()'));
+  // Forwarding the renderer's console put main to work on every audio frame an interview logs,
+  // and on the Intel Mac runner the call audio then reached the app silent.
   check(
-    "the renderer's console is read from the event, not positional arguments",
-    /'console-message', \(event\)/.test(logging) && !logging.includes('spyRendererConsole')
+    "the renderer's console is not forwarded",
+    !logging.includes("'console-message'") && !logging.includes('spyRendererConsole')
   );
   check(
     'the file is bounded',

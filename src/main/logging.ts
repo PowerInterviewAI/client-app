@@ -1,30 +1,19 @@
 /**
- * The app's log file, `main.log` in the platform's log folder (`app.getPath('logs')`): main's
- * console, the renderer's console, uncaught errors in both, and crashes. Imported first in
- * `index.ts`, so every module after it logs into the file from its first line.
- *
- * Before this nothing reached the disk, and a field report could not be diagnosed after the fact:
- * which microphone was opened, whether its socket connected, when it closed and why.
+ * The app's log file, `main.log` in the platform's log folder: main's console, uncaught errors in
+ * main, and crashes and hangs. Imported first in `index.ts`, so every module after it logs into the
+ * file from its first line. The renderer's console is not forwarded: see CLAUDE.md, **Log file**.
  */
-import { app, shell, type WebContents } from 'electron';
+import { app, shell } from 'electron';
 import log from 'electron-log/main';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
 import { redactValue } from './utils/log-redact.js';
-import { repeatFilter } from './utils/log-repeat.js';
 
 /** A new file at this size; the previous ones are kept as main.1.log to main.N.log. */
 export const LOG_MAX_BYTES = 5 * 1024 * 1024;
 export const LOG_ARCHIVES = 4;
-
-const RENDERER_LEVELS: Record<string, 'debug' | 'info' | 'warn' | 'error'> = {
-  debug: 'debug',
-  info: 'info',
-  warning: 'warn',
-  error: 'error',
-};
 
 const PRODUCT_NAME = 'Power Interview AI';
 
@@ -55,46 +44,6 @@ function archive(file: { path: string }): void {
   }
 }
 
-/**
- * The renderer's console, with the event's own properties. electron-log's `spyRendererConsole`
- * reads the positional arguments, which Electron has removed, so it would log nothing.
- */
-function forwardRendererConsole(contents: WebContents): void {
-  const repeats = repeatFilter();
-  contents.on('console-message', (event) => {
-    const { level, message, sourceId } = event as unknown as {
-      level: string;
-      message: string;
-      sourceId: string;
-    };
-    // DevTools is a web contents too, and its own console is not the app's.
-    if (sourceId.startsWith('devtools://')) return;
-    // Dev tooling noise rather than the app's own output.
-    if (
-      message.includes('Electron Security Warning') ||
-      message.startsWith('%cDownload the React')
-    ) {
-      return;
-    }
-    const { write, flush } = repeats.admit(message);
-    if (flush) {
-      log.processMessage({
-        data: [flush],
-        date: new Date(),
-        level: 'info',
-        variables: { processType: 'renderer' },
-      });
-    }
-    if (!write) return;
-    log.processMessage({
-      data: [message],
-      date: new Date(),
-      level: RENDERER_LEVELS[level] ?? 'info',
-      variables: { processType: 'renderer' },
-    });
-  });
-}
-
 function header(): string {
   return [
     `Power Interview AI ${app.getVersion()}${app.isPackaged ? '' : ' (dev)'}`,
@@ -122,19 +71,16 @@ export function startLogging(): void {
   file.format = '[{y}-{m}-{d} {h}:{i}:{s}.{ms}{z}] [{level}] [{processType}] {text}';
   log.transports.console.level = app.isPackaged ? 'warn' : 'debug';
 
-  log.hooks.push((message, _transport, transportName) => {
-    // The renderer's lines are for the file. Main never printed them, and printing each one to
-    // stdout is a write on main per line, which on a slow Mac held up the interview's own IPC.
-    if (transportName === 'console' && message.variables?.processType === 'renderer') return false;
-    return { ...message, data: message.data.map((item) => redactValue(item)) };
-  });
+  log.hooks.push((message) => ({
+    ...message,
+    data: message.data.map((item) => redactValue(item)),
+  }));
 
   // Every module's console goes to the file from here on.
   Object.assign(console, log.functions);
 
   log.errorHandler.startCatching({ showDialog: false });
   log.eventLogger.startLogging();
-  app.on('web-contents-created', (_event, contents) => forwardRendererConsole(contents));
 
   log.info(`---- ${header()}`);
 }
