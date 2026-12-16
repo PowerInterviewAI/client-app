@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { AmbientBackground } from '@/components/custom/ambient-background';
 import ContextReminderDialog from '@/components/custom/context-reminder-dialog';
+import MicCheckDialog from '@/components/custom/mic-check-dialog';
 import { MockInterviewSetupDialog } from '@/components/custom/mock-interview-setup-dialog';
 import { useAppState } from '@/hooks/use-app-state';
 import { useCommandPaletteStore } from '@/hooks/use-command-palette';
@@ -154,6 +155,8 @@ export default function HomePage() {
   );
 
   const [mockSetupOpen, setMockSetupOpen] = useState(false);
+  // A setup waiting on the microphone check. The setup dialog closes for it rather than stacking.
+  const [mockSetupToCheck, setMockSetupToCheck] = useState<MockInterviewSetup | null>(null);
   const [liveContextOpen, setLiveContextOpen] = useState(false);
 
   // "Practise again" on the mock report has nowhere of its own to configure the next session, so
@@ -229,7 +232,7 @@ export default function HomePage() {
   // the route swap finishes, which is what plays the question's audio twice.
   const handleMockInterviewStart = async (setup: MockInterviewSetup) => {
     setMockSetupOpen(false);
-    navigate('/mock-interview', { state: { pendingSetup: setup } });
+    setMockSetupToCheck(setup);
   };
 
   return (
@@ -346,6 +349,21 @@ export default function HomePage() {
         open={mockSetupOpen}
         onOpenChange={setMockSetupOpen}
         onStart={handleMockInterviewStart}
+      />
+
+      <MicCheckDialog
+        open={mockSetupToCheck !== null}
+        kind="mock"
+        onPassed={() => {
+          const setup = mockSetupToCheck;
+          setMockSetupToCheck(null);
+          if (setup) navigate('/mock-interview', { state: { pendingSetup: setup } });
+        }}
+        // Back to the setup form, which kept what was filled in.
+        onCancel={() => {
+          setMockSetupToCheck(null);
+          setMockSetupOpen(true);
+        }}
       />
     </div>
   );

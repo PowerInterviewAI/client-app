@@ -19,6 +19,7 @@ import { getElectron } from '@/lib/utils';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
 
+import MicCheckDialog from '../mic-check-dialog';
 import PermissionGateDialog from '../permission-gate-dialog';
 import { ScreenCaptureBadge } from '../screen-capture-badge';
 import ScreenCaptureNoticeDialog from '../screen-capture-notice-dialog';
@@ -42,6 +43,7 @@ export default function ControlPanel() {
   const { confirmDiscard } = useSaveHistoryGuard();
   const [permGateOpen, setPermGateOpen] = useState(false);
   const [captureNoticeOpen, setCaptureNoticeOpen] = useState(false);
+  const [micCheckOpen, setMicCheckOpen] = useState(false);
   const captureStatus = useScreenCaptureStatus();
   const [returnHomePending, setReturnHomePending] = useState(false);
 
@@ -256,7 +258,8 @@ export default function ControlPanel() {
       }
     }
 
-    await doStart();
+    // Last, once the microphone permission is settled: the check needs it to hear anything.
+    setMicCheckOpen(true);
   };
 
   const handleStartClick = () => {
@@ -382,10 +385,23 @@ export default function ControlPanel() {
         <PermissionGateDialog
           open={permGateOpen}
           onOpenChange={setPermGateOpen}
-          onProceed={doStart}
+          onProceed={() => setMicCheckOpen(true)}
           onCancel={handleStartCancelled}
         />
       )}
+
+      <MicCheckDialog
+        open={micCheckOpen}
+        kind="live"
+        onPassed={() => {
+          setMicCheckOpen(false);
+          void doStart();
+        }}
+        onCancel={() => {
+          setMicCheckOpen(false);
+          handleStartCancelled();
+        }}
+      />
     </>
   );
 }

@@ -88,6 +88,8 @@ for (const module of [
   './mock-session-scroll.test.mjs',
   './speech-chunks.test.mjs',
   './audio-device-switch.test.mjs',
+  // Transpiles the check's pass rule and reads both start paths off disk; independent.
+  './mic-check.test.mjs',
   './virtual-microphone.test.mjs',
   './language-switch.test.mjs',
   './capture-stall.test.mjs',
