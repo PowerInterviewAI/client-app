@@ -36,10 +36,19 @@ export async function run() {
       /\{(?:devices|audioInputDevices)\.map\(/.test(src) && !/evices\.filter\(/.test(src)
     );
     check(
-      `${name}: the default is the first non-virtual device`,
-      /\.find\(\s*\(d\) => !d\.name\.toLowerCase\(\)\.includes\('virtual'\)\s*\)\?\.name/.test(src)
+      `${name}: the default comes from defaultMicrophoneName`,
+      /defaultMicrophoneName\(/.test(src)
     );
   }
+
+  // The default is the system's, and never a virtual device (#185).
+  const devices = codeOnly(
+    readSource(new URL('../src/renderer/hooks/use-audio-devices.ts', import.meta.url))
+  );
+  check(
+    'the default is never a virtual device',
+    /devices\.filter\(\(d\) => !d\.name\.toLowerCase\(\)\.includes\('virtual'\)\)/.test(devices)
+  );
 
   const notFound = field.slice(
     field.indexOf('const deviceNotFound'),

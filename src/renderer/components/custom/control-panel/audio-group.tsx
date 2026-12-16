@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAppState } from '@/hooks/use-app-state';
+import { defaultMicrophoneName } from '@/hooks/use-audio-devices';
 import { useAudioInputDevice } from '@/hooks/use-audio-input-device';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { useT } from '@/i18n';
@@ -53,7 +54,7 @@ export function AudioGroup({
   const { deviceName, switching, failedDeviceName, setDevice, clearFailedDevice } =
     useAudioInputDevice();
 
-  // The first device that is not virtual as the default, once. Virtual ones are listed, the same
+  // The system default as the default, once (`defaultMicrophoneName`). Virtual ones are listed, the same
   // rule as MicrophoneField, but only the user picks one.
   //
   // In an effect rather than in the render body: a store write during render re-enters React mid-commit, and because `updateConfig` rolls the
@@ -66,9 +67,7 @@ export function AudioGroup({
   // reaching a valid initial state, not a device change, and routing it through the live swap
   // would put a spinner on a control the user has not touched.
   const pickedDefault = useRef(false);
-  const firstUsableDeviceName = audioInputDevices.find(
-    (d) => !d.name.toLowerCase().includes('virtual')
-  )?.name;
+  const firstUsableDeviceName = defaultMicrophoneName(audioInputDevices);
 
   useEffect(() => {
     if (pickedDefault.current) return;
