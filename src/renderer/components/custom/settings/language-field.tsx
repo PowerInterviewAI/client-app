@@ -20,6 +20,8 @@ interface LanguageFieldProps {
    * is why it is opt-in rather than always shown.
    */
   showVoice?: boolean;
+  /** Held while the choice no longer matters, such as a microphone check that has passed. */
+  disabled?: boolean;
 }
 
 /**
@@ -40,7 +42,11 @@ interface LanguageFieldProps {
  * the ASR sockets down and re-opens them, and a reconnect that fails leaves transcription on the
  * old language while this picker shows the new one.
  */
-export function LanguageField({ description, showVoice = false }: LanguageFieldProps) {
+export function LanguageField({
+  description,
+  showVoice = false,
+  disabled = false,
+}: LanguageFieldProps) {
   const t = useT();
   const { language, option, switching, reconnectFailed, setLanguage } = useInterviewLanguage();
   const [open, setOpen] = useState(false);
@@ -62,7 +68,7 @@ export function LanguageField({ description, showVoice = false }: LanguageFieldP
               role="combobox"
               aria-expanded={open}
               aria-labelledby="language-field-label"
-              disabled={switching}
+              disabled={switching || disabled}
               className="flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-transparent bg-muted px-3 py-2 text-sm whitespace-nowrap transition-[color,background-color,box-shadow,border-color] duration-150 outline-none hover:bg-accent focus-visible:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.09]"
             >
               <span className="line-clamp-1 text-left">

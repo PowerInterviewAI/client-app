@@ -239,6 +239,12 @@ export async function run(userDataDir) {
   check('the live check opens the live microphone', hook.includes('openLiveMicrophone('));
   check('the mock check opens the mock microphone', hook.includes('openMockMicrophone('));
   check("the check's socket is the unbilled kind", hook.includes("kind: 'mic-check'"));
+  // Once passed nothing is left to change, and the released microphone must not read "Silent".
+  check(
+    'a pass holds both pickers and hides the meter',
+    readSource(DIALOG).includes('disabled={passed} />') &&
+      readSource(DIALOG).includes("cn(passed && 'invisible')")
+  );
   // A Mac without system audio: the system-wide canceller can feed silence, which no check passes.
   check(
     'without system audio the check goes without the system-wide canceller',

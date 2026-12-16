@@ -146,9 +146,10 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
   return (
     <Dialog open={open} onOpenChange={(next) => !next && cancel()}>
       {/* Nothing is focused on open: the first control is the language picker, and a focus ring
-          on it reads as something to change before anything has been tried. */}
+          on it reads as something to change before anything has been tried. Focus rests on the
+          dialog itself then, and its outline drew a ring around the whole dialog. */}
       <DialogContent
-        className="max-h-[calc(100%-2rem)] max-w-lg"
+        className="max-h-[calc(100%-2rem)] max-w-lg outline-none"
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
         <DialogHeader>
@@ -200,7 +201,7 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
               )}
             </div>
 
-            <LanguageField description={null} showVoice={kind === 'mock'} />
+            <LanguageField description={null} showVoice={kind === 'mock'} disabled={passed} />
           </div>
 
           <div className="space-y-3 rounded-xl border bg-muted/40 p-4">
@@ -222,7 +223,11 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
                 ))}
               </p>
             )}
-            <MicLevelMeter stream={stream} />
+            {/* Kept for its height but hidden once passed: the microphone is let go then, and
+                "Silent" under "We can hear you" reads as a problem. */}
+            <div className={cn(passed && 'invisible')} aria-hidden={passed || undefined}>
+              <MicLevelMeter stream={stream} />
+            </div>
           </div>
 
           {/* What was heard and what to do about it, in one place, right under the sentence:

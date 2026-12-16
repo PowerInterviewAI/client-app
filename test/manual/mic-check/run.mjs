@@ -125,6 +125,11 @@ app.whenReady().then(async () => {
           if (!seen.has(key) && test()) {
             seen.add(key);
             await shot(key);
+            // Colours fade in over 200 ms: the settled state is the one a person reads.
+            if (key === 'passed-state') {
+              await sleep(500);
+              await shot('passed-settled');
+            }
           }
         }
       }
