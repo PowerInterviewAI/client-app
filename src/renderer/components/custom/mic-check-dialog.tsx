@@ -66,12 +66,20 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     ? storedDevice
     : (defaultMicrophoneName(devices) ?? '');
 
-  // Nothing stored yet (the control bar, which picks one, is not on the home screen): store the
-  // one being tested, so the interview opens the same device.
+  // Nothing stored, or a device that is not connected: store the one being tested, so the
+  // interview opens what was heard. Once per opening, because a failed write rolls the store back
+  // and would otherwise write and fail again on every render.
+  const storedDefault = useRef(false);
+  const storedConnected = devices.some((d) => d.name === config?.audioInputDeviceName);
   useEffect(() => {
-    if (!open || !config || config.audioInputDeviceName !== '' || !deviceName) return;
+    if (!open) {
+      storedDefault.current = false;
+      return;
+    }
+    if (storedDefault.current || !config || !ready || storedConnected || !deviceName) return;
+    storedDefault.current = true;
     void setDevice(deviceName);
-  }, [open, config, deviceName, setDevice]);
+  }, [open, config, ready, storedConnected, deviceName, setDevice]);
 
   const languageOption = getLanguageOption(config?.language);
   const language = languageOption.code;
@@ -201,11 +209,11 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
               at the minimum window size a status line of its own was scrolled out of view, and
               it carries the hint the candidate needs most when nothing is working. */}
           <Feedback
-            phase={phase}
+            phase={noDevices ? 'failed' : phase}
             heard={heard}
             language={language}
             hint={hintDue ? (soundSeen ? t.micCheck.noWords : t.micCheck.noSound) : null}
-            error={error}
+            error={noDevices ? t.microphoneField.noDevices : error}
           />
         </div>
 

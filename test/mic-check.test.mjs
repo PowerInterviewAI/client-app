@@ -22,17 +22,19 @@ const CONTROL_PANEL = new URL(
   '../src/renderer/components/custom/control-panel/index.tsx',
   import.meta.url
 );
+const FLOW = new URL('../src/renderer/components/custom/live-start-flow.tsx', import.meta.url);
 const HOME = new URL('../src/renderer/pages/home/index.tsx', import.meta.url);
 const HOOK = new URL('../src/renderer/hooks/use-mic-check.ts', import.meta.url);
-const DEVICES = new URL('../src/renderer/hooks/use-audio-devices.ts', import.meta.url);
+const DEVICES = new URL('../src/renderer/lib/audio-devices.ts', import.meta.url);
+const DIALOG = new URL('../src/renderer/components/custom/mic-check-dialog.tsx', import.meta.url);
 const LIVE = new URL('../src/renderer/services/live-transcription.service.ts', import.meta.url);
 
-async function loadMatcher(userDataDir) {
-  const { outputText } = ts.transpileModule(fs.readFileSync(MATCH, 'utf8'), {
+async function loadModule(userDataDir, url, name) {
+  const { outputText } = ts.transpileModule(fs.readFileSync(url, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-    fileName: 'mic-check-match.ts',
+    fileName: `${name}.ts`,
   });
-  const out = path.join(fs.mkdtempSync(path.join(userDataDir, 'mic-check-')), 'match.mjs');
+  const out = path.join(fs.mkdtempSync(path.join(userDataDir, 'mic-check-')), `${name}.mjs`);
   fs.writeFileSync(out, outputText, 'utf8');
   return import(pathToFileURL(out).href);
 }
@@ -46,8 +48,11 @@ function sentencesByMember() {
 
 export async function run(userDataDir) {
   const { check, failures } = createChecker('mic-check');
-  const { sentenceParts, heardWords, micCheckPassed, matchedParts } =
-    await loadMatcher(userDataDir);
+  const { sentenceParts, heardWords, micCheckPassed, matchedParts } = await loadModule(
+    userDataDir,
+    MATCH,
+    'match'
+  );
 
   const passes = (sentence, heard, lang) =>
     micCheckPassed(sentence ? sentenceParts(sentence, lang) : null, heardWords(heard, lang));
@@ -128,34 +133,44 @@ export async function run(userDataDir) {
   }
   check('every sentence fits a few seconds', true);
 
-  // The gate in front of the live start: opened last, and the start only on a pass.
-  const panel = codeOnly(readSource(CONTROL_PANEL));
-  const afterNotice = panel.slice(
-    panel.indexOf('const startAfterNotice'),
-    panel.indexOf('const handleStartClick')
+  // The gate in front of the live start, on the home screen: opened last, and `/main` only on a
+  // pass, so a microphone that cannot be heard is found before the interview screen opens.
+  const flow = codeOnly(readSource(FLOW));
+  const afterCapture = flow.slice(
+    flow.indexOf('const afterCapture'),
+    flow.indexOf('const cancel = ')
   );
   check(
     'live: the check opens at the end of the start sequence',
-    afterNotice.includes('setMicCheckOpen(true)')
-  );
-  check(
-    'live: nothing in the start sequence starts the assistant',
-    !afterNotice.includes('doStart(')
+    /setStep\('micCheck'\);\s*\};\s*$/.test(afterCapture)
   );
   check(
     'live: the permission gate hands over to the check',
-    /onProceed=\{\(\) => setMicCheckOpen\(true\)\}/.test(panel)
+    /<PermissionGateDialog[\s\S]*?onProceed=\{\(\) => setStep\('micCheck'\)\}/.test(flow)
   );
   check(
-    'live: the assistant starts only from the check passing',
-    (panel.match(/doStart\(\)/g) ?? []).length === 1 &&
-      /<MicCheckDialog[\s\S]*?kind="live"[\s\S]*?onPassed=\{\(\) => \{[\s\S]*?doStart\(\)/.test(
-        panel
+    'live: the interview screen opens only from the check passing',
+    (flow.match(/navigate\('\/main'/g) ?? []).length === 1 &&
+      /<MicCheckDialog[\s\S]*?kind="live"[\s\S]*?onPassed=\{\(\) => \{[\s\S]*?navigate\('\/main', \{ state: \{ autoStartLive: true \} \}\)/.test(
+        flow
       )
   );
-
-  // And in front of the mock one, on the home screen.
   const home = codeOnly(readSource(HOME));
+  check(
+    'live: the home card and the command palette both run the flow',
+    (home.match(/liveStart\.begin\(\)/g) ?? []).length === 2 &&
+      !home.includes("navigate('/main', { state: { autoStartLive")
+  );
+  const panel = codeOnly(readSource(CONTROL_PANEL));
+  check(
+    'live: the interview screen asks nothing more, it starts',
+    !panel.includes('MicCheckDialog') &&
+      !panel.includes('PermissionGateDialog') &&
+      !panel.includes('ScreenCaptureNoticeDialog') &&
+      /autoStartLiveRequested\.current = false;\s*void doStart\(\)/.test(panel)
+  );
+
+  // And in front of the mock one, also on the home screen.
   const startHandler = home.slice(
     home.indexOf('const handleMockInterviewStart'),
     home.indexOf('return (', home.indexOf('const handleMockInterviewStart'))
@@ -187,11 +202,87 @@ export async function run(userDataDir) {
   );
   check('mic-check is a socket kind', /SessionKind = [^;]*'mic-check'/.test(readSource(LIVE)));
 
-  // The default microphone is the system's, not the first in the list.
-  const devices = codeOnly(readSource(DEVICES));
+  // The default microphone is the system's, not the first in the list, matched by its label.
+  const { filterAudioDevices, defaultMicrophoneName } = await loadModule(
+    userDataDir,
+    DEVICES,
+    'audio-devices'
+  );
+  const device = (deviceId, label, groupId) => ({ deviceId, label, groupId, kind: 'audioinput' });
+  const defaultOf = (list) => defaultMicrophoneName(filterAudioDevices(list, 'Input'));
+  const realtek = 'codec-1';
   check(
-    'the default microphone prefers the system default',
-    /usable\.find\(\(d\) => d\.isSystemDefault\) \?\? usable\[0\]/.test(devices)
+    'one codec: the default is the input the alias names, not the first of its group',
+    defaultOf([
+      device('default', 'Default - Microphone (Realtek Audio)', realtek),
+      device('a', 'Stereo Mix (Realtek Audio)', realtek),
+      device('b', 'Microphone (Realtek Audio)', realtek),
+    ]) === 'Microphone (Realtek Audio)'
+  );
+  check(
+    "a label ending in another device's label does not take its place",
+    defaultOf([
+      device('default', 'Default - Headset Microphone (Jabra)', 'g2'),
+      device('a', 'Microphone (Jabra)', 'g1'),
+      device('b', 'Headset Microphone (Jabra)', 'g2'),
+    ]) === 'Headset Microphone (Jabra)'
+  );
+  check(
+    'two devices with one label: the group breaks the tie',
+    filterAudioDevices(
+      [
+        device('default', 'Default - USB Mic', 'g2'),
+        device('a', 'USB Mic', 'g1'),
+        device('b', 'USB Mic', 'g2'),
+      ],
+      'Input'
+    ).findIndex((d) => d.isSystemDefault) === 1
+  );
+  check(
+    'a label that matches nothing falls back to a group of one',
+    defaultOf([
+      device('default', 'Par défaut', 'g2'),
+      device('a', 'Line In', 'g1'),
+      device('b', 'Headset', 'g2'),
+    ]) === 'Headset'
+  );
+  check(
+    'a shared group with no label match marks nothing, and the first usable one is taken',
+    defaultOf([
+      device('default', 'Par défaut', realtek),
+      device('a', 'Line In', realtek),
+      device('b', 'Microphone', realtek),
+    ]) === 'Line In'
+  );
+  check(
+    'a virtual default is passed over for a real microphone',
+    defaultOf([
+      device('default', 'Default - CABLE Output (VB-Audio Virtual Cable)', 'v'),
+      device('a', 'CABLE Output (VB-Audio Virtual Cable)', 'v'),
+      device('b', 'Microphone (USB)', 'u'),
+    ]) === 'Microphone (USB)'
+  );
+  check(
+    'only virtual inputs: one is still picked, so the check has something to open',
+    defaultOf([device('a', 'CABLE Output (VB-Audio Virtual Cable)', 'v')]) ===
+      'CABLE Output (VB-Audio Virtual Cable)'
+  );
+  check('no inputs: nothing', defaultOf([]) === undefined);
+
+  // The dialog's review fixes.
+  check(
+    'a microphone that arrives already ended is reopened, not listened to',
+    /track\.readyState === 'ended'\) \{\s*ended\(\);\s*return;/.test(hook)
+  );
+  const dialog = codeOnly(readSource(DIALOG));
+  check(
+    'the default microphone is stored once per opening, so a failed write does not repeat',
+    /storedDefault\.current\) return|storedDefault\.current \|\|/.test(dialog) &&
+      /storedDefault\.current = true;\s*void setDevice/.test(dialog)
+  );
+  check(
+    'no microphone at all is said, not a spinner',
+    /phase=\{noDevices \? 'failed' : phase\}/.test(dialog)
   );
 
   return failures;

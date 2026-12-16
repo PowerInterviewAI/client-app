@@ -1,0 +1,59 @@
+/** What the microphone lists are made of, kept free of React so it can be tested on its own. */
+import { type AudioDevice } from '@/types/audio-device';
+
+function isAlias(device: MediaDeviceInfo): boolean {
+  const label = device.label.toLowerCase();
+  return (
+    device.deviceId === 'default' ||
+    device.deviceId === 'communications' ||
+    label.includes('default') ||
+    label.includes('communications')
+  );
+}
+
+/**
+ * Chromium lists the OS default as an extra entry with the id `default`, labelled "Default - "
+ * (localised) followed by the real device's label. The label decides: on Windows `groupId` is the
+ * audio controller, so every input on one codec ("Microphone", "Line In", "Stereo Mix") shares it.
+ * The group only breaks a tie between devices of one model with the same label, or stands in for
+ * a label that does not match, when it names a single device.
+ */
+function systemDefaultOf(devices: MediaDeviceInfo[]): MediaDeviceInfo | undefined {
+  const alias = devices.find((d) => d.deviceId === 'default');
+  if (!alias) return undefined;
+  const real = devices.filter((d) => !isAlias(d));
+  const sameGroup = (d: MediaDeviceInfo) => alias.groupId !== '' && d.groupId === alias.groupId;
+
+  const byLabel = real.filter(
+    (d) => d.label !== '' && (alias.label === d.label || alias.label.endsWith(` - ${d.label}`))
+  );
+  if (byLabel.length > 0) return byLabel.find(sameGroup) ?? byLabel[0];
+
+  const byGroup = real.filter(sameGroup);
+  return byGroup.length === 1 ? byGroup[0] : undefined;
+}
+
+export function filterAudioDevices(devices: MediaDeviceInfo[], deviceType: string): AudioDevice[] {
+  const systemDefault = systemDefaultOf(devices);
+  return devices
+    .filter((d) => !isAlias(d))
+    .map((d, index) => ({
+      name: d.label || `${deviceType} Device ${index + 1}`,
+      index,
+      isSystemDefault: d === systemDefault,
+    }));
+}
+
+/**
+ * The microphone to store when none has been chosen: the system default, which is what the call
+ * app is listening to. It used to be the first device in the list, which on many machines is a
+ * silent input (an empty jack, a streaming app's virtual mic) while the candidate talks into a
+ * headset. A virtual device is picked only when there is nothing else.
+ */
+export function defaultMicrophoneName(devices: AudioDevice[]): string | undefined {
+  const usable = devices.filter((d) => !d.name.toLowerCase().includes('virtual'));
+  const pick = (list: AudioDevice[]) => list.find((d) => d.isSystemDefault) ?? list[0];
+  // A machine whose only inputs are virtual (a VM, a streaming setup) still gets one: with none
+  // stored the microphone check would have nothing to open and nothing to say about it.
+  return (pick(usable) ?? pick(devices))?.name;
+}

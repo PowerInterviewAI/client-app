@@ -141,7 +141,7 @@ export function useMicCheck({ open, kind, deviceName, language }: UseMicCheckOpt
       setStream(opened);
 
       // Ended by its echo canceller, or unplugged: try again on whatever can be opened now.
-      opened.getAudioTracks()[0]?.addEventListener('ended', () => {
+      const ended = () => {
         if (cancelled || micStream !== opened) return;
         cancelled = true;
         release();
@@ -152,7 +152,15 @@ export function useMicCheck({ open, kind, deviceName, language }: UseMicCheckOpt
           setError(currentTranslation().assistant.microphoneUnavailable);
           setPhase('failed');
         }
-      });
+      };
+      // A track can arrive already ended (the canceller refusing at once), and then fires no
+      // event: listening to it would sit out the whole check on a dead microphone.
+      const track = opened.getAudioTracks()[0];
+      if (!track || track.readyState === 'ended') {
+        ended();
+        return;
+      }
+      track.addEventListener('ended', ended);
 
       channel = new AudioWsStream('ch_1', opened, language, onTranscript, {
         channels: 1,
