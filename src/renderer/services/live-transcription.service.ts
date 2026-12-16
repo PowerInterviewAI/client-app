@@ -39,7 +39,7 @@ const CAPTURE_RECOVER_REFUSED_RETRY_MS = 1000;
 // and how long each check watches a probe context's clock for.
 const SPEAKER_RETURN_CHECK_MS = 3000;
 const SPEAKER_PROBE_MS = 1000;
-const BACKEND_BASE_URL = import.meta.env.DEV ? 'http://localhost:8080' : BACKEND_URL;
+const BACKEND_BASE_URL = import.meta.env.DEV ? 'http://localhost' : BACKEND_URL;
 const STREAMING_URL = `${BACKEND_BASE_URL.replace('http', 'ws')}/api/asr/streaming`;
 
 /**

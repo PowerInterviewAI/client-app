@@ -138,6 +138,6 @@ export async function startBackend({ question, answer }) {
     socket.on('close', () => (channel.open = false));
   });
 
-  await new Promise((resolve) => server.listen(8080, resolve));
+  await new Promise((resolve) => server.listen(80, resolve));
   return state;
 }
