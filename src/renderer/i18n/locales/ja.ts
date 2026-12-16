@@ -308,7 +308,8 @@ export const ja: Translation = {
       '音は届いていますが、まだ言葉が認識されていません。もう少しマイクに近づいて話し、面接の言語を確認してください。',
     timedOut: '言葉を認識できませんでした。マイクと言語を確認して、もう一度お試しください。',
     failed: 'マイクチェックを開始できませんでした。',
-    unreachable: 'サーバーに接続できませんでした。インターネット接続を確認してから、もう一度お試しください。',
+    unreachable:
+      'サーバーに接続できませんでした。インターネット接続を確認してから、もう一度お試しください。',
     tryAgain: 'もう一度試す',
     continue: '続ける',
     starting: '開始しています…',
@@ -501,7 +502,6 @@ export const ja: Translation = {
         '保存済みの設定を読み込めませんでした。再接続しています - 少し待ってからもう一度お試しください。',
       nameMissing: 'フルネームが設定されていません',
       profileMissing: 'プロフィールが設定されていません',
-      noMicrophone: 'マイクが見つかりません。接続してからもう一度お試しください。',
       deviceNotFound: (deviceName: string) => `音声入力デバイス「${deviceName}」が見つかりません`,
     },
     startFailed: 'アシスタントを開始できませんでした',
@@ -1083,11 +1083,6 @@ export const ja: Translation = {
     startFailed: 'アシスタントを開始できませんでした',
     stopFailed: 'アシスタントを停止できませんでした',
     screenCaptureTimedOut: '画面キャプチャがタイムアウトしました。もう一度お試しください。',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `音声入力デバイス「${deviceName}」が見つかりません。「設定」で別のデバイスを選んでください。`,
   },
 
   creditGate: {

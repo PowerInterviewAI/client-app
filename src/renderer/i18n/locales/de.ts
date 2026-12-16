@@ -300,7 +300,8 @@ export const de: Translation = {
   micCheck: {
     title: 'Mikrofontest',
     description: 'Lies den Satz laut vor. Das Interview beginnt, sobald wir dich hören.',
-    descriptionAnySentence: 'Sag ein, zwei Sätze laut. Das Interview beginnt, sobald wir dich hören.',
+    descriptionAnySentence:
+      'Sag ein, zwei Sätze laut. Das Interview beginnt, sobald wir dich hören.',
     microphone: 'Mikrofon',
     systemDefault: 'Systemstandard',
     readAloud: 'Laut vorlesen',
@@ -315,7 +316,8 @@ export const de: Translation = {
       'Wir hören Ton, aber noch keine Wörter. Sprich etwas näher am Mikrofon und prüfe die Interviewsprache.',
     timedOut: 'Es kamen keine Wörter an. Prüfe Mikrofon und Sprache und versuch es erneut.',
     failed: 'Der Mikrofontest konnte nicht starten.',
-    unreachable: 'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuch es dann erneut.',
+    unreachable:
+      'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuch es dann erneut.',
     tryAgain: 'Erneut versuchen',
     continue: 'Weiter',
     starting: 'Wird gestartet…',
@@ -513,7 +515,6 @@ export const de: Translation = {
         'Deine gespeicherten Einstellungen konnten nicht geladen werden. Verbindung wird neu aufgebaut - versuche es gleich noch einmal.',
       nameMissing: 'Vollständiger Name fehlt',
       profileMissing: 'Profildaten fehlen',
-      noMicrophone: 'Kein Mikrofon erkannt. Schließ eines an und versuche es erneut.',
       deviceNotFound: (deviceName: string) => `Audio-Eingabegerät „${deviceName}“ nicht gefunden`,
     },
     startFailed: 'Assistent konnte nicht gestartet werden',
@@ -1114,11 +1115,6 @@ export const de: Translation = {
     stopFailed: 'Assistent konnte nicht gestoppt werden',
     screenCaptureTimedOut:
       'Die Bildschirmaufnahme hat zu lange gedauert. Bitte versuche es erneut.',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `Audio-Eingabegerät „${deviceName}“ nicht gefunden. Wähle in den Einstellungen ein anderes.`,
   },
 
   creditGate: {

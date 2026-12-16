@@ -313,7 +313,8 @@ export const en = {
   micCheck: {
     title: 'Microphone check',
     description: 'Read the sentence aloud. The interview starts as soon as we hear you.',
-    descriptionAnySentence: 'Say a sentence or two aloud. The interview starts as soon as we hear you.',
+    descriptionAnySentence:
+      'Say a sentence or two aloud. The interview starts as soon as we hear you.',
     microphone: 'Microphone',
     systemDefault: 'System default',
     readAloud: 'Read aloud',
@@ -524,7 +525,6 @@ export const en = {
         'Could not load your saved configuration. Reconnecting - try again in a moment.',
       nameMissing: 'Full name is not set',
       profileMissing: 'Profile data is not set',
-      noMicrophone: 'No microphone was detected. Connect one and try again.',
       deviceNotFound: (deviceName: string) => `Audio input device "${deviceName}" is not found`,
     },
     startFailed: 'Failed to start assistant',
@@ -1129,11 +1129,6 @@ export const en = {
     startFailed: 'Failed to start assistant',
     stopFailed: 'Failed to stop the assistant',
     screenCaptureTimedOut: 'Screen capture timed out. Please try again.',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `Audio input device "${deviceName}" is not found. Choose a different one in Configuration.`,
   },
 
   /** The one start rule live and mock share: subscribed, or at least a minute of free time. */

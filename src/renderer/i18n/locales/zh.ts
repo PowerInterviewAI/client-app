@@ -475,7 +475,6 @@ export const zh: Translation = {
       configUnavailable: '无法加载已保存的设置。正在重新连接 - 请稍后再试。',
       nameMissing: '尚未填写全名',
       profileMissing: '尚未填写个人资料',
-      noMicrophone: '未检测到麦克风。请连接后重试。',
       deviceNotFound: (deviceName: string) => `找不到音频输入设备“${deviceName}”`,
     },
     startFailed: '启动助手失败',
@@ -1042,11 +1041,6 @@ export const zh: Translation = {
     startFailed: '启动助手失败',
     stopFailed: '停止助手失败',
     screenCaptureTimedOut: '截图超时，请重试。',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `找不到音频输入设备“${deviceName}”。请在“设置”中选择其他设备。`,
   },
 
   creditGate: {

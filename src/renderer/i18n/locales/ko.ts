@@ -290,7 +290,8 @@ export const ko: Translation = {
   micCheck: {
     title: '마이크 확인',
     description: '문장을 소리 내어 읽어 주세요. 목소리가 들리면 바로 면접이 시작됩니다.',
-    descriptionAnySentence: '한두 문장을 소리 내어 말해 주세요. 목소리가 들리면 바로 면접이 시작됩니다.',
+    descriptionAnySentence:
+      '한두 문장을 소리 내어 말해 주세요. 목소리가 들리면 바로 면접이 시작됩니다.',
     microphone: '마이크',
     systemDefault: '시스템 기본값',
     readAloud: '소리 내어 읽기',
@@ -493,7 +494,6 @@ export const ko: Translation = {
         '저장된 설정을 불러오지 못했습니다. 다시 연결하는 중입니다 - 잠시 후 다시 시도하세요.',
       nameMissing: '이름이 설정되지 않았습니다',
       profileMissing: '프로필이 설정되지 않았습니다',
-      noMicrophone: '마이크가 감지되지 않았습니다. 연결한 뒤 다시 시도하세요.',
       deviceNotFound: (deviceName: string) =>
         `오디오 입력 장치 “${deviceName}”을(를) 찾을 수 없습니다`,
     },
@@ -1074,11 +1074,6 @@ export const ko: Translation = {
     startFailed: '어시스턴트를 시작하지 못했습니다',
     stopFailed: '어시스턴트를 중지하지 못했습니다',
     screenCaptureTimedOut: '화면 캡처 시간이 초과되었습니다. 다시 시도하세요.',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `오디오 입력 장치 “${deviceName}”을(를) 찾을 수 없습니다. 설정에서 다른 장치를 고르세요.`,
   },
 
   creditGate: {

@@ -323,7 +323,8 @@ export const fr: Translation = {
       'Nous entendons du son, mais pas encore de mots. Rapprochez-vous un peu et vérifiez la langue de l’entretien.',
     timedOut: 'Aucun mot n’a été reçu. Vérifiez le micro et la langue, puis réessayez.',
     failed: 'Le test du micro n’a pas pu démarrer.',
-    unreachable: 'Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.',
+    unreachable:
+      'Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.',
     tryAgain: 'Réessayer',
     continue: 'Continuer',
     starting: 'Démarrage…',
@@ -519,7 +520,6 @@ export const fr: Translation = {
         'Impossible de charger vos réglages enregistrés. Reconnexion : réessayez dans un instant.',
       nameMissing: 'Le nom complet n’est pas renseigné',
       profileMissing: 'Les données du profil ne sont pas renseignées',
-      noMicrophone: 'Aucun micro détecté. Branchez-en un et réessayez.',
       deviceNotFound: (deviceName: string) =>
         `Périphérique d’entrée audio « ${deviceName} » introuvable`,
     },
@@ -1120,11 +1120,6 @@ export const fr: Translation = {
     startFailed: 'Impossible de démarrer l’assistant',
     stopFailed: 'Impossible d’arrêter l’assistant',
     screenCaptureTimedOut: 'La capture d’écran a pris trop de temps. Veuillez réessayer.',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `Périphérique d’entrée audio « ${deviceName} » introuvable. Choisissez-en un autre dans les Réglages.`,
   },
 
   creditGate: {

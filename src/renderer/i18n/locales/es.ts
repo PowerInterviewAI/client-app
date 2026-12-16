@@ -303,7 +303,8 @@ export const es: Translation = {
   micCheck: {
     title: 'Prueba del micrófono',
     description: 'Lee la frase en voz alta. La entrevista empieza en cuanto te oigamos.',
-    descriptionAnySentence: 'Di una o dos frases en voz alta. La entrevista empieza en cuanto te oigamos.',
+    descriptionAnySentence:
+      'Di una o dos frases en voz alta. La entrevista empieza en cuanto te oigamos.',
     microphone: 'Micrófono',
     systemDefault: 'Predeterminado del sistema',
     readAloud: 'Lee en voz alta',
@@ -318,7 +319,8 @@ export const es: Translation = {
       'Oímos sonido pero aún no palabras. Habla un poco más cerca y comprueba el idioma de la entrevista.',
     timedOut: 'No llegó ninguna palabra. Revisa el micrófono y el idioma, y vuelve a intentarlo.',
     failed: 'No se pudo iniciar la prueba del micrófono.',
-    unreachable: 'No se pudo conectar con el servidor. Revisa tu conexión a internet y vuelve a intentarlo.',
+    unreachable:
+      'No se pudo conectar con el servidor. Revisa tu conexión a internet y vuelve a intentarlo.',
     tryAgain: 'Reintentar',
     continue: 'Continuar',
     starting: 'Iniciando…',
@@ -510,7 +512,6 @@ export const es: Translation = {
         'No se pudo cargar tu configuración guardada. Reconectando: inténtalo de nuevo en un momento.',
       nameMissing: 'No has indicado tu nombre completo',
       profileMissing: 'No has indicado los datos del perfil',
-      noMicrophone: 'No se detectó ningún micrófono. Conecta uno e inténtalo de nuevo.',
       deviceNotFound: (deviceName: string) =>
         `No se encuentra el dispositivo de entrada de audio "${deviceName}"`,
     },
@@ -1108,11 +1109,6 @@ export const es: Translation = {
     startFailed: 'No se pudo iniciar el asistente',
     stopFailed: 'No se pudo detener el asistente',
     screenCaptureTimedOut: 'La captura de pantalla tardó demasiado. Inténtalo de nuevo.',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `No se encuentra el dispositivo de entrada de audio "${deviceName}". Elige otro en Configuración.`,
   },
 
   creditGate: {
