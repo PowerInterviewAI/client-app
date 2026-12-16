@@ -182,6 +182,17 @@ export async function run(userDataDir) {
     /setStep\('working'\);\s*try \{\s*await askThenCheck\(\);/.test(flow) &&
       /if \(waitingForAccount \|\| step !== null\) return;/.test(flow)
   );
+  check(
+    'live: "Starting" follows the arrival, not an empty history, so a kept interview is not shown',
+    /useState\(\s*\(\) => \(location\.state[^)]*\)\?\.autoStartLive === true\s*\)/.test(
+      codeOnly(readSource(MAIN_PAGE))
+    ) && /RunningState\.Idle && arrivedToStart/.test(codeOnly(readSource(MAIN_PAGE)))
+  );
+  check(
+    'a live start and a mock start never run side by side',
+    /!mockSessionActive && !mockStartOpen\) liveStart\.begin\(\)/.test(home) &&
+      /if \(liveSessionActive \|\| liveStart\.busy\) return;/.test(home)
+  );
   // The request to start lives in the control panel, so /main must not unmount it to refresh a
   // config it already has: that dropped the request and left "Starting your interview" for good.
   check(

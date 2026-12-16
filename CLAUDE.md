@@ -460,6 +460,10 @@ usual reason it fails; the tested device is stored when the saved one is not con
 session opens what was heard. `test/mic-check.test.mjs` pins the rule, the sentences and the
 order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
 
+**A release with the check has to ship after the backend that knows `kind=mic-check`** (backend
+#112). An older one reads any unknown kind as a live interview, so each check would be billed by
+the minute and take the account's interview lease, closing a session running elsewhere with 4409.
+
 ### System audio permission (macOS)
 
 Since Electron 39 system audio comes through Core Audio taps, behind a permission of their own.
