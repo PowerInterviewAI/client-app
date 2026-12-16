@@ -311,6 +311,7 @@ export const pt: Translation = {
       'Ouvimos som, mas ainda nenhuma palavra. Fale um pouco mais perto e confira o idioma da entrevista.',
     timedOut: 'Nenhuma palavra chegou. Confira o microfone e o idioma e tente de novo.',
     failed: 'Não foi possível iniciar o teste do microfone.',
+    unreachable: 'Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente de novo.',
     tryAgain: 'Tentar de novo',
     continue: 'Continuar',
     starting: 'Iniciando…',

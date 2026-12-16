@@ -315,6 +315,7 @@ export const de: Translation = {
       'Wir hören Ton, aber noch keine Wörter. Sprich etwas näher am Mikrofon und prüfe die Interviewsprache.',
     timedOut: 'Es kamen keine Wörter an. Prüfe Mikrofon und Sprache und versuch es erneut.',
     failed: 'Der Mikrofontest konnte nicht starten.',
+    unreachable: 'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuch es dann erneut.',
     tryAgain: 'Erneut versuchen',
     continue: 'Weiter',
     starting: 'Wird gestartet…',

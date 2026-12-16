@@ -323,6 +323,7 @@ export const fr: Translation = {
       'Nous entendons du son, mais pas encore de mots. Rapprochez-vous un peu et vérifiez la langue de l’entretien.',
     timedOut: 'Aucun mot n’a été reçu. Vérifiez le micro et la langue, puis réessayez.',
     failed: 'Le test du micro n’a pas pu démarrer.',
+    unreachable: 'Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.',
     tryAgain: 'Réessayer',
     continue: 'Continuer',
     starting: 'Démarrage…',

@@ -327,6 +327,7 @@ export const en = {
       'We hear sound but no words yet. Speak a little closer, and check the interview language.',
     timedOut: 'No words came through. Check the microphone and the language, then try again.',
     failed: 'The microphone check could not start.',
+    unreachable: 'Could not reach the server. Check your internet connection, then try again.',
     tryAgain: 'Try again',
     continue: 'Continue',
     starting: 'Starting…',

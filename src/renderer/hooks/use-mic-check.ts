@@ -21,6 +21,11 @@ export type MicCheckPhase = 'connecting' | 'listening' | 'passed' | 'timedOut' |
 
 /** How long one attempt listens before it stops and offers another. Keeps each check socket short. */
 export const MIC_CHECK_LISTEN_MS = 20_000;
+/**
+ * How long "Getting ready" may last. The socket's own retries run for most of a minute against a
+ * server that cannot be reached, which is right mid-interview and far too long for a check.
+ */
+export const MIC_CHECK_CONNECT_MS = 10_000;
 
 /** How long without a pass before the dialog suggests what to fix. */
 export const MIC_CHECK_HINT_MS = 5_000;
@@ -167,9 +172,17 @@ export function useMicCheck({ open, kind, deviceName, language }: UseMicCheckOpt
         kind: 'mic-check',
         clientSessionId: crypto.randomUUID(),
       });
+      timer = window.setTimeout(() => {
+        if (cancelled) return;
+        cancelled = true;
+        release();
+        setError(currentTranslation().micCheck.unreachable);
+        setPhase('failed');
+      }, MIC_CHECK_CONNECT_MS);
       starting = channel.start();
       await starting;
       if (cancelled) return;
+      window.clearTimeout(timer);
 
       setPhase('listening');
       setListeningSince(Date.now());

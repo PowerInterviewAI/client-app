@@ -294,6 +294,7 @@ export const zh: Translation = {
     noWords: '能听到声音，但还没有识别到文字。请离麦克风近一点，并检查面试语言。',
     timedOut: '没有识别到任何文字。请检查麦克风和语言后重试。',
     failed: '无法启动麦克风检测。',
+    unreachable: '无法连接到服务器。请检查网络连接，然后重试。',
     tryAgain: '重试',
     continue: '继续',
     starting: '正在开始…',
