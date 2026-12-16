@@ -67,6 +67,15 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     ? storedDevice
     : (defaultMicrophoneName(devices) ?? '');
 
+  // A made-up name and the system default's label both open the default device.
+  const opens = devices.find((d) => d.name === deviceName);
+  const deviceKey =
+    deviceName === ''
+      ? ''
+      : !opens || !opens.labelled || opens.isSystemDefault
+        ? 'default'
+        : deviceName;
+
   // Also counted as kept when the tested name is made up: storing "Input Device 1" would read as a
   // missing microphone once the real labels appear, and the interview opens the default anyway.
   const keepStored =
@@ -80,6 +89,7 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     open: open && ready,
     kind,
     deviceName,
+    deviceKey,
     language,
     systemAudio: systemWideCancellerUsable(config?.systemAudioHeard),
   });

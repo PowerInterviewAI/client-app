@@ -234,6 +234,21 @@ export async function run(userDataDir) {
   check('the live check opens the live microphone', hook.includes('openLiveMicrophone('));
   check('the mock check opens the mock microphone', hook.includes('openMockMicrophone('));
   check("the check's socket is the unbilled kind", hook.includes("kind: 'mic-check'"));
+  // Real labels arriving for the device already open must not restart a check mid-sentence.
+  check(
+    'the check restarts on a different device, not on its label arriving',
+    /\}, \[open, kind, deviceKey, language, parts, attempt\]\);/.test(hook) &&
+      /!opens \|\| !opens\.labelled \|\| opens\.isSystemDefault\s*\?\s*'default'\s*:\s*deviceName/.test(
+        codeOnly(readSource(DIALOG))
+      )
+  );
+  // A socket closed for the balance or by a newer session says so, rather than blaming the mic.
+  check(
+    'a refused check socket says why at once',
+    /onOutOfCredits: \(\) => \{[\s\S]*?setError\(new OutOfCreditsError\(replaced\)\.message\);\s*setPhase\('failed'\);/.test(
+      hook
+    )
+  );
   // The session decides the canceller as the check did, or the check passes what it will not hear.
   check(
     'the live session opens the microphone as the check did',
@@ -265,7 +280,7 @@ export async function run(userDataDir) {
     'a reopened check forgets its result before it is drawn',
     /if \(open !== wasOpen\) \{\s*setWasOpen\(open\);\s*if \(open\) \{\s*setPhase\('connecting'\);/.test(
       hook
-    ) && /if \(!open\) return;\s*if \(!deviceName\) \{\s*setPhase\('connecting'\);/.test(hook)
+    ) && /if \(!open\) return;\s*if \(!deviceKey\) \{\s*setPhase\('connecting'\);/.test(hook)
   );
   // The socket's own retries run for most of a minute against a server that cannot be reached.
   check(

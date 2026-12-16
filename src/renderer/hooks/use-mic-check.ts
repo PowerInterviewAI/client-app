@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useMicLevel } from '@/hooks/use-mic-level';
 import { currentTranslation } from '@/i18n';
@@ -9,6 +9,7 @@ import { getElectron } from '@/lib/utils';
 import {
   AudioWsStream,
   openLiveMicrophone,
+  OutOfCreditsError,
   resolveMicDeviceId,
 } from '@/services/live-transcription.service';
 import { openMockMicrophone } from '@/services/mock-transcription.service';
@@ -37,6 +38,13 @@ interface UseMicCheckOptions {
   open: boolean;
   kind: MicCheckKind;
   deviceName: string;
+  /**
+   * Which device that name opens, and what restarts the check. Not the name itself: before the
+   * microphone permission the names are made up ("Input Device 1"), the check opens the default,
+   * and the real labels arrive once it has, so keyed on the name it restarted part-way through
+   * the candidate's sentence.
+   */
+  deviceKey: string;
   language: Language;
   /**
    * Whether the app has been heard capturing system audio. The system-wide echo canceller listens
@@ -58,7 +66,19 @@ interface UseMicCheckOptions {
  * Passes on the first transcript that meets the rule, partials included, and releases the
  * microphone and the socket at once, before the interview opens its own.
  */
-export function useMicCheck({ open, kind, deviceName, language, systemAudio }: UseMicCheckOptions) {
+export function useMicCheck({
+  open,
+  kind,
+  deviceName,
+  deviceKey,
+  language,
+  systemAudio,
+}: UseMicCheckOptions) {
+  const latestName = useRef(deviceName);
+  useLayoutEffect(() => {
+    latestName.current = deviceName;
+  });
+
   const [phase, setPhase] = useState<MicCheckPhase>('connecting');
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [heard, setHeard] = useState('');
@@ -92,7 +112,7 @@ export function useMicCheck({ open, kind, deviceName, language, systemAudio }: U
     if (!open) return;
     canceller.current = { failed: !systemAudio };
     reopened.current = 0;
-  }, [open, deviceName, systemAudio]);
+  }, [open, deviceKey, systemAudio]);
 
   const sentence = micCheckSentence(language);
   const parts = useMemo(
@@ -103,7 +123,7 @@ export function useMicCheck({ open, kind, deviceName, language, systemAudio }: U
   useEffect(() => {
     if (!open) return;
     // Nothing to open: a result from the device that went away is not this one's.
-    if (!deviceName) {
+    if (!deviceKey) {
       setPhase('connecting');
       setHeard('');
       setError(null);
@@ -167,8 +187,11 @@ export function useMicCheck({ open, kind, deviceName, language, systemAudio }: U
 
       const opened =
         kind === 'live'
-          ? await openLiveMicrophone(await resolveMicDeviceId(deviceName), canceller.current)
-          : await openMockMicrophone(deviceName);
+          ? await openLiveMicrophone(
+              await resolveMicDeviceId(latestName.current),
+              canceller.current
+            )
+          : await openMockMicrophone(latestName.current);
       if (cancelled) {
         opened.getTracks().forEach((track) => track.stop());
         return;
@@ -202,6 +225,16 @@ export function useMicCheck({ open, kind, deviceName, language, systemAudio }: U
         channels: 1,
         kind: 'mic-check',
         clientSessionId: crypto.randomUUID(),
+        // Closed for the balance (4402) or by a newer session on the account (4409): it never
+        // reconnects, so say why now, not "check the microphone" when the listening time runs out.
+        onOutOfCredits: () => {
+          if (cancelled) return;
+          const replaced = channel?.replaced ?? false;
+          cancelled = true;
+          release();
+          setError(new OutOfCreditsError(replaced).message);
+          setPhase('failed');
+        },
       });
       timer = window.setTimeout(() => {
         if (cancelled) return;
@@ -238,7 +271,7 @@ export function useMicCheck({ open, kind, deviceName, language, systemAudio }: U
       cancelled = true;
       release();
     };
-  }, [open, kind, deviceName, language, parts, attempt]);
+  }, [open, kind, deviceKey, language, parts, attempt]);
 
   // Whether any sound has reached the app, which is what decides the hint: no sound means the
   // wrong or a muted device, sound without words means distance or the wrong language.
