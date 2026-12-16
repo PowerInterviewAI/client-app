@@ -13,6 +13,7 @@ import os from 'os';
 import path from 'path';
 
 import { redactValue } from './utils/log-redact.js';
+import { repeatFilter } from './utils/log-repeat.js';
 
 /** A new file at this size; the previous ones are kept as main.1.log to main.N.log. */
 export const LOG_MAX_BYTES = 5 * 1024 * 1024;
@@ -59,6 +60,7 @@ function archive(file: { path: string }): void {
  * reads the positional arguments, which Electron has removed, so it would log nothing.
  */
 function forwardRendererConsole(contents: WebContents): void {
+  const repeats = repeatFilter();
   contents.on('console-message', (event) => {
     const { level, message, sourceId } = event as unknown as {
       level: string;
@@ -74,6 +76,16 @@ function forwardRendererConsole(contents: WebContents): void {
     ) {
       return;
     }
+    const { write, flush } = repeats.admit(message);
+    if (flush) {
+      log.processMessage({
+        data: [flush],
+        date: new Date(),
+        level: 'info',
+        variables: { processType: 'renderer' },
+      });
+    }
+    if (!write) return;
     log.processMessage({
       data: [message],
       date: new Date(),
@@ -102,6 +114,9 @@ export function startLogging(): void {
   file.resolvePathFn = (variables) => path.join(logDirectory(), variables.fileName ?? 'main.log');
   file.fileName = 'main.log';
   file.maxSize = LOG_MAX_BYTES;
+  // Queued and written in batches: a synchronous write per line blocked main on the disk, and main
+  // carries the IPC an interview runs on. The cost is the last lines before a hard crash.
+  file.sync = false;
   file.archiveLogFn = archive;
   file.level = app.isPackaged ? 'info' : 'debug';
   file.format = '[{y}-{m}-{d} {h}:{i}:{s}.{ms}{z}] [{level}] [{processType}] {text}';

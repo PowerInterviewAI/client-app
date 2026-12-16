@@ -74,6 +74,32 @@ export async function run() {
   circular.self = circular;
   check('a circular object does not recurse forever', redactValue(circular) !== undefined);
 
+  // A per-frame line collapses to the line and a count, so a flood neither fills the file nor
+  // costs main a write per audio frame.
+  const { repeatFilter, REPEAT_WINDOW_MS } = await loadMain('utils/log-repeat.js');
+  let clock = 0;
+  const filter = repeatFilter(() => clock);
+  const burst = ['buffer full', 'buffer full', 'buffer full', 'buffer full'].map((line) => {
+    clock += 10;
+    return filter.admit(line);
+  });
+  check(
+    'a burst writes its first line only',
+    burst.map((r) => r.write).join() === 'true,false,false,false'
+  );
+  clock += 10;
+  const after = filter.admit('socket closed');
+  check(
+    'the next line is written with the count before it',
+    after.write && after.flush === '(previous line repeated 3 more times)'
+  );
+  clock += REPEAT_WINDOW_MS + 1;
+  check(
+    'the same line after a pause is written again',
+    filter.admit('socket closed').write && filter.admit('x').flush === null
+  );
+  check('different lines all go through', filter.admit('a').write && filter.admit('b').write);
+
   // The setup: every line through the hook, everything into the file, nothing on a dialog.
   const logging = codeOnly(readSource(LOGGING));
   check('every line goes through redaction', /log\.hooks\.push\([\s\S]*?redactValue/.test(logging));
