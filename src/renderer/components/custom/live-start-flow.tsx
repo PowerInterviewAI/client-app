@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -17,6 +17,10 @@ import PermissionGateDialog from './permission-gate-dialog';
 import ScreenCaptureNoticeDialog from './screen-capture-notice-dialog';
 
 type Step = 'context' | 'capture' | 'permissions' | 'micCheck' | null;
+
+// How long a start pressed before the account has been read waits for it. A pull that has not
+// answered by then is reported, and retried, as one that failed.
+const ACCOUNT_WAIT_MS = 8000;
 
 /**
  * Everything a live start asks before the interview screen opens, on the screen it was asked
@@ -80,9 +84,43 @@ export function useLiveStartFlow(): { begin: () => void; dialogs: ReactNode } {
     return true;
   };
 
-  const begin = () => {
+  const proceed = () => {
     if (!canStart()) return;
     setStep('context');
+  };
+
+  // Pressed in the first moments after launch, the account may not have been read yet, and its
+  // checks would fail on a config that is about to arrive. The start waits for it instead, with a
+  // toast so the press visibly did something.
+  const loaded = appState?.interviewConfigLoaded ?? false;
+  const [waitingForAccount, setWaitingForAccount] = useState(false);
+  const proceedRef = useRef(proceed);
+  useEffect(() => {
+    proceedRef.current = proceed;
+  });
+  useEffect(() => {
+    if (!waitingForAccount) return;
+    const waiting = toast.loading(t.common.loading);
+    const done = () => {
+      toast.dismiss(waiting);
+      setWaitingForAccount(false);
+      proceedRef.current();
+    };
+    if (loaded) {
+      done();
+      return;
+    }
+    const id = window.setTimeout(done, ACCOUNT_WAIT_MS);
+    return () => {
+      window.clearTimeout(id);
+      toast.dismiss(waiting);
+    };
+  }, [waitingForAccount, loaded, t]);
+
+  const begin = () => {
+    if (waitingForAccount || step !== null) return;
+    if (loaded) proceed();
+    else setWaitingForAccount(true);
   };
 
   // A screen share that can see the app goes wrong silently, and it is decided by a setting the

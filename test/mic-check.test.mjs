@@ -155,6 +155,11 @@ export async function run(userDataDir) {
         flow
       )
   );
+  check(
+    'live: a start pressed before the account is read waits for it rather than failing',
+    /if \(loaded\) proceed\(\);\s*else setWaitingForAccount\(true\);/.test(flow) &&
+      /window\.setTimeout\(done, ACCOUNT_WAIT_MS\)/.test(flow)
+  );
   const home = codeOnly(readSource(HOME));
   check(
     'live: the home card and the command palette both run the flow',
