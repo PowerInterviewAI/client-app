@@ -1157,7 +1157,9 @@ class LiveTranscriptionService {
   async start(
     audioInputDeviceName: string,
     sessionToken: string,
-    language: Language = DEFAULT_LANGUAGE
+    language: Language = DEFAULT_LANGUAGE,
+    /** `systemWideCancellerUsable`, decided as the microphone check decided it. */
+    systemWideCanceller = true
   ): Promise<void> {
     const electron = getElectron();
     if (!electron) throw new Error('Electron API not available');
@@ -1165,7 +1167,7 @@ class LiveTranscriptionService {
 
     this.micDeviceName = audioInputDeviceName;
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
-    this.canceller = { failed: false };
+    this.canceller = { failed: !systemWideCanceller };
     this.micStream = await openLiveMicrophone(micDeviceId, this.canceller);
     // The device actually opened, which is what a report of "nothing from the candidate" needs.
     console.info(

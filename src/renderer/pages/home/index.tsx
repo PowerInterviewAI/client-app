@@ -185,7 +185,8 @@ export default function HomePage() {
       return;
     }
 
-    if (liveSessionActive || liveStart.busy) return;
+    // Not over a check or a form already open, nor a mock already running: two modals at once.
+    if (liveSessionActive || liveStart.busy || mockStartOpen || mockSessionActive) return;
     // "Practise again" sits on a report the candidate is still reading when the backend can be
     // rolled back under them.
     if (mockUnsupported) return;

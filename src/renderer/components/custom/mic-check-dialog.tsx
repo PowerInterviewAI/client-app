@@ -25,8 +25,8 @@ import { useAudioInputDevice } from '@/hooks/use-audio-input-device';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { type MicCheckKind, useMicCheck } from '@/hooks/use-mic-check';
 import { useT } from '@/i18n';
-import { isMac } from '@/lib/consts';
 import { heardWords, matchedParts } from '@/lib/mic-check-match';
+import { systemWideCancellerUsable } from '@/lib/system-audio';
 import { cn } from '@/lib/utils';
 import { getLanguageOption } from '@/types/language';
 
@@ -81,9 +81,7 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     kind,
     deviceName,
     language,
-    // Windows needs no permission for it; a Mac needs the System Audio one, which the gate lets a
-    // start go on without.
-    systemAudio: !isMac || config?.systemAudioHeard === true,
+    systemAudio: systemWideCancellerUsable(config?.systemAudioHeard),
   });
   const { phase, stream, heard, error, sentence, parts, soundSeen, hintDue, retry } = check;
 

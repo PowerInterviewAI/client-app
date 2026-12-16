@@ -189,9 +189,11 @@ export async function run(userDataDir) {
     ) && /RunningState\.Idle && arrivedToStart/.test(codeOnly(readSource(MAIN_PAGE)))
   );
   check(
-    'a live start and a mock start never run side by side',
+    'a live start and a mock start never run side by side, nor two mock starts',
     /!mockSessionActive && !mockStartOpen\) liveStart\.begin\(\)/.test(home) &&
-      /if \(liveSessionActive \|\| liveStart\.busy\) return;/.test(home)
+      /if \(liveSessionActive \|\| liveStart\.busy \|\| mockStartOpen \|\| mockSessionActive\) return;/.test(
+        home
+      )
   );
   check(
     'the mock card waits for a live start under way',
@@ -239,6 +241,13 @@ export async function run(userDataDir) {
   check('the live check opens the live microphone', hook.includes('openLiveMicrophone('));
   check('the mock check opens the mock microphone', hook.includes('openMockMicrophone('));
   check("the check's socket is the unbilled kind", hook.includes("kind: 'mic-check'"));
+  // The session decides the canceller as the check did, or the check passes what it will not hear.
+  check(
+    'the live session opens the microphone as the check did',
+    readSource(new URL('../src/renderer/hooks/use-assistant-service.ts', import.meta.url)).includes(
+      'systemWideCancellerUsable(config?.systemAudioHeard)'
+    ) && readSource(LIVE).includes('this.canceller = { failed: !systemWideCanceller };')
+  );
   // Once passed nothing is left to change, and the released microphone must not read "Silent".
   check(
     'a pass holds both pickers and hides the meter',
@@ -249,7 +258,9 @@ export async function run(userDataDir) {
   check(
     'without system audio the check goes without the system-wide canceller',
     hook.includes('canceller.current = { failed: !systemAudio };') &&
-      readSource(DIALOG).includes('systemAudio: !isMac || config?.systemAudioHeard === true')
+      readSource(DIALOG).includes(
+        'systemAudio: systemWideCancellerUsable(config?.systemAudioHeard)'
+      )
   );
   check(
     'a closed check forgets its result, so a reopening is checked again',
