@@ -89,6 +89,14 @@ export async function run(userDataDir) {
     'accents dropped by the ASR still match',
     passes('Ẹ n lẹ, a le bẹrẹ ifọrọwanilẹnuwo naa bayi.', 'E n le a le bere ifọrọwanilẹnuwo', 'yo')
   );
+  {
+    const cy = 'Helo, gallwn ni ddechrau’r cyfweliad nawr.';
+    const heard = matchedParts(
+      sentenceParts(cy, 'cy'),
+      heardWords("Helo, gallwn ni ddechrau'r cyfweliad nawr.", 'cy')
+    );
+    check("a typeset ’ matches the ASR's plain '", heard.size === 6);
+  }
   check('no sentence: three words pass', passes(null, 'one two three', 'kab'));
   check('no sentence: one word does not', !passes(null, 'hello', 'kab'));
   check(

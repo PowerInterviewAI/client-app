@@ -37,7 +37,15 @@ function segmenter(locale: string): Intl.Segmenter {
  * are removed from Indic and Thai words too, which loses nothing: both sides lose the same ones.
  */
 function normalizeWord(text: string): string {
-  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  return (
+    text
+      .normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      // The sentences are typeset with ’ and the speech-to-text writes ', which split "l’entretien"
+      // and "ddechrau’r" from what was heard.
+      .replace(/[’‘ʼ`´]/g, "'")
+      .toLowerCase()
+  );
 }
 
 /** The sentence split for display, each word marked so it can light up once heard. */
