@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { AmbientBackground } from '@/components/custom/ambient-background';
-import ContextReminderDialog from '@/components/custom/context-reminder-dialog';
+import { useLiveStartFlow } from '@/components/custom/live-start-flow';
 import MicCheckDialog from '@/components/custom/mic-check-dialog';
 import { MockInterviewSetupDialog } from '@/components/custom/mock-interview-setup-dialog';
 import { useAppState } from '@/hooks/use-app-state';
@@ -157,7 +157,7 @@ export default function HomePage() {
   const [mockSetupOpen, setMockSetupOpen] = useState(false);
   // A setup waiting on the microphone check. The setup dialog closes for it rather than stacking.
   const [mockSetupToCheck, setMockSetupToCheck] = useState<MockInterviewSetup | null>(null);
-  const [liveContextOpen, setLiveContextOpen] = useState(false);
+  const liveStart = useLiveStartFlow();
 
   // "Practise again" on the mock report has nowhere of its own to configure the next session, so
   // it comes back here with a flag rather than making the candidate find the card again. Guarded
@@ -174,11 +174,11 @@ export default function HomePage() {
     consumedNavKey.current = location.key;
     navigate(location.pathname, { replace: true, state: null });
 
-    // The command palette's live start, sent here so the context is confirmed before `/main`.
+    // The command palette's live start, sent here so it runs the same start as the card.
     if (navState.openLiveStart) {
       if (liveSessionEnding) return;
       if (liveSessionActive) navigate('/main');
-      else if (!mockSessionActive) setLiveContextOpen(true);
+      else if (!mockSessionActive) liveStart.begin();
       return;
     }
 
@@ -216,13 +216,10 @@ export default function HomePage() {
   const planText = accountReady ? (planSummary ?? t.home.planUnavailable) : t.common.loading;
 
   const handleStartLive = () => {
-    // `/main`'s control panel runs the start sequence on arrival. Handed through router state
-    // rather than started here so there is exactly one implementation of it. Already running,
-    // this is just the way back to the interview.
-    // Asked here rather than on `/main`, so reviewing the context is a step to the account page
-    // and not a start abandoned halfway through on the live console.
+    // Already running, this is just the way back to the interview. Otherwise every question the
+    // start asks is asked here, and `/main` opens only once the microphone check has heard them.
     if (liveSessionActive) navigate('/main');
-    else setLiveContextOpen(true);
+    else liveStart.begin();
   };
 
   // The dialog has already validated the setup and confirmed the context by the time this runs.
@@ -337,13 +334,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      <ContextReminderDialog
-        open={liveContextOpen}
-        onOpenChange={setLiveContextOpen}
-        hasContext={appState?.interviewConfig?.hasContextData ?? false}
-        onProceed={() => navigate('/main', { state: { autoStartLive: true } })}
-        onEditContext={() => navigate('/account')}
-      />
+      {liveStart.dialogs}
 
       <MockInterviewSetupDialog
         open={mockSetupOpen}

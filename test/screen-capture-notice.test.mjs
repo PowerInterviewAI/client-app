@@ -21,17 +21,17 @@ export async function run() {
   );
   check('only Windows is reported as protected', /isWindows \? 'protected' : 'limited'/.test(hook));
 
-  const start = panel.indexOf('const handleStartClick');
-  const startBody = panel.slice(start, panel.indexOf('const handleStartCancelled'));
+  const flow = read('../src/renderer/components/custom/live-start-flow.tsx');
+  const start = flow.indexOf('const afterContext');
+  const startBody = flow.slice(start, flow.indexOf('const afterCapture'));
   check('a live start is found', start !== -1);
   check(
     'a capturable window opens the notice instead of starting',
-    startBody.includes("captureStatus === 'protected'") &&
-      startBody.includes('setCaptureNoticeOpen(true)')
+    startBody.includes("captureStatus === 'protected'") && startBody.includes("setStep('capture')")
   );
   check(
     'cancelling the capture notice backs out of the start',
-    /<ScreenCaptureNoticeDialog[\s\S]*?onCancel=\{handleStartCancelled\}/.test(panel)
+    /<ScreenCaptureNoticeDialog[\s\S]*?onCancel=\{cancel\}/.test(flow)
   );
 
   const badge = read('../src/renderer/components/custom/screen-capture-badge.tsx');

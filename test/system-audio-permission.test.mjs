@@ -9,7 +9,7 @@ export async function run() {
   const { check, failures } = createChecker('system-audio-permission');
 
   const read = (path) => codeOnly(readSource(new URL(path, import.meta.url)));
-  const panel = read('../src/renderer/components/custom/control-panel/index.tsx');
+  const flow = read('../src/renderer/components/custom/live-start-flow.tsx');
   const dialog = read('../src/renderer/components/custom/permission-gate-dialog.tsx');
   const hook = read('../src/renderer/hooks/use-permissions.ts');
   const live = read('../src/renderer/services/live-transcription.service.ts');
@@ -21,7 +21,7 @@ export async function run() {
   );
   check(
     'a start that never heard the system opens the gate',
-    /!config\?\.systemAudioHeard\) \{\s*setPermGateOpen\(true\)/.test(panel)
+    /!config\?\.systemAudioHeard\) \{\s*setStep\('permissions'\)/.test(flow)
   );
   check(
     'a failed check does not block the start',
