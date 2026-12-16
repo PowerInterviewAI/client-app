@@ -66,7 +66,11 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     ? storedDevice
     : (defaultMicrophoneName(devices) ?? '');
 
-  const storedConnected = devices.some((d) => d.name === config?.audioInputDeviceName);
+  // Also counted as kept when the tested name is made up: storing "Input Device 1" would read as a
+  // missing microphone once the real labels appear, and the interview opens the default anyway.
+  const keepStored =
+    devices.some((d) => d.name === config?.audioInputDeviceName) ||
+    !devices.some((d) => d.name === deviceName && d.labelled);
 
   const languageOption = getLanguageOption(config?.language);
   const language = languageOption.code;
@@ -79,9 +83,9 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
   // Once per opening, whether the pause runs out or Continue is pressed first. Read through a ref
   // so a parent re-rendering with a new callback does not restart the pause.
   const proceeded = useRef(false);
-  const latest = useRef({ onPassed, deviceName, storedConnected, setDevice });
+  const latest = useRef({ onPassed, deviceName, keepStored, setDevice });
   useLayoutEffect(() => {
-    latest.current = { onPassed, deviceName, storedConnected, setDevice };
+    latest.current = { onPassed, deviceName, keepStored, setDevice };
   });
   useEffect(() => {
     if (open) proceeded.current = false;
@@ -97,7 +101,7 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     const {
       onPassed: next,
       deviceName: heardOn,
-      storedConnected: kept,
+      keepStored: kept,
       setDevice: store,
     } = latest.current;
     if (kept || !heardOn) {

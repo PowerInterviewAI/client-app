@@ -193,6 +193,11 @@ export async function run(userDataDir) {
     /!mockSessionActive && !mockStartOpen\) liveStart\.begin\(\)/.test(home) &&
       /if \(liveSessionActive \|\| liveStart\.busy\) return;/.test(home)
   );
+  check(
+    'the mock card waits for a live start under way',
+    /const handleStartMock = \(\) => \{\s*if \(liveStart\.busy\) return;/.test(home) &&
+      home.includes('onClick={handleStartMock}')
+  );
   // The request to start lives in the control panel, so /main must not unmount it to refresh a
   // config it already has: that dropped the request and left "Starting your interview" for good.
   check(
@@ -261,6 +266,14 @@ export async function run(userDataDir) {
   const defaultOf = (list) => defaultMicrophoneName(filterAudioDevices(list, 'Input'));
   const realtek = 'codec-1';
 
+  const unlabelled = filterAudioDevices(
+    [device('a', '', 'g'), device('b', 'Headset (Jabra)', 'h')],
+    'Input'
+  );
+  check(
+    'a made-up name is marked as not the label',
+    unlabelled[0].name === 'Input Device 1' && !unlabelled[0].labelled && unlabelled[1].labelled
+  );
   // An alias stored by an older build becomes the device it stood for.
   const german = [
     device('default', 'Standard - Mikrofon (Realtek Audio)', realtek),
@@ -351,6 +364,10 @@ export async function run(userDataDir) {
     readSource(
       new URL('../src/renderer/components/custom/main-frame.tsx', import.meta.url)
     ).includes('useAliasMicrophoneMigration();')
+  );
+  check(
+    'a made-up device name is never stored',
+    /!devices\.some\(\(d\) => d\.name === deviceName && d\.labelled\)/.test(dialog)
   );
   // Stored only once it has been heard: on opening, a Cancel left the user's own choice replaced.
   const proceedBody = dialog.slice(

@@ -41,6 +41,7 @@ export function filterAudioDevices(devices: MediaDeviceInfo[], deviceType: strin
       name: d.label || `${deviceType} Device ${index + 1}`,
       index,
       isSystemDefault: d === systemDefault,
+      labelled: d.label !== '',
     }));
 }
 
