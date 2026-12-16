@@ -119,7 +119,12 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && cancel()}>
-      <DialogContent className="max-h-[calc(100%-2rem)] max-w-lg">
+      {/* Nothing is focused on open: the first control is the language picker, and a focus ring
+          on it reads as something to change before anything has been tried. */}
+      <DialogContent
+        className="max-h-[calc(100%-2rem)] max-w-lg"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle>{t.micCheck.title}</DialogTitle>
           <DialogDescription>
@@ -127,7 +132,7 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
           </DialogDescription>
         </DialogHeader>
 
-        <div className="-mx-6 min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-1">
+        <div className="-mx-6 min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-1">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label id="mic-check-microphone-label">{t.micCheck.microphone}</Label>
@@ -167,7 +172,7 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
               )}
             </div>
 
-            <LanguageField description={t.micCheck.languageHint} showVoice={kind === 'mock'} />
+            <LanguageField description={null} showVoice={kind === 'mock'} />
           </div>
 
           <div className="space-y-3 rounded-xl border bg-muted/40 p-4">
@@ -192,23 +197,13 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
             <MicLevelMeter stream={stream} />
           </div>
 
-          <div className="space-y-1.5">
-            <p className="text-xs font-medium text-muted-foreground">{t.micCheck.heard}</p>
-            <p
-              dir="auto"
-              lang={language}
-              aria-live="polite"
-              className={cn(
-                'min-h-[2.5rem] rounded-md border px-3 py-2 text-sm break-words',
-                !heard && 'text-muted-foreground italic'
-              )}
-            >
-              {heard || t.micCheck.waiting}
-            </p>
-          </div>
-
-          <Status
+          {/* What was heard and what to do about it, in one place, right under the sentence:
+              at the minimum window size a status line of its own was scrolled out of view, and
+              it carries the hint the candidate needs most when nothing is working. */}
+          <Feedback
             phase={phase}
+            heard={heard}
+            language={language}
             hint={hintDue ? (soundSeen ? t.micCheck.noWords : t.micCheck.noSound) : null}
             error={error}
           />
@@ -234,58 +229,81 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
   );
 }
 
-function Status({
+function Feedback({
   phase,
+  heard,
+  language,
   hint,
   error,
 }: {
   phase: ReturnType<typeof useMicCheck>['phase'];
+  heard: string;
+  language: string;
   hint: string | null;
   error: string | null;
 }) {
   const t = useT();
 
-  const { icon, text, tone } =
+  const { icon, text, tone, border } =
     phase === 'passed'
       ? {
           icon: <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
           text: t.micCheck.passed,
           tone: 'text-emerald-600 dark:text-emerald-400',
+          border: 'border-emerald-500/50',
         }
       : phase === 'failed'
         ? {
             icon: <XCircle className="h-4 w-4" aria-hidden="true" />,
             text: error ?? t.micCheck.failed,
             tone: 'text-destructive',
+            border: 'border-destructive/50',
           }
         : phase === 'timedOut'
           ? {
               icon: <AlertTriangle className="h-4 w-4" aria-hidden="true" />,
               text: t.micCheck.timedOut,
               tone: 'text-amber-600 dark:text-amber-400',
+              border: 'border-amber-500/50',
             }
           : phase === 'connecting'
             ? {
                 icon: <Loader className="h-4 w-4 animate-spin" aria-hidden="true" />,
                 text: t.micCheck.connecting,
                 tone: 'text-muted-foreground',
+                border: '',
               }
             : hint
               ? {
                   icon: <AlertTriangle className="h-4 w-4" aria-hidden="true" />,
                   text: hint,
                   tone: 'text-amber-600 dark:text-amber-400',
+                  border: 'border-amber-500/50',
                 }
               : {
                   icon: <Mic className="h-4 w-4 animate-pulse" aria-hidden="true" />,
-                  text: t.micCheck.listening,
+                  text: heard ? null : t.micCheck.listening,
                   tone: 'text-muted-foreground',
+                  border: '',
                 };
 
   return (
-    <p role="status" className={cn('flex items-start gap-2 text-sm', tone)}>
-      <span className="mt-0.5 shrink-0">{icon}</span>
-      <span>{text}</span>
-    </p>
+    <div
+      role="status"
+      className={cn(
+        'flex min-h-12 items-start gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition-colors',
+        border
+      )}
+    >
+      <span className={cn('mt-0.5 shrink-0', tone)}>{icon}</span>
+      <div className="min-w-0 flex-1 space-y-0.5">
+        {heard && (
+          <p dir="auto" lang={language} data-heard className="break-words">
+            {heard}
+          </p>
+        )}
+        {text && <p className={tone}>{text}</p>}
+      </div>
+    </div>
   );
 }

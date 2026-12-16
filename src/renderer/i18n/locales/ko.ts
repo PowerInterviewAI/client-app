@@ -293,12 +293,9 @@ export const ko: Translation = {
     descriptionAnySentence: '한두 문장을 소리 내어 말해 주세요. 목소리가 들리면 바로 면접이 시작됩니다.',
     microphone: '마이크',
     systemDefault: '시스템 기본값',
-    languageHint: '음성은 이 언어로 인식됩니다.',
     readAloud: '소리 내어 읽기',
     sayAnything: (language: string) =>
       `${language}(으)로 아무 말이나 해 주세요. 짧은 자기소개도 좋습니다.`,
-    heard: '인식된 말',
-    waiting: '목소리를 기다리는 중…',
     connecting: '준비 중…',
     listening: '듣는 중…',
     passed: '목소리가 잘 들립니다',

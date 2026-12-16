@@ -303,12 +303,9 @@ export const de: Translation = {
     descriptionAnySentence: 'Sag ein, zwei Sätze laut. Das Interview beginnt, sobald wir dich hören.',
     microphone: 'Mikrofon',
     systemDefault: 'Systemstandard',
-    languageHint: 'Deine Sprache wird in dieser Sprache erkannt.',
     readAloud: 'Laut vorlesen',
     sayAnything: (language: string) =>
       `Sag etwas auf ${language}, zum Beispiel eine kurze Vorstellung.`,
-    heard: 'Gehört',
-    waiting: 'Warte auf deine Stimme…',
     connecting: 'Wird vorbereitet…',
     listening: 'Hört zu…',
     passed: 'Wir hören dich',

@@ -9,8 +9,11 @@ import { useInterviewLanguage } from '@/hooks/use-interview-language';
 import { useT } from '@/i18n';
 
 interface LanguageFieldProps {
-  /** Replaces the helper line under the picker, for a surface where it means something else. */
-  description?: string;
+  /**
+   * Replaces the helper line under the picker, for a surface where it means something else. Null
+   * leaves it out, where the surface already says what the language is for.
+   */
+  description?: string | null;
   /**
    * Say which languages the interviewer can speak, and warn when the chosen one is not among
    * them. Only the mock interview has any use for this - the live assistant never speaks - which
@@ -105,7 +108,7 @@ export function LanguageField({ description, showVoice = false }: LanguageFieldP
           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           <span>{t.languageField.reconnectFailed}</span>
         </p>
-      ) : (
+      ) : description === null ? null : (
         <p className="text-xs text-muted-foreground">
           {description ?? t.languageField.description}
         </p>

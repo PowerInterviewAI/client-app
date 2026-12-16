@@ -296,12 +296,9 @@ export const ja: Translation = {
     descriptionAnySentence: '一、二文を声に出して話してください。声が聞こえたら面接が始まります。',
     microphone: 'マイク',
     systemDefault: 'システムの既定',
-    languageHint: '音声はこの言語で認識されます。',
     readAloud: '声に出して読む',
     sayAnything: (language: string) =>
       `${language}で何か話してください。短い自己紹介でも構いません。`,
-    heard: '認識結果',
-    waiting: '声を待っています…',
     connecting: '準備中…',
     listening: '聞き取り中…',
     passed: '声が聞こえています',

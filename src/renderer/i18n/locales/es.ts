@@ -306,12 +306,9 @@ export const es: Translation = {
     descriptionAnySentence: 'Di una o dos frases en voz alta. La entrevista empieza en cuanto te oigamos.',
     microphone: 'Micrófono',
     systemDefault: 'Predeterminado del sistema',
-    languageHint: 'Tu voz se reconoce en este idioma.',
     readAloud: 'Lee en voz alta',
     sayAnything: (language: string) =>
       `Di algo en ${language}, por ejemplo una breve presentación.`,
-    heard: 'Oído',
-    waiting: 'Esperando tu voz…',
     connecting: 'Preparando…',
     listening: 'Escuchando…',
     passed: 'Te oímos',

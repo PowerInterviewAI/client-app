@@ -299,12 +299,9 @@ export const pt: Translation = {
       'Diga uma ou duas frases em voz alta. A entrevista começa assim que ouvirmos você.',
     microphone: 'Microfone',
     systemDefault: 'Padrão do sistema',
-    languageHint: 'Sua fala é reconhecida neste idioma.',
     readAloud: 'Leia em voz alta',
     sayAnything: (language: string) =>
       `Diga algo em ${language}, por exemplo uma breve apresentação.`,
-    heard: 'Ouvido',
-    waiting: 'Aguardando sua voz…',
     connecting: 'Preparando…',
     listening: 'Ouvindo…',
     passed: 'Estamos ouvindo você',
