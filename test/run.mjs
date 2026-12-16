@@ -119,6 +119,7 @@ for (const module of [
   // Transpiles the renderer's address check and reads the auth pages off disk; independent.
   './malformed-email.test.mjs',
   './web-account.test.mjs',
+  './log-redact.test.mjs',
   './user-agent.test.mjs',
   './zoom.test.mjs',
 ]) {

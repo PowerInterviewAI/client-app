@@ -1,3 +1,6 @@
+// First, so every module below logs into the file from its first line.
+import './logging.js';
+
 import { app, BrowserWindow, Menu } from 'electron';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
