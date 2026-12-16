@@ -4,7 +4,7 @@ import http from 'node:http';
 
 const DAY = 86_400_000;
 const QUARTER = 4_000; // samples, at the 16 kHz the app sends
-const MIC_CHECK_SENTENCE = 'Hello, we can start the interview now.';
+const MIC_CHECK_SENTENCE = 'Hello, can you hear me?';
 
 export async function startBackend({ question, answer }) {
   // `sockets` are the interview's; the microphone check's are kept apart in `checks`.

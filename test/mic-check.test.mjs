@@ -58,42 +58,34 @@ export async function run(userDataDir) {
   const passes = (sentence, heard, lang) =>
     micCheckPassed(sentence ? sentenceParts(sentence, lang) : null, heardWords(heard, lang));
 
-  const en = 'Hello, we can start the interview now.';
-  check(
-    'the sentence read in full passes',
-    passes(en, 'Hello, we can start the interview now.', 'en')
-  );
-  check(
-    'ASR punctuation and case do not matter',
-    passes(en, 'hello we can start the interview now', 'en')
-  );
-  check('the first few words are enough', passes(en, 'Hello, we can start', 'en'));
-  check(
-    'a misheard word or two still passes',
-    passes(en, 'Yellow, we can stop the interview', 'en')
-  );
+  const en = 'Hello, can you hear me?';
+  check('the sentence read in full passes', passes(en, 'Hello, can you hear me?', 'en'));
+  check('ASR punctuation and case do not matter', passes(en, 'hello can you hear me', 'en'));
+  check('the first few words are enough', passes(en, 'Hello, can you', 'en'));
+  check('a misheard word still passes', passes(en, 'Yellow, can you hear', 'en'));
   check('a cough heard as a word does not pass', !passes(en, 'Hm.', 'en'));
-  check('two words do not pass', !passes(en, 'Hello we', 'en'));
+  check('two words do not pass', !passes(en, 'Hello can', 'en'));
   check('three unrelated words do not pass', !passes(en, 'Okay, thank you', 'en'));
   check(
     'plenty of other speech passes: the microphone works',
     passes(en, 'Sorry, I was saying something else entirely just now', 'en')
   );
 
-  const ja = 'こんにちは、面接の準備ができました。';
-  check('Japanese read in full passes', passes(ja, 'こんにちは。面接の準備ができました。', 'ja'));
-  const zh = '你好，我们现在可以开始面试了。';
-  check('Chinese read in full passes', passes(zh, '你好，我们现在可以开始面试了', 'zh'));
-  check('Chinese, partly heard, passes', passes(zh, '你好我们现在可以', 'zh'));
+  const ja = 'もしもし、聞こえますか？';
+  check('Japanese read in full passes', passes(ja, 'もしもし。聞こえますか。', 'ja'));
+  const zh = '你好，能听到我说话吗？';
+  check('Chinese read in full passes', passes(zh, '你好，能听到我说话吗', 'zh'));
+  check('Chinese, partly heard, passes', passes(zh, '你好能听到', 'zh'));
   check('one Chinese word does not pass', !passes(zh, '你好', 'zh'));
-  const ru = 'Здравствуйте, мы можем начать собеседование прямо сейчас.';
-  check(
-    'Russian read in full passes',
-    passes(ru, 'здравствуйте мы можем начать собеседование', 'ru')
-  );
+  const ru = 'Здравствуйте, вы меня слышите?';
+  check('Russian read in full passes', passes(ru, 'здравствуйте вы меня слышите', 'ru'));
   check(
     'accents dropped by the ASR still match',
-    passes('Ẹ n lẹ, a le bẹrẹ ifọrọwanilẹnuwo naa bayi.', 'E n le a le bere ifọrọwanilẹnuwo', 'yo')
+    passes('Ẹ n lẹ, ṣe ẹ n gbọ mi?', 'E n le se e n gbo mi', 'yo')
+  );
+  check(
+    'a three-word sentence passes read in full',
+    passes('Hola, ¿me oyes?', 'Hola, me oyes', 'es')
   );
   {
     const cy = 'Helo, gallwn ni ddechrau’r cyfweliad nawr.';
@@ -115,20 +107,21 @@ export async function run(userDataDir) {
   );
 
   const parts = sentenceParts(en, 'en');
-  const lit = matchedParts(parts, heardWords('hello we', 'en'));
+  const lit = matchedParts(parts, heardWords('hello can', 'en'));
   check(
     'heard words light up, punctuation never does',
-    [...lit].map((i) => parts[i].text).join(' ') === 'Hello we'
+    [...lit].map((i) => parts[i].text).join(' ') === 'Hello can'
   );
 
-  // Sentences: each two or three seconds aloud. Counted in words where words are spaced, and in
+  // Sentences: each a second or two aloud, and at least four words. Live, a three-word sentence
+  // failed whenever the speech model dropped or misspelled one of them. Counted in words where words are spaced, and in
   // characters where they are not.
   const sentences = sentencesByMember();
   check('every sentence is read off the source', sentences.length >= 75);
   const unspaced = /[぀-ヿ㐀-鿿฀-๿]/;
   for (const { member, text } of sentences) {
     const words = text.split(/\s+/).length;
-    const ok = unspaced.test(text) ? [...text].length <= 40 : words >= 4 && words <= 12;
+    const ok = unspaced.test(text) ? [...text].length <= 24 : words >= 4 && words <= 8;
     if (!ok) check(`${member}: sentence fits a few seconds`, false);
     if (text.includes('—')) check(`${member}: no em-dash`, false);
   }
@@ -253,6 +246,10 @@ export async function run(userDataDir) {
     'a pass holds both pickers and hides the meter',
     readSource(DIALOG).includes('disabled={passed} />') &&
       readSource(DIALOG).includes("cn(passed && 'invisible')")
+  );
+  check(
+    'the no-words hint never shows beside words already heard',
+    hook.includes("hintDue: hintDue && phase === 'listening' && heard === '',")
   );
   // A Mac without system audio: the system-wide canceller can feed silence, which no check passes.
   check(

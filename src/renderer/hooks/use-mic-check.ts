@@ -269,7 +269,8 @@ export function useMicCheck({ open, kind, deviceName, language, systemAudio }: U
     sentence,
     parts,
     soundSeen,
-    hintDue: hintDue && phase === 'listening',
+    // Not once words are on screen: "no words yet" beside them read as the check not working.
+    hintDue: hintDue && phase === 'listening' && heard === '',
     retry,
   };
 }
