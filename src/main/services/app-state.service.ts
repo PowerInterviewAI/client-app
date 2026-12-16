@@ -266,6 +266,11 @@ export class AppStateService {
     const runningChanged =
       updates.runningState !== undefined && updates.runningState !== this.state.runningState;
 
+    if (runningChanged) {
+      console.info(
+        `[AppState] running state ${this.state.runningState} -> ${updates.runningState}`
+      );
+    }
     this.state = { ...this.state, ...updates };
     if (changed) {
       this.notifyRenderer();
