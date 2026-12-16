@@ -232,7 +232,10 @@ async function interview() {
   check('start: it hears the candidate', await until(() => seen('We can hear you'), 20_000));
   await shot('6b-mic-check');
   check('interview: runs', await until(() => running() === 'running', 40_000));
-  check('start: the check let go of its socket', backend.checks.every((s) => !s.open));
+  check(
+    'start: the check let go of its socket',
+    backend.checks.every((s) => !s.open)
+  );
   check(
     'interview: both channels are connected',
     await until(() => backend.sockets.filter((s) => s.open).length === 2)
