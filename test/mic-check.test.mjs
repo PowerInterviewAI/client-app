@@ -24,6 +24,7 @@ const CONTROL_PANEL = new URL(
 );
 const FLOW = new URL('../src/renderer/components/custom/live-start-flow.tsx', import.meta.url);
 const HOME = new URL('../src/renderer/pages/home/index.tsx', import.meta.url);
+const MAIN_PAGE = new URL('../src/renderer/pages/main/index.tsx', import.meta.url);
 const HOOK = new URL('../src/renderer/hooks/use-mic-check.ts', import.meta.url);
 const DEVICES = new URL('../src/renderer/lib/audio-devices.ts', import.meta.url);
 const DIALOG = new URL('../src/renderer/components/custom/mic-check-dialog.tsx', import.meta.url);
@@ -173,6 +174,12 @@ export async function run(userDataDir) {
       !panel.includes('PermissionGateDialog') &&
       !panel.includes('ScreenCaptureNoticeDialog') &&
       /autoStartLiveRequested\.current = false;\s*setAutoStartPending\(false\);\s*void doStart\(\)/.test(panel)
+  );
+  // The request to start lives in the control panel, so /main must not unmount it to refresh a
+  // config it already has: that dropped the request and left "Starting your interview" for good.
+  check(
+    'live: refreshing the config does not unmount the control panel',
+    /if \(\(configLoading && !config\) \|\| !appState\)/.test(codeOnly(readSource(MAIN_PAGE)))
   );
   // "Starting your interview" is on screen until the session runs, so a start that never becomes
   // ready gives up and goes home rather than leaving it there.

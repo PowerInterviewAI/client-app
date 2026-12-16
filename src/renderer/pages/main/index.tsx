@@ -27,7 +27,7 @@ export default function MainPage() {
   const t = useT();
   const navigate = useNavigate();
 
-  const { isLoading: configLoading, loadConfig } = useConfigStore();
+  const { config, isLoading: configLoading, loadConfig } = useConfigStore();
   const [trialNoticeClosed, setTrialNoticeClosed] = useState(false);
 
   // App state from context
@@ -140,8 +140,10 @@ export default function MainPage() {
     return <LoadingPage disclaimer={t.mainRoute.authenticating} />;
   }
 
-  // Show loading if config or app state is not loaded yet
-  if (configLoading || !appState) {
+  // Show loading if config or app state is not loaded yet. Not while a config already in hand is
+  // being refreshed: the mount effect above reloads it on every arrival, and swapping the screen
+  // for this unmounted the control panel, taking the request to start the session with it.
+  if ((configLoading && !config) || !appState) {
     return <LoadingPage disclaimer={t.common.loading} />;
   }
 
