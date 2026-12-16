@@ -107,6 +107,13 @@ export const ja: Translation = {
       description: 'このページの設定とプロフィールを、1 ステップずつ確認します。',
       action: 'セットアップを開始',
     },
+    logs: {
+      title: 'ログ',
+      description:
+        'サポートへの問い合わせ用のアプリのログファイルです。起きたことを記録し、話した内容は記録しません。',
+      action: 'フォルダーを開く',
+      failed: 'ログフォルダーを開けませんでした。',
+    },
     hotkeys: {
       title: 'キーボードショートカット',
       description: '面接中にアプリに触れずに使える操作の一覧です。',

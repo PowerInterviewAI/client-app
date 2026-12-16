@@ -1,6 +1,7 @@
-import { Keyboard, ListChecks } from 'lucide-react';
+import { FolderOpen, Keyboard, ListChecks } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import { HotkeyCheatsheetDialog } from '@/components/custom/hotkey-cheatsheet';
 import PageHeader from '@/components/custom/page-header';
@@ -34,6 +35,11 @@ export default function ConfigurationPage() {
   const t = useT();
   const navigate = useNavigate();
   const [hotkeysOpen, setHotkeysOpen] = useState(false);
+
+  const openLogs = async () => {
+    const error = await window.electronAPI?.openLogFolder().catch(() => 'failed');
+    if (error) toast.error(t.configuration.logs.failed);
+  };
 
   return (
     <div className="w-full flex flex-col bg-background">
@@ -90,6 +96,17 @@ export default function ConfigurationPage() {
             <Button variant="outline" size="sm" onClick={() => setHotkeysOpen(true)}>
               <Keyboard className="h-4 w-4" aria-hidden="true" />
               {t.common.view}
+            </Button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-t pt-4">
+            <div>
+              <p className="text-sm font-medium">{t.configuration.logs.title}</p>
+              <p className="text-xs text-muted-foreground">{t.configuration.logs.description}</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={openLogs}>
+              <FolderOpen className="h-4 w-4" aria-hidden="true" />
+              {t.configuration.logs.action}
             </Button>
           </div>
         </SettingsSection>

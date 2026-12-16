@@ -119,6 +119,13 @@ export const en = {
       description: 'Walk through everything on this page, and your profile, one step at a time.',
       action: 'Run setup',
     },
+    logs: {
+      title: 'Logs',
+      description:
+        "The app's log file, for a support request. It holds what happened, never what was said.",
+      action: 'Open folder',
+      failed: 'Could not open the log folder.',
+    },
     hotkeys: {
       title: 'Keyboard shortcuts',
       description: 'Everything you can reach without touching the app during an interview.',

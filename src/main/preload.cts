@@ -203,6 +203,7 @@ const electronApi = {
   openExternal: (url: string) => ipcRenderer.invoke('external:open', url),
   openFile: (filePath: string) => ipcRenderer.invoke('external:open-file', filePath),
   showInFolder: (filePath: string) => ipcRenderer.invoke('external:show-in-folder', filePath),
+  openLogFolder: () => ipcRenderer.invoke('log:open-folder'),
 
   setStealth: (isStealth: boolean) => ipcRenderer.send('window:set-stealth', !!isStealth),
   toggleStealth: () => ipcRenderer.send('window:toggle-stealth'),
