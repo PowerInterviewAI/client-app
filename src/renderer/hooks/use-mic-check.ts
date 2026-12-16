@@ -78,7 +78,15 @@ export function useMicCheck({ open, kind, deviceName, language }: UseMicCheckOpt
   );
 
   useEffect(() => {
-    if (!open || !deviceName) return;
+    // Closed, or nothing to open: whatever the last opening ended on is not this one's result. A
+    // `passed` left over would carry a reopened dialog straight into the interview unchecked.
+    if (!open || !deviceName) {
+      setPhase('connecting');
+      setHeard('');
+      setError(null);
+      setListeningSince(null);
+      return;
+    }
 
     let cancelled = false;
     let channel: AudioWsStream | null = null;
