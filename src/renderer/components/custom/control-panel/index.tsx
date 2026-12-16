@@ -23,6 +23,9 @@ import { MainGroup } from './main-group';
 import { SuggestionModeGroup } from './suggestion-mode-group';
 import { ToolsGroup } from './tools-group';
 
+/** How long arriving on /main may wait for what the start needs before it gives up. */
+const AUTO_START_WAIT_MS = 15_000;
+
 export default function ControlPanel() {
   const t = useT();
   const isStealth = useIsStealthMode();
@@ -114,6 +117,7 @@ export default function ControlPanel() {
   // effect acting twice before that replace lands.
   const consumedNavKey = useRef<string | null>(null);
   const autoStartLiveRequested = useRef(false);
+  const [autoStartPending, setAutoStartPending] = useState(false);
   useEffect(() => {
     const navState = location.state as { autoStartLive?: boolean } | null;
     if (!navState?.autoStartLive) return;
@@ -121,8 +125,24 @@ export default function ControlPanel() {
 
     consumedNavKey.current = location.key;
     autoStartLiveRequested.current = true;
+    setAutoStartPending(true);
     navigate(location.pathname, { replace: true, state: null });
   }, [location, navigate]);
+
+  // The screen reads "Starting your interview" until the session runs, so a start that never
+  // becomes ready (the account or the config not arriving) must not leave it there: it is
+  // reported and the user goes back home, where the start can be tried again.
+  useEffect(() => {
+    if (!autoStartPending) return;
+    const id = window.setTimeout(() => {
+      if (!autoStartLiveRequested.current) return;
+      autoStartLiveRequested.current = false;
+      setAutoStartPending(false);
+      toast.error(t.controlPanel.startFailed);
+      setReturnHomePending(true);
+    }, AUTO_START_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [autoStartPending, t]);
 
   const selectedAudioInputDeviceName = config?.audioInputDeviceName ?? '';
 
@@ -159,8 +179,7 @@ export default function ControlPanel() {
 
   // Deferred until the config has loaded here too: `startAssistant` reads the session token,
   // microphone and language straight off it, and on the first frames after a route change it has
-  // not arrived. If it never does, nothing happens and the user is left on an idle console with a
-  // way back to the home screen, which is the honest outcome.
+  // not arrived. If it never does, the wait above gives up and goes home.
   const autoStartLiveReady =
     autoStartLiveRequested.current &&
     runningState === RunningState.Idle &&
@@ -178,6 +197,7 @@ export default function ControlPanel() {
     // is not what stops the second run - the ref is.
     if (!autoStartLiveReady || !autoStartLiveRequested.current) return;
     autoStartLiveRequested.current = false;
+    setAutoStartPending(false);
     void doStart();
     // doStart is redefined every render and is not a dependency of when this should
     // fire; the ref above is what makes it happen exactly once.

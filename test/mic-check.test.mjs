@@ -172,7 +172,15 @@ export async function run(userDataDir) {
     !panel.includes('MicCheckDialog') &&
       !panel.includes('PermissionGateDialog') &&
       !panel.includes('ScreenCaptureNoticeDialog') &&
-      /autoStartLiveRequested\.current = false;\s*void doStart\(\)/.test(panel)
+      /autoStartLiveRequested\.current = false;\s*setAutoStartPending\(false\);\s*void doStart\(\)/.test(panel)
+  );
+  // "Starting your interview" is on screen until the session runs, so a start that never becomes
+  // ready gives up and goes home rather than leaving it there.
+  check(
+    'live: a start that never becomes ready goes home',
+    /window\.setTimeout\([\s\S]*?toast\.error\(t\.controlPanel\.startFailed\);\s*setReturnHomePending\(true\);[\s\S]*?AUTO_START_WAIT_MS\)/.test(
+      panel
+    )
   );
 
   // And in front of the mock one, also on the home screen.
@@ -201,6 +209,13 @@ export async function run(userDataDir) {
   check('the live check opens the live microphone', hook.includes('openLiveMicrophone('));
   check('the mock check opens the mock microphone', hook.includes('openMockMicrophone('));
   check("the check's socket is the unbilled kind", hook.includes("kind: 'mic-check'"));
+  // The socket's own retries run for most of a minute against a server that cannot be reached.
+  check(
+    'the check gives up connecting after MIC_CHECK_CONNECT_MS',
+    /setError\(currentTranslation\(\)\.micCheck\.unreachable\);\s*setPhase\('failed'\);\s*\}, MIC_CHECK_CONNECT_MS\);\s*starting = channel\.start\(\)/.test(
+      hook
+    )
+  );
   check(
     'the check releases the microphone and socket on a pass',
     /micCheckPassed\([\s\S]*?release\(\);[\s\S]*?setPhase\('passed'\)/.test(hook)
