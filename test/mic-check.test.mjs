@@ -237,10 +237,7 @@ export async function run(userDataDir) {
   // Real labels arriving for the device already open must not restart a check mid-sentence.
   check(
     'the check restarts on a different device, not on its label arriving',
-    /\}, \[open, kind, deviceKey, language, parts, attempt\]\);/.test(hook) &&
-      /!opens \|\| !opens\.labelled \|\| opens\.isSystemDefault\s*\?\s*'default'\s*:\s*deviceName/.test(
-        codeOnly(readSource(DIALOG))
-      )
+    /\}, \[open, kind, deviceKey, language, parts, attempt\]\);/.test(hook)
   );
   // A socket closed for the balance or by a newer session says so, rather than blaming the mic.
   check(
@@ -296,11 +293,8 @@ export async function run(userDataDir) {
   check('mic-check is a socket kind', /SessionKind = [^;]*'mic-check'/.test(readSource(LIVE)));
 
   // The default microphone is the system's, not the first in the list, matched by its label.
-  const { filterAudioDevices, defaultMicrophoneName, aliasReplacement } = await loadModule(
-    userDataDir,
-    DEVICES,
-    'audio-devices'
-  );
+  const { filterAudioDevices, defaultMicrophoneName, aliasReplacement, nextMicCheckKey } =
+    await loadModule(userDataDir, DEVICES, 'audio-devices');
   const device = (deviceId, label, groupId) => ({ deviceId, label, groupId, kind: 'audioinput' });
   const defaultOf = (list) => defaultMicrophoneName(filterAudioDevices(list, 'Input'));
   const realtek = 'codec-1';
@@ -328,6 +322,37 @@ export async function run(userDataDir) {
     'a stored communications alias becomes the real device',
     aliasReplacement('Kommunikation - Headset (Jabra)', german) === 'Headset (Jabra)'
   );
+
+  // What a running check is keyed on: a made-up name giving way to the default's real label is
+  // the device already open; any other change is another microphone.
+  {
+    const made = { key: 'Input Device 1', labelled: false };
+    const realDefault = { name: 'Mic (Realtek)', isSystemDefault: true, labelled: true };
+    const headset = { name: 'Headset', isSystemDefault: false, labelled: true };
+    check(
+      "labels arriving for the default keep the check's key",
+      nextMicCheckKey(made, 'Mic (Realtek)', realDefault).key === 'Input Device 1'
+    );
+    check(
+      'labels arriving for a stored, other device restart it',
+      nextMicCheckKey(made, 'Headset', headset).key === 'Headset'
+    );
+    check(
+      'the default moving to a headset just plugged in restarts it',
+      nextMicCheckKey({ key: 'Mic (Realtek)', labelled: true }, 'Headset', {
+        ...headset,
+        isSystemDefault: true,
+      }).key === 'Headset'
+    );
+    check(
+      'a list still loading never keeps an empty key',
+      nextMicCheckKey({ key: '', labelled: false }, 'Input Device 1', {
+        name: 'Input Device 1',
+        isSystemDefault: true,
+        labelled: false,
+      }).key === 'Input Device 1'
+    );
+  }
   check('a real device is left alone', aliasReplacement('Headset (Jabra)', german) === null);
   check('nothing stored is left alone', aliasReplacement('', german) === null);
   check(

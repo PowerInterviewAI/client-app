@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Loader, Mic, RotateCcw, XCircle } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { LanguageField } from '@/components/custom/settings/language-field';
 import { MicLevelMeter } from '@/components/custom/settings/mic-level-meter';
@@ -25,6 +25,7 @@ import { useAudioInputDevice } from '@/hooks/use-audio-input-device';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { type MicCheckKind, useMicCheck } from '@/hooks/use-mic-check';
 import { useT } from '@/i18n';
+import { nextMicCheckKey } from '@/lib/audio-devices';
 import { heardWords, matchedParts } from '@/lib/mic-check-match';
 import { systemWideCancellerUsable } from '@/lib/system-audio';
 import { cn } from '@/lib/utils';
@@ -67,14 +68,19 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     ? storedDevice
     : (defaultMicrophoneName(devices) ?? '');
 
-  // A made-up name and the system default's label both open the default device.
-  const opens = devices.find((d) => d.name === deviceName);
-  const deviceKey =
-    deviceName === ''
-      ? ''
-      : !opens || !opens.labelled || opens.isSystemDefault
-        ? 'default'
-        : deviceName;
+  // What restarts the check: see `nextMicCheckKey`. Set while rendering, so an old key is never
+  // committed for a new name.
+  const current = devices.find((d) => d.name === deviceName);
+  const [keyed, setKeyed] = useState(() => ({
+    name: deviceName,
+    ...nextMicCheckKey({ key: '', labelled: false }, deviceName, current),
+  }));
+  let deviceKey = keyed.key;
+  if (keyed.name !== deviceName) {
+    const next = nextMicCheckKey(keyed, deviceName, current);
+    deviceKey = next.key;
+    setKeyed({ name: deviceName, ...next });
+  }
 
   // Also counted as kept when the tested name is made up: storing "Input Device 1" would read as a
   // missing microphone once the real labels appear, and the interview opens the default anyway.

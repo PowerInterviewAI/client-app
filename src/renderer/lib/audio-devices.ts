@@ -73,6 +73,28 @@ export function aliasReplacement(stored: string, devices: MediaDeviceInfo[]): st
  * silent input (an empty jack, a streaming app's virtual mic) while the candidate talks into a
  * headset. A virtual device is picked only when there is nothing else.
  */
+/** What a microphone check is keyed on, and whether that name was a real label. */
+export interface MicCheckKey {
+  key: string;
+  labelled: boolean;
+}
+
+/**
+ * The key for a check whose microphone name has just changed to `device` (`name`). The name,
+ * except when a made-up one ("Input Device 1", before the microphone permission) gives way to the
+ * system default's real label: the check opened the default under the made-up name, so that is
+ * the device already listening, and restarting would cut the candidate off mid-sentence. Any
+ * other change is another microphone, the default moving to a headset just plugged in included.
+ */
+export function nextMicCheckKey(
+  previous: MicCheckKey,
+  name: string,
+  device: AudioDevice | undefined
+): MicCheckKey {
+  const keep = previous.key !== '' && !previous.labelled && device?.isSystemDefault === true;
+  return { key: keep ? previous.key : name, labelled: device?.labelled ?? false };
+}
+
 export function defaultMicrophoneName(devices: AudioDevice[]): string | undefined {
   const usable = devices.filter((d) => !d.name.toLowerCase().includes('virtual'));
   const pick = (list: AudioDevice[]) => list.find((d) => d.isSystemDefault) ?? list[0];
