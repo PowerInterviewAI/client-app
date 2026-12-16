@@ -936,6 +936,7 @@ export const ko: Translation = {
     authenticating: '인증하는 중…',
     awaitingFirstQuestion: {
       title: '첫 질문을 기다리는 중…',
+      starting: '면접을 시작하는 중…',
       description: '면접관이 질문하면 바로 여기에 제안이 표시됩니다. 면접 중 유용한 단축키:',
       interviewerUnheard:
         '회원님의 목소리는 들리지만 면접관의 목소리는 아직 들리지 않습니다. 통화 소리가 이 컴퓨터에서 나오는지 확인하세요.',

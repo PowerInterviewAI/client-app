@@ -21,8 +21,18 @@ const TIPS: Hotkey[] = [
  * `interviewerUnheard` is the one failure only this screen can report: the app hears the candidate
  * but the call is playing somewhere it cannot listen. It comes first, because in stealth nothing
  * below the fold can be scrolled to.
+ *
+ * `starting` is the same screen while the session connects, between the microphone check and the
+ * first frame of a running session. The panels hold sample copy until then, and showing it on
+ * arrival flashed a page of placeholder answers between the check and this screen.
  */
-export function AwaitingFirstQuestion({ interviewerUnheard }: { interviewerUnheard: boolean }) {
+export function AwaitingFirstQuestion({
+  interviewerUnheard,
+  starting = false,
+}: {
+  interviewerUnheard: boolean;
+  starting?: boolean;
+}) {
   const t = useT();
 
   return (
@@ -41,9 +51,11 @@ export function AwaitingFirstQuestion({ interviewerUnheard }: { interviewerUnhea
           {/* A status line rather than a heading: `role="status"` on an h2 would override its
             heading role anyway, and what this needs is to be announced when it appears. */}
           <p className="text-base font-semibold tracking-tight" role="status">
-            {t.mainRoute.awaitingFirstQuestion.title}
+            {starting
+              ? t.mainRoute.awaitingFirstQuestion.starting
+              : t.mainRoute.awaitingFirstQuestion.title}
           </p>
-          {interviewerUnheard && (
+          {interviewerUnheard && !starting && (
             <p
               role="status"
               className="mt-3 mb-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left text-xs"

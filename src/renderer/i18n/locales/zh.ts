@@ -908,6 +908,7 @@ export const zh: Translation = {
     authenticating: '正在验证身份…',
     awaitingFirstQuestion: {
       title: '正在等待第一个问题…',
+      starting: '正在开始面试…',
       description: '面试官一提问，建议就会显示在这里。面试中常用的快捷键：',
       interviewerUnheard: '能听到你的声音，但还听不到面试官。请确认通话声音是从这台电脑播放的。',
     },

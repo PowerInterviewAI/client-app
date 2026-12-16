@@ -962,6 +962,7 @@ export const es: Translation = {
     authenticating: 'Autenticando…',
     awaitingFirstQuestion: {
       title: 'Esperando la primera pregunta…',
+      starting: 'Iniciando tu entrevista…',
       description:
         'Las sugerencias aparecen aquí en cuanto el entrevistador pregunta algo. Atajos útiles durante la entrevista:',
       interviewerUnheard:

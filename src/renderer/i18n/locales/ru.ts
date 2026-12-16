@@ -993,6 +993,7 @@ export const ru: Translation = {
     authenticating: 'Проверяем вход…',
     awaitingFirstQuestion: {
       title: 'Ждём первый вопрос…',
+      starting: 'Запускаем интервью…',
       description:
         'Подсказки появятся здесь, как только интервьюер что-нибудь спросит. Полезные сочетания клавиш во время собеседования:',
       interviewerUnheard:

@@ -86,7 +86,16 @@ export default function MainPage() {
     loadConfig();
   }, [loadConfig]);
 
-  const isRunning = appState?.runningState === RunningState.Running;
+  const runningState = appState?.runningState ?? RunningState.Idle;
+  const isRunning = runningState === RunningState.Running;
+  // Latched once this screen has seen a session past Starting, so an Idle after it is not read as
+  // a start still on its way.
+  const [sessionSeen, setSessionSeen] = useState(false);
+  if (
+    !sessionSeen &&
+    (runningState === RunningState.Running || runningState === RunningState.Stopping)
+  )
+    setSessionSeen(true);
   // The interviewer's words appear in the suggestion panel as they are spoken, and stay there
   // whether or not they get an answer: it is the only place on screen that shows them.
   //
@@ -140,6 +149,14 @@ export default function MainPage() {
   // speaking first does not end it: nothing they say is shown, so it would leave an empty panel.
   const awaitingFirstQuestion =
     isRunning && !hasLiveContent && !liveShownWhileRunning && !hasActionSuggestions;
+  // Arriving from the microphone check, until the session is running: Idle for the frames before
+  // the start is broadcast, then Starting. What the panels hold then is the placeholder (nothing
+  // has written to the history), so the waiting screen stands in for it. Not once a session has run
+  // here: an Idle after Stop is the save prompt's, over the interview it is asking about.
+  const startingUp =
+    !sessionSeen &&
+    (runningState === RunningState.Starting ||
+      (runningState === RunningState.Idle && !appState.hasHistory));
 
   return (
     // min-h-0 the whole way down to the panels, so each one scrolls itself instead of growing the
@@ -148,12 +165,15 @@ export default function MainPage() {
       {appState.isBackendLive === false && <ConnectingNotice />}
 
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden gap-1">
-        {awaitingFirstQuestion && (
-          <AwaitingFirstQuestion interviewerUnheard={appState.onlyCandidateHeard} />
+        {(awaitingFirstQuestion || startingUp) && (
+          <AwaitingFirstQuestion
+            interviewerUnheard={appState.onlyCandidateHeard}
+            starting={startingUp}
+          />
         )}
 
         {/* Side by side when there are both */}
-        {!awaitingFirstQuestion && (
+        {!awaitingFirstQuestion && !startingUp && (
           <div className="flex-1 min-h-0 flex gap-1">
             {showLivePanel && (
               <div className="flex-1 min-w-0 min-h-0">

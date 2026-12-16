@@ -974,6 +974,7 @@ export const fr: Translation = {
     authenticating: 'Authentification…',
     awaitingFirstQuestion: {
       title: 'En attente de la première question…',
+      starting: 'Démarrage de votre entretien…',
       description:
         'Les suggestions s’affichent ici dès que le recruteur pose une question. Raccourcis utiles pendant l’entretien :',
       interviewerUnheard:

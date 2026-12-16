@@ -967,6 +967,7 @@ export const de: Translation = {
     authenticating: 'Anmeldung wird geprüft…',
     awaitingFirstQuestion: {
       title: 'Warte auf die erste Frage…',
+      starting: 'Dein Interview wird gestartet…',
       description:
         'Vorschläge erscheinen hier, sobald der Interviewer etwas fragt. Hilfreiche Tastenkürzel während des Gesprächs:',
       interviewerUnheard:

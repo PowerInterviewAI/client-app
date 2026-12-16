@@ -942,6 +942,7 @@ export const ja: Translation = {
     authenticating: '認証しています…',
     awaitingFirstQuestion: {
       title: '最初の質問を待っています…',
+      starting: '面接を開始しています…',
       description:
         '面接官が質問するとすぐにここに提案が表示されます。面接中に便利なショートカット：',
       interviewerUnheard:

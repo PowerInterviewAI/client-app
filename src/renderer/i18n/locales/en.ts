@@ -986,6 +986,7 @@ export const en = {
     authenticating: 'Authenticating…',
     awaitingFirstQuestion: {
       title: 'Listening for the first question…',
+      starting: 'Starting your interview…',
       description:
         'Suggestions appear here as soon as the interviewer asks something. Shortcuts that help mid-interview:',
       interviewerUnheard:
