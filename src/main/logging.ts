@@ -122,10 +122,12 @@ export function startLogging(): void {
   file.format = '[{y}-{m}-{d} {h}:{i}:{s}.{ms}{z}] [{level}] [{processType}] {text}';
   log.transports.console.level = app.isPackaged ? 'warn' : 'debug';
 
-  log.hooks.push((message) => ({
-    ...message,
-    data: message.data.map((item) => redactValue(item)),
-  }));
+  log.hooks.push((message, _transport, transportName) => {
+    // The renderer's lines are for the file. Main never printed them, and printing each one to
+    // stdout is a write on main per line, which on a slow Mac held up the interview's own IPC.
+    if (transportName === 'console' && message.variables?.processType === 'renderer') return false;
+    return { ...message, data: message.data.map((item) => redactValue(item)) };
+  });
 
   // Every module's console goes to the file from here on.
   Object.assign(console, log.functions);

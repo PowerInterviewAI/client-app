@@ -104,6 +104,12 @@ export async function run() {
   const logging = codeOnly(readSource(LOGGING));
   check('every line goes through redaction', /log\.hooks\.push\([\s\S]*?redactValue/.test(logging));
   check(
+    "the renderer's lines go to the file, not main's stdout",
+    /transportName === 'console' && message\.variables\?\.processType === 'renderer'\)\s*return false/.test(
+      logging
+    )
+  );
+  check(
     'console is routed into the log',
     logging.includes('Object.assign(console, log.functions)')
   );
