@@ -1,0 +1,223 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { useMicLevel } from '@/hooks/use-mic-level';
+import { currentTranslation } from '@/i18n';
+import { errorText } from '@/lib/error-text';
+import { heardWords, micCheckPassed, sentenceParts } from '@/lib/mic-check-match';
+import { micCheckSentence } from '@/lib/mic-check-sentences';
+import { getElectron } from '@/lib/utils';
+import {
+  AudioWsStream,
+  openLiveMicrophone,
+  resolveMicDeviceId,
+} from '@/services/live-transcription.service';
+import { openMockMicrophone } from '@/services/mock-transcription.service';
+import type { Language } from '@/types/language';
+
+/** Which interview the check stands in front of, so it opens the microphone the way that one will. */
+export type MicCheckKind = 'live' | 'mock';
+
+export type MicCheckPhase = 'connecting' | 'listening' | 'passed' | 'timedOut' | 'failed';
+
+/** How long one attempt listens before it stops and offers another. Keeps each check socket short. */
+export const MIC_CHECK_LISTEN_MS = 20_000;
+
+/** How long without a pass before the dialog suggests what to fix. */
+export const MIC_CHECK_HINT_MS = 5_000;
+
+/** The meter's own threshold for "hearing you", on the same amplified scale. */
+const SOUND_LEVEL = 0.08 / 4;
+
+interface UseMicCheckOptions {
+  open: boolean;
+  kind: MicCheckKind;
+  deviceName: string;
+  language: Language;
+}
+
+/**
+ * Run the speech-to-text check on one microphone in one language.
+ *
+ * Starts as the dialog opens, so the socket's connection time is spent while the candidate reads
+ * the sentence. Opens the microphone exactly as the interview will (`openLiveMicrophone` with its
+ * echo cancellation, or the mock's own constraints): a microphone that passes a gentler test can
+ * still be silenced once the interview starts. Any change of device or language starts over.
+ *
+ * Passes on the first transcript that meets the rule, partials included, and releases the
+ * microphone and the socket at once, before the interview opens its own.
+ */
+export function useMicCheck({ open, kind, deviceName, language }: UseMicCheckOptions) {
+  const [phase, setPhase] = useState<MicCheckPhase>('connecting');
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [heard, setHeard] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [listeningSince, setListeningSince] = useState<number | null>(null);
+  const [soundSeen, setSoundSeen] = useState(false);
+
+  // Kept across attempts while the dialog is open: once the system-wide echo canceller has ended
+  // the microphone, asking for it again ends it again. The interview starts with a fresh one.
+  const canceller = useRef({ failed: false });
+  // Reopens after a microphone ended on its own, so one that keeps ending cannot loop forever.
+  const reopened = useRef(0);
+  useEffect(() => {
+    if (!open) return;
+    canceller.current = { failed: false };
+    reopened.current = 0;
+  }, [open, deviceName]);
+
+  const sentence = micCheckSentence(language);
+  const parts = useMemo(
+    () => (sentence ? sentenceParts(sentence, language) : null),
+    [sentence, language]
+  );
+
+  useEffect(() => {
+    if (!open || !deviceName) return;
+
+    let cancelled = false;
+    let channel: AudioWsStream | null = null;
+    let starting: Promise<void> | null = null;
+    let micStream: MediaStream | null = null;
+    let finals = '';
+    let timer: number | null = null;
+
+    setPhase('connecting');
+    setHeard('');
+    setError(null);
+    setListeningSince(null);
+    setSoundSeen(false);
+
+    const release = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+      const current = channel;
+      channel = null;
+      if (current) {
+        void current.stop();
+        // Stopped part-way through `start()`, which goes on to build a graph and arm its
+        // watchdog regardless. Stopped again once it settles, so nothing is left running.
+        starting?.then(
+          () => current.stop(),
+          () => {}
+        );
+      }
+      micStream?.getTracks().forEach((track) => track.stop());
+      micStream = null;
+      setStream(null);
+    };
+
+    const onTranscript = async (payload: { type: 'partial' | 'final'; text: string }) => {
+      if (cancelled) return;
+      const text = payload.text.trim();
+      if (!text) return;
+      const shown = finals ? `${finals} ${text}` : text;
+      if (payload.type === 'final') finals = shown;
+      setHeard(shown);
+      if (micCheckPassed(parts, heardWords(shown, language))) {
+        cancelled = true;
+        release();
+        setPhase('passed');
+      }
+    };
+
+    const run = async () => {
+      const electron = getElectron();
+      if (!electron) throw new Error('Electron API not available');
+      // Read from main, as the interviews do: the renderer's copy can hold an older token.
+      const config = await electron.config.get();
+      await electron.transcription.setSessionToken(config?.sessionToken ?? '');
+      if (cancelled) return;
+
+      const opened =
+        kind === 'live'
+          ? await openLiveMicrophone(await resolveMicDeviceId(deviceName), canceller.current)
+          : await openMockMicrophone(deviceName);
+      if (cancelled) {
+        opened.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      micStream = opened;
+      setStream(opened);
+
+      // Ended by its echo canceller, or unplugged: try again on whatever can be opened now.
+      opened.getAudioTracks()[0]?.addEventListener('ended', () => {
+        if (cancelled || micStream !== opened) return;
+        cancelled = true;
+        release();
+        if (reopened.current < 2) {
+          reopened.current += 1;
+          setAttempt((n) => n + 1);
+        } else {
+          setError(currentTranslation().assistant.microphoneUnavailable);
+          setPhase('failed');
+        }
+      });
+
+      channel = new AudioWsStream('ch_1', opened, language, onTranscript, {
+        channels: 1,
+        kind: 'mic-check',
+        clientSessionId: crypto.randomUUID(),
+      });
+      starting = channel.start();
+      await starting;
+      if (cancelled) return;
+
+      setPhase('listening');
+      setListeningSince(Date.now());
+      timer = window.setTimeout(() => {
+        if (cancelled) return;
+        cancelled = true;
+        release();
+        setPhase('timedOut');
+      }, MIC_CHECK_LISTEN_MS);
+    };
+
+    run().catch((err: unknown) => {
+      if (cancelled) return;
+      console.error('[MicCheck] could not run the check:', err);
+      cancelled = true;
+      release();
+      setError(errorText(err, currentTranslation().micCheck.failed));
+      setPhase('failed');
+    });
+
+    return () => {
+      cancelled = true;
+      release();
+    };
+  }, [open, kind, deviceName, language, parts, attempt]);
+
+  // Whether any sound has reached the app, which is what decides the hint: no sound means the
+  // wrong or a muted device, sound without words means distance or the wrong language.
+  const levelRef = useMicLevel(stream);
+  useEffect(() => {
+    if (!stream || soundSeen) return;
+    const id = window.setInterval(() => {
+      if (levelRef.current > SOUND_LEVEL) setSoundSeen(true);
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [stream, soundSeen, levelRef]);
+
+  const [hintDue, setHintDue] = useState(false);
+  useEffect(() => {
+    setHintDue(false);
+    if (listeningSince === null || phase !== 'listening') return;
+    const id = window.setTimeout(() => setHintDue(true), MIC_CHECK_HINT_MS);
+    return () => window.clearTimeout(id);
+  }, [listeningSince, phase]);
+
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+
+  return {
+    phase,
+    stream,
+    heard,
+    error,
+    sentence,
+    parts,
+    soundSeen,
+    hintDue: hintDue && phase === 'listening',
+    retry,
+  };
+}

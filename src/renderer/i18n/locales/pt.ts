@@ -292,6 +292,33 @@ export const pt: Translation = {
     silent: 'Silêncio',
   },
 
+  micCheck: {
+    title: 'Teste do microfone',
+    description: 'Leia a frase em voz alta. A entrevista começa assim que ouvirmos você.',
+    descriptionAnySentence:
+      'Diga uma ou duas frases em voz alta. A entrevista começa assim que ouvirmos você.',
+    microphone: 'Microfone',
+    systemDefault: 'Padrão do sistema',
+    languageHint: 'Sua fala é reconhecida neste idioma.',
+    readAloud: 'Leia em voz alta',
+    sayAnything: (language: string) =>
+      `Diga algo em ${language}, por exemplo uma breve apresentação.`,
+    heard: 'Ouvido',
+    waiting: 'Aguardando sua voz…',
+    connecting: 'Preparando…',
+    listening: 'Ouvindo…',
+    passed: 'Estamos ouvindo você',
+    noSound:
+      'Nenhum som chega deste microfone. Escolha o que você usa na chamada ou verifique se ele não está mudo.',
+    noWords:
+      'Ouvimos som, mas ainda nenhuma palavra. Fale um pouco mais perto e confira o idioma da entrevista.',
+    timedOut: 'Nenhuma palavra chegou. Confira o microfone e o idioma e tente de novo.',
+    failed: 'Não foi possível iniciar o teste do microfone.',
+    tryAgain: 'Tentar de novo',
+    continue: 'Continuar',
+    starting: 'Iniciando…',
+  },
+
   suggestionModeField: {
     label: 'Estilo das sugestões',
     hintOnly: 'Só dicas',

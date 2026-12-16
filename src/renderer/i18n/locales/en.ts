@@ -310,6 +310,31 @@ export const en = {
     silent: 'Silent',
   },
 
+  micCheck: {
+    title: 'Microphone check',
+    description: 'Read the sentence aloud. The interview starts as soon as we hear you.',
+    descriptionAnySentence: 'Say a sentence or two aloud. The interview starts as soon as we hear you.',
+    microphone: 'Microphone',
+    systemDefault: 'System default',
+    languageHint: 'Your speech is recognised in this language.',
+    readAloud: 'Read aloud',
+    sayAnything: (language: string) => `Say anything in ${language}, a short introduction works.`,
+    heard: 'Heard',
+    waiting: 'Waiting for your voice…',
+    connecting: 'Getting ready…',
+    listening: 'Listening…',
+    passed: 'We can hear you',
+    noSound:
+      'No sound is reaching the app from this microphone. Pick the one you use in your call, or check it is not muted.',
+    noWords:
+      'We hear sound but no words yet. Speak a little closer, and check the interview language.',
+    timedOut: 'No words came through. Check the microphone and the language, then try again.',
+    failed: 'The microphone check could not start.',
+    tryAgain: 'Try again',
+    continue: 'Continue',
+    starting: 'Starting…',
+  },
+
   suggestionModeField: {
     label: 'Suggestion style',
     hintOnly: 'Hint-only',

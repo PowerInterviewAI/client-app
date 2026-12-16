@@ -290,6 +290,32 @@ export const ja: Translation = {
     silent: '無音',
   },
 
+  micCheck: {
+    title: 'マイクチェック',
+    description: '文を声に出して読んでください。声が聞こえたら面接が始まります。',
+    descriptionAnySentence: '一、二文を声に出して話してください。声が聞こえたら面接が始まります。',
+    microphone: 'マイク',
+    systemDefault: 'システムの既定',
+    languageHint: '音声はこの言語で認識されます。',
+    readAloud: '声に出して読む',
+    sayAnything: (language: string) =>
+      `${language}で何か話してください。短い自己紹介でも構いません。`,
+    heard: '認識結果',
+    waiting: '声を待っています…',
+    connecting: '準備中…',
+    listening: '聞き取り中…',
+    passed: '声が聞こえています',
+    noSound:
+      'このマイクから音が届いていません。通話で使っているマイクを選ぶか、ミュートになっていないか確認してください。',
+    noWords:
+      '音は届いていますが、まだ言葉が認識されていません。もう少しマイクに近づいて話し、面接の言語を確認してください。',
+    timedOut: '言葉を認識できませんでした。マイクと言語を確認して、もう一度お試しください。',
+    failed: 'マイクチェックを開始できませんでした。',
+    tryAgain: 'もう一度試す',
+    continue: '続ける',
+    starting: '開始しています…',
+  },
+
   suggestionModeField: {
     label: '提案のスタイル',
     hintOnly: 'ヒントのみ',

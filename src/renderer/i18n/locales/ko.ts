@@ -287,6 +287,32 @@ export const ko: Translation = {
     silent: '무음',
   },
 
+  micCheck: {
+    title: '마이크 확인',
+    description: '문장을 소리 내어 읽어 주세요. 목소리가 들리면 바로 면접이 시작됩니다.',
+    descriptionAnySentence: '한두 문장을 소리 내어 말해 주세요. 목소리가 들리면 바로 면접이 시작됩니다.',
+    microphone: '마이크',
+    systemDefault: '시스템 기본값',
+    languageHint: '음성은 이 언어로 인식됩니다.',
+    readAloud: '소리 내어 읽기',
+    sayAnything: (language: string) =>
+      `${language}(으)로 아무 말이나 해 주세요. 짧은 자기소개도 좋습니다.`,
+    heard: '인식된 말',
+    waiting: '목소리를 기다리는 중…',
+    connecting: '준비 중…',
+    listening: '듣는 중…',
+    passed: '목소리가 잘 들립니다',
+    noSound:
+      '이 마이크에서 소리가 들어오지 않습니다. 통화에서 쓰는 마이크를 고르거나 음소거되어 있지 않은지 확인해 주세요.',
+    noWords:
+      '소리는 들리지만 아직 단어가 인식되지 않습니다. 조금 더 가까이에서 말하고 면접 언어를 확인해 주세요.',
+    timedOut: '단어가 인식되지 않았습니다. 마이크와 언어를 확인한 뒤 다시 시도해 주세요.',
+    failed: '마이크 확인을 시작할 수 없습니다.',
+    tryAgain: '다시 시도',
+    continue: '계속',
+    starting: '시작하는 중…',
+  },
+
   suggestionModeField: {
     label: '제안 스타일',
     hintOnly: '힌트만',

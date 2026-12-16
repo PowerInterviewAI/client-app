@@ -304,6 +304,33 @@ export const fr: Translation = {
     silent: 'Silence',
   },
 
+  micCheck: {
+    title: 'Test du micro',
+    description: 'Lisez la phrase à voix haute. L’entretien commence dès que nous vous entendons.',
+    descriptionAnySentence:
+      'Dites une ou deux phrases à voix haute. L’entretien commence dès que nous vous entendons.',
+    microphone: 'Micro',
+    systemDefault: 'Par défaut du système',
+    languageHint: 'Votre voix est reconnue dans cette langue.',
+    readAloud: 'À lire à voix haute',
+    sayAnything: (language: string) =>
+      `Dites quelque chose en ${language}, par exemple une courte présentation.`,
+    heard: 'Entendu',
+    waiting: 'En attente de votre voix…',
+    connecting: 'Préparation…',
+    listening: 'À l’écoute…',
+    passed: 'Nous vous entendons',
+    noSound:
+      'Aucun son ne parvient de ce micro. Choisissez celui que vous utilisez pendant l’appel, ou vérifiez qu’il n’est pas coupé.',
+    noWords:
+      'Nous entendons du son, mais pas encore de mots. Rapprochez-vous un peu et vérifiez la langue de l’entretien.',
+    timedOut: 'Aucun mot n’a été reçu. Vérifiez le micro et la langue, puis réessayez.',
+    failed: 'Le test du micro n’a pas pu démarrer.',
+    tryAgain: 'Réessayer',
+    continue: 'Continuer',
+    starting: 'Démarrage…',
+  },
+
   suggestionModeField: {
     label: 'Style des suggestions',
     hintOnly: 'Indices seulement',

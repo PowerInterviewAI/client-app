@@ -297,6 +297,32 @@ export const de: Translation = {
     silent: 'Stille',
   },
 
+  micCheck: {
+    title: 'Mikrofontest',
+    description: 'Lies den Satz laut vor. Das Interview beginnt, sobald wir dich hören.',
+    descriptionAnySentence: 'Sag ein, zwei Sätze laut. Das Interview beginnt, sobald wir dich hören.',
+    microphone: 'Mikrofon',
+    systemDefault: 'Systemstandard',
+    languageHint: 'Deine Sprache wird in dieser Sprache erkannt.',
+    readAloud: 'Laut vorlesen',
+    sayAnything: (language: string) =>
+      `Sag etwas auf ${language}, zum Beispiel eine kurze Vorstellung.`,
+    heard: 'Gehört',
+    waiting: 'Warte auf deine Stimme…',
+    connecting: 'Wird vorbereitet…',
+    listening: 'Hört zu…',
+    passed: 'Wir hören dich',
+    noSound:
+      'Von diesem Mikrofon kommt kein Ton an. Wähle das, das du im Call benutzt, oder prüfe, ob es stummgeschaltet ist.',
+    noWords:
+      'Wir hören Ton, aber noch keine Wörter. Sprich etwas näher am Mikrofon und prüfe die Interviewsprache.',
+    timedOut: 'Es kamen keine Wörter an. Prüfe Mikrofon und Sprache und versuch es erneut.',
+    failed: 'Der Mikrofontest konnte nicht starten.',
+    tryAgain: 'Erneut versuchen',
+    continue: 'Weiter',
+    starting: 'Wird gestartet…',
+  },
+
   suggestionModeField: {
     label: 'Stil der Vorschläge',
     hintOnly: 'Nur Stichpunkte',
