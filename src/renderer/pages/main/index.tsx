@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import ConnectingNotice from '@/components/custom/connecting-notice';
 import ControlPanel from '@/components/custom/control-panel';
@@ -91,6 +91,11 @@ export default function MainPage() {
   // Latched once this screen has seen a session past Starting, so an Idle after it is not read as
   // a start still on its way.
   const [sessionSeen, setSessionSeen] = useState(false);
+  // Read once, at mount: the control panel spends the navigation state as it starts the session.
+  const location = useLocation();
+  const [arrivedToStart] = useState(
+    () => (location.state as { autoStartLive?: boolean } | null)?.autoStartLive === true
+  );
   if (
     !sessionSeen &&
     (runningState === RunningState.Running || runningState === RunningState.Stopping)
@@ -152,13 +157,14 @@ export default function MainPage() {
   const awaitingFirstQuestion =
     isRunning && !hasLiveContent && !liveShownWhileRunning && !hasActionSuggestions;
   // Arriving from the microphone check, until the session is running: Idle for the frames before
-  // the start is broadcast, then Starting. What the panels hold then is the placeholder (nothing
-  // has written to the history), so the waiting screen stands in for it. Not once a session has run
-  // here: an Idle after Stop is the save prompt's, over the interview it is asking about.
+  // the start is broadcast, then Starting. What the panels hold then is the placeholder, or the
+  // last interview when the save prompt kept it (`startAssistant` clears it), so the waiting screen
+  // stands in for either. Not once a session has run here: an Idle after Stop is the save prompt's,
+  // over the interview it is asking about.
   const startingUp =
     !sessionSeen &&
     (runningState === RunningState.Starting ||
-      (runningState === RunningState.Idle && !appState.hasHistory));
+      (runningState === RunningState.Idle && arrivedToStart));
 
   return (
     // min-h-0 the whole way down to the panels, so each one scrolls itself instead of growing the
