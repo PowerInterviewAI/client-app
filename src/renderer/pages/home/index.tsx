@@ -222,7 +222,15 @@ export default function HomePage() {
     // Already running, this is just the way back to the interview. Otherwise every question the
     // start asks is asked here, and `/main` opens only once the microphone check has heard them.
     if (liveSessionActive) navigate('/main');
-    else liveStart.begin();
+    else if (!mockStartOpen) liveStart.begin();
+  };
+
+  // Not while a live start is under way: waiting for the account it shows only a toast, so the
+  // card can still be pressed, and the two would reach two checks on one microphone.
+  const handleStartMock = () => {
+    if (liveStart.busy) return;
+    if (creditsTooLow) navigate('/payment');
+    else setMockSetupOpen(true);
   };
 
   // The dialog has already validated the setup and confirmed the context by the time this runs.
@@ -315,7 +323,7 @@ export default function HomePage() {
                         ? t.home.mock.unaffordable
                         : t.home.mock.ready
                 }
-                onClick={() => (creditsTooLow ? navigate('/payment') : setMockSetupOpen(true))}
+                onClick={handleStartMock}
                 disabled={liveSessionActive || mockUnsupported}
               />
             </div>
