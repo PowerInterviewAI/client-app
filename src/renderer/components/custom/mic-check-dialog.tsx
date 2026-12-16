@@ -57,7 +57,7 @@ interface MicCheckDialogProps {
 export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCheckDialogProps) {
   const t = useT();
   const { config } = useConfigStore();
-  const { devices, ready } = useAudioInputDevices();
+  const { devices, ready, refresh } = useAudioInputDevices();
   const { deviceName: storedDevice, switching, setDevice } = useAudioInputDevice();
 
   // The stored device while it is connected, the system default otherwise, which is also what the
@@ -77,6 +77,12 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
 
   const check = useMicCheck({ open: open && ready, kind, deviceName, language });
   const { phase, stream, heard, error, sentence, parts, soundSeen, hintDue, retry } = check;
+
+  // The check's own microphone is the permission the labels were waiting for.
+  const unlabelled = devices.some((d) => !d.labelled);
+  useEffect(() => {
+    if (stream && unlabelled) refresh();
+  }, [stream, unlabelled, refresh]);
 
   const matched = parts ? matchedParts(parts, heardWords(heard, language)) : new Set<number>();
 
@@ -169,7 +175,9 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
                   </SelectTrigger>
                   <SelectContent>
                     {devices.map((device) => (
-                      <SelectItem key={device.name} value={device.name}>
+                      // A made-up name ("Input Device 2") cannot be opened or stored: it matches
+                      // no device. Its real label arrives once the check opens the microphone.
+                      <SelectItem key={device.name} value={device.name} disabled={!device.labelled}>
                         <span className="truncate">{device.name}</span>
                         {device.isSystemDefault && (
                           <span className="shrink-0 text-xs text-muted-foreground">

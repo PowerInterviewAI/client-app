@@ -369,6 +369,11 @@ export async function run(userDataDir) {
     'a made-up device name is never stored',
     /!devices\.some\(\(d\) => d\.name === deviceName && d\.labelled\)/.test(dialog)
   );
+  check(
+    'an unlabelled microphone cannot be picked, and the labels are read again once one is open',
+    dialog.includes('disabled={!device.labelled}') &&
+      /if \(stream && unlabelled\) refresh\(\);/.test(dialog)
+  );
   // Stored only once it has been heard: on opening, a Cancel left the user's own choice replaced.
   const proceedBody = dialog.slice(
     dialog.indexOf('const proceed = ()'),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export interface MediaDevicesResult<T> {
   devices: T[];
@@ -10,13 +10,23 @@ export interface MediaDevicesResult<T> {
    * after mount. Every consumer that renders a warning or blocks an action needs the difference.
    */
   ready: boolean;
+  /**
+   * Reads the list again. Labels are empty until microphone permission is granted, and granting
+   * it raises no `devicechange`, so whoever just opened a microphone asks for them.
+   */
+  refresh: () => void;
 }
 
 export function useMediaDevices<T>(
   kind: MediaDeviceKind,
   transform: (devices: MediaDeviceInfo[]) => T[]
 ): MediaDevicesResult<T> {
-  const [result, setResult] = useState<MediaDevicesResult<T>>({ devices: [], ready: false });
+  const [result, setResult] = useState<{ devices: T[]; ready: boolean }>({
+    devices: [],
+    ready: false,
+  });
+  const [generation, setGeneration] = useState(0);
+  const refresh = useCallback(() => setGeneration((n) => n + 1), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,7 +50,7 @@ export function useMediaDevices<T>(
       cancelled = true;
       navigator.mediaDevices.removeEventListener('devicechange', fetch);
     };
-  }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kind, generation]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return result;
+  return { ...result, refresh };
 }
