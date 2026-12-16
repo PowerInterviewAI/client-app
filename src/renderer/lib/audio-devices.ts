@@ -45,6 +45,28 @@ export function filterAudioDevices(devices: MediaDeviceInfo[], deviceType: strin
 }
 
 /**
+ * What to store in place of a stored name that is an alias entry's label, or null when it is not
+ * one. Builds before aliases were dropped by id listed Chromium's localised "Standard - Mikrofon"
+ * as a device of its own, so it could be picked and stored; it is no longer in the list, which
+ * read as a missing microphone. It becomes the real device it stood for, or the system default
+ * (empty) when that cannot be told.
+ */
+export function aliasReplacement(stored: string, devices: MediaDeviceInfo[]): string | null {
+  if (!stored) return null;
+  const alias = devices.find(
+    (d) => (d.deviceId === 'default' || d.deviceId === 'communications') && d.label === stored
+  );
+  if (!alias) return null;
+  if (devices.some((d) => !isAlias(d) && d.label === stored)) return null;
+  const real = devices.find(
+    (d) => !isAlias(d) && d.label !== '' && alias.label.endsWith(` - ${d.label}`)
+  );
+  return (
+    real?.label ?? (alias.deviceId === 'default' ? (systemDefaultOf(devices)?.label ?? '') : '')
+  );
+}
+
+/**
  * The microphone to store when none has been chosen: the system default, which is what the call
  * app is listening to. It used to be the first device in the list, which on many machines is a
  * silent input (an empty jack, a streaming app's virtual mic) while the candidate talks into a

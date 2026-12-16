@@ -177,6 +177,11 @@ export async function run(userDataDir) {
         panel
       )
   );
+  check(
+    'live: the flow stays busy through the save prompt, so a second start is refused',
+    /setStep\('working'\);\s*try \{\s*await askThenCheck\(\);/.test(flow) &&
+      /if \(waitingForAccount \|\| step !== null\) return;/.test(flow)
+  );
   // The request to start lives in the control panel, so /main must not unmount it to refresh a
   // config it already has: that dropped the request and left "Starting your interview" for good.
   check(
@@ -218,6 +223,10 @@ export async function run(userDataDir) {
   check('the live check opens the live microphone', hook.includes('openLiveMicrophone('));
   check('the mock check opens the mock microphone', hook.includes('openMockMicrophone('));
   check("the check's socket is the unbilled kind", hook.includes("kind: 'mic-check'"));
+  check(
+    'a closed check forgets its result, so a reopening is checked again',
+    /if \(!open \|\| !deviceName\) \{\s*setPhase\('connecting'\);/.test(hook)
+  );
   // The socket's own retries run for most of a minute against a server that cannot be reached.
   check(
     'the check gives up connecting after MIC_CHECK_CONNECT_MS',
@@ -232,7 +241,7 @@ export async function run(userDataDir) {
   check('mic-check is a socket kind', /SessionKind = [^;]*'mic-check'/.test(readSource(LIVE)));
 
   // The default microphone is the system's, not the first in the list, matched by its label.
-  const { filterAudioDevices, defaultMicrophoneName } = await loadModule(
+  const { filterAudioDevices, defaultMicrophoneName, aliasReplacement } = await loadModule(
     userDataDir,
     DEVICES,
     'audio-devices'
@@ -240,6 +249,28 @@ export async function run(userDataDir) {
   const device = (deviceId, label, groupId) => ({ deviceId, label, groupId, kind: 'audioinput' });
   const defaultOf = (list) => defaultMicrophoneName(filterAudioDevices(list, 'Input'));
   const realtek = 'codec-1';
+
+  // An alias stored by an older build becomes the device it stood for.
+  const german = [
+    device('default', 'Standard - Mikrofon (Realtek Audio)', realtek),
+    device('communications', 'Kommunikation - Headset (Jabra)', 'g2'),
+    device('a', 'Mikrofon (Realtek Audio)', realtek),
+    device('b', 'Headset (Jabra)', 'g2'),
+  ];
+  check(
+    'a stored localised default alias becomes the real device',
+    aliasReplacement('Standard - Mikrofon (Realtek Audio)', german) === 'Mikrofon (Realtek Audio)'
+  );
+  check(
+    'a stored communications alias becomes the real device',
+    aliasReplacement('Kommunikation - Headset (Jabra)', german) === 'Headset (Jabra)'
+  );
+  check('a real device is left alone', aliasReplacement('Headset (Jabra)', german) === null);
+  check('nothing stored is left alone', aliasReplacement('', german) === null);
+  check(
+    'an alias whose device cannot be told becomes the system default',
+    aliasReplacement('Standard - ???', [device('default', 'Standard - ???', 'x')]) === ''
+  );
   check(
     'one codec: the default is the input the alias names, not the first of its group',
     defaultOf([
@@ -304,6 +335,12 @@ export async function run(userDataDir) {
     /track\.readyState === 'ended'\) \{\s*ended\(\);\s*return;/.test(hook)
   );
   const dialog = codeOnly(readSource(DIALOG));
+  check(
+    'the migration is mounted once, in MainFrame',
+    readSource(
+      new URL('../src/renderer/components/custom/main-frame.tsx', import.meta.url)
+    ).includes('useAliasMicrophoneMigration();')
+  );
   // Stored only once it has been heard: on opening, a Cancel left the user's own choice replaced.
   const proceedBody = dialog.slice(
     dialog.indexOf('const proceed = ()'),
