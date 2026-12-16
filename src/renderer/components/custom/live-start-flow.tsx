@@ -16,7 +16,7 @@ import MicCheckDialog from './mic-check-dialog';
 import PermissionGateDialog from './permission-gate-dialog';
 import ScreenCaptureNoticeDialog from './screen-capture-notice-dialog';
 
-type Step = 'context' | 'capture' | 'permissions' | 'micCheck' | null;
+type Step = 'context' | 'capture' | 'permissions' | 'micCheck' | 'working' | null;
 
 // How long a start pressed before the account has been read waits for it. A pull that has not
 // answered by then is reported, and retried, as one that failed.
@@ -131,11 +131,25 @@ export function useLiveStartFlow(): { begin: () => void; dialogs: ReactNode } {
   };
 
   const afterCapture = async () => {
-    setStep(null);
+    // Not null while the save prompt and the permission check are awaited: `begin` reads null as
+    // idle, and a second start from the command palette would run a second flow over this one.
+    setStep('working');
+    try {
+      await askThenCheck();
+    } catch (error) {
+      console.error('Live start failed:', error);
+      setStep(null);
+    }
+  };
+
+  const askThenCheck = async () => {
     // `startAssistant` opens with `clearAll()`, so the previous interview goes the moment the
     // session starts. Asked before the permission gate: a user about to be sent into System
     // Settings should not have answered a question first that the trip makes moot.
-    if (!(await confirmDiscard('start'))) return;
+    if (!(await confirmDiscard('start'))) {
+      setStep(null);
+      return;
+    }
 
     if (isMac) {
       const electron = getElectron();
