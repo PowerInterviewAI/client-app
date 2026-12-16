@@ -315,7 +315,6 @@ export const ko: Translation = {
     failed: '마이크 확인을 시작할 수 없습니다.',
     unreachable: '서버에 연결할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.',
     tryAgain: '다시 시도',
-    continue: '계속',
     starting: '시작하는 중…',
   },
 

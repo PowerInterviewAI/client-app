@@ -67,6 +67,22 @@ export function useMicCheck({ open, kind, deviceName, language, systemAudio }: U
   const [listeningSince, setListeningSince] = useState<number | null>(null);
   const [soundSeen, setSoundSeen] = useState(false);
 
+  // A new opening starts from nothing, reset while rendering rather than in an effect: a `passed`
+  // left over from the last opening must never reach a commit, or the dialog would carry a
+  // reopened check straight into the interview unchecked. Not reset on closing, so the dialog
+  // fades out on the result it ended on instead of flashing back to "Getting ready".
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setPhase('connecting');
+      setHeard('');
+      setError(null);
+      setListeningSince(null);
+      setSoundSeen(false);
+    }
+  }
+
   // Kept across attempts while the dialog is open: once the system-wide echo canceller has ended
   // the microphone, asking for it again ends it again. The interview starts with a fresh one.
   const canceller = useRef({ failed: false });
@@ -85,9 +101,9 @@ export function useMicCheck({ open, kind, deviceName, language, systemAudio }: U
   );
 
   useEffect(() => {
-    // Closed, or nothing to open: whatever the last opening ended on is not this one's result. A
-    // `passed` left over would carry a reopened dialog straight into the interview unchecked.
-    if (!open || !deviceName) {
+    if (!open) return;
+    // Nothing to open: a result from the device that went away is not this one's.
+    if (!deviceName) {
       setPhase('connecting');
       setHeard('');
       setError(null);

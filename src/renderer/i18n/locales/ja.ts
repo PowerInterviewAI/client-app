@@ -318,7 +318,6 @@ export const ja: Translation = {
     unreachable:
       'サーバーに接続できませんでした。インターネット接続を確認してから、もう一度お試しください。',
     tryAgain: 'もう一度試す',
-    continue: '続ける',
     starting: '開始しています…',
   },
 

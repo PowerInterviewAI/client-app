@@ -244,16 +244,14 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
           <Button variant="ghost" onClick={cancel}>
             {t.common.cancel}
           </Button>
+          {/* No Continue: the check goes on by itself once it hears the candidate, so the button
+              was disabled until then and redundant after. */}
           {stopped && (
-            <Button variant="outline" onClick={retry} disabled={!deviceName}>
+            <Button onClick={retry} disabled={!deviceName}>
               <RotateCcw aria-hidden="true" />
               {t.micCheck.tryAgain}
             </Button>
           )}
-          <Button onClick={proceed} disabled={!passed}>
-            {passed && <Loader className="animate-spin" aria-hidden="true" />}
-            {passed ? t.micCheck.starting : t.micCheck.continue}
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -334,6 +332,12 @@ function Feedback({
           </p>
         )}
         {text && <p className={tone}>{text}</p>}
+        {phase === 'passed' && (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Loader className="h-3 w-3 animate-spin" aria-hidden="true" />
+            {t.micCheck.starting}
+          </p>
+        )}
       </div>
     </div>
   );

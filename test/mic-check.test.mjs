@@ -262,9 +262,13 @@ export async function run(userDataDir) {
         'systemAudio: systemWideCancellerUsable(config?.systemAudioHeard)'
       )
   );
+  // Reset as it reopens, during render, so a stale pass never reaches a commit; not on closing,
+  // which faded the dialog out on "Getting ready" with Continue live again.
   check(
-    'a closed check forgets its result, so a reopening is checked again',
-    /if \(!open \|\| !deviceName\) \{\s*setPhase\('connecting'\);/.test(hook)
+    'a reopened check forgets its result before it is drawn',
+    /if \(open !== wasOpen\) \{\s*setWasOpen\(open\);\s*if \(open\) \{\s*setPhase\('connecting'\);/.test(
+      hook
+    ) && /if \(!open\) return;\s*if \(!deviceName\) \{\s*setPhase\('connecting'\);/.test(hook)
   );
   // The socket's own retries run for most of a minute against a server that cannot be reached.
   check(

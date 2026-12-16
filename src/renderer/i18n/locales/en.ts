@@ -337,7 +337,6 @@ export const en = {
     failed: 'The microphone check could not start.',
     unreachable: 'Could not reach the server. Check your internet connection, then try again.',
     tryAgain: 'Try again',
-    continue: 'Continue',
     starting: 'Starting…',
   },
 

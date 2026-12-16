@@ -302,7 +302,6 @@ export const zh: Translation = {
     failed: '无法启动麦克风检测。',
     unreachable: '无法连接到服务器。请检查网络连接，然后重试。',
     tryAgain: '重试',
-    continue: '继续',
     starting: '正在开始…',
   },
 

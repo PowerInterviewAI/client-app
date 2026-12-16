@@ -326,7 +326,6 @@ export const de: Translation = {
     unreachable:
       'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuch es dann erneut.',
     tryAgain: 'Erneut versuchen',
-    continue: 'Weiter',
     starting: 'Wird gestartet…',
   },
 

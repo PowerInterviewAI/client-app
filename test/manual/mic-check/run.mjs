@@ -119,7 +119,7 @@ app.whenReady().then(async () => {
           ['listening', () => state.status.startsWith('Listening')],
           ['hint', () => state.status.startsWith('No sound')],
           ['heard', () => Boolean(state.heard)],
-          ['passed-state', () => state.status === 'We can hear you'],
+          ['passed-state', () => state.status.startsWith('We can hear you')],
           ['timed-out', () => state.status.startsWith('No words came through')],
         ]) {
           if (!seen.has(key) && test()) {
@@ -143,8 +143,8 @@ app.whenReady().then(async () => {
       check('says no sound is reaching the app', seen.has('hint'));
       check('stops listening and says so', seen.has('timed-out'));
       check(
-        'offers Try again, with Continue still off',
-        state.buttons.includes('Try again') && state.buttons.includes('Continue (off)')
+        'offers Try again, and nothing that goes on unchecked',
+        state.buttons.includes('Try again') && !state.buttons.some((b) => b.startsWith('Continue'))
       );
       await js(
         `[...document.querySelectorAll('[role=dialog] button')].find((b) => b.innerText === 'Cancel').click()`

@@ -333,7 +333,6 @@ export const fr: Translation = {
     unreachable:
       'Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.',
     tryAgain: 'Réessayer',
-    continue: 'Continuer',
     starting: 'Démarrage…',
   },
 

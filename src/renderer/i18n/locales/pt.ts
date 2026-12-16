@@ -321,7 +321,6 @@ export const pt: Translation = {
     unreachable:
       'Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente de novo.',
     tryAgain: 'Tentar de novo',
-    continue: 'Continuar',
     starting: 'Iniciando…',
   },
 
