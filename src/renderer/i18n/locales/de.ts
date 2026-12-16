@@ -112,6 +112,13 @@ export const de: Translation = {
       description: 'Geh alles auf dieser Seite und dein Profil Schritt für Schritt durch.',
       action: 'Einrichtung starten',
     },
+    logs: {
+      title: 'Protokolle',
+      description:
+        'Die Protokolldatei der App, für eine Supportanfrage. Sie enthält, was passiert ist, nie was gesagt wurde.',
+      action: 'Ordner öffnen',
+      failed: 'Der Protokollordner konnte nicht geöffnet werden.',
+    },
     hotkeys: {
       title: 'Tastenkürzel',
       description: 'Alles, was du im Interview erreichst, ohne die App anzufassen.',

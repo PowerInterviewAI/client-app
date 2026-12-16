@@ -890,6 +890,14 @@ The app's own action-suggestion screenshot still goes through `withContentProtec
 
 Background throttling is disabled globally (via `app.commandLine` switches and `backgroundThrottling: false` in `webPreferences`) so audio keeps running when the window is occluded.
 
+### Log file
+
+[logging.ts](src/main/logging.ts) writes `main.log` with electron-log: main's console, uncaught errors in main without a dialog, and crashes and hangs (including a renderer that dies). It is the first import in `index.ts`, so every module logs into it from its first line. The folder is pinned to the platform's usual place (`%APPDATA%\Power Interview AI\logs`, `~/Library/Logs/Power Interview AI`, `~/.config/Power Interview AI/logs`) rather than left to `app.getPath('logs')`, which follows the app's name and that is set only after the imports have run. 5 MB a file, four archives, written from a queue rather than synchronously so main never waits on the disk. Configuration's Help section opens the folder over `log:open-folder`, which takes no path from the renderer.
+
+**The renderer's console is not in the file**, deliberately. Forwarding it (`console-message` on every web contents) put main to work on every line, and an interview whose socket backs up logs one per audio frame; on the Intel Mac CI runner the call audio then reached the app silent and the question was read as the candidate's. What the renderer needs in the file has to come over IPC as a line main writes, and sparingly.
+
+**What was said is never logged**, and nothing enforces that but the call sites: no transcript, suggestion, profile or context text goes to `console`. Every line does pass through `redactValue` ([log-redact.ts](src/main/utils/log-redact.ts)), which removes JWTs, bearer tokens, any field named like a secret, provider keys and URL credentials, and cuts an email to its first letter and domain. That is a backstop, not permission. `test/log-redact.test.mjs` pins the redaction and the wiring.
+
 ### Backend and Constants
 
 Backend URL: `localhost:8080` in dev, `BACKEND_URL` (`api.` on the domain) in prod - switched by `EnvUtil.isDev()` in [src/main/consts.ts](src/main/consts.ts). [src/main/domain.ts](src/main/domain.ts) is the only place code names the domain: the backend, website, docs and support addresses are built from its `APP_DOMAIN`, and it imports nothing so the renderer can import it too. All feature constants (zoom steps, suggestion gaps, transcript merge window) live in `consts.ts` too.

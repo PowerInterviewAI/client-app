@@ -107,6 +107,13 @@ export const ko: Translation = {
       description: '이 페이지의 모든 항목과 프로필을 한 단계씩 살펴봅니다.',
       action: '설정 실행',
     },
+    logs: {
+      title: '로그',
+      description:
+        '지원 요청용 앱 로그 파일입니다. 일어난 일을 기록하며, 말한 내용은 기록하지 않습니다.',
+      action: '폴더 열기',
+      failed: '로그 폴더를 열 수 없습니다.',
+    },
     hotkeys: {
       title: '키보드 단축키',
       description: '면접 중 앱을 건드리지 않고 사용할 수 있는 모든 기능입니다.',

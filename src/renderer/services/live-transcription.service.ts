@@ -942,6 +942,7 @@ export class AudioWsStream {
           return;
         }
         this.bindWebSocketHandlers(ws);
+        console.info(`[AudioWsStream] ${this.channel} socket open, language=${this.language}`);
         resolve();
       };
 
@@ -986,6 +987,10 @@ export class AudioWsStream {
     };
 
     ws.onclose = (event) => {
+      console.info(
+        `[AudioWsStream] ${this.channel} socket closed, code=${event.code}` +
+          (this.stopping ? ' (stopping)' : this.ws !== ws ? ' (replaced)' : '')
+      );
       if (this.stopping) return;
       // A close from a socket that is no longer the current one is not a disconnect; it is the
       // tail of a replacement that already happened. Reconnecting on it would clobber the live
@@ -1162,6 +1167,11 @@ class LiveTranscriptionService {
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
     this.canceller = { failed: false };
     this.micStream = await openLiveMicrophone(micDeviceId, this.canceller);
+    // The device actually opened, which is what a report of "nothing from the candidate" needs.
+    console.info(
+      `[LiveTranscription] start: microphone "${this.micStream.getAudioTracks()[0]?.label ?? '?'}"` +
+        ` (setting "${audioInputDeviceName || 'default'}"), language=${language}`
+    );
 
     this.loopbackStream = await openSystemAudio();
     if (isMac) onRefused(this.loopbackStream.getAudioTracks()[0], forgetSystemAudio);

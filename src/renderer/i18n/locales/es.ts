@@ -110,6 +110,13 @@ export const es: Translation = {
       description: 'Recorre todo lo de esta página, y tu perfil, paso a paso.',
       action: 'Iniciar configuración',
     },
+    logs: {
+      title: 'Registros',
+      description:
+        'El archivo de registro de la app, para una solicitud de soporte. Guarda lo que pasó, nunca lo que se dijo.',
+      action: 'Abrir carpeta',
+      failed: 'No se pudo abrir la carpeta de registros.',
+    },
     hotkeys: {
       title: 'Atajos de teclado',
       description: 'Todo lo que puedes hacer sin tocar la aplicación durante una entrevista.',

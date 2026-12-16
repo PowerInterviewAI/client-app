@@ -114,6 +114,13 @@ export const fr: Translation = {
         'Parcourez tout ce qui se trouve sur cette page, ainsi que votre profil, étape par étape.',
       action: 'Lancer la configuration',
     },
+    logs: {
+      title: 'Journaux',
+      description:
+        'Le fichier journal de l’application, pour une demande d’assistance. Il contient ce qui s’est passé, jamais ce qui a été dit.',
+      action: 'Ouvrir le dossier',
+      failed: 'Impossible d’ouvrir le dossier des journaux.',
+    },
     hotkeys: {
       title: 'Raccourcis clavier',
       description: 'Tout ce que vous pouvez faire sans toucher l’application pendant un entretien.',

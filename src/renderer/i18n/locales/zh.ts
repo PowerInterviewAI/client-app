@@ -103,6 +103,12 @@ export const zh: Translation = {
       description: '逐步完成本页的所有设置以及你的个人资料。',
       action: '运行设置向导',
     },
+    logs: {
+      title: '日志',
+      description: '应用的日志文件，用于支持请求。它记录发生了什么，从不记录说了什么。',
+      action: '打开文件夹',
+      failed: '无法打开日志文件夹。',
+    },
     hotkeys: {
       title: '键盘快捷键',
       description: '面试期间无需触碰应用即可使用的全部操作。',
