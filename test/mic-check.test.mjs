@@ -173,7 +173,9 @@ export async function run(userDataDir) {
     !panel.includes('MicCheckDialog') &&
       !panel.includes('PermissionGateDialog') &&
       !panel.includes('ScreenCaptureNoticeDialog') &&
-      /autoStartLiveRequested\.current = false;\s*setAutoStartPending\(false\);\s*void doStart\(\)/.test(panel)
+      /autoStartLiveRequested\.current = false;\s*setAutoStartPending\(false\);\s*void doStart\(\)/.test(
+        panel
+      )
   );
   // The request to start lives in the control panel, so /main must not unmount it to refresh a
   // config it already has: that dropped the request and left "Starting your interview" for good.
@@ -302,10 +304,18 @@ export async function run(userDataDir) {
     /track\.readyState === 'ended'\) \{\s*ended\(\);\s*return;/.test(hook)
   );
   const dialog = codeOnly(readSource(DIALOG));
+  // Stored only once it has been heard: on opening, a Cancel left the user's own choice replaced.
+  const proceedBody = dialog.slice(
+    dialog.indexOf('const proceed = ()'),
+    dialog.indexOf('const cancel = ()')
+  );
   check(
-    'the default microphone is stored once per opening, so a failed write does not repeat',
-    /storedDefault\.current\) return|storedDefault\.current \|\|/.test(dialog) &&
-      /storedDefault\.current = true;\s*void setDevice/.test(dialog)
+    'the tested microphone is stored on a pass, once, and never on opening',
+    /if \(proceeded\.current\) return;\s*proceeded\.current = true;/.test(proceedBody) &&
+      /void store\(heardOn\)/.test(proceedBody) &&
+      !/useEffect\(\(\) => \{[^}]*setDevice\(/.test(dialog) &&
+      (dialog.match(/setDevice\(/g) ?? []).length === 1 &&
+      dialog.includes('onValueChange={(name) => void setDevice(name)}')
   );
   check(
     'no microphone at all is said, not a spinner',

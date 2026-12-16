@@ -66,20 +66,7 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     ? storedDevice
     : (defaultMicrophoneName(devices) ?? '');
 
-  // Nothing stored, or a device that is not connected: store the one being tested, so the
-  // interview opens what was heard. Once per opening, because a failed write rolls the store back
-  // and would otherwise write and fail again on every render.
-  const storedDefault = useRef(false);
   const storedConnected = devices.some((d) => d.name === config?.audioInputDeviceName);
-  useEffect(() => {
-    if (!open) {
-      storedDefault.current = false;
-      return;
-    }
-    if (storedDefault.current || !config || !ready || storedConnected || !deviceName) return;
-    storedDefault.current = true;
-    void setDevice(deviceName);
-  }, [open, config, ready, storedConnected, deviceName, setDevice]);
 
   const languageOption = getLanguageOption(config?.language);
   const language = languageOption.code;
@@ -92,27 +79,39 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
   // Once per opening, whether the pause runs out or Continue is pressed first. Read through a ref
   // so a parent re-rendering with a new callback does not restart the pause.
   const proceeded = useRef(false);
-  const onPassedRef = useRef(onPassed);
+  const latest = useRef({ onPassed, deviceName, storedConnected, setDevice });
   useLayoutEffect(() => {
-    onPassedRef.current = onPassed;
+    latest.current = { onPassed, deviceName, storedConnected, setDevice };
   });
   useEffect(() => {
     if (open) proceeded.current = false;
   }, [open]);
 
+  // Nothing stored, or a device that is not connected: the one that was heard is stored, so the
+  // interview opens it. Only on a pass - stored on opening, a Cancel left the user's own choice
+  // replaced by whatever was plugged in at the time. A failed write still goes on: the interview
+  // resolves a missing device to the same system default.
   const proceed = () => {
     if (proceeded.current) return;
     proceeded.current = true;
-    onPassedRef.current();
+    const {
+      onPassed: next,
+      deviceName: heardOn,
+      storedConnected: kept,
+      setDevice: store,
+    } = latest.current;
+    if (kept || !heardOn) {
+      next();
+      return;
+    }
+    void store(heardOn)
+      .catch(() => {})
+      .then(next);
   };
 
   useEffect(() => {
     if (!open || phase !== 'passed') return;
-    const id = window.setTimeout(() => {
-      if (proceeded.current) return;
-      proceeded.current = true;
-      onPassedRef.current();
-    }, PASSED_PAUSE_MS);
+    const id = window.setTimeout(proceed, PASSED_PAUSE_MS);
     return () => window.clearTimeout(id);
   }, [open, phase]);
 
