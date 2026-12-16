@@ -72,8 +72,11 @@ export const WS_CLOSE_INSUFFICIENT_CREDITS = 4402;
  */
 export const WS_CLOSE_SESSION_REPLACED = 4409;
 
-/** Which kind of interview a socket belongs to. The backend uses it for the ledger only. */
-export type SessionKind = 'live' | 'mock';
+/**
+ * Which kind of interview a socket belongs to. The backend uses it for the ledger, and does not
+ * bill `mic-check`, the few seconds the microphone check before an interview listens for.
+ */
+export type SessionKind = 'live' | 'mock' | 'mic-check';
 
 /**
  * Thrown when a socket is refused because the balance is exhausted. Its message is what a failed
@@ -144,7 +147,7 @@ async function isVirtualMicrophone(deviceId: string | null): Promise<boolean> {
  * after the microphone was handed over. Reopened the same way it would end again, so
  * `canceller.failed` is set and the rest of the session goes without.
  */
-async function openLiveMicrophone(
+export async function openLiveMicrophone(
   deviceId: string | null,
   canceller: { failed: boolean }
 ): Promise<MediaStream> {
@@ -275,8 +278,8 @@ async function speakersRender(): Promise<boolean> {
  * it billed before, so sending it costs nothing against an older deployment and is the whole fix
  * against a current one.
  *
- * `kind` and `client_session_id` are for the backend's ledger only; an older backend ignores
- * both. `kind` is sent only for a mock, since its absence means live.
+ * `kind` and `client_session_id` are for the backend's ledger; an older backend ignores both.
+ * `kind` is not sent for live, since its absence means live.
  */
 function buildStreamingUrl(
   language: Language,
