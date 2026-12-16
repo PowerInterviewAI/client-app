@@ -220,6 +220,8 @@ declare global {
     openExternal: (url: string) => Promise<{ success: boolean; error?: string }>;
     openFile: (filePath: string) => Promise<{ success: boolean; error?: string }>;
     showInFolder: (filePath: string) => Promise<void>;
+    /** The folder holding main.log. Resolves to an error message, empty on success. */
+    openLogFolder: () => Promise<string>;
 
     // Stealth control helpers
     setStealth: (isStealth: boolean) => void;

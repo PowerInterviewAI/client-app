@@ -1,5 +1,6 @@
 import { ipcMain, shell } from 'electron';
 
+import { openLogFolder } from '../logging.js';
 import { openExternally } from '../navigation-guard.js';
 
 export function registerExternalHandlers(): void {
@@ -16,4 +17,7 @@ export function registerExternalHandlers(): void {
   ipcMain.handle('external:show-in-folder', (_event, filePath: string) => {
     shell.showItemInFolder(filePath);
   });
+
+  // A fixed folder, never a path from the renderer.
+  ipcMain.handle('log:open-folder', () => openLogFolder());
 }
