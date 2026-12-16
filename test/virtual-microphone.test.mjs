@@ -1,6 +1,6 @@
 /**
- * A microphone with "virtual" in its name (VB-Cable, some mixers) is never picked by default, but
- * it is listed. Hidden unless already chosen, it could never be chosen at all.
+ * A microphone with "virtual" in its name (VB-Cable, some mixers) is picked by default only when
+ * there is nothing else, but it is listed. Hidden unless already chosen, it could never be chosen.
  *
  * One the user chose is a real choice: the control bar's missing-device badge checks the chosen
  * name against every device and the live session opens it. The configuration page and the
@@ -36,10 +36,19 @@ export async function run() {
       /\{(?:devices|audioInputDevices)\.map\(/.test(src) && !/evices\.filter\(/.test(src)
     );
     check(
-      `${name}: the default is the first non-virtual device`,
-      /\.find\(\s*\(d\) => !d\.name\.toLowerCase\(\)\.includes\('virtual'\)\s*\)\?\.name/.test(src)
+      `${name}: the default comes from defaultMicrophoneName`,
+      /defaultMicrophoneName\(/.test(src)
     );
   }
+
+  // The default is the system's, and a virtual device only as the last resort (#185).
+  const devices = codeOnly(
+    readSource(new URL('../src/renderer/lib/audio-devices.ts', import.meta.url))
+  );
+  check(
+    'the default is a virtual device only when there is nothing else',
+    /devices\.filter\(\(d\) => !d\.name\.toLowerCase\(\)\.includes\('virtual'\)\)/.test(devices)
+  );
 
   const notFound = field.slice(
     field.indexOf('const deviceNotFound'),

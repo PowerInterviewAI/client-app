@@ -4,9 +4,11 @@ import http from 'node:http';
 
 const DAY = 86_400_000;
 const QUARTER = 4_000; // samples, at the 16 kHz the app sends
+const MIC_CHECK_SENTENCE = 'Hello, can you hear me?';
 
 export async function startBackend({ question, answer }) {
-  const state = { sockets: [], images: 0, suggestionsAsked: 0 };
+  // `sockets` are the interview's; the microphone check's are kept apart in `checks`.
+  const state = { sockets: [], checks: [], images: 0, suggestionsAsked: 0 };
   const account = {
     _id: 'sample',
     username: 'Emma Sato',
@@ -89,7 +91,15 @@ export async function startBackend({ question, answer }) {
         socket.write(Buffer.concat([head, data]));
       },
     };
-    state.sockets.push(channel);
+    // The check passes on hearing its sentence, which a person would read; this one hears it at once.
+    if (req.url.includes('kind=mic-check')) {
+      state.checks.push(channel);
+      setTimeout(() => {
+        if (channel.open) channel.send({ type: 'final', content: MIC_CHECK_SENTENCE });
+      }, 800);
+    } else {
+      state.sockets.push(channel);
+    }
 
     let buffer = Buffer.alloc(0);
     socket.on('data', (chunk) => {

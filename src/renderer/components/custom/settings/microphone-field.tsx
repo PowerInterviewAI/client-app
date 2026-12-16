@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useAppState } from '@/hooks/use-app-state';
-import { useAudioInputDevices } from '@/hooks/use-audio-devices';
+import { defaultMicrophoneName, useAudioInputDevices } from '@/hooks/use-audio-devices';
 import { useAudioInputDevice } from '@/hooks/use-audio-input-device';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { useT } from '@/i18n';
@@ -44,12 +44,8 @@ export function MicrophoneField() {
   const [testStarting, setTestStarting] = useState(false);
   const [testError, setTestError] = useState<string | null>(null);
 
-  // The control bar follows the same rule: a virtual device is a loopback or a mixer, rarely the
-  // microphone the candidate is speaking into, so it is never picked by default. It is listed,
-  // though: someone who routes their microphone through a virtual cable has to be able to pick it.
-  const firstUsableDeviceName = devices.find(
-    (d) => !d.name.toLowerCase().includes('virtual')
-  )?.name;
+  // The control bar follows the same rule (`defaultMicrophoneName`).
+  const firstUsableDeviceName = defaultMicrophoneName(devices);
 
   const running = runningState !== RunningState.Idle;
   const noDevices = ready && devices.length === 0;

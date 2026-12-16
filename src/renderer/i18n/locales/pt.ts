@@ -299,6 +299,31 @@ export const pt: Translation = {
     silent: 'Silêncio',
   },
 
+  micCheck: {
+    title: 'Teste do microfone',
+    description: 'Leia a frase em voz alta. A entrevista começa assim que ouvirmos você.',
+    descriptionAnySentence:
+      'Diga uma ou duas frases em voz alta. A entrevista começa assim que ouvirmos você.',
+    microphone: 'Microfone',
+    systemDefault: 'Padrão do sistema',
+    readAloud: 'Leia em voz alta',
+    sayAnything: (language: string) =>
+      `Diga algo em ${language}, por exemplo uma breve apresentação.`,
+    connecting: 'Preparando…',
+    listening: 'Ouvindo…',
+    passed: 'Estamos ouvindo você',
+    noSound:
+      'Nenhum som chega deste microfone. Escolha o que você usa na chamada ou verifique se ele não está mudo.',
+    noWords:
+      'Ouvimos som, mas ainda nenhuma palavra. Fale um pouco mais perto e confira o idioma da entrevista.',
+    timedOut: 'Nenhuma palavra chegou. Confira o microfone e o idioma e tente de novo.',
+    failed: 'Não foi possível iniciar o teste do microfone.',
+    unreachable:
+      'Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente de novo.',
+    tryAgain: 'Tentar de novo',
+    starting: 'Iniciando…',
+  },
+
   suggestionModeField: {
     label: 'Estilo das sugestões',
     hintOnly: 'Só dicas',
@@ -485,7 +510,6 @@ export const pt: Translation = {
         'Não foi possível carregar sua configuração salva. Reconectando: tente de novo em instantes.',
       nameMissing: 'O nome completo não foi definido',
       profileMissing: 'Os dados do perfil não foram definidos',
-      noMicrophone: 'Nenhum microfone detectado. Conecte um e tente de novo.',
       deviceNotFound: (deviceName: string) =>
         `O dispositivo de entrada de áudio "${deviceName}" não foi encontrado`,
     },
@@ -939,6 +963,7 @@ export const pt: Translation = {
     authenticating: 'Autenticando…',
     awaitingFirstQuestion: {
       title: 'Aguardando a primeira pergunta…',
+      starting: 'Iniciando sua entrevista…',
       description:
         'As sugestões aparecem aqui assim que o entrevistador perguntar algo. Atalhos úteis durante a entrevista:',
       interviewerUnheard:
@@ -1081,11 +1106,6 @@ export const pt: Translation = {
     startFailed: 'Não foi possível iniciar o assistente',
     stopFailed: 'Não foi possível parar o assistente',
     screenCaptureTimedOut: 'A captura de tela demorou demais. Tente de novo.',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `O dispositivo de entrada de áudio "${deviceName}" não foi encontrado. Escolha outro em Configurações.`,
   },
 
   creditGate: {

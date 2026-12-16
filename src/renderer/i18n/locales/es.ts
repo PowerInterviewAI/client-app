@@ -307,6 +307,31 @@ export const es: Translation = {
     silent: 'Silencio',
   },
 
+  micCheck: {
+    title: 'Prueba del micrófono',
+    description: 'Lee la frase en voz alta. La entrevista empieza en cuanto te oigamos.',
+    descriptionAnySentence:
+      'Di una o dos frases en voz alta. La entrevista empieza en cuanto te oigamos.',
+    microphone: 'Micrófono',
+    systemDefault: 'Predeterminado del sistema',
+    readAloud: 'Lee en voz alta',
+    sayAnything: (language: string) =>
+      `Di algo en ${language}, por ejemplo una breve presentación.`,
+    connecting: 'Preparando…',
+    listening: 'Escuchando…',
+    passed: 'Te oímos',
+    noSound:
+      'No llega sonido de este micrófono. Elige el que usas en la llamada o comprueba que no esté silenciado.',
+    noWords:
+      'Oímos sonido pero aún no palabras. Habla un poco más cerca y comprueba el idioma de la entrevista.',
+    timedOut: 'No llegó ninguna palabra. Revisa el micrófono y el idioma, y vuelve a intentarlo.',
+    failed: 'No se pudo iniciar la prueba del micrófono.',
+    unreachable:
+      'No se pudo conectar con el servidor. Revisa tu conexión a internet y vuelve a intentarlo.',
+    tryAgain: 'Reintentar',
+    starting: 'Iniciando…',
+  },
+
   suggestionModeField: {
     label: 'Estilo de las sugerencias',
     hintOnly: 'Solo pistas',
@@ -493,7 +518,6 @@ export const es: Translation = {
         'No se pudo cargar tu configuración guardada. Reconectando: inténtalo de nuevo en un momento.',
       nameMissing: 'No has indicado tu nombre completo',
       profileMissing: 'No has indicado los datos del perfil',
-      noMicrophone: 'No se detectó ningún micrófono. Conecta uno e inténtalo de nuevo.',
       deviceNotFound: (deviceName: string) =>
         `No se encuentra el dispositivo de entrada de audio "${deviceName}"`,
     },
@@ -946,6 +970,7 @@ export const es: Translation = {
     authenticating: 'Autenticando…',
     awaitingFirstQuestion: {
       title: 'Esperando la primera pregunta…',
+      starting: 'Iniciando tu entrevista…',
       description:
         'Las sugerencias aparecen aquí en cuanto el entrevistador pregunta algo. Atajos útiles durante la entrevista:',
       interviewerUnheard:
@@ -1090,11 +1115,6 @@ export const es: Translation = {
     startFailed: 'No se pudo iniciar el asistente',
     stopFailed: 'No se pudo detener el asistente',
     screenCaptureTimedOut: 'La captura de pantalla tardó demasiado. Inténtalo de nuevo.',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `No se encuentra el dispositivo de entrada de audio "${deviceName}". Elige otro en Configuración.`,
   },
 
   creditGate: {

@@ -9,19 +9,12 @@ import { useConfigStore } from '@/hooks/use-config-store';
 import { useEndLiveSession } from '@/hooks/use-end-live-session';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useLowBalanceWarning } from '@/hooks/use-low-balance-warning';
-import { useSaveHistoryGuard } from '@/hooks/use-save-history-guard';
-import { useScreenCaptureStatus } from '@/hooks/use-screen-capture-status';
 import { useT } from '@/i18n';
-import { isMac } from '@/lib/consts';
-import { canStartSession } from '@/lib/credit-gate';
 import { errorText } from '@/lib/error-text';
-import { getElectron } from '@/lib/utils';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
 
-import PermissionGateDialog from '../permission-gate-dialog';
 import { ScreenCaptureBadge } from '../screen-capture-badge';
-import ScreenCaptureNoticeDialog from '../screen-capture-notice-dialog';
 import ZoomControl from '../zoom-control';
 import { AudioGroup } from './audio-group';
 import { LanguageGroup } from './language-group';
@@ -29,6 +22,9 @@ import { LiveSignal } from './live-signal';
 import { MainGroup } from './main-group';
 import { SuggestionModeGroup } from './suggestion-mode-group';
 import { ToolsGroup } from './tools-group';
+
+/** How long arriving on /main may wait for what the start needs before it gives up. */
+const AUTO_START_WAIT_MS = 15_000;
 
 export default function ControlPanel() {
   const t = useT();
@@ -39,10 +35,6 @@ export default function ControlPanel() {
   const endLiveSession = useEndLiveSession();
   const { runningState, appState } = useAppState();
   const { config } = useConfigStore();
-  const { confirmDiscard } = useSaveHistoryGuard();
-  const [permGateOpen, setPermGateOpen] = useState(false);
-  const [captureNoticeOpen, setCaptureNoticeOpen] = useState(false);
-  const captureStatus = useScreenCaptureStatus();
   const [returnHomePending, setReturnHomePending] = useState(false);
 
   const { devices: audioInputDevices, ready: audioDevicesReady } = useAudioInputDevices();
@@ -116,16 +108,16 @@ export default function ControlPanel() {
     }
   }, [runningState, endForCredits]);
 
-  // Arriving here is how a live session gets started: the home screen and the command palette
-  // ask for it through router state rather than owning a copy of the sequence below.
+  // Arriving here is how a live session gets started. Everything the start asks - the account
+  // checks, the notices, the permissions and the microphone check - has been asked on the home
+  // screen already (`useLiveStartFlow`), so this only starts it.
   //
   // Guarded per history entry, not per mount. The state is cleared by the replace below, so a
   // Back to this entry finds nothing to re-trigger; the key is what stops StrictMode's double
-  // effect acting twice before that replace lands. A ref that latched for the life of the mount
-  // would also swallow the *second* request - the palette firing Start again from `/main`, which
-  // is the same route and therefore the same mount.
+  // effect acting twice before that replace lands.
   const consumedNavKey = useRef<string | null>(null);
   const autoStartLiveRequested = useRef(false);
+  const [autoStartPending, setAutoStartPending] = useState(false);
   useEffect(() => {
     const navState = location.state as { autoStartLive?: boolean } | null;
     if (!navState?.autoStartLive) return;
@@ -133,80 +125,36 @@ export default function ControlPanel() {
 
     consumedNavKey.current = location.key;
     autoStartLiveRequested.current = true;
+    setAutoStartPending(true);
     navigate(location.pathname, { replace: true, state: null });
   }, [location, navigate]);
+
+  // The screen reads "Starting your interview" until the session runs, so a start that never
+  // becomes ready (the account or the config not arriving) must not leave it there: it is
+  // reported and the user goes back home, where the start can be tried again.
+  useEffect(() => {
+    if (!autoStartPending) return;
+    const id = window.setTimeout(() => {
+      if (!autoStartLiveRequested.current) return;
+      autoStartLiveRequested.current = false;
+      setAutoStartPending(false);
+      toast.error(t.controlPanel.startFailed);
+      setReturnHomePending(true);
+    }, AUTO_START_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [autoStartPending, t]);
 
   const selectedAudioInputDeviceName = config?.audioInputDeviceName ?? '';
 
   // Three states, not two. Until enumerateDevices() has settled the list is empty because
   // nothing has been asked yet, and a bare `find(...) === undefined` reports the configured
-  // microphone as missing for the first frames after mount - a red badge on a working device,
-  // and a start that is refused if the user is quick. An unset name is not "missing" either:
-  // AudioGroup is picking the default at that moment.
-  const noAudioInputDevices = audioDevicesReady && audioInputDevices.length === 0;
+  // microphone as missing for the first frames after mount - a red badge on a working device. An
+  // unset name is not "missing" either: AudioGroup is picking the default at that moment.
   const audioInputDeviceNotFound =
     audioDevicesReady &&
     audioInputDevices.length > 0 &&
     selectedAudioInputDeviceName !== '' &&
     !audioInputDevices.some((d) => d.name === selectedAudioInputDeviceName);
-
-  const checkCanStart = () => {
-    const checks: { ok: boolean; message: string; onFail?: () => void }[] = [
-      // Checked first: an unsynced config reads as empty, and blaming the user for not
-      // setting a name they did set sends them into a dialog that cannot save either.
-      {
-        ok: appState?.interviewConfigLoaded ?? false,
-        message: t.controlPanel.checks.configUnavailable,
-        // Nothing else re-pulls after a failed startup fetch, so "try again" has to actually
-        // retry: without this the same toast repeats forever however often Start is pressed.
-        onFail: () => {
-          void getElectron()?.account?.refresh();
-          navigate('/');
-        },
-      },
-      {
-        ok: !!appState?.interviewConfig?.fullName,
-        message: t.controlPanel.checks.nameMissing,
-        onFail: () => navigate('/account'),
-      },
-      {
-        ok: appState?.interviewConfig?.hasProfileData ?? false,
-        message: t.controlPanel.checks.profileMissing,
-        onFail: () => navigate('/account'),
-      },
-      {
-        ok: !noAudioInputDevices,
-        message: t.controlPanel.checks.noMicrophone,
-      },
-      {
-        ok: !audioInputDeviceNotFound,
-        message: t.controlPanel.checks.deviceNotFound(selectedAudioInputDeviceName),
-      },
-    ];
-
-    // A refused start goes home unless the check names a better place: this console carries no
-    // Start of its own, so staying here leaves the user on an inert bar.
-    for (const { ok, message, onFail } of checks) {
-      if (!ok) {
-        toast.error(message);
-        if (onFail) onFail();
-        else navigate('/');
-        return false;
-      }
-    }
-
-    // Last, like the mock form's, and the same rule: subscribed, or a minute of free time. The
-    // backend closes a free socket at zero, so a session started on less would be cut off at once.
-    if (!canStartSession(appState?.credits, appState?.creditsPerMinute, appState?.subscribed)) {
-      toast.error(t.creditGate.tooLow, {
-        description: t.creditGate.tooLowHint,
-        action: { label: t.creditGate.subscribe, onClick: () => navigate('/payment') },
-      });
-      navigate('/');
-      return false;
-    }
-    return true;
-  };
 
   const doStart = async () => {
     try {
@@ -229,66 +177,9 @@ export default function ControlPanel() {
     if (returnHomePending && runningState === RunningState.Idle) navigate('/');
   }, [returnHomePending, runningState, navigate]);
 
-  // Everything after the screen capture notice. Split out so the notice can hand the start back once
-  // the user acknowledges it, without duplicating what follows.
-  const startAfterNotice = async () => {
-    // `startAssistant` opens with `clearAll()`, so the previous interview is gone the moment
-    // this goes ahead. Asked before the permission gate rather than after: a user who is about
-    // to be sent into System Settings should not have answered a question first that the trip
-    // makes moot.
-    if (!(await confirmDiscard('start'))) {
-      handleStartCancelled();
-      return;
-    }
-
-    if (isMac) {
-      const electron = getElectron();
-      if (electron) {
-        const perms = await electron.permissions.checkAll();
-        const micOk = perms.mic === 'granted';
-        const screenOk =
-          (perms.screen === 'granted' || perms.screen === 'not-determined') &&
-          !perms.screenNeedsRelaunch;
-        if (!micOk || !screenOk || !config?.systemAudioHeard) {
-          setPermGateOpen(true);
-          return;
-        }
-      }
-    }
-
-    await doStart();
-  };
-
-  const handleStartClick = () => {
-    if (!checkCanStart()) return;
-
-    // A screen share that can see the app goes wrong silently, and it is decided by a setting the
-    // user may have turned on and forgotten.
-    if (captureStatus === 'protected') {
-      void startAfterNotice();
-      return;
-    }
-    setCaptureNoticeOpen(true);
-  };
-
-  // Backing out of any question Start asks backs out of the whole start, and this screen only
-  // exists for a session that is starting or running - the console reached this way carries no
-  // Start of its own, so cancelling used to leave the candidate on an inert bar with the one
-  // enabled control being the way back they had not asked for. Home is where both kinds of
-  // session are chosen, which is the decision cancelling here actually re-opens.
-  //
-  // Nothing to tear down: all of them are asked before any service is touched, so `runningState` is
-  // still Idle.
-  const handleStartCancelled = () => {
-    navigate('/');
-  };
-
-  // Deferred rather than fired the moment the intent arrives. `checkCanStart` reads the account
-  // config and the enumerated microphones, neither of which has resolved on the first frames
-  // after a route change - starting there would greet the user with "could not load your saved
-  // configuration" for a config that was about to arrive. If they never resolve, nothing happens
-  // and the user is left on an idle console with a way back to the home screen, which is the
-  // honest outcome.
+  // Deferred until the config has loaded here too: `startAssistant` reads the session token,
+  // microphone and language straight off it, and on the first frames after a route change it has
+  // not arrived. If it never does, the wait above gives up and goes home.
   const autoStartLiveReady =
     autoStartLiveRequested.current &&
     runningState === RunningState.Idle &&
@@ -306,8 +197,9 @@ export default function ControlPanel() {
     // is not what stops the second run - the ref is.
     if (!autoStartLiveReady || !autoStartLiveRequested.current) return;
     autoStartLiveRequested.current = false;
-    void handleStartClick();
-    // handleStartClick is redefined every render and is not a dependency of when this should
+    setAutoStartPending(false);
+    void doStart();
+    // doStart is redefined every render and is not a dependency of when this should
     // fire; the ref above is what makes it happen exactly once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoStartLiveReady]);
@@ -368,24 +260,6 @@ export default function ControlPanel() {
         </div>
       </div>
 
-      {captureStatus !== 'protected' && (
-        <ScreenCaptureNoticeDialog
-          open={captureNoticeOpen}
-          status={captureStatus}
-          onOpenChange={setCaptureNoticeOpen}
-          onProceed={() => void startAfterNotice()}
-          onCancel={handleStartCancelled}
-        />
-      )}
-
-      {isMac && (
-        <PermissionGateDialog
-          open={permGateOpen}
-          onOpenChange={setPermGateOpen}
-          onProceed={doStart}
-          onCancel={handleStartCancelled}
-        />
-      )}
     </>
   );
 }

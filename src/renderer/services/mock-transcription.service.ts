@@ -9,6 +9,20 @@ import {
   resolveMicDeviceId,
 } from './live-transcription.service';
 
+/** The candidate's microphone for a mock interview. Shared with the check that gates one. */
+export async function openMockMicrophone(deviceName: string): Promise<MediaStream> {
+  const deviceId = await resolveMicDeviceId(deviceName);
+  return openMicrophone({
+    audio: {
+      ...(deviceId && { deviceId: { exact: deviceId } }),
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+    },
+    video: false,
+  });
+}
+
 /**
  * Microphone-only capture for a mock interview.
  *
@@ -85,17 +99,8 @@ class MockTranscriptionService {
     }
   }
 
-  private async openMicrophone(): Promise<MediaStream> {
-    const deviceId = await resolveMicDeviceId(this.audioInputDeviceName);
-    return openMicrophone({
-      audio: {
-        ...(deviceId && { deviceId: { exact: deviceId } }),
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      },
-      video: false,
-    });
+  private openMicrophone(): Promise<MediaStream> {
+    return openMockMicrophone(this.audioInputDeviceName);
   }
 
   /** Unplugged, or taken by another app. The channel retries this for as long as it is lost. */

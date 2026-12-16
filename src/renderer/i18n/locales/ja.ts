@@ -297,6 +297,30 @@ export const ja: Translation = {
     silent: '無音',
   },
 
+  micCheck: {
+    title: 'マイクチェック',
+    description: '文を声に出して読んでください。声が聞こえたら面接が始まります。',
+    descriptionAnySentence: '一、二文を声に出して話してください。声が聞こえたら面接が始まります。',
+    microphone: 'マイク',
+    systemDefault: 'システムの既定',
+    readAloud: '声に出して読む',
+    sayAnything: (language: string) =>
+      `${language}で何か話してください。短い自己紹介でも構いません。`,
+    connecting: '準備中…',
+    listening: '聞き取り中…',
+    passed: '声が聞こえています',
+    noSound:
+      'このマイクから音が届いていません。通話で使っているマイクを選ぶか、ミュートになっていないか確認してください。',
+    noWords:
+      '音は届いていますが、まだ言葉が認識されていません。もう少しマイクに近づいて話し、面接の言語を確認してください。',
+    timedOut: '言葉を認識できませんでした。マイクと言語を確認して、もう一度お試しください。',
+    failed: 'マイクチェックを開始できませんでした。',
+    unreachable:
+      'サーバーに接続できませんでした。インターネット接続を確認してから、もう一度お試しください。',
+    tryAgain: 'もう一度試す',
+    starting: '開始しています…',
+  },
+
   suggestionModeField: {
     label: '提案のスタイル',
     hintOnly: 'ヒントのみ',
@@ -484,7 +508,6 @@ export const ja: Translation = {
         '保存済みの設定を読み込めませんでした。再接続しています - 少し待ってからもう一度お試しください。',
       nameMissing: 'フルネームが設定されていません',
       profileMissing: 'プロフィールが設定されていません',
-      noMicrophone: 'マイクが見つかりません。接続してからもう一度お試しください。',
       deviceNotFound: (deviceName: string) => `音声入力デバイス「${deviceName}」が見つかりません`,
     },
     startFailed: 'アシスタントを開始できませんでした',
@@ -926,6 +949,7 @@ export const ja: Translation = {
     authenticating: '認証しています…',
     awaitingFirstQuestion: {
       title: '最初の質問を待っています…',
+      starting: '面接を開始しています…',
       description:
         '面接官が質問するとすぐにここに提案が表示されます。面接中に便利なショートカット：',
       interviewerUnheard:
@@ -1065,11 +1089,6 @@ export const ja: Translation = {
     startFailed: 'アシスタントを開始できませんでした',
     stopFailed: 'アシスタントを停止できませんでした',
     screenCaptureTimedOut: '画面キャプチャがタイムアウトしました。もう一度お試しください。',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `音声入力デバイス「${deviceName}」が見つかりません。「設定」で別のデバイスを選んでください。`,
   },
 
   creditGate: {

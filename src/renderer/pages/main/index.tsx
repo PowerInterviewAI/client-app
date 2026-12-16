@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import ConnectingNotice from '@/components/custom/connecting-notice';
 import ControlPanel from '@/components/custom/control-panel';
@@ -27,7 +27,7 @@ export default function MainPage() {
   const t = useT();
   const navigate = useNavigate();
 
-  const { isLoading: configLoading, loadConfig } = useConfigStore();
+  const { config, isLoading: configLoading, loadConfig } = useConfigStore();
   const [trialNoticeClosed, setTrialNoticeClosed] = useState(false);
 
   // App state from context
@@ -86,7 +86,21 @@ export default function MainPage() {
     loadConfig();
   }, [loadConfig]);
 
-  const isRunning = appState?.runningState === RunningState.Running;
+  const runningState = appState?.runningState ?? RunningState.Idle;
+  const isRunning = runningState === RunningState.Running;
+  // Latched once this screen has seen a session past Starting, so an Idle after it is not read as
+  // a start still on its way.
+  const [sessionSeen, setSessionSeen] = useState(false);
+  // Read once, at mount: the control panel spends the navigation state as it starts the session.
+  const location = useLocation();
+  const [arrivedToStart] = useState(
+    () => (location.state as { autoStartLive?: boolean } | null)?.autoStartLive === true
+  );
+  if (
+    !sessionSeen &&
+    (runningState === RunningState.Running || runningState === RunningState.Stopping)
+  )
+    setSessionSeen(true);
   // The interviewer's words appear in the suggestion panel as they are spoken, and stay there
   // whether or not they get an answer: it is the only place on screen that shows them.
   //
@@ -131,8 +145,10 @@ export default function MainPage() {
     return <LoadingPage disclaimer={t.mainRoute.authenticating} />;
   }
 
-  // Show loading if config or app state is not loaded yet
-  if (configLoading || !appState) {
+  // Show loading if config or app state is not loaded yet. Not while a config already in hand is
+  // being refreshed: the mount effect above reloads it on every arrival, and swapping the screen
+  // for this unmounted the control panel, taking the request to start the session with it.
+  if ((configLoading && !config) || !appState) {
     return <LoadingPage disclaimer={t.common.loading} />;
   }
 
@@ -140,6 +156,15 @@ export default function MainPage() {
   // speaking first does not end it: nothing they say is shown, so it would leave an empty panel.
   const awaitingFirstQuestion =
     isRunning && !hasLiveContent && !liveShownWhileRunning && !hasActionSuggestions;
+  // Arriving from the microphone check, until the session is running: Idle for the frames before
+  // the start is broadcast, then Starting. What the panels hold then is the placeholder, or the
+  // last interview when the save prompt kept it (`startAssistant` clears it), so the waiting screen
+  // stands in for either. Not once a session has run here: an Idle after Stop is the save prompt's,
+  // over the interview it is asking about.
+  const startingUp =
+    !sessionSeen &&
+    (runningState === RunningState.Starting ||
+      (runningState === RunningState.Idle && arrivedToStart));
 
   return (
     // min-h-0 the whole way down to the panels, so each one scrolls itself instead of growing the
@@ -148,12 +173,15 @@ export default function MainPage() {
       {appState.isBackendLive === false && <ConnectingNotice />}
 
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden gap-1">
-        {awaitingFirstQuestion && (
-          <AwaitingFirstQuestion interviewerUnheard={appState.onlyCandidateHeard} />
+        {(awaitingFirstQuestion || startingUp) && (
+          <AwaitingFirstQuestion
+            interviewerUnheard={appState.onlyCandidateHeard}
+            starting={startingUp}
+          />
         )}
 
         {/* Side by side when there are both */}
-        {!awaitingFirstQuestion && (
+        {!awaitingFirstQuestion && !startingUp && (
           <div className="flex-1 min-h-0 flex gap-1">
             {showLivePanel && (
               <div className="flex-1 min-w-0 min-h-0">

@@ -3,6 +3,7 @@ import { create } from 'zustand';
 
 import { currentTranslation } from '@/i18n';
 import { errorText } from '@/lib/error-text';
+import { systemWideCancellerUsable } from '@/lib/system-audio';
 import { getElectron } from '@/lib/utils';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
@@ -59,7 +60,8 @@ export const useAssistantService = create<AssistantService>((set) => ({
       await liveTranscriptionService.start(
         config?.audioInputDeviceName ?? '',
         config?.sessionToken ?? '',
-        config?.language ?? DEFAULT_LANGUAGE
+        config?.language ?? DEFAULT_LANGUAGE,
+        systemWideCancellerUsable(config?.systemAudioHeard)
       );
 
       // Sleep 3 seconds to ensure the assistant has fully started before allowing stop actions

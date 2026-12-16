@@ -1,5 +1,17 @@
 import { currentTranslation } from '@/i18n';
+import { isMac } from '@/lib/consts';
 import { getElectron } from '@/lib/utils';
+
+/**
+ * Whether the live microphone may use the system-wide echo canceller. It listens to system audio,
+ * which Windows needs no permission for. On a Mac it needs System Audio Recording, which the
+ * permission gate lets a start go on without, and without it the canceller can feed the
+ * microphone silence without ending it. The microphone check and the session it guards decide
+ * this the same way, or the check passes a microphone the interview will not hear.
+ */
+export function systemWideCancellerUsable(systemAudioHeard: boolean | undefined): boolean {
+  return !isMac || systemAudioHeard === true;
+}
 
 const GET_DISPLAY_MEDIA_TIMEOUT_MS = 20_000;
 

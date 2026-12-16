@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { useAppState } from '@/hooks/use-app-state';
-import { useAudioInputDevices } from '@/hooks/use-audio-devices';
-import { useConfigStore } from '@/hooks/use-config-store';
 import { useT } from '@/i18n';
 import { canStartSession } from '@/lib/credit-gate';
 import { errorText } from '@/lib/error-text';
@@ -29,8 +27,6 @@ export function useMockInterviewSetupForm(onStart: (setup: MockInterviewSetup) =
   const t = useT();
   const navigate = useNavigate();
   const { appState } = useAppState();
-  const { config } = useConfigStore();
-  const { devices: audioInputDevices, ready: audioDevicesReady } = useAudioInputDevices();
 
   const [seniority, setSeniority] = useState<MockSeniority>(MockSeniority.Mid);
   const [difficulty, setDifficulty] = useState<MockDifficulty>(MockDifficulty.Standard);
@@ -41,14 +37,6 @@ export function useMockInterviewSetupForm(onStart: (setup: MockInterviewSetup) =
   const credits = appState?.credits;
   const creditsPerMinute = appState?.creditsPerMinute;
   const subscribed = appState?.subscribed === true;
-
-  const selectedAudioInputDeviceName = config?.audioInputDeviceName ?? '';
-  const noAudioInputDevices = audioDevicesReady && audioInputDevices.length === 0;
-  const audioInputDeviceNotFound =
-    audioDevicesReady &&
-    audioInputDevices.length > 0 &&
-    selectedAudioInputDeviceName !== '' &&
-    !audioInputDevices.some((d) => d.name === selectedAudioInputDeviceName);
 
   const checkCanStart = (): boolean => {
     if (!appState?.interviewConfigLoaded) {
@@ -66,14 +54,8 @@ export function useMockInterviewSetupForm(onStart: (setup: MockInterviewSetup) =
       navigate('/account');
       return false;
     }
-    if (noAudioInputDevices) {
-      toast.error(t.controlPanel.checks.noMicrophone);
-      return false;
-    }
-    if (audioInputDeviceNotFound) {
-      toast.error(t.mockStartChecks.deviceNotFound(selectedAudioInputDeviceName));
-      return false;
-    }
+    // No microphone check here: the microphone check that follows has a picker, falls back to the
+    // system default when the saved device is not connected, and says when there is none.
     // Last of the checks, and the only one with somewhere to send the user. Any length may be
     // chosen: a free session spends free time by the minute and ends at zero with its report, so
     // the setup screen says how far that goes rather than refusing a length.

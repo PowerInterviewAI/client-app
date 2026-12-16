@@ -227,7 +227,15 @@ async function interview() {
   );
   await shot('6-permissions-granted');
   await clickStart();
+  // Last before the interview: the microphone check, which opens it by itself once it hears you.
+  check('start: the microphone check opens', await until(() => seen('Microphone check')));
+  check('start: it hears the candidate', await until(() => seen('We can hear you'), 20_000));
+  await shot('6b-mic-check');
   check('interview: runs', await until(() => running() === 'running', 40_000));
+  check(
+    'start: the check let go of its socket',
+    backend.checks.every((s) => !s.open)
+  );
   check(
     'interview: both channels are connected',
     await until(() => backend.sockets.filter((s) => s.open).length === 2)

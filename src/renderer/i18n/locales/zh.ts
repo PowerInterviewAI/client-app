@@ -285,6 +285,26 @@ export const zh: Translation = {
     silent: '无声音',
   },
 
+  micCheck: {
+    title: '麦克风检测',
+    description: '请大声朗读下面的句子。一听到你的声音，面试就会开始。',
+    descriptionAnySentence: '请大声说一两句话。一听到你的声音，面试就会开始。',
+    microphone: '麦克风',
+    systemDefault: '系统默认',
+    readAloud: '请大声朗读',
+    sayAnything: (language: string) => `请用${language}随便说几句，比如简短的自我介绍。`,
+    connecting: '正在准备…',
+    listening: '正在聆听…',
+    passed: '能听到你',
+    noSound: '这个麦克风没有声音传入。请选择你在通话中使用的麦克风，或检查它是否被静音。',
+    noWords: '能听到声音，但还没有识别到文字。请离麦克风近一点，并检查面试语言。',
+    timedOut: '没有识别到任何文字。请检查麦克风和语言后重试。',
+    failed: '无法启动麦克风检测。',
+    unreachable: '无法连接到服务器。请检查网络连接，然后重试。',
+    tryAgain: '重试',
+    starting: '正在开始…',
+  },
+
   suggestionModeField: {
     label: '建议样式',
     hintOnly: '仅要点',
@@ -460,7 +480,6 @@ export const zh: Translation = {
       configUnavailable: '无法加载已保存的设置。正在重新连接 - 请稍后再试。',
       nameMissing: '尚未填写全名',
       profileMissing: '尚未填写个人资料',
-      noMicrophone: '未检测到麦克风。请连接后重试。',
       deviceNotFound: (deviceName: string) => `找不到音频输入设备“${deviceName}”`,
     },
     startFailed: '启动助手失败',
@@ -894,6 +913,7 @@ export const zh: Translation = {
     authenticating: '正在验证身份…',
     awaitingFirstQuestion: {
       title: '正在等待第一个问题…',
+      starting: '正在开始面试…',
       description: '面试官一提问，建议就会显示在这里。面试中常用的快捷键：',
       interviewerUnheard: '能听到你的声音，但还听不到面试官。请确认通话声音是从这台电脑播放的。',
     },
@@ -1026,11 +1046,6 @@ export const zh: Translation = {
     startFailed: '启动助手失败',
     stopFailed: '停止助手失败',
     screenCaptureTimedOut: '截图超时，请重试。',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `找不到音频输入设备“${deviceName}”。请在“设置”中选择其他设备。`,
   },
 
   creditGate: {

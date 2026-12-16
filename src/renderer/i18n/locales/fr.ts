@@ -311,6 +311,31 @@ export const fr: Translation = {
     silent: 'Silence',
   },
 
+  micCheck: {
+    title: 'Test du micro',
+    description: 'Lisez la phrase à voix haute. L’entretien commence dès que nous vous entendons.',
+    descriptionAnySentence:
+      'Dites une ou deux phrases à voix haute. L’entretien commence dès que nous vous entendons.',
+    microphone: 'Micro',
+    systemDefault: 'Par défaut du système',
+    readAloud: 'À lire à voix haute',
+    sayAnything: (language: string) =>
+      `Dites quelque chose en ${language}, par exemple une courte présentation.`,
+    connecting: 'Préparation…',
+    listening: 'À l’écoute…',
+    passed: 'Nous vous entendons',
+    noSound:
+      'Aucun son ne parvient de ce micro. Choisissez celui que vous utilisez pendant l’appel, ou vérifiez qu’il n’est pas coupé.',
+    noWords:
+      'Nous entendons du son, mais pas encore de mots. Rapprochez-vous un peu et vérifiez la langue de l’entretien.',
+    timedOut: 'Aucun mot n’a été reçu. Vérifiez le micro et la langue, puis réessayez.',
+    failed: 'Le test du micro n’a pas pu démarrer.',
+    unreachable:
+      'Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.',
+    tryAgain: 'Réessayer',
+    starting: 'Démarrage…',
+  },
+
   suggestionModeField: {
     label: 'Style des suggestions',
     hintOnly: 'Indices seulement',
@@ -501,7 +526,6 @@ export const fr: Translation = {
         'Impossible de charger vos réglages enregistrés. Reconnexion : réessayez dans un instant.',
       nameMissing: 'Le nom complet n’est pas renseigné',
       profileMissing: 'Les données du profil ne sont pas renseignées',
-      noMicrophone: 'Aucun micro détecté. Branchez-en un et réessayez.',
       deviceNotFound: (deviceName: string) =>
         `Périphérique d’entrée audio « ${deviceName} » introuvable`,
     },
@@ -957,6 +981,7 @@ export const fr: Translation = {
     authenticating: 'Authentification…',
     awaitingFirstQuestion: {
       title: 'En attente de la première question…',
+      starting: 'Démarrage de votre entretien…',
       description:
         'Les suggestions s’affichent ici dès que le recruteur pose une question. Raccourcis utiles pendant l’entretien :',
       interviewerUnheard:
@@ -1101,11 +1126,6 @@ export const fr: Translation = {
     startFailed: 'Impossible de démarrer l’assistant',
     stopFailed: 'Impossible d’arrêter l’assistant',
     screenCaptureTimedOut: 'La capture d’écran a pris trop de temps. Veuillez réessayer.',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `Périphérique d’entrée audio « ${deviceName} » introuvable. Choisissez-en un autre dans les Réglages.`,
   },
 
   creditGate: {

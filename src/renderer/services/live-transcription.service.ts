@@ -72,8 +72,11 @@ export const WS_CLOSE_INSUFFICIENT_CREDITS = 4402;
  */
 export const WS_CLOSE_SESSION_REPLACED = 4409;
 
-/** Which kind of interview a socket belongs to. The backend uses it for the ledger only. */
-export type SessionKind = 'live' | 'mock';
+/**
+ * Which kind of interview a socket belongs to. The backend uses it for the ledger, and does not
+ * bill `mic-check`, the few seconds the microphone check before an interview listens for.
+ */
+export type SessionKind = 'live' | 'mock' | 'mic-check';
 
 /**
  * Thrown when a socket is refused because the balance is exhausted. Its message is what a failed
@@ -144,7 +147,7 @@ async function isVirtualMicrophone(deviceId: string | null): Promise<boolean> {
  * after the microphone was handed over. Reopened the same way it would end again, so
  * `canceller.failed` is set and the rest of the session goes without.
  */
-async function openLiveMicrophone(
+export async function openLiveMicrophone(
   deviceId: string | null,
   canceller: { failed: boolean }
 ): Promise<MediaStream> {
@@ -275,8 +278,8 @@ async function speakersRender(): Promise<boolean> {
  * it billed before, so sending it costs nothing against an older deployment and is the whole fix
  * against a current one.
  *
- * `kind` and `client_session_id` are for the backend's ledger only; an older backend ignores
- * both. `kind` is sent only for a mock, since its absence means live.
+ * `kind` and `client_session_id` are for the backend's ledger; an older backend ignores both.
+ * `kind` is not sent for live, since its absence means live.
  */
 function buildStreamingUrl(
   language: Language,
@@ -1154,7 +1157,9 @@ class LiveTranscriptionService {
   async start(
     audioInputDeviceName: string,
     sessionToken: string,
-    language: Language = DEFAULT_LANGUAGE
+    language: Language = DEFAULT_LANGUAGE,
+    /** `systemWideCancellerUsable`, decided as the microphone check decided it. */
+    systemWideCanceller = true
   ): Promise<void> {
     const electron = getElectron();
     if (!electron) throw new Error('Electron API not available');
@@ -1162,7 +1167,7 @@ class LiveTranscriptionService {
 
     this.micDeviceName = audioInputDeviceName;
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
-    this.canceller = { failed: false };
+    this.canceller = { failed: !systemWideCanceller };
     this.micStream = await openLiveMicrophone(micDeviceId, this.canceller);
     // The device actually opened, which is what a report of "nothing from the candidate" needs.
     console.info(

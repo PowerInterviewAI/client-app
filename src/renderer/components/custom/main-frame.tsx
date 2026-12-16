@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
+import { useAliasMicrophoneMigration } from '@/hooks/use-alias-microphone-migration';
 import { RAIL_ROUTES, useAppRailVisible } from '@/hooks/use-app-rail';
 import { useAppState } from '@/hooks/use-app-state';
 import { useAssistantService } from '@/hooks/use-assistant-service';
@@ -35,6 +36,7 @@ export default function MainFrame({ children }: { children: React.ReactNode }) {
 
   // Here for the same reason: an expiring subscription is worth saying on whatever screen is up.
   useSubscriptionExpiryWarning();
+  useAliasMicrophoneMigration();
 
   // Loaded here rather than per page. Routes reached directly - a reload on `/configuration`, the
   // onboarding gate on `/` - all read the config, and every one of them holding its own fetch is

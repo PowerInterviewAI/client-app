@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { AmbientBackground } from '@/components/custom/ambient-background';
-import ContextReminderDialog from '@/components/custom/context-reminder-dialog';
+import { useLiveStartFlow } from '@/components/custom/live-start-flow';
+import MicCheckDialog from '@/components/custom/mic-check-dialog';
 import { MockInterviewSetupDialog } from '@/components/custom/mock-interview-setup-dialog';
 import { useAppState } from '@/hooks/use-app-state';
 import { useCommandPaletteStore } from '@/hooks/use-command-palette';
@@ -154,7 +155,10 @@ export default function HomePage() {
   );
 
   const [mockSetupOpen, setMockSetupOpen] = useState(false);
-  const [liveContextOpen, setLiveContextOpen] = useState(false);
+  // A setup waiting on the microphone check. The setup dialog closes for it rather than stacking.
+  const [mockSetupToCheck, setMockSetupToCheck] = useState<MockInterviewSetup | null>(null);
+  const mockStartOpen = mockSetupOpen || mockSetupToCheck !== null;
+  const liveStart = useLiveStartFlow();
 
   // "Practise again" on the mock report has nowhere of its own to configure the next session, so
   // it comes back here with a flag rather than making the candidate find the card again. Guarded
@@ -171,15 +175,18 @@ export default function HomePage() {
     consumedNavKey.current = location.key;
     navigate(location.pathname, { replace: true, state: null });
 
-    // The command palette's live start, sent here so the context is confirmed before `/main`.
+    // The command palette's live start, sent here so it runs the same start as the card.
     if (navState.openLiveStart) {
       if (liveSessionEnding) return;
       if (liveSessionActive) navigate('/main');
-      else if (!mockSessionActive) setLiveContextOpen(true);
+      // Not over a mock start either: two checks would hold the microphone and two sockets, and
+      // race each other to their interviews.
+      else if (!mockSessionActive && !mockStartOpen) liveStart.begin();
       return;
     }
 
-    if (liveSessionActive) return;
+    // Not over a check or a form already open, nor a mock already running: two modals at once.
+    if (liveSessionActive || liveStart.busy || mockStartOpen || mockSessionActive) return;
     // "Practise again" sits on a report the candidate is still reading when the backend can be
     // rolled back under them.
     if (mockUnsupported) return;
@@ -213,13 +220,18 @@ export default function HomePage() {
   const planText = accountReady ? (planSummary ?? t.home.planUnavailable) : t.common.loading;
 
   const handleStartLive = () => {
-    // `/main`'s control panel runs the start sequence on arrival. Handed through router state
-    // rather than started here so there is exactly one implementation of it. Already running,
-    // this is just the way back to the interview.
-    // Asked here rather than on `/main`, so reviewing the context is a step to the account page
-    // and not a start abandoned halfway through on the live console.
+    // Already running, this is just the way back to the interview. Otherwise every question the
+    // start asks is asked here, and `/main` opens only once the microphone check has heard them.
     if (liveSessionActive) navigate('/main');
-    else setLiveContextOpen(true);
+    else if (!mockStartOpen) liveStart.begin();
+  };
+
+  // Not while a live start is under way: waiting for the account it shows only a toast, so the
+  // card can still be pressed, and the two would reach two checks on one microphone.
+  const handleStartMock = () => {
+    if (liveStart.busy) return;
+    if (creditsTooLow) navigate('/payment');
+    else setMockSetupOpen(true);
   };
 
   // The dialog has already validated the setup and confirmed the context by the time this runs.
@@ -229,7 +241,7 @@ export default function HomePage() {
   // the route swap finishes, which is what plays the question's audio twice.
   const handleMockInterviewStart = async (setup: MockInterviewSetup) => {
     setMockSetupOpen(false);
-    navigate('/mock-interview', { state: { pendingSetup: setup } });
+    setMockSetupToCheck(setup);
   };
 
   return (
@@ -312,7 +324,7 @@ export default function HomePage() {
                         ? t.home.mock.unaffordable
                         : t.home.mock.ready
                 }
-                onClick={() => (creditsTooLow ? navigate('/payment') : setMockSetupOpen(true))}
+                onClick={handleStartMock}
                 disabled={liveSessionActive || mockUnsupported}
               />
             </div>
@@ -334,18 +346,27 @@ export default function HomePage() {
         </div>
       </div>
 
-      <ContextReminderDialog
-        open={liveContextOpen}
-        onOpenChange={setLiveContextOpen}
-        hasContext={appState?.interviewConfig?.hasContextData ?? false}
-        onProceed={() => navigate('/main', { state: { autoStartLive: true } })}
-        onEditContext={() => navigate('/account')}
-      />
+      {liveStart.dialogs}
 
       <MockInterviewSetupDialog
         open={mockSetupOpen}
         onOpenChange={setMockSetupOpen}
         onStart={handleMockInterviewStart}
+      />
+
+      <MicCheckDialog
+        open={mockSetupToCheck !== null}
+        kind="mock"
+        onPassed={() => {
+          const setup = mockSetupToCheck;
+          setMockSetupToCheck(null);
+          if (setup) navigate('/mock-interview', { state: { pendingSetup: setup } });
+        }}
+        // Back to the setup form, which kept what was filled in.
+        onCancel={() => {
+          setMockSetupToCheck(null);
+          setMockSetupOpen(true);
+        }}
       />
     </div>
   );

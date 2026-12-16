@@ -317,6 +317,29 @@ export const en = {
     silent: 'Silent',
   },
 
+  micCheck: {
+    title: 'Microphone check',
+    description: 'Read the sentence aloud. The interview starts as soon as we hear you.',
+    descriptionAnySentence:
+      'Say a sentence or two aloud. The interview starts as soon as we hear you.',
+    microphone: 'Microphone',
+    systemDefault: 'System default',
+    readAloud: 'Read aloud',
+    sayAnything: (language: string) => `Say anything in ${language}, a short introduction works.`,
+    connecting: 'Getting ready…',
+    listening: 'Listening…',
+    passed: 'We can hear you',
+    noSound:
+      'No sound is reaching the app from this microphone. Pick the one you use in your call, or check it is not muted.',
+    noWords:
+      'We hear sound but no words yet. Speak a little closer, and check the interview language.',
+    timedOut: 'No words came through. Check the microphone and the language, then try again.',
+    failed: 'The microphone check could not start.',
+    unreachable: 'Could not reach the server. Check your internet connection, then try again.',
+    tryAgain: 'Try again',
+    starting: 'Starting…',
+  },
+
   suggestionModeField: {
     label: 'Suggestion style',
     hintOnly: 'Hint-only',
@@ -508,7 +531,6 @@ export const en = {
         'Could not load your saved configuration. Reconnecting - try again in a moment.',
       nameMissing: 'Full name is not set',
       profileMissing: 'Profile data is not set',
-      noMicrophone: 'No microphone was detected. Connect one and try again.',
       deviceNotFound: (deviceName: string) => `Audio input device "${deviceName}" is not found`,
     },
     startFailed: 'Failed to start assistant',
@@ -971,6 +993,7 @@ export const en = {
     authenticating: 'Authenticating…',
     awaitingFirstQuestion: {
       title: 'Listening for the first question…',
+      starting: 'Starting your interview…',
       description:
         'Suggestions appear here as soon as the interviewer asks something. Shortcuts that help mid-interview:',
       interviewerUnheard:
@@ -1112,11 +1135,6 @@ export const en = {
     startFailed: 'Failed to start assistant',
     stopFailed: 'Failed to stop the assistant',
     screenCaptureTimedOut: 'Screen capture timed out. Please try again.',
-  },
-
-  mockStartChecks: {
-    deviceNotFound: (deviceName: string) =>
-      `Audio input device "${deviceName}" is not found. Choose a different one in Configuration.`,
   },
 
   /** The one start rule live and mock share: subscribed, or at least a minute of free time. */
