@@ -38,6 +38,13 @@ interface UseMicCheckOptions {
   kind: MicCheckKind;
   deviceName: string;
   language: Language;
+  /**
+   * Whether the app has been heard capturing system audio. The system-wide echo canceller listens
+   * to it, and on a Mac without that permission it can feed the microphone silence without ending
+   * it, which no check could pass. Without it the check goes without the canceller, as the
+   * session does once its canceller has failed.
+   */
+  systemAudio: boolean;
 }
 
 /**
@@ -51,7 +58,7 @@ interface UseMicCheckOptions {
  * Passes on the first transcript that meets the rule, partials included, and releases the
  * microphone and the socket at once, before the interview opens its own.
  */
-export function useMicCheck({ open, kind, deviceName, language }: UseMicCheckOptions) {
+export function useMicCheck({ open, kind, deviceName, language, systemAudio }: UseMicCheckOptions) {
   const [phase, setPhase] = useState<MicCheckPhase>('connecting');
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [heard, setHeard] = useState('');
@@ -67,9 +74,9 @@ export function useMicCheck({ open, kind, deviceName, language }: UseMicCheckOpt
   const reopened = useRef(0);
   useEffect(() => {
     if (!open) return;
-    canceller.current = { failed: false };
+    canceller.current = { failed: !systemAudio };
     reopened.current = 0;
-  }, [open, deviceName]);
+  }, [open, deviceName, systemAudio]);
 
   const sentence = micCheckSentence(language);
   const parts = useMemo(

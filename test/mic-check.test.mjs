@@ -239,6 +239,12 @@ export async function run(userDataDir) {
   check('the live check opens the live microphone', hook.includes('openLiveMicrophone('));
   check('the mock check opens the mock microphone', hook.includes('openMockMicrophone('));
   check("the check's socket is the unbilled kind", hook.includes("kind: 'mic-check'"));
+  // A Mac without system audio: the system-wide canceller can feed silence, which no check passes.
+  check(
+    'without system audio the check goes without the system-wide canceller',
+    hook.includes('canceller.current = { failed: !systemAudio };') &&
+      readSource(DIALOG).includes('systemAudio: !isMac || config?.systemAudioHeard === true')
+  );
   check(
     'a closed check forgets its result, so a reopening is checked again',
     /if \(!open \|\| !deviceName\) \{\s*setPhase\('connecting'\);/.test(hook)
