@@ -459,13 +459,13 @@ after a short pause. The picker and the language are in the dialog, because a wr
 usual reason it fails; the tested device is stored when the saved one is not connected, so the
 session opens what was heard. It can be skipped, since a hard gate turned away working microphones
 the check would not take, but only once it is in trouble: *Start without check* appears with the
-first hint (`MIC_CHECK_HINT_MS`, 7 s of listening with no word), when the check stops, or after
-`MIC_CHECK_SKIP_MS` (12 s) of words that do not pass, and then stays for the opening. The timings
+first hint (`MIC_CHECK_HINT_MS`, 7 s of listening with no word), when the check stops, or
+`MIC_CHECK_SKIP_MS` (12 s) after opening whatever it shows, and then stays for the opening. The timings
 are for real people, who read the instructions before the sentence; shorter ones landed on
 candidates about to pass. With nothing heard, skipping turns the footer into a warning (no sound,
 or sound but no words) with *Back* and *Start anyway*; with words heard, or when the check could
 not run at all (`unverifiable`: server, balance, a newer session), it goes straight on. With no
-sound at all the dialog lists what to try for this platform and opens its sound settings over
+sound at all, or a microphone that would not open, the dialog lists what to try for this platform and opens its sound settings over
 `permissions:open-settings`. A skip never stores the device. `test/mic-check.test.mjs` pins the rule, the sentences
 and the order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
 
@@ -480,8 +480,11 @@ it is `MIC_UNHEARD_FIRST_MS` (30 s) from the interviewer's first words, since ne
 answers a greeting within seconds and the full window loses the first answer. The level only picks
 the message, no sound or sound without words. It raises one toast per silence with *Change
 microphone*, which opens the control bar's audio dialog (in stealth it names the hotkey instead,
-since the window takes no clicks); one the candidate closes stays closed for that silence. The
-signal pill and the microphone button stay amber until a word is heard. A lost capture outranks it.
+since the window takes no clicks, and closes after 15 s rather than sitting over the answers on a
+screen share); one closed or timed out stays closed for that silence. The signal pill and the
+microphone button stay amber until a word is heard. A lost capture outranks it on the pill but does
+not pause it: a muted microphone reads as lost and is recovered every minute or so, and only a real
+device change, not that recovery, restarts the window.
 
 **A release with the check has to ship after the backend that knows `kind=mic-check`** (backend
 #112). An older one reads any unknown kind as a live interview, so each check would be billed by
