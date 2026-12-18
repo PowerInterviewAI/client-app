@@ -201,8 +201,13 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
   const stopped = phase === 'timedOut' || phase === 'failed';
   const noDevices = ready && devices.length === 0;
   const confirming = skipWarned && warnOnSkip && !passed;
-  // Silence, not sound without words: those are distance or language, which the hint covers.
-  const showFixes = !passed && !soundSeen && (hintDue || phase === 'timedOut');
+  // Silence, not sound without words: those are distance or language, which the hint covers. A
+  // microphone that would not open is silence too; a check that could not run says nothing.
+  const showFixes =
+    !passed &&
+    !soundSeen &&
+    !unverifiable &&
+    (hintDue || phase === 'timedOut' || phase === 'failed');
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && cancel()}>
@@ -355,7 +360,8 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
               <span>{soundSeen ? t.micCheck.skipWarningNoWords : t.micCheck.skipWarning}</span>
             </p>
             <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setSkipWarned(false)}>
+              {/* Focus moves here: the button that was pressed has just gone. */}
+              <Button variant="ghost" autoFocus onClick={() => setSkipWarned(false)}>
                 {t.common.back}
               </Button>
               <Button variant="outline" onClick={skip}>

@@ -36,9 +36,10 @@ export const MIC_CHECK_CONNECT_MS = 10_000;
  */
 export const MIC_CHECK_HINT_MS = 7_000;
 /**
- * When starting without the check is offered even though words are arriving. A slow reader, a
- * strong accent or the wrong interview language can keep a working microphone from passing, and
- * the full listening time is long to wait for a button.
+ * When starting without the check is offered whatever it shows, counted from the opening rather
+ * than from listening, so a microphone that never finishes opening cannot hold it back. A slow
+ * reader, a strong accent or the wrong interview language can keep a working microphone from
+ * passing, and the full listening time is long to wait for a button.
  */
 export const MIC_CHECK_SKIP_MS = 12_000;
 
@@ -312,13 +313,15 @@ export function useMicCheck({
   useEffect(() => {
     setHintDue(false);
     if (listeningSince === null || phase !== 'listening') return;
-    const hint = window.setTimeout(() => setHintDue(true), MIC_CHECK_HINT_MS);
-    const skip = window.setTimeout(() => setSkipLatched(true), MIC_CHECK_SKIP_MS);
-    return () => {
-      window.clearTimeout(hint);
-      window.clearTimeout(skip);
-    };
+    const id = window.setTimeout(() => setHintDue(true), MIC_CHECK_HINT_MS);
+    return () => window.clearTimeout(id);
   }, [listeningSince, phase]);
+
+  useEffect(() => {
+    if (!open) return;
+    const id = window.setTimeout(() => setSkipLatched(true), MIC_CHECK_SKIP_MS);
+    return () => window.clearTimeout(id);
+  }, [open]);
 
   // Not once words are on screen: "no words yet" beside them read as the check not working.
   const hintShown = hintDue && phase === 'listening' && heard === '';

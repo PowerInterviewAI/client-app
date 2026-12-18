@@ -281,10 +281,13 @@ export async function run(userDataDir) {
   // Real people read the instructions, then the sentence: a hint or a skip sooner lands on
   // people about to pass, and a skip that comes and goes moves under the pointer.
   check(
-    'the hint waits 7 s and the skip 12 s, and the skip stays once offered',
+    'the hint waits 7 s and the skip 12 s from opening, and the skip stays once offered',
     hook.includes('export const MIC_CHECK_HINT_MS = 7_000;') &&
       hook.includes('export const MIC_CHECK_SKIP_MS = 12_000;') &&
-      hook.includes('if ((hintShown || stopped) && !skipLatched) setSkipLatched(true);')
+      hook.includes('if ((hintShown || stopped) && !skipLatched) setSkipLatched(true);') &&
+      /if \(!open\) return;\s*const id = window\.setTimeout\(\(\) => setSkipLatched\(true\), MIC_CHECK_SKIP_MS\);/.test(
+        hook
+      )
   );
   check(
     'a check that could not run is not blamed on the microphone',
