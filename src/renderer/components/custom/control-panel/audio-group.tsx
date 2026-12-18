@@ -53,6 +53,8 @@ export function AudioGroup({
   const open = useMicUnheard((s) => s.audioDialogOpen);
   const setOpen = useMicUnheard((s) => s.setAudioDialogOpen);
   const unheard = useMicUnheard((s) => s.unheard);
+  // The store outlives this bar: left open when the session ended, the next one opened on it.
+  useEffect(() => () => setOpen(false), [setOpen]);
   const { runningState } = useAppState();
   const { config, updateConfig } = useConfigStore();
   const { deviceName, switching, failedDeviceName, setDevice, clearFailedDevice } =
