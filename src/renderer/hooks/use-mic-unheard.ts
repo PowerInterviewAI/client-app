@@ -17,6 +17,9 @@ const LEVEL_SAMPLE_MS = 200;
 // session's noise suppression takes down further still.
 const SOUND_LEVEL = 0.02;
 const TOAST_ID = 'mic-unheard';
+// In stealth the window takes no clicks, so a toast that waits to be closed could never be: it
+// would sit over the answers on a screen share. The status panel's pill carries it from there.
+const STEALTH_TOAST_MS = 15_000;
 
 /** No sound at all (a muted or wrong device), or sound that never became words. */
 export type MicUnheard = 'noSound' | 'noWords' | null;
@@ -111,7 +114,8 @@ export function useMicUnheardWatch() {
     const hint = unheard === 'noSound' ? t.micUnheard.hintNoSound : t.micUnheard.hintNoWords;
     toast.warning(t.micUnheard.title, {
       id: TOAST_ID,
-      duration: Infinity,
+      duration: isStealth ? STEALTH_TOAST_MS : Infinity,
+      closeButton: !isStealth,
       description: isStealth
         ? `${hint} ${t.micUnheard.stealthHint(HOTKEYS[Hotkey.ToggleStealth].combo)}`
         : hint,
@@ -123,6 +127,10 @@ export function useMicUnheardWatch() {
           },
       onDismiss: () => {
         if (useMicUnheard.getState().unheard) dismissed.current = true;
+      },
+      // Seen once is enough: leaving stealth must not raise it again for the same silence.
+      onAutoClose: () => {
+        dismissed.current = true;
       },
     });
   }, [unheard, isStealth, t]);
