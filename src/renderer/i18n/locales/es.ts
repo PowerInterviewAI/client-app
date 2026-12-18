@@ -330,6 +330,10 @@ export const es: Translation = {
       'No se pudo conectar con el servidor. Revisa tu conexión a internet y vuelve a intentarlo.',
     tryAgain: 'Reintentar',
     starting: 'Iniciando…',
+    skip: 'Empezar sin prueba',
+    startAnyway: 'Empezar de todos modos',
+    skipWarning:
+      'Aún no te hemos oído. Si es el micrófono equivocado, la app tampoco oirá tus respuestas.',
   },
 
   suggestionModeField: {

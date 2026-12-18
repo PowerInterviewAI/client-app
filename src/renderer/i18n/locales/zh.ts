@@ -303,6 +303,9 @@ export const zh: Translation = {
     unreachable: '无法连接到服务器。请检查网络连接，然后重试。',
     tryAgain: '重试',
     starting: '正在开始…',
+    skip: '跳过检查并开始',
+    startAnyway: '仍然开始',
+    skipWarning: '还没有听到你的声音。如果麦克风选错了，应用也听不到你的回答。',
   },
 
   suggestionModeField: {

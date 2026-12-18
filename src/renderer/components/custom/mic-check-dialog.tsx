@@ -37,7 +37,7 @@ const PASSED_PAUSE_MS = 1600;
 interface MicCheckDialogProps {
   open: boolean;
   kind: MicCheckKind;
-  /** Voice was heard: start the interview. Called once per opening. */
+  /** Voice was heard, or the check was skipped: start the interview. Called once per opening. */
   onPassed: () => void;
   /** Backed out of, by Cancel, Esc or the overlay. */
   onCancel: () => void;
@@ -53,8 +53,12 @@ interface MicCheckDialogProps {
  * can be changed here, and either change starts the check again.
  *
  * Read aloud, the sentence takes two or three seconds, and the check passes on the first matching
- * text, so on a working microphone it is over about as soon as the candidate stops reading. There
- * is no Skip: a candidate the check cannot hear is one the interview cannot hear either.
+ * text, so on a working microphone it is over about as soon as the candidate stops reading.
+ *
+ * It can be skipped. A hard gate turned away candidates whose microphone worked but whose words
+ * the check would not take (a quiet room, a heavy accent, a slow connection), minutes before their
+ * interview. Skipping with nothing heard asks once more, naming the risk; with words already heard
+ * it goes straight on. A skip never stores the device: only one that was heard is worth keeping.
  */
 export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCheckDialogProps) {
   const t = useT();
@@ -148,8 +152,23 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     return () => window.clearTimeout(id);
   }, [open, phase]);
 
+  const [skipWarned, setSkipWarned] = useState(false);
+  const nothingHeard = heard === '';
+
+  const skip = () => {
+    if (proceeded.current) return;
+    if (nothingHeard && !skipWarned) {
+      setSkipWarned(true);
+      return;
+    }
+    proceeded.current = true;
+    setSkipWarned(false);
+    latest.current.onPassed();
+  };
+
   const cancel = () => {
     if (proceeded.current) return;
+    setSkipWarned(false);
     onCancel();
   };
 
@@ -265,6 +284,17 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
               hint={hintDue ? (soundSeen ? t.micCheck.noWords : t.micCheck.noSound) : null}
               error={noDevices ? t.microphoneField.noDevices : error}
             />
+
+            {skipWarned && nothingHeard && !passed && (
+              <p
+                role="alert"
+                data-mic-check-skip-warning
+                className="flex items-start gap-2.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t.micCheck.skipWarning}</span>
+              </p>
+            )}
           </div>
 
           {/* The pass is its own moment, not a line in the status box: it covers the form in place,
@@ -297,8 +327,12 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
           <Button variant="ghost" onClick={cancel}>
             {t.common.cancel}
           </Button>
-          {/* No Continue: the check goes on by itself once it hears the candidate, so the button
-              was disabled until then and redundant after. */}
+          {!passed && (
+            <Button variant="outline" onClick={skip}>
+              {skipWarned && nothingHeard ? t.micCheck.startAnyway : t.micCheck.skip}
+            </Button>
+          )}
+          {/* No Continue on a pass: the check goes on by itself once it hears the candidate. */}
           {stopped && (
             <Button onClick={retry} disabled={!deviceName}>
               <RotateCcw aria-hidden="true" />

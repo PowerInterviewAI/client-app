@@ -322,6 +322,10 @@ export const pt: Translation = {
       'Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente de novo.',
     tryAgain: 'Tentar de novo',
     starting: 'Iniciando…',
+    skip: 'Iniciar sem teste',
+    startAnyway: 'Iniciar mesmo assim',
+    skipWarning:
+      'Ainda não ouvimos você. Se for o microfone errado, o app também não vai ouvir suas respostas.',
   },
 
   suggestionModeField: {

@@ -319,6 +319,9 @@ export const ja: Translation = {
       'サーバーに接続できませんでした。インターネット接続を確認してから、もう一度お試しください。',
     tryAgain: 'もう一度試す',
     starting: '開始しています…',
+    skip: 'チェックせずに開始',
+    startAnyway: 'このまま開始',
+    skipWarning: 'まだ声が聞こえていません。マイクが違う場合、アプリでも回答が聞き取れません。',
   },
 
   suggestionModeField: {

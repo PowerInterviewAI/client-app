@@ -260,6 +260,13 @@ export async function run(userDataDir) {
       /const PASSED_PAUSE_MS = 1600;/.test(readSource(DIALOG)) &&
       readSource(DIALOG).includes('inert={passed}')
   );
+  // Skippable, but never silently past a microphone that has not been heard.
+  check(
+    'a skip with nothing heard warns first and stores no device',
+    /if \(nothingHeard && !skipWarned\) \{\s*setSkipWarned\(true\);\s*return;\s*\}\s*proceeded\.current = true;\s*setSkipWarned\(false\);\s*latest\.current\.onPassed\(\);/.test(
+      readSource(DIALOG)
+    ) && readSource(DIALOG).includes('data-mic-check-skip-warning')
+  );
   // Once passed nothing is left to change, and the released microphone must not read "Silent".
   check(
     'a pass holds both pickers and hides the meter',

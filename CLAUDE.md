@@ -451,14 +451,17 @@ session on arrival (`autoStartLive`) and shows "Starting your interview" in the 
 layout until it runs, because the panels hold placeholder copy until then.
 
 **The microphone check** ([mic-check-dialog.tsx](src/renderer/components/custom/mic-check-dialog.tsx),
-#185) is the last step of both starts, live and mock, and it has no Skip. It opens the microphone
+#185) is the last step of both starts, live and mock. It opens the microphone
 exactly as the session will (`openLiveMicrophone` / `openMockMicrophone`), streams it to a
 `kind=mic-check` socket the backend does not bill, and passes as soon as enough of a short sentence
 in the interview language is heard (`micCheckPassed`, partials included), then goes on by itself
 after a short pause. The picker and the language are in the dialog, because a wrong one is the
 usual reason it fails; the tested device is stored when the saved one is not connected, so the
-session opens what was heard. `test/mic-check.test.mjs` pins the rule, the sentences and the
-order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
+session opens what was heard. It can be skipped, since a hard gate turned away working microphones
+the check would not take: with nothing heard yet, *Start without check* first warns that the
+app may not hear the answers either and becomes *Start anyway*; with words heard it goes
+straight on. A skip never stores the device. `test/mic-check.test.mjs` pins the rule, the sentences
+and the order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
 
 **A release with the check has to ship after the backend that knows `kind=mic-check`** (backend
 #112). An older one reads any unknown kind as a live interview, so each check would be billed by

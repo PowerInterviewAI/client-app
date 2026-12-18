@@ -338,6 +338,10 @@ export const en = {
     unreachable: 'Could not reach the server. Check your internet connection, then try again.',
     tryAgain: 'Try again',
     starting: 'Starting…',
+    skip: 'Start without check',
+    startAnyway: 'Start anyway',
+    skipWarning:
+      'We have not heard you yet. If this is the wrong microphone, the app will not hear your answers either.',
   },
 
   suggestionModeField: {

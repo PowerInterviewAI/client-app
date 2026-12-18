@@ -334,6 +334,10 @@ export const fr: Translation = {
       'Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.',
     tryAgain: 'Réessayer',
     starting: 'Démarrage…',
+    skip: 'Démarrer sans test',
+    startAnyway: 'Démarrer quand même',
+    skipWarning:
+      'Nous ne vous avons pas encore entendu. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
   },
 
   suggestionModeField: {

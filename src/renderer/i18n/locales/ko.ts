@@ -316,6 +316,10 @@ export const ko: Translation = {
     unreachable: '서버에 연결할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.',
     tryAgain: '다시 시도',
     starting: '시작하는 중…',
+    skip: '확인 없이 시작',
+    startAnyway: '그래도 시작',
+    skipWarning:
+      '아직 목소리가 들리지 않았습니다. 마이크가 잘못 선택되었다면 앱에서도 답변이 들리지 않습니다.',
   },
 
   suggestionModeField: {

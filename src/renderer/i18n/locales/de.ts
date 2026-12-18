@@ -327,6 +327,10 @@ export const de: Translation = {
       'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuch es dann erneut.',
     tryAgain: 'Erneut versuchen',
     starting: 'Wird gestartet…',
+    skip: 'Ohne Test starten',
+    startAnyway: 'Trotzdem starten',
+    skipWarning:
+      'Wir haben dich noch nicht gehört. Ist es das falsche Mikrofon, hört die App deine Antworten auch nicht.',
   },
 
   suggestionModeField: {
