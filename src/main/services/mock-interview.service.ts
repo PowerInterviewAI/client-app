@@ -36,6 +36,7 @@ import {
   MockQuestionKind,
   MockTurnAction,
 } from '../types/mock-interview.js';
+import { profileForRequest } from '../utils/profile-for-request.js';
 import { splitIntoSpeechChunks } from '../utils/speech-chunks.js';
 import { isSameUtterance, mayBeWithdrawn } from '../utils/stale-partial.js';
 import {
@@ -310,7 +311,7 @@ class MockInterviewService {
     const request: GenerateMockQuestionRequest = {
       language: this.language,
       setup: this.session.setup,
-      profile_data: interviewConfig.profileData,
+      profile_data: profileForRequest(interviewConfig.profileData),
       context: interviewConfig.context,
       history: this.session.answers.map((a) => ({ question: a.question, answer: a.answer })),
       // The number this question will carry once installed. `installQuestion` advances the
@@ -876,7 +877,7 @@ class MockInterviewService {
       const request: GenerateMockReportRequest = {
         language: this.language,
         setup,
-        profile_data: interviewConfig.profileData,
+        profile_data: profileForRequest(interviewConfig.profileData),
         context: interviewConfig.context,
         questions: this.session.answers.map((a) => ({ question: a.question, answer: a.answer })),
       };
@@ -1190,7 +1191,7 @@ class MockInterviewService {
     try {
       const interviewConfig = appStateService.getState().interviewConfig;
       const requestBody: GenerateLiveSuggestionRequest = {
-        profile_data: interviewConfig.profileData,
+        profile_data: profileForRequest(interviewConfig.profileData),
         context: interviewConfig.context,
         transcripts: this.buildHintTranscripts(question),
         mode,

@@ -10,8 +10,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useAppState } from '@/hooks/use-app-state';
 import { useT } from '@/i18n';
 import { getElectron } from '@/lib/utils';
+
+import { nameFromUsername } from '../../../main/utils/candidate-name';
 
 interface ContextReminderDialogProps {
   open: boolean;
@@ -57,6 +60,10 @@ export default function ContextReminderDialog({
   onCancel,
 }: ContextReminderDialogProps) {
   const t = useT();
+  const { appState } = useAppState();
+  // Read off the state rather than the preview, so the copy is right from the first frame.
+  const hasProfile = appState?.interviewConfig?.hasProfileData ?? true;
+  const fallbackName = nameFromUsername(appState?.accountUsername ?? '');
   const [preview, setPreview] = useState<AccountPreview | null>(null);
   // A failed fetch hides the preview rather than leaving it on "Loading" or reading as "Not set".
   const [previewFailed, setPreviewFailed] = useState(false);
@@ -97,7 +104,9 @@ export default function ContextReminderDialog({
       }
     : {
         title: t.contextReminder.title,
-        description: t.contextReminder.description,
+        description: hasProfile
+          ? t.contextReminder.description
+          : t.contextReminder.descriptionNoProfile,
         edit: t.contextReminder.edit,
         proceed: t.contextReminder.proceed,
       };
@@ -134,7 +143,8 @@ export default function ContextReminderDialog({
           <dl className="space-y-2.5 rounded-xl bg-muted p-3.5 text-sm dark:bg-white/[0.05]">
             <PreviewRow
               label={t.profileFields.fullName}
-              value={preview?.fullName}
+              // What the interview will go by: the username when no name is set.
+              value={preview ? preview.fullName.trim() || fallbackName : undefined}
               lines={1}
               notSet={t.contextReminder.notSet}
               loading={t.common.loading}
@@ -157,6 +167,11 @@ export default function ContextReminderDialog({
           </dl>
         )}
 
+        {/* Not a requirement any more, so said here, where the profile row already reads Not set:
+            an interview without one runs, with answers kept general. */}
+        {!hasProfile && (
+          <p className="text-xs text-muted-foreground">{t.contextReminder.noProfile}</p>
+        )}
         {!hasContext && <p className="text-xs text-muted-foreground">{t.contextReminder.hint}</p>}
 
         <DialogFooter>

@@ -157,6 +157,11 @@ export interface AppState {
    */
   accountEmail: string;
   /**
+   * The username the account was created with. The interview goes by it when no full name is set
+   * (`candidateName`), so a new account can start without filling in a form first.
+   */
+  accountUsername: string;
+  /**
    * Whether there is an interview that saving would actually capture.
    *
    * Derived, never set by a caller - `updateState` strips it off incoming updates. The panels

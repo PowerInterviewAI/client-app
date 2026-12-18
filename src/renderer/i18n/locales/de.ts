@@ -43,7 +43,8 @@ export const de: Translation = {
       profile: {
         label: 'Profil',
         title: 'Erzähl uns, wer du bist',
-        description: 'Vorschläge entstehen aus deiner Erfahrung, deshalb ist das Pflicht.',
+        description:
+          'Vorschläge entstehen aus deiner Erfahrung. Optional: Ohne sie bleiben die Antworten allgemein.',
       },
       context: {
         label: 'Stellenkontext',
@@ -77,8 +78,6 @@ export const de: Translation = {
     blocked: {
       accountUnreachable:
         'Dein Konto ist nicht erreichbar, daher kann hier noch nichts gespeichert werden.',
-      needName: 'Gib deinen vollständigen Namen ein, um fortzufahren.',
-      needProfile: 'Füge dein Profil hinzu, um fortzufahren.',
     },
 
     loadingAccount: 'Dein Konto wird geladen…',
@@ -268,6 +267,7 @@ export const de: Translation = {
   profileFields: {
     fullName: 'Vollständiger Name',
     fullNamePlaceholder: 'Der Name, unter dem du im Interview auftrittst',
+    fullNameFallback: (name: string) => `Optional - leer lassen, um als ${name} aufzutreten`,
     profile: 'Profil',
     profileKinds: 'Lebenslauf, LinkedIn-Profil usw.',
     profilePlaceholder:
@@ -550,8 +550,6 @@ export const de: Translation = {
     checks: {
       configUnavailable:
         'Deine gespeicherten Einstellungen konnten nicht geladen werden. Verbindung wird neu aufgebaut - versuche es gleich noch einmal.',
-      nameMissing: 'Vollständiger Name fehlt',
-      profileMissing: 'Profildaten fehlen',
       deviceNotFound: (deviceName: string) => `Audio-Eingabegerät „${deviceName}“ nicht gefunden`,
     },
     startFailed: 'Assistent konnte nicht gestartet werden',
@@ -829,6 +827,10 @@ export const de: Translation = {
     title: 'Kein Interviewkontext hinterlegt',
     description:
       'Vorschläge entstehen dann nur aus deinem Profil, ohne die Stelle zu kennen, für die du dich bewirbst.',
+    descriptionNoProfile:
+      'Die Vorschläge bleiben allgemein, ohne deinen Lebenslauf und ohne die Rolle, für die du dich bewirbst.',
+    noProfile:
+      'Kein Lebenslauf in deinem Konto, daher bleiben die Antworten allgemein und erfinden nichts über dich. Füg ihn hinzu, um Antworten zu deiner eigenen Erfahrung zu bekommen.',
     hint: 'Füge die Stellenbeschreibung, Notizen aus früheren Runden, ein Anschreiben oder andere Infos zu diesem Interview hinzu, damit die Antworten darauf zugeschnitten sind.',
     edit: 'Kontext hinzufügen',
     proceed: 'Trotzdem starten',

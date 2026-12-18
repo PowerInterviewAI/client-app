@@ -109,7 +109,7 @@ export default function AccountPage() {
             <Button
               size="sm"
               onClick={handleSave}
-              disabled={form.saving || form.loading || !form.loaded || !form.isComplete}
+              disabled={form.saving || form.loading || !form.loaded}
             >
               {form.saving ? t.account.saving : t.account.save}
             </Button>

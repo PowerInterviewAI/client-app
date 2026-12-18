@@ -55,6 +55,7 @@ class AppStateManager {
       // the wizard rather than silently retiring it.
       onboardingCompleted: raw.onboardingCompleted ?? false,
       accountEmail: raw.accountEmail ?? '',
+      accountUsername: raw.accountUsername ?? '',
       // Defaults false, which is the safe direction: an older main that does not send it makes
       // the save prompt silent rather than making it fire on every Start with nothing to save.
       hasHistory: raw.hasHistory ?? false,

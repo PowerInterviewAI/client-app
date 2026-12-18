@@ -53,16 +53,10 @@ export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs:
         // Nothing else re-pulls after a failed startup fetch, so "try again" has to retry.
         onFail: () => void getElectron()?.account?.refresh(),
       },
-      {
-        ok: !!appState?.interviewConfig?.fullName,
-        message: t.controlPanel.checks.nameMissing,
-        onFail: () => navigate('/account'),
-      },
-      {
-        ok: appState?.interviewConfig?.hasProfileData ?? false,
-        message: t.controlPanel.checks.profileMissing,
-        onFail: () => navigate('/account'),
-      },
+      // No name or profile check. Both used to be required, which stopped new accounts at a form
+      // before they had seen an interview: the name falls back to the username, and a missing
+      // profile is sent as a note that keeps the answers general (`profileForRequest`). The
+      // context reminder that follows shows what is missing, with a way to add it.
     ];
     for (const { ok, message, onFail } of checks) {
       if (!ok) {

@@ -84,6 +84,8 @@ export interface AppState {
    * previous user until the next sign-in. Read this to display who is signed in.
    */
   accountEmail: string;
+  /** The account's username, which the interview goes by when no full name is set. */
+  accountUsername: string;
   /**
    * Whether the arrays above hold a real interview rather than the placeholder copy the panels
    * are seeded with. Derived in main; the renderer only reads it.

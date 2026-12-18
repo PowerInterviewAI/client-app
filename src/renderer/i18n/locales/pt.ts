@@ -44,7 +44,7 @@ export const pt: Translation = {
         label: 'Perfil',
         title: 'Conte quem você é',
         description:
-          'As sugestões são escritas a partir da sua experiência, então isto é obrigatório.',
+          'As sugestões são escritas a partir da sua experiência. Opcional: sem ela, as respostas ficam gerais.',
       },
       context: {
         label: 'Contexto da vaga',
@@ -77,8 +77,6 @@ export const pt: Translation = {
     blocked: {
       accountUnreachable:
         'Não foi possível acessar sua conta, então nada digitado aqui pode ser salvo ainda.',
-      needName: 'Adicione seu nome completo para continuar.',
-      needProfile: 'Adicione seu perfil para continuar.',
     },
 
     loadingAccount: 'Carregando sua conta…',
@@ -262,6 +260,7 @@ export const pt: Translation = {
   profileFields: {
     fullName: 'Nome completo',
     fullNamePlaceholder: 'O nome que você usa na entrevista',
+    fullNameFallback: (name: string) => `Opcional - deixe vazio para usar ${name}`,
     profile: 'Perfil',
     profileKinds: 'currículo, LinkedIn etc.',
     profilePlaceholder:
@@ -538,8 +537,6 @@ export const pt: Translation = {
     checks: {
       configUnavailable:
         'Não foi possível carregar sua configuração salva. Reconectando: tente de novo em instantes.',
-      nameMissing: 'O nome completo não foi definido',
-      profileMissing: 'Os dados do perfil não foram definidos',
       deviceNotFound: (deviceName: string) =>
         `O dispositivo de entrada de áudio "${deviceName}" não foi encontrado`,
     },
@@ -817,6 +814,10 @@ export const pt: Translation = {
     title: 'Nenhum contexto da entrevista',
     description:
       'As sugestões serão escritas só a partir do seu perfil, sem saber a vaga para a qual você está concorrendo.',
+    descriptionNoProfile:
+      'As sugestões serão gerais, sem o seu currículo e sem a vaga para a qual você está concorrendo.',
+    noProfile:
+      'Não há currículo na sua conta, então as respostas ficam gerais e não inventam nada sobre você. Adicione-o para receber respostas sobre a sua própria experiência.',
     hint: 'Adicione a descrição da vaga, anotações de etapas anteriores, uma carta de apresentação ou qualquer outra informação sobre esta entrevista para respostas sob medida.',
     edit: 'Adicionar contexto',
     proceed: 'Começar assim mesmo',

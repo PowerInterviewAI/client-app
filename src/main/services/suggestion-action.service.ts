@@ -21,6 +21,7 @@ import { isMockInterviewSessionActive } from '../types/mock-interview.js';
 import { appendActionHistory, selectActionImages } from '../utils/action-images.js';
 import { DateTimeUtil } from '../utils/datetime.js';
 import { classifyInterviewerTurn, TurnVerdict } from '../utils/interviewer-turn.js';
+import { profileForRequest } from '../utils/profile-for-request.js';
 import { isFiller } from '../utils/question-span.js';
 import {
   getStallMessage,
@@ -419,7 +420,7 @@ export class ActionSuggestionService {
     const imageNames = [...carried, ...captured];
 
     const payload: GenerateActionSuggestionRequest = {
-      profile_data: interviewConfig.profileData,
+      profile_data: profileForRequest(interviewConfig.profileData),
       context: interviewConfig.context,
       transcripts: transcripts.slice(-TRANSCRIPT_UPLOAD_LIMIT),
       ...selectActionImages(imageNames, this.sentImageNames),

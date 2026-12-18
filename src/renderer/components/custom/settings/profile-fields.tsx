@@ -2,7 +2,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { AccountForm } from '@/hooks/use-account-form';
+import { useAppState } from '@/hooks/use-app-state';
 import { useT } from '@/i18n';
+
+import { nameFromUsername } from '../../../../main/utils/candidate-name';
 
 // Kept in sync with the backend's MAX_PROFILE_DATA_LENGTH / MAX_CONTEXT_LENGTH (app/cfg/llm.py)
 const MAX_FIELD_LENGTH = 128_000;
@@ -43,15 +46,6 @@ function FieldKinds({ text }: { text: string }) {
   return <span className="font-normal text-muted-foreground"> ({text})</span>;
 }
 
-function RequiredMark() {
-  return (
-    <span className="text-destructive" aria-hidden="true">
-      {' '}
-      *
-    </span>
-  );
-}
-
 /**
  * The three account fields, one component each.
  *
@@ -66,19 +60,22 @@ function RequiredMark() {
  */
 export function FullNameField({ form }: { form: AccountForm }) {
   const t = useT();
+  const { appState } = useAppState();
+  const fallbackName = nameFromUsername(appState?.accountUsername ?? '');
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="account-full-name">
-        {t.profileFields.fullName}
-        <RequiredMark />
-      </Label>
+      <Label htmlFor="account-full-name">{t.profileFields.fullName}</Label>
       <Input
         id="account-full-name"
-        required
         value={form.fullName}
         onChange={(e) => form.setFullName(e.target.value)}
-        placeholder={t.profileFields.fullNamePlaceholder}
+        // Optional: an empty name goes by the username (`candidateName`), and this says which.
+        placeholder={
+          fallbackName
+            ? t.profileFields.fullNameFallback(fallbackName)
+            : t.profileFields.fullNamePlaceholder
+        }
         maxLength={MAX_NAME_LENGTH}
         disabled={form.loading}
       />
@@ -95,13 +92,11 @@ export function ProfileField({ form }: { form: AccountForm }) {
         <Label htmlFor="account-profile">
           {t.profileFields.profile}
           <FieldKinds text={t.profileFields.profileKinds} />
-          <RequiredMark />
         </Label>
         <FieldLimitNotice value={form.profileData} max={MAX_FIELD_LENGTH} />
       </div>
       <Textarea
         id="account-profile"
-        required
         value={form.profileData}
         onChange={(e) => form.setProfileData(e.target.value)}
         disabled={form.loading}

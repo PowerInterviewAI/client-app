@@ -90,6 +90,8 @@ for (const module of [
   './audio-device-switch.test.mjs',
   // Transpiles the check's pass rule and reads both start paths off disk; independent.
   './mic-check.test.mjs',
+  // Loads two import-free helpers and reads the request and start paths off disk; independent.
+  './optional-profile.test.mjs',
   './virtual-microphone.test.mjs',
   './language-switch.test.mjs',
   './capture-stall.test.mjs',

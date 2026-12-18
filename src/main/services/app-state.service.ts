@@ -35,6 +35,7 @@ const DEFAULT_STATE: AppState = {
   interviewConfigLoaded: false,
   onboardingCompleted: false,
   accountEmail: '',
+  accountUsername: '',
   hasHistory: false,
   mockInterview: null,
   hasMockContent: false,

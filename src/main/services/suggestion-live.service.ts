@@ -16,6 +16,7 @@ import {
 } from '../types/app-state.js';
 import { GenerateLiveSuggestionRequest, RequestTurnVerdict, SuggestionMode } from '../types/llm.js';
 import { DateTimeUtil } from '../utils/datetime.js';
+import { profileForRequest } from '../utils/profile-for-request.js';
 import {
   getStallMessage,
   getSuggestionErrorMessage,
@@ -224,7 +225,7 @@ class LiveSuggestionService {
     try {
       const interviewConfig = appStateService.getState().interviewConfig;
       const requestBody: GenerateLiveSuggestionRequest = {
-        profile_data: interviewConfig.profileData,
+        profile_data: profileForRequest(interviewConfig.profileData),
         context: interviewConfig.context,
         transcripts: transcripts.slice(-TRANSCRIPT_UPLOAD_LIMIT),
         mode,

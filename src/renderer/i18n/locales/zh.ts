@@ -40,7 +40,7 @@ export const zh: Translation = {
       profile: {
         label: '个人资料',
         title: '介绍一下你自己',
-        description: '建议内容根据你的经历生成，因此此项必填。',
+        description: '建议内容根据你的经历生成。可选：不填写时，回答会比较通用。',
       },
       context: {
         label: '职位背景',
@@ -72,8 +72,6 @@ export const zh: Translation = {
 
     blocked: {
       accountUnreachable: '无法连接到你的账户，因此这里输入的内容暂时无法保存。',
-      needName: '请填写全名以继续。',
-      needProfile: '请填写个人资料以继续。',
     },
 
     loadingAccount: '正在加载你的账户…',
@@ -253,6 +251,7 @@ export const zh: Translation = {
   profileFields: {
     fullName: '全名',
     fullNamePlaceholder: '你在面试中使用的名字',
+    fullNameFallback: (name: string) => `可选 - 留空则使用 ${name}`,
     profile: '个人资料',
     profileKinds: '简历、LinkedIn 等',
     profilePlaceholder:
@@ -501,8 +500,6 @@ export const zh: Translation = {
 
     checks: {
       configUnavailable: '无法加载已保存的设置。正在重新连接 - 请稍后再试。',
-      nameMissing: '尚未填写全名',
-      profileMissing: '尚未填写个人资料',
       deviceNotFound: (deviceName: string) => `找不到音频输入设备“${deviceName}”`,
     },
     startFailed: '启动助手失败',
@@ -768,6 +765,9 @@ export const zh: Translation = {
   contextReminder: {
     title: '尚未设置面试背景',
     description: '建议将仅根据你的个人资料生成，而不了解你应聘的职位。',
+    descriptionNoProfile: '没有你的简历和应聘职位信息，建议会比较通用。',
+    noProfile:
+      '你的账户中没有简历，因此回答会保持通用，不会编造关于你的内容。添加简历可获得基于你自身经历的回答。',
     hint: '添加职位描述、之前轮次的笔记、求职信或与本次面试相关的其他信息，以获得更有针对性的回答。',
     edit: '添加背景',
     proceed: '仍然开始',

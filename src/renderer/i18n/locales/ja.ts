@@ -41,7 +41,8 @@ export const ja: Translation = {
       profile: {
         label: 'プロフィール',
         title: 'あなたについて教えてください',
-        description: '提案はあなたの経験をもとに作成されるため、入力が必要です。',
+        description:
+          '提案はあなたの経験をもとに作成されます。任意: 入力しない場合、回答は一般的な内容になります。',
       },
       context: {
         label: '求人情報',
@@ -73,8 +74,6 @@ export const ja: Translation = {
 
     blocked: {
       accountUnreachable: 'アカウントに接続できないため、ここに入力した内容はまだ保存できません。',
-      needName: '続けるにはフルネームを入力してください。',
-      needProfile: '続けるにはプロフィールを入力してください。',
     },
 
     loadingAccount: 'アカウントを読み込んでいます…',
@@ -261,6 +260,7 @@ export const ja: Translation = {
   profileFields: {
     fullName: 'フルネーム',
     fullNamePlaceholder: '面接で名乗る名前',
+    fullNameFallback: (name: string) => `任意 - 空欄の場合は ${name}が使われます`,
     profile: 'プロフィール',
     profileKinds: '履歴書、職務経歴書、LinkedIn など',
     profilePlaceholder:
@@ -535,8 +535,6 @@ export const ja: Translation = {
     checks: {
       configUnavailable:
         '保存済みの設定を読み込めませんでした。再接続しています - 少し待ってからもう一度お試しください。',
-      nameMissing: 'フルネームが設定されていません',
-      profileMissing: 'プロフィールが設定されていません',
       deviceNotFound: (deviceName: string) => `音声入力デバイス「${deviceName}」が見つかりません`,
     },
     startFailed: 'アシスタントを開始できませんでした',
@@ -809,6 +807,9 @@ export const ja: Translation = {
   contextReminder: {
     title: '面接の背景情報が未設定です',
     description: '応募する職種がわからないまま、プロフィールだけを元に提案が作成されます。',
+    descriptionNoProfile: '履歴書も応募職種の情報もないため、提案は一般的な内容になります。',
+    noProfile:
+      'アカウントに履歴書がないため、回答は一般的な内容になり、あなたについて何かを作り上げることはありません。自分の経験に基づいた回答を得るには追加してください。',
     hint: '求人票、これまでの面接のメモ、カバーレターなど、この面接に関する情報を追加すると、より的確な回答になります。',
     edit: '背景情報を追加',
     proceed: 'このまま開始',

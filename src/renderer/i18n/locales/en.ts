@@ -54,7 +54,8 @@ export const en = {
       profile: {
         label: 'Profile',
         title: 'Tell us who you are',
-        description: 'Suggestions are written from your experience, so this is required.',
+        description:
+          'Suggestions are written from your experience. Optional: without it, answers stay general.',
       },
       context: {
         label: 'Job context',
@@ -87,8 +88,6 @@ export const en = {
     blocked: {
       accountUnreachable:
         'Your account could not be reached, so nothing typed here can be saved yet.',
-      needName: 'Add your full name to continue.',
-      needProfile: 'Add your profile to continue.',
     },
 
     loadingAccount: 'Loading your account…',
@@ -281,6 +280,7 @@ export const en = {
   profileFields: {
     fullName: 'Full name',
     fullNamePlaceholder: 'The name you go by in the interview',
+    fullNameFallback: (name: string) => `Optional - leave empty to go by ${name}`,
     profile: 'Profile',
     profileKinds: 'CV, resume, LinkedIn, etc.',
     profilePlaceholder:
@@ -559,8 +559,6 @@ export const en = {
     checks: {
       configUnavailable:
         'Could not load your saved configuration. Reconnecting - try again in a moment.',
-      nameMissing: 'Full name is not set',
-      profileMissing: 'Profile data is not set',
       deviceNotFound: (deviceName: string) => `Audio input device "${deviceName}" is not found`,
     },
     startFailed: 'Failed to start assistant',
@@ -844,6 +842,10 @@ export const en = {
     title: 'No interview context set',
     description:
       'Suggestions will be written from your profile alone, without knowing the role you are interviewing for.',
+    descriptionNoProfile:
+      'Suggestions will be general, without your CV or the role you are interviewing for.',
+    noProfile:
+      'No CV on your account, so answers stay general and invent nothing about you. Add it for answers about your own experience.',
     hint: 'Add the job description, notes from earlier rounds, a cover letter, or anything else about this interview for answers tailored to it.',
     edit: 'Add context',
     proceed: 'Start anyway',

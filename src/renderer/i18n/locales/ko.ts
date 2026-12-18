@@ -41,7 +41,8 @@ export const ko: Translation = {
       profile: {
         label: '프로필',
         title: '자기소개를 해 주세요',
-        description: '제안은 회원님의 경력을 바탕으로 작성되므로 필수 항목입니다.',
+        description:
+          '제안은 회원님의 경력을 바탕으로 작성됩니다. 선택 사항: 입력하지 않으면 답변이 일반적인 내용으로 작성됩니다.',
       },
       context: {
         label: '채용 정보',
@@ -74,8 +75,6 @@ export const ko: Translation = {
 
     blocked: {
       accountUnreachable: '계정에 연결할 수 없어 여기에 입력한 내용은 아직 저장할 수 없습니다.',
-      needName: '계속하려면 이름을 입력하세요.',
-      needProfile: '계속하려면 프로필을 입력하세요.',
     },
 
     loadingAccount: '계정을 불러오는 중…',
@@ -260,6 +259,7 @@ export const ko: Translation = {
   profileFields: {
     fullName: '이름',
     fullNamePlaceholder: '면접에서 사용하는 이름',
+    fullNameFallback: (name: string) => `선택 사항 - 비워 두면 ${name}(으)로 표시됩니다`,
     profile: '프로필',
     profileKinds: '이력서, 경력기술서, LinkedIn 등',
     profilePlaceholder:
@@ -525,8 +525,6 @@ export const ko: Translation = {
     checks: {
       configUnavailable:
         '저장된 설정을 불러오지 못했습니다. 다시 연결하는 중입니다 - 잠시 후 다시 시도하세요.',
-      nameMissing: '이름이 설정되지 않았습니다',
-      profileMissing: '프로필이 설정되지 않았습니다',
       deviceNotFound: (deviceName: string) =>
         `오디오 입력 장치 “${deviceName}”을(를) 찾을 수 없습니다`,
     },
@@ -800,6 +798,9 @@ export const ko: Translation = {
   contextReminder: {
     title: '면접 배경 정보가 설정되지 않았습니다',
     description: '지원하는 직무를 모른 채 프로필만으로 제안이 작성됩니다.',
+    descriptionNoProfile: '이력서와 지원 직무 정보가 없어 제안이 일반적인 내용으로 작성됩니다.',
+    noProfile:
+      '계정에 이력서가 없어 답변은 일반적인 내용으로 작성되며 사용자에 대해 지어내지 않습니다. 본인 경험에 맞는 답변을 받으려면 추가하세요.',
     hint: '채용 공고, 이전 면접 메모, 자기소개서 등 이번 면접에 관한 정보를 추가하면 더 잘 맞는 답변을 받을 수 있습니다.',
     edit: '배경 정보 추가',
     proceed: '그냥 시작',

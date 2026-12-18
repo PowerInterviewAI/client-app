@@ -87,7 +87,12 @@ export default function TitlebarMenu({
   // The first code point, not `charAt(0)`: a name that opens on an emoji or any character outside
   // the BMP would otherwise render half a surrogate pair - a replacement box - in the avatar.
   const initial = (
-    Array.from(appState?.interviewConfig?.fullName?.trim() || email || '?')[0] ?? '?'
+    Array.from(
+      appState?.interviewConfig?.fullName?.trim() ||
+        appState?.accountUsername?.trim() ||
+        email ||
+        '?'
+    )[0] ?? '?'
   ).toUpperCase();
 
   const handleSignOut = async () => {

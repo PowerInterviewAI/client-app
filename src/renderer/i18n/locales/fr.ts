@@ -45,7 +45,7 @@ export const fr: Translation = {
         label: 'Profil',
         title: 'Présentez-vous',
         description:
-          'Les suggestions s’appuient sur votre expérience, ce champ est donc obligatoire.',
+          'Les suggestions s’appuient sur votre expérience. Facultatif : sans elle, les réponses restent générales.',
       },
       context: {
         label: 'Contexte du poste',
@@ -78,8 +78,6 @@ export const fr: Translation = {
     blocked: {
       accountUnreachable:
         'Votre compte est inaccessible : rien de ce que vous saisissez ici ne peut encore être enregistré.',
-      needName: 'Ajoutez votre nom complet pour continuer.',
-      needProfile: 'Ajoutez votre profil pour continuer.',
     },
 
     loadingAccount: 'Chargement de votre compte…',
@@ -274,6 +272,7 @@ export const fr: Translation = {
   profileFields: {
     fullName: 'Nom complet',
     fullNamePlaceholder: 'Le nom que vous utilisez pendant l’entretien',
+    fullNameFallback: (name: string) => `Facultatif - laissez vide pour utiliser ${name}`,
     profile: 'Profil',
     profileKinds: 'CV, profil LinkedIn, etc.',
     profilePlaceholder:
@@ -557,8 +556,6 @@ export const fr: Translation = {
     checks: {
       configUnavailable:
         'Impossible de charger vos réglages enregistrés. Reconnexion : réessayez dans un instant.',
-      nameMissing: 'Le nom complet n’est pas renseigné',
-      profileMissing: 'Les données du profil ne sont pas renseignées',
       deviceNotFound: (deviceName: string) =>
         `Périphérique d’entrée audio « ${deviceName} » introuvable`,
     },
@@ -836,6 +833,9 @@ export const fr: Translation = {
     title: 'Aucun contexte d’entretien',
     description:
       'Les suggestions seront rédigées à partir de votre profil seul, sans connaître le poste visé.',
+    descriptionNoProfile: 'Les suggestions resteront générales, sans votre CV ni le poste visé.',
+    noProfile:
+      'Aucun CV sur votre compte : les réponses restent générales et n’inventent rien sur vous. Ajoutez-le pour des réponses sur votre propre expérience.',
     hint: 'Ajoutez l’offre d’emploi, des notes des tours précédents, une lettre de motivation ou tout autre élément sur cet entretien pour des réponses adaptées.',
     edit: 'Ajouter un contexte',
     proceed: 'Démarrer quand même',

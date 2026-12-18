@@ -7,6 +7,7 @@ import { LLMApi } from '../api/llm.js';
 import { configStore } from '../store/config.store.js';
 import { ExportFormat } from '../types/export.js';
 import { GenerateSummarizeRequest } from '../types/llm.js';
+import { candidateName } from '../utils/candidate-name.js';
 import { buildExportMarkdown, generateExportFilename } from '../utils/export-markdown.js';
 import { buildMockExportMarkdown } from '../utils/export-mock-markdown.js';
 import { uiStrings } from '../utils/ui-strings.js';
@@ -50,7 +51,8 @@ class ToolsService {
 
   async exportTranscript(format: ExportFormat = 'docx'): Promise<string | null> {
     // Prepare request data
-    const username = appStateService.getState().interviewConfig.fullName;
+    const state = appStateService.getState();
+    const username = candidateName(state.interviewConfig.fullName, state.accountUsername);
     const transcripts = appStateService.getState().transcripts;
     const suggestions = appStateService.getState().liveSuggestions;
 
