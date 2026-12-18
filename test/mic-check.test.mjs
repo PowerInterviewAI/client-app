@@ -373,9 +373,9 @@ export async function run(userDataDir) {
   );
   const liveSource = readSource(LIVE);
   check(
-    'the service records who was heard and resets on a device change',
+    'the service records who was heard and resets on a device change, not on a recovery',
     /if \(payload\.channel === 'ch_1'\) this\.hearing\.lastSelfAt = now;/.test(liveSource) &&
-      /previous\?\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\);\s*\/\/[^\n]*\n\s*this\.hearing\.judgedFrom = Date\.now\(\);/.test(
+      /previous\?\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\);\s*\/\/[^\n]*\n\s*if \(changed\) this\.hearing\.judgedFrom = Date\.now\(\);/.test(
         liveSource
       )
   );

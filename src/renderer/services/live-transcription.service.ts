@@ -1298,6 +1298,9 @@ class LiveTranscriptionService {
   async setAudioInputDevice(deviceName: string): Promise<void> {
     const channel = this.micChannel;
     if (!channel) return;
+    // A recovery re-acquires the same device. Only a real change earns a fresh unheard window: a
+    // muted microphone is recovered every minute or so, and that must not keep resetting it.
+    const changed = deviceName !== this.micDeviceName;
     // Remembered so a lost microphone is re-acquired on the device the user picked.
     this.micDeviceName = deviceName;
 
@@ -1325,7 +1328,7 @@ class LiveTranscriptionService {
     this.micStream = nextStream;
     previous?.getTracks().forEach((track) => track.stop());
     // A new microphone gets a full window of its own before it is questioned.
-    this.hearing.judgedFrom = Date.now();
+    if (changed) this.hearing.judgedFrom = Date.now();
   }
 
   async stop(): Promise<void> {
