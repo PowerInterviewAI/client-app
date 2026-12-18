@@ -439,8 +439,17 @@ audio, and all of it was cancelled.
 
 Nothing asks for headphones. A notice used to, before every live and mock session.
 
+**Neither a full name nor a profile is required to start**, live or mock: requiring them sent new
+accounts to a form before they had seen an interview. The name falls back to the signup username,
+capitalised (`candidateName` in [candidate-name.ts](src/main/utils/candidate-name.ts), import-free so
+the renderer shares it). An empty profile is sent as `NO_PROFILE_NOTE` (`profileForRequest`), which
+keeps answers general and forbids invented employers, projects and numbers: an empty
+`[CANDIDATE PROFILE]` block invites the model to make up a background the candidate reads aloud as
+their own. Neither fallback is stored, so `hasProfileData` stays false and the context reminder
+before every start says the answers will be general. `test/optional-profile.test.mjs` pins it.
+
 **Everything a live start asks is asked on the home screen, and `/main` opens only after it**
-([live-start-flow.tsx](src/renderer/components/custom/live-start-flow.tsx)): the account, profile and
+([live-start-flow.tsx](src/renderer/components/custom/live-start-flow.tsx)): the account and
 credit checks, the context reminder, the screen capture notice, the save prompt, the macOS
 permissions and, last, the microphone check. It all used to run on `/main` after arriving, so a
 missing profile or a microphone nobody could hear was found on a console with nothing to do but go
