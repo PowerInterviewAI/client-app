@@ -82,11 +82,10 @@ export function useMicUnheardWatch() {
       const next = liveTranscriptionService.getMicStream();
       setStream((prev) => (prev === next ? prev : next));
       const hearing = liveTranscriptionService.getHearing();
-      // A lost capture has its own warning on the signal pill, and its own recovery.
-      const silent =
-        hearing !== null &&
-        !liveTranscriptionService.getInputState('mic').stalled &&
-        micUnheard(hearing, Date.now());
+      // Not held back while the capture is lost: a muted microphone reads as lost and is
+      // recovered every minute or so, and excluding those moments raised and withdrew the toast
+      // with each cycle. The signal pill already ranks a lost capture above this.
+      const silent = hearing !== null && micUnheard(hearing, Date.now());
       const state: MicUnheard =
         silent && hearing
           ? lastSoundAt.current > heardFrom(hearing)
