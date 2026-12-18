@@ -306,6 +306,63 @@ export async function run(userDataDir) {
   );
   check('mic-check is a socket kind', /SessionKind = [^;]*'mic-check'/.test(readSource(LIVE)));
 
+  // In the interview: a microphone that turns nothing into words is questioned, a listener is not.
+  const UNHEARD = new URL('../src/renderer/lib/mic-unheard.ts', import.meta.url);
+  const {
+    micUnheard,
+    MIC_UNHEARD_WARN_MS: WARN,
+    MIC_UNHEARD_INTERVIEWER_QUIET_MS: QUIET,
+  } = await loadModule(userDataDir, UNHEARD, 'mic-unheard');
+  const start = 1_000_000;
+  const at = (ms) => start + ms;
+  check(
+    'never questioned before the interviewer has spoken',
+    !micUnheard({ judgedFrom: start, lastSelfAt: null, lastOtherAt: null }, at(WARN * 5))
+  );
+  check(
+    'questioned once the interviewer spoke and nothing came back for the window',
+    micUnheard({ judgedFrom: start, lastSelfAt: null, lastOtherAt: at(10_000) }, at(WARN))
+  );
+  check(
+    'not while the interviewer is still talking',
+    !micUnheard(
+      { judgedFrom: start, lastSelfAt: null, lastOtherAt: at(WARN - 1000) },
+      at(WARN - 1000 + QUIET - 1)
+    )
+  );
+  check(
+    'not when the candidate spoke after the interviewer',
+    !micUnheard(
+      { judgedFrom: start, lastSelfAt: at(20_000), lastOtherAt: at(10_000) },
+      at(WARN * 2)
+    )
+  );
+  check(
+    'a recent word from the candidate restarts the window',
+    !micUnheard({ judgedFrom: start, lastSelfAt: at(30_000), lastOtherAt: at(40_000) }, at(WARN))
+  );
+  check(
+    'a new microphone gets a window of its own',
+    !micUnheard(
+      { judgedFrom: at(WARN), lastSelfAt: null, lastOtherAt: at(WARN + 1000) },
+      at(WARN + 30_000)
+    )
+  );
+  const liveSource = readSource(LIVE);
+  check(
+    'the service records who was heard and resets on a device change',
+    /if \(payload\.channel === 'ch_1'\) this\.hearing\.lastSelfAt = Date\.now\(\);/.test(
+      liveSource
+    ) &&
+      /previous\?\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\);\s*\/\/[^\n]*\n\s*this\.hearing\.judgedFrom = Date\.now\(\);/.test(
+        liveSource
+      )
+  );
+  check(
+    'the watch runs from the control panel, whose hooks run in stealth too',
+    readSource(CONTROL_PANEL).includes('useMicUnheardWatch();')
+  );
+
   // The default microphone is the system's, not the first in the list, matched by its label.
   const { filterAudioDevices, defaultMicrophoneName, aliasReplacement, nextMicCheckKey } =
     await loadModule(userDataDir, DEVICES, 'audio-devices');

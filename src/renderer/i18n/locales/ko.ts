@@ -322,6 +322,14 @@ export const ko: Translation = {
       '아직 목소리가 들리지 않았습니다. 마이크가 잘못 선택되었다면 앱에서도 답변이 들리지 않습니다.',
   },
 
+  micUnheard: {
+    title: '한동안 목소리가 들리지 않았습니다',
+    hint: '답변하고 있었다면 앱에 마이크 소리가 들리지 않는 것입니다. 다른 마이크를 사용해 보세요.',
+    stealthHint: (combo: string) =>
+      `답변하고 있었다면 앱에 마이크 소리가 들리지 않는 것입니다. ${combo} 키로 스텔스 모드를 끄고 마이크를 바꾸세요.`,
+    change: '마이크 변경',
+  },
+
   suggestionModeField: {
     label: '제안 스타일',
     hintOnly: '힌트만',
@@ -523,6 +531,9 @@ export const ko: Translation = {
       inputLost: '오디오 없음 - 복구 중…',
       reconnectingHint: '전사 연결이 끊어졌습니다 - 자동으로 다시 연결하는 중',
       lostHint: '다른 앱이 마이크나 스피커를 사용하고 있을 수 있습니다.',
+      unheard: '목소리가 들리지 않음',
+      unheardHint:
+        '한동안 마이크에서 말소리가 인식되지 않았습니다. 말하고 있었다면 다른 마이크를 선택하세요.',
       meterHint:
         '각 입력이 소리를 받으면 막대가 움직입니다. 말하는 동안 내 막대가 움직이지 않으면 다른 마이크를 선택하세요.',
     },
@@ -532,6 +543,7 @@ export const ko: Translation = {
     options: '오디오 옵션',
     optionsSwapFailed: '오디오 옵션 - 마이크를 바꾸지 못해 이전 마이크를 계속 사용합니다',
     optionsDeviceNotFound: '오디오 옵션 - 선택한 마이크를 찾을 수 없습니다',
+    optionsUnheard: '오디오 옵션 - 한동안 마이크에서 말소리가 인식되지 않음',
     dialogTitle: '오디오 옵션',
     dialogDescription: '말할 때 사용하는 마이크를 선택하세요.',
     microphone: '마이크',
@@ -539,6 +551,8 @@ export const ko: Translation = {
     switching: '마이크를 바꾸는 중…',
     swapFailed: (deviceName: string) =>
       `${deviceName}(으)로 바꾸지 못했습니다. 이 면접은 이전 마이크를 계속 사용합니다. 사용하려면 어시스턴트를 중지했다가 다시 시작하세요.`,
+    unheard:
+      '이 마이크에서 한동안 말소리가 인식되지 않았습니다. 말하고 있었다면 다른 마이크를 선택하세요.',
     takesEffectImmediately: '바로 적용됩니다. 전사는 계속 진행됩니다.',
   },
 

@@ -324,6 +324,14 @@ export const ja: Translation = {
     skipWarning: 'まだ声が聞こえていません。マイクが違う場合、アプリでも回答が聞き取れません。',
   },
 
+  micUnheard: {
+    title: 'しばらく声が聞こえていません',
+    hint: '回答していた場合、アプリにマイクの音声が届いていません。別のマイクを試してください。',
+    stealthHint: (combo: string) =>
+      `回答していた場合、アプリにマイクの音声が届いていません。${combo} でステルスモードを終了して変更してください。`,
+    change: 'マイクを変更',
+  },
+
   suggestionModeField: {
     label: '提案のスタイル',
     hintOnly: 'ヒントのみ',
@@ -529,6 +537,9 @@ export const ja: Translation = {
       inputLost: '音声なし - 復旧中…',
       reconnectingHint: '文字起こしの接続が切れました - 自動で再接続しています',
       lostHint: '別のアプリがマイクまたはスピーカーを使用している可能性があります。',
+      unheard: '声が聞こえません',
+      unheardHint:
+        'しばらくマイクから言葉が届いていません。話していた場合は、別のマイクを選んでください。',
       meterHint:
         '各入力が音を拾うとバーが動きます。話しているのに自分のバーが動かない場合は、別のマイクを選んでください。',
     },
@@ -538,6 +549,7 @@ export const ja: Translation = {
     options: 'オーディオ設定',
     optionsSwapFailed: 'オーディオ設定 - マイクを切り替えられず、以前のマイクを使用中です',
     optionsDeviceNotFound: 'オーディオ設定 - 選択したマイクが見つかりません',
+    optionsUnheard: 'オーディオ設定 - しばらくマイクから言葉が届いていません',
     dialogTitle: 'オーディオ設定',
     dialogDescription: '話すときに使うマイクを選択してください。',
     microphone: 'マイク',
@@ -545,6 +557,8 @@ export const ja: Translation = {
     switching: 'マイクを切り替えています…',
     swapFailed: (deviceName: string) =>
       `${deviceName} に切り替えられませんでした。この面接では以前のマイクを使い続けています。使用するにはアシスタントを停止して再開してください。`,
+    unheard:
+      'このマイクからしばらく言葉が届いていません。話していた場合は、別のマイクを選んでください。',
     takesEffectImmediately: 'すぐに反映されます。文字起こしは止まりません。',
   },
 

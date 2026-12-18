@@ -340,6 +340,14 @@ export const fr: Translation = {
       'Nous ne vous avons pas encore entendu. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
   },
 
+  micUnheard: {
+    title: 'Nous ne vous entendons plus depuis un moment',
+    hint: 'Si vous avez répondu, l’application n’entend pas votre micro. Essayez-en un autre.',
+    stealthHint: (combo: string) =>
+      `Si vous avez répondu, l’application n’entend pas votre micro. Appuyez sur ${combo} pour quitter le mode furtif et le changer.`,
+    change: 'Changer de micro',
+  },
+
   suggestionModeField: {
     label: 'Style des suggestions',
     hintOnly: 'Indices seulement',
@@ -549,6 +557,9 @@ export const fr: Translation = {
       inputLost: 'aucun son - récupération…',
       reconnectingHint: 'Connexion de transcription perdue - reconnexion automatique',
       lostHint: 'Une autre application a peut-être pris le micro ou les haut-parleurs.',
+      unheard: 'Ne vous entend pas',
+      unheardHint:
+        'Aucun mot de votre micro depuis un moment. Si vous avez parlé, choisissez un autre micro.',
       meterHint:
         'Les barres bougent quand chaque entrée capte du son. Si les vôtres restent immobiles pendant que vous parlez, choisissez un autre micro.',
     },
@@ -558,6 +569,7 @@ export const fr: Translation = {
     options: 'Options audio',
     optionsSwapFailed: 'Options audio : impossible de changer de micro, le précédent reste utilisé',
     optionsDeviceNotFound: 'Options audio : le micro choisi est introuvable',
+    optionsUnheard: 'Options audio - aucun mot du micro depuis un moment',
     dialogTitle: 'Options audio',
     dialogDescription: 'Choisissez le micro dans lequel vous parlez.',
     microphone: 'Micro',
@@ -565,6 +577,8 @@ export const fr: Translation = {
     switching: 'Changement de micro…',
     swapFailed: (deviceName: string) =>
       `Impossible de passer à ${deviceName}. Cet entretien utilise toujours le micro précédent. Arrêtez puis relancez l’assistant pour l’utiliser.`,
+    unheard:
+      'Aucun mot n’arrive de ce micro depuis un moment. Si vous avez parlé, choisissez-en un autre.',
     takesEffectImmediately: 'S’applique immédiatement. La transcription continue.',
   },
 

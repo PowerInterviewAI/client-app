@@ -336,6 +336,14 @@ export const es: Translation = {
       'Aún no te hemos oído. Si es el micrófono equivocado, la app tampoco oirá tus respuestas.',
   },
 
+  micUnheard: {
+    title: 'Hace un rato que no te oímos',
+    hint: 'Si has estado respondiendo, la app no oye tu micrófono. Prueba con otro.',
+    stealthHint: (combo: string) =>
+      `Si has estado respondiendo, la app no oye tu micrófono. Pulsa ${combo} para salir del modo sigiloso y cambiarlo.`,
+    change: 'Cambiar micrófono',
+  },
+
   suggestionModeField: {
     label: 'Estilo de las sugerencias',
     hintOnly: 'Solo pistas',
@@ -541,6 +549,9 @@ export const es: Translation = {
       inputLost: 'sin audio - recuperando…',
       reconnectingHint: 'Se perdió la conexión de transcripción - reconectando automáticamente',
       lostHint: 'Es posible que otra aplicación haya tomado el micrófono o los altavoces.',
+      unheard: 'No te oye',
+      unheardHint:
+        'Hace un rato que no llegan palabras de tu micrófono. Si has estado hablando, elige otro micrófono.',
       meterHint:
         'Las barras se mueven cuando cada entrada capta sonido. Si las tuyas no se mueven mientras hablas, elige otro micrófono.',
     },
@@ -551,6 +562,7 @@ export const es: Translation = {
     optionsSwapFailed:
       'Opciones de audio: no se pudo cambiar de micrófono, se sigue usando el anterior',
     optionsDeviceNotFound: 'Opciones de audio: no se encontró el micrófono seleccionado',
+    optionsUnheard: 'Opciones de audio - hace un rato que no llegan palabras del micrófono',
     dialogTitle: 'Opciones de audio',
     dialogDescription: 'Elige el micrófono por el que hablas.',
     microphone: 'Micrófono',
@@ -558,6 +570,8 @@ export const es: Translation = {
     switching: 'Cambiando de micrófono…',
     swapFailed: (deviceName: string) =>
       `No se pudo cambiar a ${deviceName}. Esta entrevista sigue usando el micrófono anterior. Detén e inicia el asistente para usarlo.`,
+    unheard:
+      'Hace un rato que no llegan palabras de este micrófono. Si has estado hablando, elige otro.',
     takesEffectImmediately: 'Se aplica al instante. La transcripción sigue funcionando.',
   },
 

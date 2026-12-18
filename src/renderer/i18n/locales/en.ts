@@ -344,6 +344,14 @@ export const en = {
       'We have not heard you yet. If this is the wrong microphone, the app will not hear your answers either.',
   },
 
+  micUnheard: {
+    title: 'We have not heard you for a while',
+    hint: 'If you have been answering, the app is not hearing your microphone. Try another one.',
+    stealthHint: (combo: string) =>
+      `If you have been answering, the app is not hearing your microphone. Press ${combo} to leave stealth mode and change it.`,
+    change: 'Change microphone',
+  },
+
   suggestionModeField: {
     label: 'Suggestion style',
     hintOnly: 'Hint-only',
@@ -553,6 +561,9 @@ export const en = {
       inputLost: 'no audio - recovering…',
       reconnectingHint: 'Transcription connection dropped - reconnecting automatically',
       lostHint: 'Another app may have taken the microphone or speakers.',
+      unheard: 'Not hearing you',
+      unheardHint:
+        'No words from your microphone for a while. If you have been speaking, choose another microphone.',
       meterHint:
         'The bars move when each input picks up sound. If yours stay still while you talk, choose another microphone.',
     },
@@ -562,6 +573,7 @@ export const en = {
     options: 'Audio options',
     optionsSwapFailed: 'Audio options - could not switch microphone, still using the previous one',
     optionsDeviceNotFound: 'Audio options - the selected microphone was not found',
+    optionsUnheard: 'Audio options - no words heard from the microphone for a while',
     dialogTitle: 'Audio Options',
     dialogDescription: 'Choose the microphone you speak into.',
     microphone: 'Microphone',
@@ -569,6 +581,8 @@ export const en = {
     switching: 'Switching microphone…',
     swapFailed: (deviceName: string) =>
       `Could not switch to ${deviceName}. This interview is still using the previous microphone. Stop and start the assistant to use it.`,
+    unheard:
+      'No words have come through from this microphone for a while. If you have been speaking, pick another one.',
     takesEffectImmediately: 'Takes effect immediately. Transcription keeps running.',
   },
 

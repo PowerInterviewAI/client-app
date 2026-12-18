@@ -9,6 +9,7 @@ import { useConfigStore } from '@/hooks/use-config-store';
 import { useEndLiveSession } from '@/hooks/use-end-live-session';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
 import { useLowBalanceWarning } from '@/hooks/use-low-balance-warning';
+import { useMicUnheardWatch } from '@/hooks/use-mic-unheard';
 import { useT } from '@/i18n';
 import { errorText } from '@/lib/error-text';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
@@ -40,6 +41,7 @@ export default function ControlPanel() {
   const { devices: audioInputDevices, ready: audioDevicesReady } = useAudioInputDevices();
 
   useLowBalanceWarning(runningState === RunningState.Running);
+  useMicUnheardWatch();
 
   // The backend closed the live sockets because the balance ran out. Subscribed here rather than
   // on the page because this is where `endLiveSession` lives, and these hooks still run in stealth
@@ -259,7 +261,6 @@ export default function ControlPanel() {
           <ZoomControl />
         </div>
       </div>
-
     </>
   );
 }

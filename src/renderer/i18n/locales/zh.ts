@@ -308,6 +308,14 @@ export const zh: Translation = {
     skipWarning: '还没有听到你的声音。如果麦克风选错了，应用也听不到你的回答。',
   },
 
+  micUnheard: {
+    title: '已经有一阵没听到你的声音了',
+    hint: '如果你一直在回答，说明应用听不到你的麦克风。请换一个试试。',
+    stealthHint: (combo: string) =>
+      `如果你一直在回答，说明应用听不到你的麦克风。按 ${combo} 退出隐身模式后更换。`,
+    change: '更换麦克风',
+  },
+
   suggestionModeField: {
     label: '建议样式',
     hintOnly: '仅要点',
@@ -501,6 +509,8 @@ export const zh: Translation = {
       inputLost: '无音频 - 正在恢复…',
       reconnectingHint: '转录连接已断开 - 正在自动重新连接',
       lostHint: '可能有其他应用占用了麦克风或扬声器。',
+      unheard: '听不到你',
+      unheardHint: '麦克风已有一阵没有识别到语音。如果你一直在说话，请换一个麦克风。',
       meterHint: '每个输入收到声音时条形会跳动。如果你说话时自己的条形不动，请换一个麦克风。',
     },
   },
@@ -509,6 +519,7 @@ export const zh: Translation = {
     options: '音频选项',
     optionsSwapFailed: '音频选项 - 无法切换麦克风，仍在使用之前的麦克风',
     optionsDeviceNotFound: '音频选项 - 找不到所选麦克风',
+    optionsUnheard: '音频选项 - 麦克风已有一阵没有识别到语音',
     dialogTitle: '音频选项',
     dialogDescription: '选择你说话时使用的麦克风。',
     microphone: '麦克风',
@@ -516,6 +527,7 @@ export const zh: Translation = {
     switching: '正在切换麦克风…',
     swapFailed: (deviceName: string) =>
       `无法切换到 ${deviceName}。本次面试仍在使用之前的麦克风。停止并重新启动助手后即可使用它。`,
+    unheard: '这个麦克风已有一阵没有识别到语音。如果你一直在说话，请换一个。',
     takesEffectImmediately: '立即生效，转录不会中断。',
   },
 

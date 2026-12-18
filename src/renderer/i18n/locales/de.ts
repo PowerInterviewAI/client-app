@@ -333,6 +333,14 @@ export const de: Translation = {
       'Wir haben dich noch nicht gehört. Ist es das falsche Mikrofon, hört die App deine Antworten auch nicht.',
   },
 
+  micUnheard: {
+    title: 'Wir haben dich eine Weile nicht gehört',
+    hint: 'Wenn du geantwortet hast, hört die App dein Mikrofon nicht. Probier ein anderes.',
+    stealthHint: (combo: string) =>
+      `Wenn du geantwortet hast, hört die App dein Mikrofon nicht. Drück ${combo}, um den Tarnmodus zu verlassen und es zu wechseln.`,
+    change: 'Mikrofon wechseln',
+  },
+
   suggestionModeField: {
     label: 'Stil der Vorschläge',
     hintOnly: 'Nur Stichpunkte',
@@ -544,6 +552,9 @@ export const de: Translation = {
       reconnectingHint:
         'Transkriptionsverbindung unterbrochen - wird automatisch wiederhergestellt',
       lostHint: 'Eine andere App hat möglicherweise Mikrofon oder Lautsprecher übernommen.',
+      unheard: 'Hört dich nicht',
+      unheardHint:
+        'Seit einer Weile keine Worte von deinem Mikrofon. Wenn du gesprochen hast, wähl ein anderes Mikrofon.',
       meterHint:
         'Die Balken bewegen sich, wenn ein Eingang Ton empfängt. Bleiben Ihre still, während Sie sprechen, wählen Sie ein anderes Mikrofon.',
     },
@@ -554,6 +565,7 @@ export const de: Translation = {
     optionsSwapFailed:
       'Audio-Optionen - Mikrofonwechsel fehlgeschlagen, das bisherige wird weiter genutzt',
     optionsDeviceNotFound: 'Audio-Optionen - das gewählte Mikrofon wurde nicht gefunden',
+    optionsUnheard: 'Audiooptionen - seit einer Weile keine Worte vom Mikrofon',
     dialogTitle: 'Audio-Optionen',
     dialogDescription: 'Wähle das Mikrofon, in das du sprichst.',
     microphone: 'Mikrofon',
@@ -561,6 +573,8 @@ export const de: Translation = {
     switching: 'Mikrofon wird gewechselt…',
     swapFailed: (deviceName: string) =>
       `Wechsel zu ${deviceName} fehlgeschlagen. Dieses Interview nutzt weiter das bisherige Mikrofon. Beende und starte den Assistenten, um es zu verwenden.`,
+    unheard:
+      'Von diesem Mikrofon kommen seit einer Weile keine Worte an. Wenn du gesprochen hast, wähl ein anderes.',
     takesEffectImmediately: 'Wirkt sofort. Die Transkription läuft weiter.',
   },
 

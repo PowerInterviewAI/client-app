@@ -1,6 +1,7 @@
 import { useConfigStore } from '@/hooks/use-config-store';
 import { currentTranslation } from '@/i18n';
 import { isMac } from '@/lib/consts';
+import type { MicHearing } from '@/lib/mic-unheard';
 import { openSystemAudio } from '@/lib/system-audio';
 import { getElectron } from '@/lib/utils';
 import { DEFAULT_LANGUAGE, Language } from '@/types/language';
@@ -1110,6 +1111,9 @@ class LiveTranscriptionService {
   // tears the session down. Reporting it as well would run a stop alongside that teardown.
   private running = false;
 
+  // When words were last recognised on each channel, for `micUnheard`.
+  private hearing: MicHearing = { judgedFrom: 0, lastSelfAt: null, lastOtherAt: null };
+
   /** Subscribe to the running session being closed for credits. Returns the unsubscribe. */
   onOutOfCredits(listener: () => void): () => void {
     this.outOfCreditsListeners.add(listener);
@@ -1141,6 +1145,11 @@ class LiveTranscriptionService {
       connected: this.running && channel !== null && channel.connected,
       stalled: this.running && channel !== null && channel.stalled,
     };
+  }
+
+  /** When each side was last heard, or null when stopped. Read-only. */
+  getHearing(): MicHearing | null {
+    return this.running ? { ...this.hearing } : null;
   }
 
   /** Whether the session ended because a newer interview on this account replaced it. */
@@ -1183,6 +1192,10 @@ class LiveTranscriptionService {
       type: 'partial' | 'final';
       text: string;
     }) => {
+      if (payload.text.trim()) {
+        if (payload.channel === 'ch_1') this.hearing.lastSelfAt = Date.now();
+        else this.hearing.lastOtherAt = Date.now();
+      }
       await electron.transcription.ingest(payload);
     };
 
@@ -1205,6 +1218,7 @@ class LiveTranscriptionService {
     this.loopbackChannel = loopbackChannel;
     this.micChannel = micChannel;
     this.channels = [micChannel, loopbackChannel];
+    this.hearing = { judgedFrom: Date.now(), lastSelfAt: null, lastOtherAt: null };
     await Promise.all(this.channels.map((channel) => channel.start()));
     this.running = true;
   }
@@ -1296,6 +1310,8 @@ class LiveTranscriptionService {
 
     this.micStream = nextStream;
     previous?.getTracks().forEach((track) => track.stop());
+    // A new microphone gets a full window of its own before it is questioned.
+    this.hearing.judgedFrom = Date.now();
   }
 
   async stop(): Promise<void> {

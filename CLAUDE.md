@@ -463,6 +463,16 @@ app may not hear the answers either and becomes *Start anyway*; with words heard
 straight on. A skip never stores the device. `test/mic-check.test.mjs` pins the rule, the sentences
 and the order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
 
+**During a live interview the microphone is watched for the same failure** (`useMicUnheardWatch`,
+mounted in the control panel so it runs in stealth too). `micUnheard`
+([mic-unheard.ts](src/renderer/lib/mic-unheard.ts)) goes by recognised words, not the level, since a
+wrong microphone in the same room still moves a meter: the interviewer has spoken since the
+candidate last did, has then been quiet for `MIC_UNHEARD_INTERVIEWER_QUIET_MS`, and nothing has come
+from the microphone for `MIC_UNHEARD_WARN_MS`, counted from the start or the last device change. It
+raises one toast per silence with *Change microphone*, which opens the control bar's audio dialog
+(in stealth it names the hotkey instead, since the window takes no clicks), and marks the signal
+pill and the microphone button amber until a word is heard. A lost capture outranks it.
+
 **A release with the check has to ship after the backend that knows `kind=mic-check`** (backend
 #112). An older one reads any unknown kind as a live interview, so each check would be billed by
 the minute and take the account's interview lease, closing a session running elsewhere with 4409.

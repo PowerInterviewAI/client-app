@@ -1,6 +1,6 @@
 import { DialogDescription } from '@radix-ui/react-dialog';
 import { AlertTriangle, Loader, Mic } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { useAppState } from '@/hooks/use-app-state';
 import { defaultMicrophoneName } from '@/hooks/use-audio-devices';
 import { useAudioInputDevice } from '@/hooks/use-audio-input-device';
 import { useConfigStore } from '@/hooks/use-config-store';
+import { useMicUnheard } from '@/hooks/use-mic-unheard';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { RunningState } from '@/types/app-state';
@@ -48,7 +49,10 @@ export function AudioGroup({
   getDisabled,
 }: AudioGroupProps) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  // In a store so the no-voice warning can open it too (`useMicUnheardWatch`).
+  const open = useMicUnheard((s) => s.audioDialogOpen);
+  const setOpen = useMicUnheard((s) => s.setAudioDialogOpen);
+  const unheard = useMicUnheard((s) => s.unheard);
   const { runningState } = useAppState();
   const { config, updateConfig } = useConfigStore();
   const { deviceName, switching, failedDeviceName, setDevice, clearFailedDevice } =
@@ -94,6 +98,7 @@ export function AudioGroup({
   // the graph it would rewire is being built or torn down anyway.
   const disabled = getDisabled(runningState, false);
   const swapFailed = running && failedDeviceName !== null;
+  const micUnheard = running && unheard && !swapFailed;
 
   return (
     <div className="flex items-center">
@@ -114,7 +119,9 @@ export function AudioGroup({
                   ? t.audioGroup.optionsSwapFailed
                   : audioInputDeviceNotFound
                     ? t.audioGroup.optionsDeviceNotFound
-                    : t.audioGroup.options
+                    : micUnheard
+                      ? t.audioGroup.optionsUnheard
+                      : t.audioGroup.options
               }
               aria-busy={switching}
             >
@@ -137,6 +144,14 @@ export function AudioGroup({
             variant="destructive"
             aria-hidden="true"
             className="absolute -bottom-1 -right-1 h-4 min-w-4 rounded-full px-1 flex items-center justify-center text-[10px] border"
+          >
+            !
+          </Badge>
+        )}
+        {micUnheard && !audioInputDeviceNotFound && (
+          <Badge
+            aria-hidden="true"
+            className="absolute -bottom-1 -right-1 h-4 min-w-4 rounded-full border bg-amber-500 px-1 flex items-center justify-center text-[10px] text-white"
           >
             !
           </Badge>
@@ -192,6 +207,14 @@ export function AudioGroup({
                 >
                   <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                   <span>{t.audioGroup.swapFailed(failedDeviceName)}</span>
+                </p>
+              ) : micUnheard ? (
+                <p
+                  role="alert"
+                  className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400"
+                >
+                  <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{t.audioGroup.unheard}</span>
                 </p>
               ) : (
                 // Says what will not happen, which is the question a candidate mid-interview

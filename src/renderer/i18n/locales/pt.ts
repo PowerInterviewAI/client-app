@@ -328,6 +328,14 @@ export const pt: Translation = {
       'Ainda não ouvimos você. Se for o microfone errado, o app também não vai ouvir suas respostas.',
   },
 
+  micUnheard: {
+    title: 'Faz um tempo que não ouvimos você',
+    hint: 'Se você estava respondendo, o app não está ouvindo seu microfone. Tente outro.',
+    stealthHint: (combo: string) =>
+      `Se você estava respondendo, o app não está ouvindo seu microfone. Pressione ${combo} para sair do modo furtivo e trocá-lo.`,
+    change: 'Trocar microfone',
+  },
+
   suggestionModeField: {
     label: 'Estilo das sugestões',
     hintOnly: 'Só dicas',
@@ -533,6 +541,9 @@ export const pt: Translation = {
       inputLost: 'sem áudio - recuperando…',
       reconnectingHint: 'Conexão de transcrição perdida - reconectando automaticamente',
       lostHint: 'Outro aplicativo pode ter assumido o microfone ou os alto-falantes.',
+      unheard: 'Não está ouvindo você',
+      unheardHint:
+        'Faz um tempo que nenhuma palavra chega do seu microfone. Se você estava falando, escolha outro microfone.',
       meterHint:
         'As barras se movem quando cada entrada capta som. Se as suas ficarem paradas enquanto você fala, escolha outro microfone.',
     },
@@ -543,6 +554,7 @@ export const pt: Translation = {
     optionsSwapFailed:
       'Opções de áudio: não foi possível trocar o microfone, o anterior continua em uso',
     optionsDeviceNotFound: 'Opções de áudio: o microfone selecionado não foi encontrado',
+    optionsUnheard: 'Opções de áudio - nenhuma palavra do microfone faz um tempo',
     dialogTitle: 'Opções de áudio',
     dialogDescription: 'Escolha o microfone em que você fala.',
     microphone: 'Microfone',
@@ -550,6 +562,8 @@ export const pt: Translation = {
     switching: 'Trocando de microfone…',
     swapFailed: (deviceName: string) =>
       `Não foi possível trocar para ${deviceName}. Esta entrevista continua usando o microfone anterior. Pare e inicie o assistente para usá-lo.`,
+    unheard:
+      'Faz um tempo que nenhuma palavra chega deste microfone. Se você estava falando, escolha outro.',
     takesEffectImmediately: 'Vale na hora. A transcrição continua funcionando.',
   },
 
