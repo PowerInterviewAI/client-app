@@ -1112,7 +1112,12 @@ class LiveTranscriptionService {
   private running = false;
 
   // When words were last recognised on each channel, for `micUnheard`.
-  private hearing: MicHearing = { judgedFrom: 0, lastSelfAt: null, lastOtherAt: null };
+  private hearing: MicHearing = {
+    judgedFrom: 0,
+    lastSelfAt: null,
+    firstOtherAt: null,
+    lastOtherAt: null,
+  };
 
   /** Subscribe to the running session being closed for credits. Returns the unsubscribe. */
   onOutOfCredits(listener: () => void): () => void {
@@ -1193,8 +1198,12 @@ class LiveTranscriptionService {
       text: string;
     }) => {
       if (payload.text.trim()) {
-        if (payload.channel === 'ch_1') this.hearing.lastSelfAt = Date.now();
-        else this.hearing.lastOtherAt = Date.now();
+        const now = Date.now();
+        if (payload.channel === 'ch_1') this.hearing.lastSelfAt = now;
+        else {
+          this.hearing.firstOtherAt ??= now;
+          this.hearing.lastOtherAt = now;
+        }
       }
       await electron.transcription.ingest(payload);
     };
@@ -1218,7 +1227,12 @@ class LiveTranscriptionService {
     this.loopbackChannel = loopbackChannel;
     this.micChannel = micChannel;
     this.channels = [micChannel, loopbackChannel];
-    this.hearing = { judgedFrom: Date.now(), lastSelfAt: null, lastOtherAt: null };
+    this.hearing = {
+      judgedFrom: Date.now(),
+      lastSelfAt: null,
+      firstOtherAt: null,
+      lastOtherAt: null,
+    };
     await Promise.all(this.channels.map((channel) => channel.start()));
     this.running = true;
   }

@@ -115,7 +115,7 @@ export function LiveSignal({
   // is a reconnect with nothing lost; the tooltip still gives each input its own state.
   const reconnecting = !lost && (mic.health === 'reconnecting' || system.health === 'reconnecting');
   // Below both: a capture that is gone or a socket that is down explains the silence by itself.
-  const micUnheard = unheard && !lost && !reconnecting;
+  const micUnheard = unheard !== null && !lost && !reconnecting;
   // Both lost at once is not named after either: speakers taken in exclusive mode stall both
   // captures (#164), and "Microphone lost" there sends the candidate to change a microphone that
   // works.

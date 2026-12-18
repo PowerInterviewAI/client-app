@@ -98,7 +98,7 @@ export function AudioGroup({
   // the graph it would rewire is being built or torn down anyway.
   const disabled = getDisabled(runningState, false);
   const swapFailed = running && failedDeviceName !== null;
-  const micUnheard = running && unheard && !swapFailed;
+  const micUnheard = running && unheard !== null && !swapFailed;
 
   return (
     <div className="flex items-center">

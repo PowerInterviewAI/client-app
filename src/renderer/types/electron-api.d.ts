@@ -212,7 +212,7 @@ declare global {
         screenNeedsRelaunch: boolean;
       }>;
       requestMicrophone: () => Promise<boolean>;
-      openSettings: (pane: 'microphone' | 'screen') => Promise<void>;
+      openSettings: (pane: 'microphone' | 'screen' | 'sound') => Promise<void>;
       relaunch: () => Promise<void>;
     };
 

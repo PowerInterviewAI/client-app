@@ -29,15 +29,22 @@ export function registerPermissionHandlers(): void {
     return systemPreferences.askForMediaAccess('microphone');
   });
 
-  ipcMain.handle('permissions:open-settings', async (_event, pane: 'microphone' | 'screen') => {
-    const urls: Record<string, string> = {
-      microphone:
-        'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone',
-      screen:
-        'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
-    };
-    if (urls[pane]) await shell.openExternal(urls[pane]).catch(() => {});
-  });
+  // Fixed URLs per platform, never one from the renderer: `pane` only picks among them.
+  ipcMain.handle(
+    'permissions:open-settings',
+    async (_event, pane: 'microphone' | 'screen' | 'sound') => {
+      const urls: Partial<Record<NodeJS.Platform, Record<string, string>>> = {
+        darwin: {
+          microphone: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone',
+          screen: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
+          sound: 'x-apple.systempreferences:com.apple.preference.sound',
+        },
+        win32: { sound: 'ms-settings:sound' },
+      };
+      const url = urls[process.platform]?.[pane];
+      if (url) await shell.openExternal(url).catch(() => {});
+    }
+  );
 
   // macOS only applies a freshly-granted Screen Recording permission after the
   // app is relaunched, so the first capture otherwise fails silently.

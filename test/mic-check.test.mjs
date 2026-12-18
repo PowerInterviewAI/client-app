@@ -242,7 +242,7 @@ export async function run(userDataDir) {
   // A socket closed for the balance or by a newer session says so, rather than blaming the mic.
   check(
     'a refused check socket says why at once',
-    /onOutOfCredits: \(\) => \{[\s\S]*?setError\(new OutOfCreditsError\(replaced\)\.message\);\s*setPhase\('failed'\);/.test(
+    /onOutOfCredits: \(\) => \{[\s\S]*?setError\(new OutOfCreditsError\(replaced\)\.message\);\s*setUnverifiable\(true\);\s*setPhase\('failed'\);/.test(
       hook
     )
   );
@@ -263,7 +263,7 @@ export async function run(userDataDir) {
   // Skippable, but never silently past a microphone that has not been heard.
   check(
     'a skip with nothing heard warns first and stores no device',
-    /if \(nothingHeard && !skipWarned\) \{\s*setSkipWarned\(true\);\s*return;\s*\}\s*proceeded\.current = true;\s*setSkipWarned\(false\);\s*latest\.current\.onPassed\(\);/.test(
+    /if \(warnOnSkip && !skipWarned\) \{\s*setSkipWarned\(true\);\s*return;\s*\}\s*proceeded\.current = true;\s*setSkipWarned\(false\);\s*latest\.current\.onPassed\(\);/.test(
       readSource(DIALOG)
     ) && readSource(DIALOG).includes('data-mic-check-skip-warning')
   );
@@ -275,7 +275,28 @@ export async function run(userDataDir) {
   );
   check(
     'the no-words hint never shows beside words already heard',
-    hook.includes("hintDue: hintDue && phase === 'listening' && heard === '',")
+    hook.includes("const hintShown = hintDue && phase === 'listening' && heard === '';") &&
+      hook.includes('hintDue: hintShown,')
+  );
+  // Real people read the instructions, then the sentence: a hint or a skip sooner lands on
+  // people about to pass, and a skip that comes and goes moves under the pointer.
+  check(
+    'the hint waits 7 s and the skip 12 s, and the skip stays once offered',
+    hook.includes('export const MIC_CHECK_HINT_MS = 7_000;') &&
+      hook.includes('export const MIC_CHECK_SKIP_MS = 12_000;') &&
+      hook.includes('if ((hintShown || stopped) && !skipLatched) setSkipLatched(true);')
+  );
+  check(
+    'a check that could not run is not blamed on the microphone',
+    /setError\(currentTranslation\(\)\.micCheck\.unreachable\);\s*setUnverifiable\(true\);/.test(
+      hook
+    ) && readSource(DIALOG).includes("const warnOnSkip = heard === '' && !unverifiable;")
+  );
+  check(
+    'the skip warning takes the footer, with Back',
+    /confirming \? \(\s*<div\s*role="alert"\s*data-mic-check-skip-warning/.test(
+      readSource(DIALOG)
+    ) && readSource(DIALOG).includes('onClick={() => setSkipWarned(false)}')
   );
   // A Mac without system audio: the system-wide canceller can feed silence, which no check passes.
   check(
@@ -296,7 +317,7 @@ export async function run(userDataDir) {
   // The socket's own retries run for most of a minute against a server that cannot be reached.
   check(
     'the check gives up connecting after MIC_CHECK_CONNECT_MS',
-    /setError\(currentTranslation\(\)\.micCheck\.unreachable\);\s*setPhase\('failed'\);\s*\}, MIC_CHECK_CONNECT_MS\);\s*starting = channel\.start\(\)/.test(
+    /setError\(currentTranslation\(\)\.micCheck\.unreachable\);\s*setUnverifiable\(true\);\s*setPhase\('failed'\);\s*\}, MIC_CHECK_CONNECT_MS\);\s*starting = channel\.start\(\)/.test(
       hook
     )
   );
@@ -311,51 +332,59 @@ export async function run(userDataDir) {
   const {
     micUnheard,
     MIC_UNHEARD_WARN_MS: WARN,
+    MIC_UNHEARD_FIRST_MS: FIRST,
     MIC_UNHEARD_INTERVIEWER_QUIET_MS: QUIET,
   } = await loadModule(userDataDir, UNHEARD, 'mic-unheard');
   const start = 1_000_000;
   const at = (ms) => start + ms;
+  const hearing = (self, first, last, judged = 0) => ({
+    judgedFrom: at(judged),
+    lastSelfAt: self === null ? null : at(self),
+    firstOtherAt: first === null ? null : at(first),
+    lastOtherAt: last === null ? null : at(last),
+  });
   check(
     'never questioned before the interviewer has spoken',
-    !micUnheard({ judgedFrom: start, lastSelfAt: null, lastOtherAt: null }, at(WARN * 5))
+    !micUnheard(hearing(null, null, null), at(WARN * 5))
   );
   check(
-    'questioned once the interviewer spoke and nothing came back for the window',
-    micUnheard({ judgedFrom: start, lastSelfAt: null, lastOtherAt: at(10_000) }, at(WARN))
+    'never heard: questioned 30 s after the interviewer first spoke, once they pause',
+    micUnheard(hearing(null, 1000, 5000), at(1000 + FIRST)) &&
+      !micUnheard(hearing(null, 1000, 5000), at(1000 + FIRST - 1))
   );
   check(
-    'not while the interviewer is still talking',
-    !micUnheard(
-      { judgedFrom: start, lastSelfAt: null, lastOtherAt: at(WARN - 1000) },
-      at(WARN - 1000 + QUIET - 1)
-    )
+    'never heard: not while the interviewer is still talking',
+    !micUnheard(hearing(null, 1000, 40_000), at(40_000 + QUIET - 1)) &&
+      micUnheard(hearing(null, 1000, 40_000), at(40_000 + QUIET))
+  );
+  check(
+    'heard once: a 60 s silence to think is not questioned, 90 s is',
+    !micUnheard(hearing(10_000, 0, 12_000), at(10_000 + 60_000)) &&
+      micUnheard(hearing(10_000, 0, 12_000), at(10_000 + WARN))
   );
   check(
     'not when the candidate spoke after the interviewer',
-    !micUnheard(
-      { judgedFrom: start, lastSelfAt: at(20_000), lastOtherAt: at(10_000) },
-      at(WARN * 2)
-    )
-  );
-  check(
-    'a recent word from the candidate restarts the window',
-    !micUnheard({ judgedFrom: start, lastSelfAt: at(30_000), lastOtherAt: at(40_000) }, at(WARN))
+    !micUnheard(hearing(20_000, 10_000, 10_000), at(WARN * 2))
   );
   check(
     'a new microphone gets a window of its own',
-    !micUnheard(
-      { judgedFrom: at(WARN), lastSelfAt: null, lastOtherAt: at(WARN + 1000) },
-      at(WARN + 30_000)
-    )
+    !micUnheard(hearing(0, 0, WARN + 1000, WARN), at(WARN + 60_000)) &&
+      micUnheard(hearing(0, 0, WARN + 1000, WARN), at(WARN + WARN))
   );
   const liveSource = readSource(LIVE);
   check(
     'the service records who was heard and resets on a device change',
-    /if \(payload\.channel === 'ch_1'\) this\.hearing\.lastSelfAt = Date\.now\(\);/.test(
-      liveSource
-    ) &&
+    /if \(payload\.channel === 'ch_1'\) this\.hearing\.lastSelfAt = now;/.test(liveSource) &&
       /previous\?\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\);\s*\/\/[^\n]*\n\s*this\.hearing\.judgedFrom = Date\.now\(\);/.test(
         liveSource
+      )
+  );
+  const watch = readSource(new URL('../src/renderer/hooks/use-mic-unheard.ts', import.meta.url));
+  check(
+    'a toast the candidate closed is not raised again for the same silence',
+    /if \(dismissed\.current\) return;/.test(watch) &&
+      /onDismiss: \(\) => \{\s*if \(useMicUnheard\.getState\(\)\.unheard\) dismissed\.current = true;/.test(
+        watch
       )
   );
   check(

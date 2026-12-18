@@ -1,28 +1,36 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { create } from 'zustand';
 
 import { useAppState } from '@/hooks/use-app-state';
 import useIsStealthMode from '@/hooks/use-is-stealth-mode';
+import { useMicLevel } from '@/hooks/use-mic-level';
 import { useT } from '@/i18n';
 import { Hotkey, HOTKEYS } from '@/lib/hotkeys';
-import { micUnheard } from '@/lib/mic-unheard';
+import { heardFrom, micUnheard } from '@/lib/mic-unheard';
 import { liveTranscriptionService } from '@/services/live-transcription.service';
 import { RunningState } from '@/types/app-state';
 
 const POLL_MS = 2000;
+const LEVEL_SAMPLE_MS = 200;
+// The mic check's threshold for sound, on the raw level: speech, not the noise floor, which the
+// session's noise suppression takes down further still.
+const SOUND_LEVEL = 0.02;
 const TOAST_ID = 'mic-unheard';
+
+/** No sound at all (a muted or wrong device), or sound that never became words. */
+export type MicUnheard = 'noSound' | 'noWords' | null;
 
 interface MicUnheardState {
   /** The running session has not recognised the candidate for a while. See `micUnheard`. */
-  unheard: boolean;
+  unheard: MicUnheard;
   /** The control bar's audio dialog, opened from the warning as well as from its button. */
   audioDialogOpen: boolean;
   setAudioDialogOpen: (open: boolean) => void;
 }
 
 export const useMicUnheard = create<MicUnheardState>((set) => ({
-  unheard: false,
+  unheard: null,
   audioDialogOpen: false,
   setAudioDialogOpen: (audioDialogOpen) => set({ audioDialogOpen }),
 }));
@@ -38,6 +46,9 @@ export const useMicUnheard = create<MicUnheardState>((set) => ({
  * changes. In stealth the window takes no clicks and the picker is not drawn, so the toast names
  * the hotkey that leaves it instead.
  *
+ * When to warn is decided on words (`micUnheard`); the level only says which of two things is
+ * wrong, since it cannot tell the candidate from a room.
+ *
  * Mounted once, in the control panel, whose hooks run in stealth as well.
  */
 export function useMicUnheardWatch() {
@@ -47,42 +58,73 @@ export function useMicUnheardWatch() {
   const running = runningState === RunningState.Running;
   const unheard = useMicUnheard((s) => s.unheard);
 
+  // The stream is swapped by a device change or a recovery, so it is polled with the rest.
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const levelRef = useMicLevel(stream);
+  const lastSoundAt = useRef(0);
+
+  useEffect(() => {
+    if (!stream) return;
+    const id = window.setInterval(() => {
+      if (levelRef.current > SOUND_LEVEL) lastSoundAt.current = Date.now();
+    }, LEVEL_SAMPLE_MS);
+    return () => window.clearInterval(id);
+  }, [stream, levelRef]);
+
   useEffect(() => {
     if (!running) {
-      useMicUnheard.setState({ unheard: false });
+      setStream(null);
+      lastSoundAt.current = 0;
+      useMicUnheard.setState({ unheard: null });
       return;
     }
     const poll = () => {
+      const next = liveTranscriptionService.getMicStream();
+      setStream((prev) => (prev === next ? prev : next));
       const hearing = liveTranscriptionService.getHearing();
       // A lost capture has its own warning on the signal pill, and its own recovery.
-      const next =
+      const silent =
         hearing !== null &&
         !liveTranscriptionService.getInputState('mic').stalled &&
         micUnheard(hearing, Date.now());
-      if (next !== useMicUnheard.getState().unheard) useMicUnheard.setState({ unheard: next });
+      const state: MicUnheard =
+        silent && hearing
+          ? lastSoundAt.current > heardFrom(hearing)
+            ? 'noWords'
+            : 'noSound'
+          : null;
+      if (state !== useMicUnheard.getState().unheard) useMicUnheard.setState({ unheard: state });
     };
     poll();
     const id = window.setInterval(poll, POLL_MS);
     return () => window.clearInterval(id);
   }, [running]);
 
+  // Closed by the candidate: not raised again for the same silence, whatever else changes.
+  const dismissed = useRef(false);
   useEffect(() => {
     if (!unheard) {
+      dismissed.current = false;
       toast.dismiss(TOAST_ID);
       return;
     }
+    if (dismissed.current) return;
+    const hint = unheard === 'noSound' ? t.micUnheard.hintNoSound : t.micUnheard.hintNoWords;
     toast.warning(t.micUnheard.title, {
       id: TOAST_ID,
       duration: Infinity,
       description: isStealth
-        ? t.micUnheard.stealthHint(HOTKEYS[Hotkey.ToggleStealth].combo)
-        : t.micUnheard.hint,
+        ? `${hint} ${t.micUnheard.stealthHint(HOTKEYS[Hotkey.ToggleStealth].combo)}`
+        : hint,
       action: isStealth
         ? undefined
         : {
             label: t.micUnheard.change,
             onClick: () => useMicUnheard.getState().setAudioDialogOpen(true),
           },
+      onDismiss: () => {
+        if (useMicUnheard.getState().unheard) dismissed.current = true;
+      },
     });
   }, [unheard, isStealth, t]);
 }

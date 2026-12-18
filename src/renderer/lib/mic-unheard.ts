@@ -1,8 +1,19 @@
-/** How long the candidate's microphone may go without a recognised word before it is questioned. */
+/**
+ * How long the candidate's microphone may go without a recognised word, once it has been heard
+ * this session, before it is questioned. Long enough for a hard question thought through in
+ * silence, which a candidate who has already been heard is likely to be doing.
+ */
 export const MIC_UNHEARD_WARN_MS = 90_000;
 /**
- * How long the interviewer must have been quiet as well. Without it a long introduction or a
- * question spoken over a minute and a half read as a dead microphone while the candidate listened.
+ * The same, before the candidate has been heard at all this session, counted from the
+ * interviewer's first words. Nearly everyone answers a greeting or "can you hear me?" within
+ * seconds, so a microphone that has produced nothing half a minute into the conversation is far
+ * more likely dead than quiet - and waiting the full window loses the first answer.
+ */
+export const MIC_UNHEARD_FIRST_MS = 30_000;
+/**
+ * How long the interviewer must have been quiet as well. Pauses inside speech are under two
+ * seconds; without this a long introduction read as a dead microphone while the candidate listened.
  */
 export const MIC_UNHEARD_INTERVIEWER_QUIET_MS = 6_000;
 
@@ -11,8 +22,14 @@ export interface MicHearing {
   judgedFrom: number;
   /** Last recognised word from the candidate's microphone, partials included. */
   lastSelfAt: number | null;
-  /** Last recognised word from the call audio. */
+  /** First and last recognised words from the call audio. */
+  firstOtherAt: number | null;
   lastOtherAt: number | null;
+}
+
+/** Since when the microphone has had nothing: its last word, or when it started being judged. */
+export function heardFrom(hearing: MicHearing): number {
+  return Math.max(hearing.judgedFrom, hearing.lastSelfAt ?? 0);
 }
 
 /**
@@ -24,9 +41,12 @@ export interface MicHearing {
  * waiting for the call to begin, or listening, is silent for good reason.
  */
 export function micUnheard(hearing: MicHearing, now: number): boolean {
-  const { judgedFrom, lastSelfAt, lastOtherAt } = hearing;
-  const heardFrom = Math.max(judgedFrom, lastSelfAt ?? 0);
-  if (lastOtherAt === null || lastOtherAt <= heardFrom) return false;
+  const { lastSelfAt, firstOtherAt, lastOtherAt } = hearing;
+  const from = heardFrom(hearing);
+  if (lastOtherAt === null || lastOtherAt <= from) return false;
   if (now - lastOtherAt < MIC_UNHEARD_INTERVIEWER_QUIET_MS) return false;
-  return now - heardFrom >= MIC_UNHEARD_WARN_MS;
+  if (lastSelfAt === null) {
+    return now - Math.max(from, firstOtherAt ?? lastOtherAt) >= MIC_UNHEARD_FIRST_MS;
+  }
+  return now - from >= MIC_UNHEARD_WARN_MS;
 }

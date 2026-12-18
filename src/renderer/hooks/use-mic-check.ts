@@ -28,8 +28,19 @@ export const MIC_CHECK_LISTEN_MS = 20_000;
  */
 export const MIC_CHECK_CONNECT_MS = 10_000;
 
-/** How long without a pass before the dialog suggests what to fix. */
-export const MIC_CHECK_HINT_MS = 5_000;
+/**
+ * How long without a word before the dialog suggests what to fix, counted from when it starts
+ * listening. A candidate reads the instructions first, then the sentence, and speech-to-text
+ * answers a moment after they start: under seven seconds a hint lands on people who are about to
+ * pass.
+ */
+export const MIC_CHECK_HINT_MS = 7_000;
+/**
+ * When starting without the check is offered even though words are arriving. A slow reader, a
+ * strong accent or the wrong interview language can keep a working microphone from passing, and
+ * the full listening time is long to wait for a button.
+ */
+export const MIC_CHECK_SKIP_MS = 12_000;
 
 /** The meter's own threshold for "hearing you", on the same amplified scale. */
 const SOUND_LEVEL = 0.08 / 4;
@@ -86,6 +97,11 @@ export function useMicCheck({
   const [attempt, setAttempt] = useState(0);
   const [listeningSince, setListeningSince] = useState<number | null>(null);
   const [soundSeen, setSoundSeen] = useState(false);
+  // The check itself could not run (server, balance, session): nothing is known about the mic.
+  const [unverifiable, setUnverifiable] = useState(false);
+  // Once offered, starting without the check stays offered for the rest of the opening, so the
+  // button never disappears from under a candidate reaching for it.
+  const [skipLatched, setSkipLatched] = useState(false);
 
   // A new opening starts from nothing, reset while rendering rather than in an effect: a `passed`
   // left over from the last opening must never reach a commit, or the dialog would carry a
@@ -100,6 +116,8 @@ export function useMicCheck({
       setError(null);
       setListeningSince(null);
       setSoundSeen(false);
+      setUnverifiable(false);
+      setSkipLatched(false);
     }
   }
 
@@ -143,6 +161,7 @@ export function useMicCheck({
     setError(null);
     setListeningSince(null);
     setSoundSeen(false);
+    setUnverifiable(false);
 
     const release = () => {
       if (timer !== null) window.clearTimeout(timer);
@@ -233,6 +252,7 @@ export function useMicCheck({
           cancelled = true;
           release();
           setError(new OutOfCreditsError(replaced).message);
+          setUnverifiable(true);
           setPhase('failed');
         },
       });
@@ -241,6 +261,7 @@ export function useMicCheck({
         cancelled = true;
         release();
         setError(currentTranslation().micCheck.unreachable);
+        setUnverifiable(true);
         setPhase('failed');
       }, MIC_CHECK_CONNECT_MS);
       starting = channel.start();
@@ -262,8 +283,11 @@ export function useMicCheck({
       if (cancelled) return;
       console.error('[MicCheck] could not run the check:', err);
       cancelled = true;
+      // Past the microphone opening, what failed was the socket, not the microphone.
+      const socketFailed = micStream !== null;
       release();
       setError(errorText(err, currentTranslation().micCheck.failed));
+      if (socketFailed) setUnverifiable(true);
       setPhase('failed');
     });
 
@@ -288,9 +312,18 @@ export function useMicCheck({
   useEffect(() => {
     setHintDue(false);
     if (listeningSince === null || phase !== 'listening') return;
-    const id = window.setTimeout(() => setHintDue(true), MIC_CHECK_HINT_MS);
-    return () => window.clearTimeout(id);
+    const hint = window.setTimeout(() => setHintDue(true), MIC_CHECK_HINT_MS);
+    const skip = window.setTimeout(() => setSkipLatched(true), MIC_CHECK_SKIP_MS);
+    return () => {
+      window.clearTimeout(hint);
+      window.clearTimeout(skip);
+    };
   }, [listeningSince, phase]);
+
+  // Not once words are on screen: "no words yet" beside them read as the check not working.
+  const hintShown = hintDue && phase === 'listening' && heard === '';
+  const stopped = phase === 'failed' || phase === 'timedOut';
+  if ((hintShown || stopped) && !skipLatched) setSkipLatched(true);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -302,8 +335,9 @@ export function useMicCheck({
     sentence,
     parts,
     soundSeen,
-    // Not once words are on screen: "no words yet" beside them read as the check not working.
-    hintDue: hintDue && phase === 'listening' && heard === '',
+    hintDue: hintShown,
+    unverifiable,
+    skipOffered: skipLatched && phase !== 'passed',
     retry,
   };
 }

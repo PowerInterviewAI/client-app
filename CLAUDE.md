@@ -458,9 +458,15 @@ in the interview language is heard (`micCheckPassed`, partials included), then g
 after a short pause. The picker and the language are in the dialog, because a wrong one is the
 usual reason it fails; the tested device is stored when the saved one is not connected, so the
 session opens what was heard. It can be skipped, since a hard gate turned away working microphones
-the check would not take: with nothing heard yet, *Start without check* first warns that the
-app may not hear the answers either and becomes *Start anyway*; with words heard it goes
-straight on. A skip never stores the device. `test/mic-check.test.mjs` pins the rule, the sentences
+the check would not take, but only once it is in trouble: *Start without check* appears with the
+first hint (`MIC_CHECK_HINT_MS`, 7 s of listening with no word), when the check stops, or after
+`MIC_CHECK_SKIP_MS` (12 s) of words that do not pass, and then stays for the opening. The timings
+are for real people, who read the instructions before the sentence; shorter ones landed on
+candidates about to pass. With nothing heard, skipping turns the footer into a warning (no sound,
+or sound but no words) with *Back* and *Start anyway*; with words heard, or when the check could
+not run at all (`unverifiable`: server, balance, a newer session), it goes straight on. With no
+sound at all the dialog lists what to try for this platform and opens its sound settings over
+`permissions:open-settings`. A skip never stores the device. `test/mic-check.test.mjs` pins the rule, the sentences
 and the order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
 
 **During a live interview the microphone is watched for the same failure** (`useMicUnheardWatch`,
@@ -468,10 +474,14 @@ mounted in the control panel so it runs in stealth too). `micUnheard`
 ([mic-unheard.ts](src/renderer/lib/mic-unheard.ts)) goes by recognised words, not the level, since a
 wrong microphone in the same room still moves a meter: the interviewer has spoken since the
 candidate last did, has then been quiet for `MIC_UNHEARD_INTERVIEWER_QUIET_MS`, and nothing has come
-from the microphone for `MIC_UNHEARD_WARN_MS`, counted from the start or the last device change. It
-raises one toast per silence with *Change microphone*, which opens the control bar's audio dialog
-(in stealth it names the hotkey instead, since the window takes no clicks), and marks the signal
-pill and the microphone button amber until a word is heard. A lost capture outranks it.
+from the microphone for `MIC_UNHEARD_WARN_MS` (90 s, room for a question thought through in
+silence), counted from the last word or device change. Before the candidate has been heard at all
+it is `MIC_UNHEARD_FIRST_MS` (30 s) from the interviewer's first words, since nearly everyone
+answers a greeting within seconds and the full window loses the first answer. The level only picks
+the message, no sound or sound without words. It raises one toast per silence with *Change
+microphone*, which opens the control bar's audio dialog (in stealth it names the hotkey instead,
+since the window takes no clicks); one the candidate closes stays closed for that silence. The
+signal pill and the microphone button stay amber until a word is heard. A lost capture outranks it.
 
 **A release with the check has to ship after the backend that knows `kind=mic-check`** (backend
 #112). An older one reads any unknown kind as a live interview, so each check would be billed by

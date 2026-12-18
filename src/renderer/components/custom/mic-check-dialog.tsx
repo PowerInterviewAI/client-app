@@ -1,4 +1,12 @@
-import { AlertTriangle, CheckCircle2, Loader, Mic, RotateCcw, XCircle } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+  Loader,
+  Mic,
+  RotateCcw,
+  XCircle,
+} from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { LanguageField } from '@/components/custom/settings/language-field';
@@ -26,9 +34,10 @@ import { useConfigStore } from '@/hooks/use-config-store';
 import { type MicCheckKind, useMicCheck } from '@/hooks/use-mic-check';
 import { useT } from '@/i18n';
 import { nextMicCheckKey } from '@/lib/audio-devices';
+import { isMac, isWindows } from '@/lib/consts';
 import { heardWords, matchedParts } from '@/lib/mic-check-match';
 import { systemWideCancellerUsable } from '@/lib/system-audio';
-import { cn } from '@/lib/utils';
+import { cn, getElectron } from '@/lib/utils';
 import { getLanguageOption } from '@/types/language';
 
 /** How long the success panel stays up before the interview starts by itself: long enough to read. */
@@ -55,10 +64,13 @@ interface MicCheckDialogProps {
  * Read aloud, the sentence takes two or three seconds, and the check passes on the first matching
  * text, so on a working microphone it is over about as soon as the candidate stops reading.
  *
- * It can be skipped. A hard gate turned away candidates whose microphone worked but whose words
- * the check would not take (a quiet room, a heavy accent, a slow connection), minutes before their
- * interview. Skipping with nothing heard asks once more, naming the risk; with words already heard
- * it goes straight on. A skip never stores the device: only one that was heard is worth keeping.
+ * It can be skipped, but only once it is in trouble: a hard gate turned away candidates whose
+ * microphone worked but whose words the check would not take, and a skip offered from the first
+ * second was taken before the check had been tried. So *Start without check* appears with the
+ * first hint, when the check stops, or after `MIC_CHECK_SKIP_MS` of words that do not pass, and
+ * then stays. Skipping with nothing heard turns the footer into a warning with *Start anyway*;
+ * with words heard, or when the check could not run at all, it goes straight on. A skip never
+ * stores the device: only one that was heard is worth keeping.
  */
 export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCheckDialogProps) {
   const t = useT();
@@ -103,7 +115,19 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     language,
     systemAudio: systemWideCancellerUsable(config?.systemAudioHeard),
   });
-  const { phase, stream, heard, error, sentence, parts, soundSeen, hintDue, retry } = check;
+  const {
+    phase,
+    stream,
+    heard,
+    error,
+    sentence,
+    parts,
+    soundSeen,
+    hintDue,
+    unverifiable,
+    skipOffered,
+    retry,
+  } = check;
 
   // The check's own microphone is the permission the labels were waiting for.
   const unlabelled = devices.some((d) => !d.labelled);
@@ -153,11 +177,12 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
   }, [open, phase]);
 
   const [skipWarned, setSkipWarned] = useState(false);
-  const nothingHeard = heard === '';
+  // Nothing is known when the check could not run, so there is nothing to warn about either.
+  const warnOnSkip = heard === '' && !unverifiable;
 
   const skip = () => {
     if (proceeded.current) return;
-    if (nothingHeard && !skipWarned) {
+    if (warnOnSkip && !skipWarned) {
       setSkipWarned(true);
       return;
     }
@@ -175,6 +200,9 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
   const passed = phase === 'passed';
   const stopped = phase === 'timedOut' || phase === 'failed';
   const noDevices = ready && devices.length === 0;
+  const confirming = skipWarned && warnOnSkip && !passed;
+  // Silence, not sound without words: those are distance or language, which the hint covers.
+  const showFixes = !passed && !soundSeen && (hintDue || phase === 'timedOut');
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && cancel()}>
@@ -285,16 +313,7 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
               error={noDevices ? t.microphoneField.noDevices : error}
             />
 
-            {skipWarned && nothingHeard && !passed && (
-              <p
-                role="alert"
-                data-mic-check-skip-warning
-                className="flex items-start gap-2.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-700 dark:text-amber-300"
-              >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{t.micCheck.skipWarning}</span>
-              </p>
-            )}
+            {showFixes && <HowToFix />}
           </div>
 
           {/* The pass is its own moment, not a line in the status box: it covers the form in place,
@@ -323,25 +342,76 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant="ghost" onClick={cancel}>
-            {t.common.cancel}
-          </Button>
-          {!passed && (
-            <Button variant="outline" onClick={skip}>
-              {skipWarned && nothingHeard ? t.micCheck.startAnyway : t.micCheck.skip}
+        {/* The warning takes the footer's place rather than a line in the scrolling area, which at
+            the minimum window size was below the fold while the button beside it changed. */}
+        {confirming ? (
+          <div
+            role="alert"
+            data-mic-check-skip-warning
+            className="space-y-3 rounded-xl border border-amber-500/50 bg-amber-500/10 p-3"
+          >
+            <p className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-300">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{soundSeen ? t.micCheck.skipWarningNoWords : t.micCheck.skipWarning}</span>
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setSkipWarned(false)}>
+                {t.common.back}
+              </Button>
+              <Button variant="outline" onClick={skip}>
+                {t.micCheck.startAnyway}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <DialogFooter>
+            <Button variant="ghost" onClick={cancel}>
+              {t.common.cancel}
             </Button>
-          )}
-          {/* No Continue on a pass: the check goes on by itself once it hears the candidate. */}
-          {stopped && (
-            <Button onClick={retry} disabled={!deviceName}>
-              <RotateCcw aria-hidden="true" />
-              {t.micCheck.tryAgain}
-            </Button>
-          )}
-        </DialogFooter>
+            {(skipOffered || noDevices) && !passed && (
+              <Button variant="outline" onClick={skip}>
+                {t.micCheck.skip}
+              </Button>
+            )}
+            {/* No Continue on a pass: the check goes on by itself once it hears the candidate. */}
+            {stopped && (
+              <Button onClick={retry} disabled={!deviceName}>
+                <RotateCcw aria-hidden="true" />
+                {t.micCheck.tryAgain}
+              </Button>
+            )}
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** What to try when no sound reaches the app at all, for this platform only. */
+function HowToFix() {
+  const t = useT();
+  const fix = t.micCheck.fix;
+  const system = isWindows ? fix.systemWindows : isMac ? fix.systemMac : fix.systemOther;
+  const steps = [fix.pickOther, fix.unmute, system, fix.replug];
+  return (
+    <div data-mic-check-fixes className="space-y-2 rounded-xl border px-3 py-2.5 text-sm">
+      <p className="font-medium">{fix.title}</p>
+      <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      {(isWindows || isMac) && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => void getElectron()?.permissions.openSettings('sound')}
+        >
+          <ExternalLink aria-hidden="true" />
+          {fix.openSettings}
+        </Button>
+      )}
+    </div>
   );
 }
 

@@ -338,13 +338,34 @@ export const fr: Translation = {
     startAnyway: 'Démarrer quand même',
     skipWarning:
       'Nous ne vous avons pas encore entendu. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
+    skipWarningNoWords:
+      'Nous entendons du son mais pas encore de mots. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
+    fix: {
+      title: 'Comment résoudre le problème',
+      pickOther:
+        'Choisissez un autre micro ci-dessus, généralement celui qui porte le nom de votre casque, et regardez si la barre bouge quand vous parlez.',
+      unmute:
+        'Vérifiez que votre casque ou votre micro n’est pas coupé par un interrupteur ou un bouton.',
+      systemWindows:
+        'Dans les paramètres son de Windows, vérifiez le périphérique d’entrée et que son volume n’est pas à zéro.',
+      systemMac:
+        'Dans les réglages Son de macOS, choisissez le périphérique d’entrée et vérifiez que son niveau bouge quand vous parlez.',
+      systemOther:
+        'Dans les paramètres son du système, vérifiez le périphérique d’entrée et que son volume n’est pas à zéro.',
+      replug:
+        'Débranchez puis rebranchez un casque USB ou Bluetooth, puis sélectionnez-le à nouveau.',
+      openSettings: 'Ouvrir les paramètres son',
+    },
   },
 
   micUnheard: {
     title: 'Nous ne vous entendons plus depuis un moment',
-    hint: 'Si vous avez répondu, l’application n’entend pas votre micro. Essayez-en un autre.',
+    hintNoSound:
+      'Votre micro ne capte aucun son. Si vous avez répondu, vérifiez qu’il n’est pas coupé, ou choisissez-en un autre.',
+    hintNoWords:
+      'Votre micro capte du son mais aucun mot. Si vous avez répondu, rapprochez-vous du micro ou choisissez-en un autre.',
     stealthHint: (combo: string) =>
-      `Si vous avez répondu, l’application n’entend pas votre micro. Appuyez sur ${combo} pour quitter le mode furtif et le changer.`,
+      `Appuyez sur ${combo} pour quitter le mode furtif et le changer.`,
     change: 'Changer de micro',
   },
 

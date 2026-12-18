@@ -306,13 +306,25 @@ export const zh: Translation = {
     skip: '跳过检查并开始',
     startAnyway: '仍然开始',
     skipWarning: '还没有听到你的声音。如果麦克风选错了，应用也听不到你的回答。',
+    skipWarningNoWords: '听到了声音，但还没有识别到语音。如果麦克风选错了，应用也听不到你的回答。',
+    fix: {
+      title: '解决方法',
+      pickOther: '在上方换一个麦克风，通常是以你的耳机命名的那个，说话时看看音量条是否在动。',
+      unmute: '检查耳机或麦克风是否被开关或按键静音。',
+      systemWindows: '在 Windows 声音设置中检查输入设备，并确认音量没有调到零。',
+      systemMac: '在 macOS 声音设置中选择输入设备，并确认说话时电平在动。',
+      systemOther: '在系统声音设置中检查输入设备，并确认音量没有调到零。',
+      replug: '拔下再重新插上 USB 或蓝牙耳机，然后重新选择它。',
+      openSettings: '打开声音设置',
+    },
   },
 
   micUnheard: {
     title: '已经有一阵没听到你的声音了',
-    hint: '如果你一直在回答，说明应用听不到你的麦克风。请换一个试试。',
-    stealthHint: (combo: string) =>
-      `如果你一直在回答，说明应用听不到你的麦克风。按 ${combo} 退出隐身模式后更换。`,
+    hintNoSound: '麦克风没有收到任何声音。如果你一直在回答，请检查它是否被静音，或换一个麦克风。',
+    hintNoWords:
+      '麦克风收到了声音，但没有识别到语音。如果你一直在回答，请靠近麦克风说话，或换一个麦克风。',
+    stealthHint: (combo: string) => `按 ${combo} 退出隐身模式后更换。`,
     change: '更换麦克风',
   },
 

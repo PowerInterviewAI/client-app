@@ -334,13 +334,32 @@ export const es: Translation = {
     startAnyway: 'Empezar de todos modos',
     skipWarning:
       'Aún no te hemos oído. Si es el micrófono equivocado, la app tampoco oirá tus respuestas.',
+    skipWarningNoWords:
+      'Oímos sonido pero aún no palabras. Si es el micrófono equivocado, la app tampoco oirá tus respuestas.',
+    fix: {
+      title: 'Cómo solucionarlo',
+      pickOther:
+        'Elige otro micrófono arriba, normalmente el que lleva el nombre de tus auriculares, y mira si la barra se mueve al hablar.',
+      unmute:
+        'Comprueba que tus auriculares o tu micrófono no estén silenciados con un interruptor o botón.',
+      systemWindows:
+        'En la configuración de sonido de Windows, revisa el dispositivo de entrada y que su volumen no esté a cero.',
+      systemMac:
+        'En la configuración de Sonido de macOS, elige el dispositivo de entrada y comprueba que su nivel se mueve al hablar.',
+      systemOther:
+        'En la configuración de sonido del sistema, revisa el dispositivo de entrada y que su volumen no esté a cero.',
+      replug: 'Desconecta y vuelve a conectar los auriculares USB o Bluetooth y elígelos de nuevo.',
+      openSettings: 'Abrir configuración de sonido',
+    },
   },
 
   micUnheard: {
     title: 'Hace un rato que no te oímos',
-    hint: 'Si has estado respondiendo, la app no oye tu micrófono. Prueba con otro.',
-    stealthHint: (combo: string) =>
-      `Si has estado respondiendo, la app no oye tu micrófono. Pulsa ${combo} para salir del modo sigiloso y cambiarlo.`,
+    hintNoSound:
+      'Tu micrófono no capta ningún sonido. Si has estado respondiendo, comprueba que no esté silenciado o elige otro.',
+    hintNoWords:
+      'Tu micrófono capta sonido pero no palabras. Si has estado respondiendo, habla más cerca o elige otro micrófono.',
+    stealthHint: (combo: string) => `Pulsa ${combo} para salir del modo sigiloso y cambiarlo.`,
     change: 'Cambiar micrófono',
   },
 

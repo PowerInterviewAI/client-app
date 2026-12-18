@@ -342,13 +342,31 @@ export const en = {
     startAnyway: 'Start anyway',
     skipWarning:
       'We have not heard you yet. If this is the wrong microphone, the app will not hear your answers either.',
+    skipWarningNoWords:
+      'We hear sound but no words yet. If this is the wrong microphone, the app will not hear your answers either.',
+    fix: {
+      title: 'How to fix it',
+      pickOther:
+        'Pick another microphone above, usually the one named after your headset, and watch the bar move as you speak.',
+      unmute: 'Check that your headset or microphone is not muted by a switch or button.',
+      systemWindows:
+        'In Windows sound settings, check the input device and that its volume is not at zero.',
+      systemMac:
+        'In macOS Sound settings, choose the input device and check that its level moves as you speak.',
+      systemOther:
+        'In your system sound settings, check the input device and that its volume is not at zero.',
+      replug: 'Unplug and replug a USB or Bluetooth headset, then pick it again.',
+      openSettings: 'Open sound settings',
+    },
   },
 
   micUnheard: {
     title: 'We have not heard you for a while',
-    hint: 'If you have been answering, the app is not hearing your microphone. Try another one.',
-    stealthHint: (combo: string) =>
-      `If you have been answering, the app is not hearing your microphone. Press ${combo} to leave stealth mode and change it.`,
+    hintNoSound:
+      'Your microphone is not picking up any sound. If you have been answering, check it is not muted, or choose another one.',
+    hintNoWords:
+      'Your microphone picks up sound but no words. If you have been answering, speak closer, or choose another microphone.',
+    stealthHint: (combo: string) => `Press ${combo} to leave stealth mode and change it.`,
     change: 'Change microphone',
   },
 

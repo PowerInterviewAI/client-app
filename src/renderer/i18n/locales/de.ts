@@ -331,13 +331,32 @@ export const de: Translation = {
     startAnyway: 'Trotzdem starten',
     skipWarning:
       'Wir haben dich noch nicht gehört. Ist es das falsche Mikrofon, hört die App deine Antworten auch nicht.',
+    skipWarningNoWords:
+      'Wir hören Ton, aber noch keine Worte. Ist es das falsche Mikrofon, hört die App deine Antworten auch nicht.',
+    fix: {
+      title: 'So behebst du es',
+      pickOther:
+        'Wähl oben ein anderes Mikrofon, meist das mit dem Namen deines Headsets, und achte darauf, ob sich der Balken beim Sprechen bewegt.',
+      unmute: 'Prüf, ob dein Headset oder Mikrofon per Schalter oder Taste stummgeschaltet ist.',
+      systemWindows:
+        'Prüf in den Windows-Soundeinstellungen das Eingabegerät und ob seine Lautstärke nicht auf null steht.',
+      systemMac:
+        'Wähl in den macOS-Toneinstellungen das Eingabegerät und prüf, ob sich der Pegel beim Sprechen bewegt.',
+      systemOther:
+        'Prüf in den Soundeinstellungen deines Systems das Eingabegerät und ob seine Lautstärke nicht auf null steht.',
+      replug: 'Steck ein USB- oder Bluetooth-Headset aus und wieder ein und wähl es dann erneut.',
+      openSettings: 'Soundeinstellungen öffnen',
+    },
   },
 
   micUnheard: {
     title: 'Wir haben dich eine Weile nicht gehört',
-    hint: 'Wenn du geantwortet hast, hört die App dein Mikrofon nicht. Probier ein anderes.',
+    hintNoSound:
+      'Dein Mikrofon nimmt keinen Ton auf. Wenn du geantwortet hast, prüf, ob es stummgeschaltet ist, oder wähl ein anderes.',
+    hintNoWords:
+      'Dein Mikrofon nimmt Ton auf, aber keine Worte. Wenn du geantwortet hast, sprich näher am Mikrofon oder wähl ein anderes.',
     stealthHint: (combo: string) =>
-      `Wenn du geantwortet hast, hört die App dein Mikrofon nicht. Drück ${combo}, um den Tarnmodus zu verlassen und es zu wechseln.`,
+      `Drück ${combo}, um den Tarnmodus zu verlassen und es zu wechseln.`,
     change: 'Mikrofon wechseln',
   },
 

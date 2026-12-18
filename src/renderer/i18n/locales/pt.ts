@@ -326,13 +326,31 @@ export const pt: Translation = {
     startAnyway: 'Iniciar mesmo assim',
     skipWarning:
       'Ainda não ouvimos você. Se for o microfone errado, o app também não vai ouvir suas respostas.',
+    skipWarningNoWords:
+      'Ouvimos som, mas ainda nenhuma palavra. Se for o microfone errado, o app também não vai ouvir suas respostas.',
+    fix: {
+      title: 'Como resolver',
+      pickOther:
+        'Escolha outro microfone acima, geralmente o que tem o nome do seu headset, e veja se a barra se mexe quando você fala.',
+      unmute: 'Verifique se o headset ou o microfone não está mudo por um botão ou chave.',
+      systemWindows:
+        'Nas configurações de som do Windows, verifique o dispositivo de entrada e se o volume dele não está em zero.',
+      systemMac:
+        'Nos Ajustes de Som do macOS, escolha o dispositivo de entrada e veja se o nível se mexe quando você fala.',
+      systemOther:
+        'Nas configurações de som do sistema, verifique o dispositivo de entrada e se o volume dele não está em zero.',
+      replug: 'Desconecte e reconecte o headset USB ou Bluetooth e escolha-o de novo.',
+      openSettings: 'Abrir configurações de som',
+    },
   },
 
   micUnheard: {
     title: 'Faz um tempo que não ouvimos você',
-    hint: 'Se você estava respondendo, o app não está ouvindo seu microfone. Tente outro.',
-    stealthHint: (combo: string) =>
-      `Se você estava respondendo, o app não está ouvindo seu microfone. Pressione ${combo} para sair do modo furtivo e trocá-lo.`,
+    hintNoSound:
+      'Seu microfone não está captando nenhum som. Se você estava respondendo, verifique se ele não está mudo ou escolha outro.',
+    hintNoWords:
+      'Seu microfone capta som, mas nenhuma palavra. Se você estava respondendo, fale mais perto ou escolha outro microfone.',
+    stealthHint: (combo: string) => `Pressione ${combo} para sair do modo furtivo e trocá-lo.`,
     change: 'Trocar microfone',
   },
 
