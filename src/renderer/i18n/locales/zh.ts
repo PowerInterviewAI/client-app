@@ -757,7 +757,7 @@ export const zh: Translation = {
   },
 
   screenCapture: {
-    hide: '隐藏',
+    hide: '隐藏窗口',
     capturableLabel: '可被捕获',
     capturableHint: '屏幕共享和录屏可以看到此窗口。要隐藏它，请在设置中开启“对屏幕捕获隐藏窗口”。',
     limitedLabel: '保护有限',
@@ -766,11 +766,17 @@ export const zh: Translation = {
     protectedLabel: '捕获不可见',
     protectedHint: '屏幕共享和录屏无法看到此窗口。',
     capturableTitle: '屏幕共享可以看到此窗口',
-    capturableDescription:
-      '已允许屏幕捕获，观看你屏幕共享或录屏的人都会看到本应用，隐身模式下也一样。',
+    capturableDescription: '观看你屏幕共享或录屏的人都会看到本应用，隐身模式下也一样。',
     limitedTitle: 'macOS 上的隐藏能力有限',
-    limitedDescription:
-      '窗口已受捕获保护，但 macOS 仍允许较新的录屏软件和部分会议应用捕获它。请假设共享的屏幕可能会显示它。',
+    limitedDescription: '在 macOS 上，较新的录屏工具和部分会议应用仍能看到它。',
+    hideIcon: '隐藏图标',
+    taskbarVisibleTitle: '任务栏显示了本应用的图标',
+    dockVisibleTitle: '程序坞显示了本应用的图标',
+    iconVisibleDescription: '共享整个屏幕时会显示。隐藏后窗口会始终置顶。',
+    taskbarHiddenTitle: '任务栏图标已隐藏',
+    dockHiddenTitle: '程序坞图标已隐藏',
+    iconHiddenDescription: '面试期间保持隐藏，窗口保持置顶。',
+    iconVisibleHint: '共享整个屏幕时会显示。隐身模式会隐藏它。',
   },
 
   contextReminder: {

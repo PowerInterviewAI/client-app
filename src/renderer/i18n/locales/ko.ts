@@ -789,7 +789,7 @@ export const ko: Translation = {
   },
 
   screenCapture: {
-    hide: '숨기기',
+    hide: '창 숨기기',
     capturableLabel: '캡처에 보임',
     capturableHint:
       '화면 공유와 녹화에서 이 창이 보입니다. 숨기려면 설정에서 "화면 캡처에서 창 숨기기"를 켜세요.',
@@ -800,10 +800,17 @@ export const ko: Translation = {
     protectedHint: '화면 공유와 녹화에서 이 창이 보이지 않습니다.',
     capturableTitle: '화면 공유에서 이 창이 보입니다',
     capturableDescription:
-      '화면 캡처가 허용되어 있어 화면 공유나 녹화를 보는 사람에게 앱이 보입니다. 스텔스 모드에서도 마찬가지입니다.',
+      '화면 공유나 녹화를 보는 사람에게 앱이 보입니다. 스텔스 모드에서도 마찬가지입니다.',
     limitedTitle: 'macOS에서는 숨기기가 제한됩니다',
-    limitedDescription:
-      '창은 캡처로부터 보호되지만, macOS에서는 최신 녹화 앱과 일부 회의 앱이 그래도 캡처할 수 있습니다. 공유 화면에 보일 수 있다고 생각하세요.',
+    limitedDescription: 'macOS에서는 최신 녹화 앱과 일부 회의 앱에 여전히 보입니다.',
+    hideIcon: '아이콘 숨기기',
+    taskbarVisibleTitle: '작업 표시줄에 앱 아이콘이 보입니다',
+    dockVisibleTitle: 'Dock에 앱 아이콘이 보입니다',
+    iconVisibleDescription: '전체 화면 공유에서 보입니다. 숨기면 창이 맨 위에 고정됩니다.',
+    taskbarHiddenTitle: '작업 표시줄 아이콘 숨김',
+    dockHiddenTitle: 'Dock 아이콘 숨김',
+    iconHiddenDescription: '면접 중에는 숨겨지고, 창은 맨 위에 유지됩니다.',
+    iconVisibleHint: '전체 화면 공유에서는 보입니다. 스텔스 모드에서는 숨겨집니다.',
   },
 
   contextReminder: {

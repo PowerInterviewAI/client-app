@@ -804,7 +804,7 @@ export const pt: Translation = {
   },
 
   screenCapture: {
-    hide: 'Ocultar',
+    hide: 'Ocultar janela',
     capturableLabel: 'Visível na captura',
     capturableHint:
       'Compartilhamentos de tela e gravações veem esta janela. Ative "Ocultar a janela da captura de tela" nas configurações para escondê-la.',
@@ -815,10 +815,18 @@ export const pt: Translation = {
     protectedHint: 'Compartilhamentos de tela e gravações não veem esta janela.',
     capturableTitle: 'Compartilhamentos de tela veem esta janela',
     capturableDescription:
-      'A captura de tela está permitida, então quem vir seu compartilhamento ou gravação verá o app, inclusive no modo furtivo.',
+      'Quem vir seu compartilhamento ou gravação vê o app, inclusive no modo furtivo.',
     limitedTitle: 'Esconder é limitado no macOS',
-    limitedDescription:
-      'A janela está protegida, mas o macOS deixa gravadores mais novos e alguns apps de reunião capturá-la mesmo assim. Conte com a possibilidade de uma tela compartilhada mostrá-la.',
+    limitedDescription: 'No macOS, gravadores recentes e alguns apps de reunião ainda a veem.',
+    hideIcon: 'Ocultar ícone',
+    taskbarVisibleTitle: 'Sua barra de tarefas mostra o ícone do app',
+    dockVisibleTitle: 'Seu Dock mostra o ícone do app',
+    iconVisibleDescription:
+      'Compartilhar a tela inteira mostra o ícone. Ao ocultá-lo, a janela fica por cima.',
+    taskbarHiddenTitle: 'Ícone da barra de tarefas oculto',
+    dockHiddenTitle: 'Ícone do Dock oculto',
+    iconHiddenDescription: 'Oculto durante a entrevista; a janela fica por cima.',
+    iconVisibleHint: 'Compartilhar a tela inteira mostra o ícone. O modo furtivo o oculta.',
   },
 
   contextReminder: {

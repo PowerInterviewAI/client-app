@@ -832,7 +832,7 @@ export const en = {
   },
 
   screenCapture: {
-    hide: 'Hide it',
+    hide: 'Hide window',
     capturableLabel: 'Visible to capture',
     capturableHint:
       'Screen shares and recordings can see this window. Turn on "Hide window from screen capture" in Configuration to hide it.',
@@ -843,10 +843,17 @@ export const en = {
     protectedHint: 'Screen shares and recordings cannot see this window.',
     capturableTitle: 'Screen shares can see this window',
     capturableDescription:
-      'Screen capture is allowed, so anyone watching your screen share or recording will see the app - in stealth mode too.',
+      'Anyone watching your share or recording sees the app, in stealth mode too.',
     limitedTitle: 'Hiding is limited on macOS',
-    limitedDescription:
-      'The window is protected from capture, but macOS lets newer recorders and some meeting apps capture it anyway. Assume a shared screen may show it.',
+    limitedDescription: 'Newer recorders and some meeting apps on macOS still see it.',
+    hideIcon: 'Hide icon',
+    taskbarVisibleTitle: 'Your taskbar shows the app icon',
+    dockVisibleTitle: 'Your Dock shows the app icon',
+    iconVisibleDescription: 'A full-screen share shows it. Hiding it also keeps the window on top.',
+    taskbarHiddenTitle: 'Taskbar icon hidden',
+    dockHiddenTitle: 'Dock icon hidden',
+    iconHiddenDescription: 'Hidden while the interview runs; the window stays on top.',
+    iconVisibleHint: 'A full-screen share shows it. Stealth mode hides it.',
   },
 
   contextReminder: {

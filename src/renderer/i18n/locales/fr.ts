@@ -823,7 +823,7 @@ export const fr: Translation = {
   },
 
   screenCapture: {
-    hide: 'La masquer',
+    hide: 'Masquer la fenêtre',
     capturableLabel: 'Visible en capture',
     capturableHint:
       'Les partages d’écran et les enregistrements voient cette fenêtre. Activez « Masquer la fenêtre des captures d’écran » dans les Réglages pour la masquer.',
@@ -834,10 +834,19 @@ export const fr: Translation = {
     protectedHint: 'Les partages d’écran et les enregistrements ne voient pas cette fenêtre.',
     capturableTitle: 'Les partages d’écran voient cette fenêtre',
     capturableDescription:
-      'La capture d’écran est autorisée : quiconque regarde votre partage ou votre enregistrement verra l’application, y compris en mode furtif.',
+      'Quiconque regarde votre partage ou enregistrement voit l’application, même en mode furtif.',
     limitedTitle: 'Le masquage est limité sur macOS',
     limitedDescription:
-      'La fenêtre est protégée, mais macOS laisse les enregistreurs récents et certaines applications de réunion la capturer quand même. Partez du principe qu’un écran partagé peut la montrer.',
+      'Sur macOS, des enregistreurs récents et certaines apps de réunion la voient quand même.',
+    hideIcon: 'Masquer l’icône',
+    taskbarVisibleTitle: 'Votre barre des tâches affiche l’icône de l’application',
+    dockVisibleTitle: 'Votre Dock affiche l’icône de l’application',
+    iconVisibleDescription:
+      'Un partage de l’écran entier la montre. La masquer garde aussi la fenêtre au premier plan.',
+    taskbarHiddenTitle: 'Icône de la barre des tâches masquée',
+    dockHiddenTitle: 'Icône du Dock masquée',
+    iconHiddenDescription: 'Masquée pendant l’entretien ; la fenêtre reste au premier plan.',
+    iconVisibleHint: 'Un partage de l’écran entier la montre. Le mode furtif la masque.',
   },
 
   contextReminder: {

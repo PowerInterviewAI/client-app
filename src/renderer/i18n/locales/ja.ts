@@ -798,7 +798,7 @@ export const ja: Translation = {
   },
 
   screenCapture: {
-    hide: '非表示にする',
+    hide: 'ウィンドウを隠す',
     capturableLabel: 'キャプチャに映ります',
     capturableHint:
       '画面共有や録画にこのウィンドウが映ります。隠すには設定で「画面キャプチャからウィンドウを隠す」をオンにしてください。',
@@ -809,10 +809,18 @@ export const ja: Translation = {
     protectedHint: '画面共有や録画にこのウィンドウは映りません。',
     capturableTitle: '画面共有にこのウィンドウが映ります',
     capturableDescription:
-      '画面キャプチャが許可されているため、画面共有や録画を見ている人にアプリが見えます。ステルスモードでも同様です。',
+      '画面共有や録画を見ている人にアプリが見えます。ステルスモードでも同様です。',
     limitedTitle: 'macOS では隠す機能が限定的です',
-    limitedDescription:
-      'ウィンドウはキャプチャから保護されていますが、macOS では新しい録画アプリや一部の会議アプリがそれでもキャプチャできます。共有画面に映る可能性があると考えてください。',
+    limitedDescription: 'macOS では、新しい録画アプリや一部の会議アプリには映ります。',
+    hideIcon: 'アイコンを隠す',
+    taskbarVisibleTitle: 'タスクバーにアプリのアイコンが表示されています',
+    dockVisibleTitle: 'Dock にアプリのアイコンが表示されています',
+    iconVisibleDescription:
+      '画面全体の共有で映ります。非表示にするとウィンドウは最前面に固定されます。',
+    taskbarHiddenTitle: 'タスクバーのアイコンは非表示です',
+    dockHiddenTitle: 'Dock のアイコンは非表示です',
+    iconHiddenDescription: '面接中は非表示で、ウィンドウは最前面に表示されます。',
+    iconVisibleHint: '画面全体の共有では映ります。ステルスモードで非表示になります。',
   },
 
   contextReminder: {

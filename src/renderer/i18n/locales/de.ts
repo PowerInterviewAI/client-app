@@ -817,7 +817,7 @@ export const de: Translation = {
   },
 
   screenCapture: {
-    hide: 'Ausblenden',
+    hide: 'Fenster ausblenden',
     capturableLabel: 'Aufnahme sichtbar',
     capturableHint:
       'Bildschirmfreigaben und Aufnahmen sehen dieses Fenster. Aktiviere „Fenster vor Bildschirmaufnahmen verbergen“ in den Einstellungen, um es zu verbergen.',
@@ -828,10 +828,19 @@ export const de: Translation = {
     protectedHint: 'Bildschirmfreigaben und Aufnahmen können dieses Fenster nicht sehen.',
     capturableTitle: 'Bildschirmfreigaben sehen dieses Fenster',
     capturableDescription:
-      'Die Bildschirmaufnahme ist erlaubt. Wer deine Freigabe oder Aufnahme sieht, sieht auch die App - auch im Tarnmodus.',
+      'Wer deine Freigabe oder Aufnahme sieht, sieht die App, auch im Tarnmodus.',
     limitedTitle: 'Verbergen ist unter macOS begrenzt',
-    limitedDescription:
-      'Das Fenster ist vor Aufnahmen geschützt, aber macOS lässt neuere Rekorder und manche Meeting-Apps es trotzdem aufnehmen. Rechne damit, dass ein geteilter Bildschirm es zeigt.',
+    limitedDescription: 'Neuere Rekorder und manche Meeting-Apps unter macOS sehen es trotzdem.',
+    hideIcon: 'Symbol ausblenden',
+    taskbarVisibleTitle: 'Deine Taskleiste zeigt das App-Symbol',
+    dockVisibleTitle: 'Dein Dock zeigt das App-Symbol',
+    iconVisibleDescription:
+      'Eine Vollbildfreigabe zeigt es. Beim Ausblenden bleibt das Fenster im Vordergrund.',
+    taskbarHiddenTitle: 'Taskleisten-Symbol ausgeblendet',
+    dockHiddenTitle: 'Dock-Symbol ausgeblendet',
+    iconHiddenDescription:
+      'Während des Interviews ausgeblendet; das Fenster bleibt im Vordergrund.',
+    iconVisibleHint: 'Eine Vollbildfreigabe zeigt es. Der Tarnmodus blendet es aus.',
   },
 
   contextReminder: {

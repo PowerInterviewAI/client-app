@@ -812,7 +812,7 @@ export const es: Translation = {
   },
 
   screenCapture: {
-    hide: 'Ocultarla',
+    hide: 'Ocultar ventana',
     capturableLabel: 'Visible en capturas',
     capturableHint:
       'Al compartir pantalla o grabar se ve esta ventana. Activa «Ocultar la ventana en capturas de pantalla» en Configuración para ocultarla.',
@@ -823,10 +823,18 @@ export const es: Translation = {
     protectedHint: 'Al compartir pantalla o grabar no se ve esta ventana.',
     capturableTitle: 'Al compartir pantalla se ve esta ventana',
     capturableDescription:
-      'La captura de pantalla está permitida, así que quien vea lo que compartes o grabas verá la aplicación, también en modo sigiloso.',
+      'Quien vea lo que compartes o grabas ve la aplicación, también en modo sigiloso.',
     limitedTitle: 'En macOS la ocultación es limitada',
-    limitedDescription:
-      'La ventana está protegida, pero macOS permite que las grabadoras más recientes y algunas apps de reuniones la capturen igualmente. Cuenta con que una pantalla compartida puede mostrarla.',
+    limitedDescription: 'En macOS, grabadoras recientes y algunas apps de reuniones aún la ven.',
+    hideIcon: 'Ocultar icono',
+    taskbarVisibleTitle: 'Tu barra de tareas muestra el icono de la aplicación',
+    dockVisibleTitle: 'Tu Dock muestra el icono de la aplicación',
+    iconVisibleDescription:
+      'Se ve al compartir la pantalla completa. Al ocultarlo, la ventana queda encima.',
+    taskbarHiddenTitle: 'Icono de la barra de tareas oculto',
+    dockHiddenTitle: 'Icono del Dock oculto',
+    iconHiddenDescription: 'Oculto durante la entrevista; la ventana queda encima.',
+    iconVisibleHint: 'Se ve al compartir la pantalla completa. El modo sigiloso lo oculta.',
   },
 
   contextReminder: {
