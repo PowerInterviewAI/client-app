@@ -190,9 +190,8 @@ async function refused() {
   const { getMediaAccessStatus } = systemPreferences;
   systemPreferences.getMediaAccessStatus = (type) => (type === 'screen' ? 'denied' : 'granted');
   await click('Start live assistant');
-  await click('It is up to date');
   await until(() => seen('Hiding is limited on macOS'));
-  await clickStart();
+  await click('It is up to date');
   await until(() => seen('Permissions Required'));
   await sleep(1_000);
   const gates = await js(`[...document.querySelectorAll('[role=dialog]')]
@@ -207,13 +206,14 @@ async function refused() {
 
 async function interview() {
   await click('Start live assistant');
-  await click('It is up to date');
+  // Said on the first dialog of the start, not on one of its own after it.
   check(
     'start: warns that a screen share may show the window',
     await until(() => seen('Hiding is limited on macOS'))
   );
+  check('start: says the Dock shows the app icon', await seen('Your Dock shows the app icon'));
   await shot('4-capture-notice');
-  await clickStart();
+  await click('It is up to date');
 
   check(
     'start: asks for system audio the first time',
