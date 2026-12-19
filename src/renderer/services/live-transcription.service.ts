@@ -212,7 +212,17 @@ export interface AudioWsStreamOptions {
   onCaptureLost?: () => Promise<void>;
   /** Treat sustained exact-zero audio as a lost source. For the microphone only. */
   detectDigitalSilence?: boolean;
+  /**
+   * Capture from before the socket is open, and send what was said meanwhile once it is. For the
+   * microphone check only, where the candidate reads the sentence the moment it is on screen and
+   * the connection can take a second or more: without it the first words were never heard. Not
+   * for an interview, whose start is not waiting on anyone speaking.
+   */
+  preroll?: boolean;
 }
+
+/** At most this much audio held for `preroll`, the newest kept: 8 s of 16 kHz 16-bit mono. */
+const PREROLL_MAX_BYTES = 16_000 * 2 * 8;
 
 /**
  * What drives a capture graph's rendering. The graph has to end at `destination` for the worklet
@@ -391,6 +401,10 @@ export class AudioWsStream {
   private readonly onOutOfCredits: (() => void) | undefined;
   private readonly onCaptureLost: (() => Promise<void>) | undefined;
   private readonly detectDigitalSilence: boolean;
+  private readonly preroll: boolean;
+  // Audio captured before the socket opened, while `preroll` is on and the start is under way.
+  private prerollQueue: ArrayBuffer[] | null = null;
+  private prerollBytes = 0;
 
   // Capture health. The socket staying open says nothing about whether audio is reaching it: the
   // backend keeps an audio-less stream alive indefinitely, so a dead source used to look exactly
@@ -433,6 +447,7 @@ export class AudioWsStream {
     this.onOutOfCredits = options.onOutOfCredits;
     this.onCaptureLost = options.onCaptureLost;
     this.detectDigitalSilence = options.detectDigitalSilence ?? false;
+    this.preroll = options.preroll ?? false;
   }
 
   /** Whether this channel's audio source is currently lost. Polled by the control bar. */
@@ -454,9 +469,22 @@ export class AudioWsStream {
     this.outOfCredits = false;
     this.replacedByNewer = false;
     this.clock = 'speakers';
-    await this.connectWithRetry();
-
-    await this.buildGraph();
+    if (this.preroll) {
+      this.prerollQueue = [];
+      this.prerollBytes = 0;
+      await this.buildGraph();
+      try {
+        await this.connectWithRetry();
+      } catch (error) {
+        this.prerollQueue = null;
+        await this.teardownGraph();
+        throw error;
+      }
+      this.flushPreroll();
+    } else {
+      await this.connectWithRetry();
+      await this.buildGraph();
+    }
 
     // Refused for credits while the graph above was being built: the socket opened (the backend
     // accepts before it checks) and was closed straight after. Thrown rather than reported
@@ -470,6 +498,15 @@ export class AudioWsStream {
     this.lastRefusal = null;
     this.resetCaptureJudgement();
     this.captureTimer = window.setInterval(() => this.checkCapture(), CAPTURE_CHECK_INTERVAL_MS);
+  }
+
+  /** Send what `preroll` held, oldest first, then let frames go straight to the socket. */
+  private flushPreroll(): void {
+    const queued = this.prerollQueue ?? [];
+    this.prerollQueue = null;
+    this.prerollBytes = 0;
+    if (this.ws?.readyState !== WebSocket.OPEN) return;
+    for (const buffer of queued) this.ws.send(buffer);
   }
 
   /** Start judging capture afresh: a new source, a rebuilt graph, or a new session. */
@@ -524,6 +561,15 @@ export class AudioWsStream {
       // Counted before the socket check: a reconnect is not a capture failure.
       this.noteFrame(float32);
 
+      if (this.prerollQueue) {
+        const pcm = this.convertTo16kPcm(float32, ctx.sampleRate).buffer as ArrayBuffer;
+        this.prerollQueue.push(pcm);
+        this.prerollBytes += pcm.byteLength;
+        while (this.prerollBytes > PREROLL_MAX_BYTES && this.prerollQueue.length > 1) {
+          this.prerollBytes -= this.prerollQueue.shift()!.byteLength;
+        }
+        return;
+      }
       if (!this.active || this.ws?.readyState !== WebSocket.OPEN) return;
       if ((this.ws?.bufferedAmount ?? 0) > MAX_WS_BUFFERED_BYTES) {
         console.log(`[AudioWsStream] ws buffer full of ${this.channel} channel, dropping data`);
@@ -728,6 +774,8 @@ export class AudioWsStream {
   async stop() {
     this.active = false;
     this.stopping = true;
+    this.prerollQueue = null;
+    this.prerollBytes = 0;
     this.captureLost = false;
     if (this.captureTimer !== null) {
       window.clearInterval(this.captureTimer);
