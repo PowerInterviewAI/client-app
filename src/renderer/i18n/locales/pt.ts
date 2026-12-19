@@ -298,6 +298,10 @@ export const pt: Translation = {
     silent: 'Silêncio',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Etapa ${current} de ${total}`,
+  },
+
   micCheck: {
     title: 'Teste do microfone',
     description: 'Leia a frase em voz alta. A entrevista começa assim que ouvirmos você.',
@@ -800,6 +804,7 @@ export const pt: Translation = {
   },
 
   screenCapture: {
+    hide: 'Ocultar',
     capturableLabel: 'Visível na captura',
     capturableHint:
       'Compartilhamentos de tela e gravações veem esta janela. Desative "Permitir captura de tela" nas configurações para escondê-la.',
@@ -814,9 +819,6 @@ export const pt: Translation = {
     limitedTitle: 'Esconder é limitado no macOS',
     limitedDescription:
       'A janela está protegida, mas o macOS deixa gravadores mais novos e alguns apps de reunião capturá-la mesmo assim. Conte com a possibilidade de uma tela compartilhada mostrá-la.',
-    startAnyway: 'Começar assim mesmo',
-    hideAndStart: 'Esconder e começar',
-    start: 'Começar',
   },
 
   contextReminder: {

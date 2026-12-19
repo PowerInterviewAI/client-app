@@ -1,5 +1,6 @@
 import ContextReminderDialog from '@/components/custom/context-reminder-dialog';
 import { MockInterviewSetupFields } from '@/components/custom/mock-interview-setup-fields';
+import { StartSteps } from '@/components/custom/start-steps';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -60,7 +61,9 @@ export function MockInterviewSetupDialog({
         {/* Only the fields scroll. The buttons used to scroll away with them at the minimum window
             size, leaving a form with no visible way to start. */}
         <DialogContent className="max-h-[calc(100%-2rem)] max-w-2xl">
+          {/* Setup, context, microphone: the mock start's three steps. */}
           <DialogHeader>
+            <StartSteps current={1} total={3} />
             <DialogTitle>{t.mock.setup.title}</DialogTitle>
             <DialogDescription>{t.mock.setup.description}</DialogDescription>
           </DialogHeader>
@@ -85,6 +88,7 @@ export function MockInterviewSetupDialog({
         open={contextReminderOpen}
         onOpenChange={setContextReminderOpen}
         hasContext={hasContext}
+        steps={{ current: 2, total: 3 }}
         onProceed={confirmContext}
         // The setup dialog is closed with it, or it would reopen in the commit that leaves home.
         onEditContext={() => {

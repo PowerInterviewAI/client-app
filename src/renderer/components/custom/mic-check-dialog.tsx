@@ -14,6 +14,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { LanguageField } from '@/components/custom/settings/language-field';
 import { MicLevelMeter } from '@/components/custom/settings/mic-level-meter';
+import { type StartStepPosition, StartSteps } from '@/components/custom/start-steps';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -61,6 +62,7 @@ interface MicCheckDialogProps {
   onPassed: () => void;
   /** Backed out of, by Cancel, Esc or the overlay. */
   onCancel: () => void;
+  steps?: StartStepPosition;
 }
 
 /**
@@ -97,6 +99,7 @@ export default function MicCheckDialog({
   kind,
   onPassed,
   onCancel,
+  steps,
 }: MicCheckDialogProps) {
   const t = useT();
   const { config } = useConfigStore();
@@ -355,6 +358,7 @@ export default function MicCheckDialog({
         }}
       >
         <DialogHeader>
+          {steps && <StartSteps {...steps} />}
           <DialogTitle>{t.micCheck.title}</DialogTitle>
           <DialogDescription>
             {sentence ? t.micCheck.description : t.micCheck.descriptionAnySentence}

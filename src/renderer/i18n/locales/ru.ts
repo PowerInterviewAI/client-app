@@ -331,6 +331,10 @@ export const ru: Translation = {
     silent: 'Тишина',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Шаг ${current} из ${total}`,
+  },
+
   micCheck: {
     title: 'Проверка микрофона',
     description: 'Прочитайте фразу вслух. Собеседование начнётся, как только мы вас услышим.',
@@ -840,6 +844,7 @@ export const ru: Translation = {
   },
 
   screenCapture: {
+    hide: 'Скрыть',
     capturableLabel: 'Видно в записи',
     capturableHint:
       'Это окно видно при демонстрации экрана и в записях. Отключите «Разрешить захват экрана» в настройках, чтобы скрыть его.',
@@ -854,9 +859,6 @@ export const ru: Translation = {
     limitedTitle: 'В macOS скрытие ограничено',
     limitedDescription:
       'Окно защищено от захвата, но macOS позволяет новым программам записи и некоторым приложениям для встреч всё равно его захватывать. Считайте, что общий экран может его показать.',
-    startAnyway: 'Всё равно начать',
-    hideAndStart: 'Скрыть и начать',
-    start: 'Начать',
   },
 
   contextReminder: {

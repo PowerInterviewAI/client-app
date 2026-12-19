@@ -304,6 +304,10 @@ export const de: Translation = {
     silent: 'Stille',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Schritt ${current} von ${total}`,
+  },
+
   micCheck: {
     title: 'Mikrofontest',
     description: 'Lies den Satz laut vor. Das Interview beginnt, sobald wir dich hören.',
@@ -813,6 +817,7 @@ export const de: Translation = {
   },
 
   screenCapture: {
+    hide: 'Ausblenden',
     capturableLabel: 'Aufnahme sichtbar',
     capturableHint:
       'Bildschirmfreigaben und Aufnahmen sehen dieses Fenster. Deaktiviere „Bildschirmaufnahme erlauben“ in den Einstellungen, um es zu verbergen.',
@@ -827,9 +832,6 @@ export const de: Translation = {
     limitedTitle: 'Verbergen ist unter macOS begrenzt',
     limitedDescription:
       'Das Fenster ist vor Aufnahmen geschützt, aber macOS lässt neuere Rekorder und manche Meeting-Apps es trotzdem aufnehmen. Rechne damit, dass ein geteilter Bildschirm es zeigt.',
-    startAnyway: 'Trotzdem starten',
-    hideAndStart: 'Verbergen und starten',
-    start: 'Starten',
   },
 
   contextReminder: {

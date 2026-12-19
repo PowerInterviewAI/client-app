@@ -143,13 +143,20 @@ export async function run(userDataDir) {
   // The gate in front of the live start, on the home screen: opened last, and `/main` only on a
   // pass, so a microphone that cannot be heard is found before the interview screen opens.
   const flow = codeOnly(readSource(FLOW));
-  const afterCapture = flow.slice(
-    flow.indexOf('const afterCapture'),
+  const askThenCheck = flow.slice(
+    flow.indexOf('const askThenCheck'),
     flow.indexOf('const cancel = ')
   );
   check(
     'live: the check opens at the end of the start sequence',
-    /setStep\('micCheck'\);\s*\};\s*$/.test(afterCapture)
+    /setStep\('micCheck'\);\s*\};\s*$/.test(askThenCheck)
+  );
+  check(
+    'live: each dialog says its step, counted before the first opens',
+    /setNeedsPermissions\(missing\);\s*setStep\('context'\);/.test(flow) &&
+      flow.includes('const total = needsPermissions ? 3 : 2;') &&
+      flow.includes('steps={{ current: 1, total }}') &&
+      flow.includes('steps={{ current: total, total }}')
   );
   check(
     'live: the permission gate hands over to the check',
@@ -178,7 +185,6 @@ export async function run(userDataDir) {
     'live: the interview screen asks nothing more, it starts',
     !panel.includes('MicCheckDialog') &&
       !panel.includes('PermissionGateDialog') &&
-      !panel.includes('ScreenCaptureNoticeDialog') &&
       /autoStartLiveRequested\.current = false;\s*setAutoStartPending\(false\);\s*void doStart\(\)/.test(
         panel
       )

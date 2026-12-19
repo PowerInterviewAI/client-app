@@ -297,6 +297,10 @@ export const ja: Translation = {
     silent: '無音',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `ステップ ${current}/${total}`,
+  },
+
   micCheck: {
     title: 'マイクチェック',
     description: '文を声に出して読んでください。声が聞こえたら面接が始まります。',
@@ -794,6 +798,7 @@ export const ja: Translation = {
   },
 
   screenCapture: {
+    hide: '非表示にする',
     capturableLabel: 'キャプチャに映ります',
     capturableHint:
       '画面共有や録画にこのウィンドウが映ります。隠すには設定で「画面キャプチャを許可」をオフにしてください。',
@@ -808,9 +813,6 @@ export const ja: Translation = {
     limitedTitle: 'macOS では隠す機能が限定的です',
     limitedDescription:
       'ウィンドウはキャプチャから保護されていますが、macOS では新しい録画アプリや一部の会議アプリがそれでもキャプチャできます。共有画面に映る可能性があると考えてください。',
-    startAnyway: 'このまま開始',
-    hideAndStart: '隠して開始',
-    start: '開始',
   },
 
   contextReminder: {

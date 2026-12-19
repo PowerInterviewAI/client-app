@@ -284,6 +284,10 @@ export const zh: Translation = {
     silent: '无声音',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `第 ${current} 步，共 ${total} 步`,
+  },
+
   micCheck: {
     title: '麦克风检测',
     description: '请大声朗读下面的句子。一听到你的声音，面试就会开始。',
@@ -753,6 +757,7 @@ export const zh: Translation = {
   },
 
   screenCapture: {
+    hide: '隐藏',
     capturableLabel: '可被捕获',
     capturableHint: '屏幕共享和录屏可以看到此窗口。要隐藏它，请在设置中关闭“允许屏幕捕获”。',
     limitedLabel: '保护有限',
@@ -766,9 +771,6 @@ export const zh: Translation = {
     limitedTitle: 'macOS 上的隐藏能力有限',
     limitedDescription:
       '窗口已受捕获保护，但 macOS 仍允许较新的录屏软件和部分会议应用捕获它。请假设共享的屏幕可能会显示它。',
-    startAnyway: '仍然开始',
-    hideAndStart: '隐藏并开始',
-    start: '开始',
   },
 
   contextReminder: {

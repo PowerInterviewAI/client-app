@@ -21,17 +21,22 @@ export async function run() {
   );
   check('only Windows is reported as protected', /isWindows \? 'protected' : 'limited'/.test(hook));
 
+  // Said on the first dialog of the start rather than a dialog of its own after it.
   const flow = read('../src/renderer/components/custom/live-start-flow.tsx');
-  const start = flow.indexOf('const afterContext');
-  const startBody = flow.slice(start, flow.indexOf('const afterCapture'));
-  check('a live start is found', start !== -1);
+  const reminder = read('../src/renderer/components/custom/context-reminder-dialog.tsx');
   check(
-    'a capturable window opens the notice instead of starting',
-    startBody.includes("captureStatus === 'protected'") && startBody.includes("setStep('capture')")
+    'the live start hands the capture status to its first dialog, whose cancel backs out',
+    /<ContextReminderDialog[\s\S]*?captureStatus=\{captureStatus\}[\s\S]*?onCancel=\{cancel\}/.test(
+      flow
+    )
   );
   check(
-    'cancelling the capture notice backs out of the start',
-    /<ScreenCaptureNoticeDialog[\s\S]*?onCancel=\{cancel\}/.test(flow)
+    'a window that can be captured is said, with a way to hide it',
+    reminder.includes(
+      "setCaptureNoticed(captureStatus !== undefined && captureStatus !== 'protected')"
+    ) &&
+      reminder.includes('<CaptureNotice status={captureStatus} />') &&
+      reminder.includes('onClick={() => setEnabled(false)}')
   );
 
   const badge = read('../src/renderer/components/custom/screen-capture-badge.tsx');

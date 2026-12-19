@@ -478,9 +478,12 @@ sound at all, or a microphone that would not open, the dialog lists what to try 
 `permissions:open-settings`. A skip never stores the device. `test/mic-check.test.mjs` pins the rule, the sentences
 and the order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
 
-What the candidate says while the check's socket opens is held (`preroll`, at most 8 s) and sent
-once it is, so the sentence can be read as soon as the microphone is open; an interview never
-prerolls.
+Each dialog of a start says which step of how many it is (`StartSteps`): live is the context
+reminder, the macOS permissions when missing, then the check, and the permissions are read before
+the first dialog so its count is the one the start takes; mock is setup, context, check. The save
+prompt is a question beside the start, not a step, and is not counted. What the candidate says
+while the check's socket opens is held (`preroll`, at most 8 s) and sent once it is, so the
+sentence can be read as soon as the microphone is open; an interview never prerolls.
 
 The sentence is first, and dimmed under "One moment" until the microphone is open, since nothing
 said before then is heard. The microphone and language are one summary line under it, opening into
@@ -931,7 +934,7 @@ Whether the *shell* actually acts on `setSkipTaskbar` is not something a unit te
 
 Stealth mode does **not** decide screen capture. The main process emits `stealth-changed`; the preload script toggles a `stealth` CSS class on `document.body`, and stealth means taskbar/Dock hiding, the on-top pin and click-through - nothing about capture. Whether other apps can capture the window is the `allowScreenCapture` setting alone (Configuration, off by default), applied through `setContentProtection` by `applyContentProtection()` inside `applySurfaceVisibility()`, so the setting applies live and skips no-op calls like the z-order does. Stealth used to force protection on, which implied a promise the OS does not keep: on macOS `setContentProtection` sets `NSWindowSharingNone`, and apps built on ScreenCaptureKit (newer recorders, several meeting apps) capture the window anyway, by design. The old `--disable-content-protection` launch flag is gone with it.
 
-The app is honest about it instead. `useScreenCaptureStatus()` reports `capturable` (setting on), `protected` (setting off on Windows) or `limited` (setting off anywhere else - macOS for the ScreenCaptureKit reason, Linux because Electron has no protection there at all). Anything but `protected` raises `ScreenCaptureNoticeDialog` before a live start - before the save prompt, with Cancel going home the same way - offering *Hide and start* (turns the setting off) beside *Start anyway*. During the session `ScreenCaptureBadge` sits on the control bar and in the stealth `StatusPanel` and shows all three states - red, amber, and a green "Invisible to capture" - so protection can be confirmed at a glance rather than inferred from a missing warning. Green is only ever shown where the OS honours the protection, which is why macOS reads as amber. `test/screen-capture-notice.test.mjs` pins the ordering and both badges.
+The app is honest about it instead. `useScreenCaptureStatus()` reports `capturable` (setting on), `protected` (setting off on Windows) or `limited` (setting off anywhere else - macOS for the ScreenCaptureKit reason, Linux because Electron has no protection there at all). Anything but `protected` is said on the live start's first dialog, the context reminder, as a notice with *Hide it* (turns the setting off, and the notice confirms it) - it was a dialog of its own, which made the start one pop-up longer on every Mac. During the session `ScreenCaptureBadge` sits on the control bar and in the stealth `StatusPanel` and shows all three states - red, amber, and a green "Invisible to capture" - so protection can be confirmed at a glance rather than inferred from a missing warning. Green is only ever shown where the OS honours the protection, which is why macOS reads as amber. `test/screen-capture-notice.test.mjs` pins the ordering and both badges.
 
 The app's own action-suggestion screenshot still goes through `withContentProtection()`, which protects the window for the capture and waits `CAPTURE_PROTECTION_SETTLE_MS` when it had to switch: the setting is about other apps seeing the window, and that screenshot exists to show the model what is behind it - with the window in it, it can cover the question and feed the model its own earlier answers. `test/content-protection.test.mjs` pins that stealth leaves protection alone and that the own capture still protects.
 

@@ -317,6 +317,10 @@ export const en = {
     silent: 'Silent',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Step ${current} of ${total}`,
+  },
+
   micCheck: {
     title: 'Microphone check',
     description: 'Read the sentence aloud. The interview starts as soon as we hear you.',
@@ -828,6 +832,7 @@ export const en = {
   },
 
   screenCapture: {
+    hide: 'Hide it',
     capturableLabel: 'Visible to capture',
     capturableHint:
       'Screen shares and recordings can see this window. Turn off "Allow screen capture" in Configuration to hide it.',
@@ -842,9 +847,6 @@ export const en = {
     limitedTitle: 'Hiding is limited on macOS',
     limitedDescription:
       'The window is protected from capture, but macOS lets newer recorders and some meeting apps capture it anyway. Assume a shared screen may show it.',
-    startAnyway: 'Start anyway',
-    hideAndStart: 'Hide and start',
-    start: 'Start',
   },
 
   contextReminder: {

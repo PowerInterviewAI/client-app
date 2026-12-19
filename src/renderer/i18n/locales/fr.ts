@@ -310,6 +310,10 @@ export const fr: Translation = {
     silent: 'Silence',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Étape ${current} sur ${total}`,
+  },
+
   micCheck: {
     title: 'Test du micro',
     description: 'Lisez la phrase à voix haute. L’entretien commence dès que nous vous entendons.',
@@ -819,6 +823,7 @@ export const fr: Translation = {
   },
 
   screenCapture: {
+    hide: 'La masquer',
     capturableLabel: 'Visible en capture',
     capturableHint:
       'Les partages d’écran et les enregistrements voient cette fenêtre. Désactivez « Autoriser la capture d’écran » dans les Réglages pour la masquer.',
@@ -833,9 +838,6 @@ export const fr: Translation = {
     limitedTitle: 'Le masquage est limité sur macOS',
     limitedDescription:
       'La fenêtre est protégée, mais macOS laisse les enregistreurs récents et certaines applications de réunion la capturer quand même. Partez du principe qu’un écran partagé peut la montrer.',
-    startAnyway: 'Démarrer quand même',
-    hideAndStart: 'Masquer et démarrer',
-    start: 'Démarrer',
   },
 
   contextReminder: {

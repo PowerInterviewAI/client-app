@@ -1,6 +1,7 @@
 import { CheckCircle, Circle, Loader, Mic, Monitor, Volume2, XCircle } from 'lucide-react';
 import { useState } from 'react';
 
+import { type StartStepPosition, StartSteps } from '@/components/custom/start-steps';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -19,7 +20,7 @@ interface PermissionGateDialogProps {
   onProceed: () => void;
   /** Backed out of, by Cancel, Esc or the overlay. Not called on the way to `onProceed`. */
   onCancel?: () => void;
-  /** Defaults to the locale's own "Start"; the mock flow passes its own word. */
+  steps?: StartStepPosition;
 }
 
 export default function PermissionGateDialog({
@@ -27,6 +28,7 @@ export default function PermissionGateDialog({
   onOpenChange,
   onProceed,
   onCancel,
+  steps,
 }: PermissionGateDialogProps) {
   const t = useT();
   const { status, systemAudio, loading, screenOk, canStart, recheck, checkSystemAudio } =
@@ -66,6 +68,7 @@ export default function PermissionGateDialog({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : handleCancel())}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
+          {steps && <StartSteps {...steps} />}
           <DialogTitle>{t.permissionGate.title}</DialogTitle>
         </DialogHeader>
 

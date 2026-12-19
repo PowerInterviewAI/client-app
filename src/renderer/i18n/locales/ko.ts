@@ -294,6 +294,10 @@ export const ko: Translation = {
     silent: '무음',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `${total}단계 중 ${current}단계`,
+  },
+
   micCheck: {
     title: '마이크 확인',
     description: '문장을 소리 내어 읽어 주세요. 목소리가 들리면 바로 면접이 시작됩니다.',
@@ -785,6 +789,7 @@ export const ko: Translation = {
   },
 
   screenCapture: {
+    hide: '숨기기',
     capturableLabel: '캡처에 보임',
     capturableHint:
       '화면 공유와 녹화에서 이 창이 보입니다. 숨기려면 설정에서 "화면 캡처 허용"을 끄세요.',
@@ -799,9 +804,6 @@ export const ko: Translation = {
     limitedTitle: 'macOS에서는 숨기기가 제한됩니다',
     limitedDescription:
       '창은 캡처로부터 보호되지만, macOS에서는 최신 녹화 앱과 일부 회의 앱이 그래도 캡처할 수 있습니다. 공유 화면에 보일 수 있다고 생각하세요.',
-    startAnyway: '그냥 시작',
-    hideAndStart: '숨기고 시작',
-    start: '시작',
   },
 
   contextReminder: {

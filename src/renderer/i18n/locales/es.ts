@@ -306,6 +306,10 @@ export const es: Translation = {
     silent: 'Silencio',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Paso ${current} de ${total}`,
+  },
+
   micCheck: {
     title: 'Prueba del micrófono',
     description: 'Lee la frase en voz alta. La entrevista empieza en cuanto te oigamos.',
@@ -808,6 +812,7 @@ export const es: Translation = {
   },
 
   screenCapture: {
+    hide: 'Ocultarla',
     capturableLabel: 'Visible en capturas',
     capturableHint:
       'Al compartir pantalla o grabar se ve esta ventana. Desactiva «Permitir la captura de pantalla» en Configuración para ocultarla.',
@@ -822,9 +827,6 @@ export const es: Translation = {
     limitedTitle: 'En macOS la ocultación es limitada',
     limitedDescription:
       'La ventana está protegida, pero macOS permite que las grabadoras más recientes y algunas apps de reuniones la capturen igualmente. Cuenta con que una pantalla compartida puede mostrarla.',
-    startAnyway: 'Empezar igualmente',
-    hideAndStart: 'Ocultar y empezar',
-    start: 'Empezar',
   },
 
   contextReminder: {
