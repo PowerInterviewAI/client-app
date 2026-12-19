@@ -106,6 +106,19 @@ export async function run(userDataDir) {
     )
   );
 
+  const { matchesSentence } = await loadModule(userDataDir, MATCH, 'match-language');
+  const enParts = sentenceParts(en, 'en');
+  check(
+    'the sentence heard counts as the right language',
+    matchesSentence(enParts, heardWords('Hello, can you hear me', 'en'))
+  );
+  check(
+    'plenty of other speech passes, but not as the right language',
+    passes(en, 'Ola que tal como estas hoy amigo', 'en') &&
+      !matchesSentence(enParts, heardWords('Ola que tal como estas hoy amigo', 'en'))
+  );
+  check('no sentence: the language is never doubted', !matchesSentence(null, ['a', 'b', 'c']));
+
   const parts = sentenceParts(en, 'en');
   const lit = matchedParts(parts, heardWords('hello can', 'en'));
   check(
@@ -234,6 +247,18 @@ export async function run(userDataDir) {
   check('the live check opens the live microphone', hook.includes('openLiveMicrophone('));
   check('the mock check opens the mock microphone', hook.includes('openMockMicrophone('));
   check("the check's socket is the unbilled kind", hook.includes("kind: 'mic-check'"));
+  // The candidate reads as soon as the sentence is up: what is said while the socket opens is
+  // held and sent, and only the check holds it, never an interview.
+  const liveService = codeOnly(readSource(LIVE));
+  check(
+    'the check holds what is said while connecting, and only the check',
+    hook.includes('preroll: true,') &&
+      /if \(this\.preroll\) \{[\s\S]*?await this\.buildGraph\(\);[\s\S]*?await this\.connectWithRetry\(\);[\s\S]*?this\.flushPreroll\(\);/.test(
+        liveService
+      ) &&
+      /while \(this\.prerollBytes > PREROLL_MAX_BYTES/.test(liveService) &&
+      (liveService.match(/preroll: true/g) ?? []).length === 0
+  );
   // Real labels arriving for the device already open must not restart a check mid-sentence.
   check(
     'the check restarts on a different device, not on its label arriving',
@@ -278,13 +303,67 @@ export async function run(userDataDir) {
     hook.includes("const hintShown = hintDue && phase === 'listening' && heard === '';") &&
       hook.includes('hintDue: hintShown,')
   );
+  // The sentence is the task: it comes first, and the pickers fold into one line until needed.
+  const dialogSource = codeOnly(readSource(DIALOG));
+  check(
+    'the sentence comes before the checklist, the feedback and the pickers',
+    dialogSource.indexOf('data-mic-check-sentence') < dialogSource.indexOf('<CheckList mic=') &&
+      dialogSource.indexOf('<CheckList mic=') < dialogSource.indexOf('<Feedback') &&
+      dialogSource.indexOf('<Feedback') < dialogSource.indexOf('data-mic-check-settings')
+  );
+  check(
+    'the pickers open by themselves once the check is in trouble',
+    /if \(open && !settingsOpen && \(hintDue \|\| mismatchShown \|\| stopped \|\| noDevices\)\) \{\s*setSettingsOpen\(true\);/.test(
+      dialogSource
+    )
+  );
+  // Nothing said before the socket is open is heard, so the sentence waits with the prompt.
+  check(
+    'the sentence is dimmed and the prompt says to wait while connecting',
+    dialogSource.includes(
+      "const waitingForMic = phase === 'connecting' && !stream && !noDevices;"
+    ) &&
+      dialogSource.includes("waitingForMic && 'opacity-40'") &&
+      dialogSource.includes('text: t.micCheck.getReady,')
+  );
+  // A pass on speech that was not the sentence asks about the language instead of starting.
+  check(
+    'a pass in doubt about the language waits longer and shows what was heard',
+    hook.includes('setLanguageDoubt(parts !== null && !matchesSentence(parts, words));') &&
+      dialogSource.includes(
+        'window.setTimeout(proceed, languageDoubt ? DOUBT_PAUSE_MS : PASSED_PAUSE_MS)'
+      ) &&
+      dialogSource.includes('onClick={changeLanguage}')
+  );
+  check(
+    'heard text is shown only when it is not the sentence, not mid-read, and outside the live region',
+    /\(parts === null \|\| \(offScript && \(hintDue \|\| mismatchShown \|\| stopped\)\)\)/.test(
+      dialogSource
+    ) && /<p role="status" className=\{status \? status\.tone : 'sr-only'\}>/.test(dialogSource)
+  );
+  const meter = readSource(
+    new URL('../src/renderer/components/custom/settings/mic-level-meter.tsx', import.meta.url)
+  );
+  check(
+    'the meter writes its live region only on a change, and its text is off in the check',
+    meter.includes('hintRef.current.textContent !== hint') &&
+      dialogSource.includes('<MicLevelMeter stream={stream} showHint={false} />')
+  );
+  check(
+    'Try again takes focus, and a heard word is not shown by colour alone',
+    dialogSource.includes('<Button autoFocus onClick={retry}') &&
+      dialogSource.includes('underline decoration-primary/50')
+  );
+
   // Real people read the instructions, then the sentence: a hint or a skip sooner lands on
   // people about to pass, and a skip that comes and goes moves under the pointer.
   check(
     'the hint waits 7 s and the skip 12 s from opening, and the skip stays once offered',
     hook.includes('export const MIC_CHECK_HINT_MS = 7_000;') &&
       hook.includes('export const MIC_CHECK_SKIP_MS = 12_000;') &&
-      hook.includes('if ((hintShown || stopped) && !skipLatched) setSkipLatched(true);') &&
+      hook.includes(
+        'if ((hintShown || mismatchShown || stopped) && !skipLatched) setSkipLatched(true);'
+      ) &&
       /if \(!open\) return;\s*const id = window\.setTimeout\(\(\) => setSkipLatched\(true\), MIC_CHECK_SKIP_MS\);/.test(
         hook
       )

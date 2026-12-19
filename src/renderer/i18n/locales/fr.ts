@@ -318,13 +318,22 @@ export const fr: Translation = {
     microphone: 'Micro',
     systemDefault: 'Par défaut du système',
     readAloud: 'À lire à voix haute',
+    getReady: 'Un instant, préparation…',
+    readNow: 'Allez-y, lisez-la à voix haute',
+    heardLabel: 'Entendu :',
+    checkMic: 'Votre micro capte votre voix',
+    checkLanguage: (language: string) => `Vos mots arrivent en ${language}`,
+    wordsDontMatch: (language: string) =>
+      `Nous entendons des mots, mais pas la phrase. Allez-vous parler en ${language} ?`,
+    passedDoubt: (language: string) =>
+      `Nous vous entendons, mais pas la phrase. Allez-vous parler en ${language} ?`,
+    changeLanguage: 'Changer de langue',
+    startInterview: 'Commencer l’entretien',
+    change: 'Modifier',
     sayAnything: (language: string) =>
       `Dites quelque chose en ${language}, par exemple une courte présentation.`,
-    connecting: 'Préparation…',
-    listening: 'À l’écoute…',
     passed: 'Nous vous entendons',
-    noSound:
-      'Aucun son ne parvient de ce micro. Choisissez celui que vous utilisez pendant l’appel, ou vérifiez qu’il n’est pas coupé.',
+    noSound: 'Aucun son ne parvient de ce micro.',
     noWords:
       'Nous entendons du son, mais pas encore de mots. Rapprochez-vous un peu et vérifiez la langue de l’entretien.',
     timedOut: 'Aucun mot n’a été reçu. Vérifiez le micro et la langue, puis réessayez.',

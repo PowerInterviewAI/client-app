@@ -1,7 +1,10 @@
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  Circle,
   ExternalLink,
+  Languages,
   Loader,
   Mic,
   RotateCcw,
@@ -42,6 +45,14 @@ import { getLanguageOption } from '@/types/language';
 
 /** How long the success panel stays up before the interview starts by itself: long enough to read. */
 const PASSED_PAUSE_MS = 1600;
+/**
+ * The same, when what passed was not the sentence. Long enough to read the question and what was
+ * heard, and to reach Change language; short enough that someone who simply said their own "hi,
+ * testing" in the right language is not held up by a button they do not need.
+ */
+const DOUBT_PAUSE_MS = 6000;
+
+type CheckState = 'pending' | 'done' | 'warn';
 
 interface MicCheckDialogProps {
   open: boolean;
@@ -61,8 +72,17 @@ interface MicCheckDialogProps {
  * the candidate's own words, from the microphone and in the language the interview will use. Both
  * can be changed here, and either change starts the check again.
  *
+ * The sentence comes first, because reading it is the whole task; the microphone and language sit
+ * under it as one summary line, and open into pickers once the check is in trouble or on Change.
+ * Two lines under the sentence say what is being checked, a working microphone and the right
+ * language, and tick off as each is shown.
+ *
  * Read aloud, the sentence takes two or three seconds, and the check passes on the first matching
- * text, so on a working microphone it is over about as soon as the candidate stops reading.
+ * text, so on a working microphone it is over about as soon as the candidate stops reading. Until
+ * the socket is open nothing said is heard, so the sentence is dimmed and the prompt says to wait.
+ *
+ * A pass on plenty of speech that was not the sentence is held rather than started: the microphone
+ * works, but the words may be coming through in another language, and the candidate is asked.
  *
  * It can be skipped, but only once it is in trouble: a hard gate turned away candidates whose
  * microphone worked but whose words the check would not take, and a skip offered from the first
@@ -72,7 +92,12 @@ interface MicCheckDialogProps {
  * with words heard, or when the check could not run at all, it goes straight on. A skip never
  * stores the device: only one that was heard is worth keeping.
  */
-export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCheckDialogProps) {
+export default function MicCheckDialog({
+  open,
+  kind,
+  onPassed,
+  onCancel,
+}: MicCheckDialogProps) {
   const t = useT();
   const { config } = useConfigStore();
   const { devices, ready, refresh } = useAudioInputDevices();
@@ -106,6 +131,7 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
 
   const languageOption = getLanguageOption(config?.language);
   const language = languageOption.code;
+  const languageName = languageOption.nativeName;
 
   const check = useMicCheck({
     open: open && ready,
@@ -124,6 +150,9 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     parts,
     soundSeen,
     hintDue,
+    mismatchShown,
+    wordsMatch,
+    languageDoubt,
     unverifiable,
     skipOffered,
     retry,
@@ -135,9 +164,16 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     if (stream && unlabelled) refresh();
   }, [stream, unlabelled, refresh]);
 
-  const matched = parts ? matchedParts(parts, heardWords(heard, language)) : new Set<number>();
+  const heardList = heardWords(heard, language);
+  const matched = parts ? matchedParts(parts, heardList) : new Set<number>();
+  // What was heard is shown only when it is not already lit up in the sentence: read correctly,
+  // the same words twice is noise, and words the sentence does not have are the useful clue. Not
+  // while the candidate is still reading, though: an "uh" is not in the sentence, and a box that
+  // came and went under it with every filler pulled the eye off the line being read.
+  const sentenceWords = new Set(parts?.flatMap((part) => (part.word ? [part.word] : [])) ?? []);
+  const offScript = heardList.some((word) => !sentenceWords.has(word));
 
-  // Once per opening, whether the pause runs out or Continue is pressed first. Read through a ref
+  // Once per opening, whether the pause runs out or Start is pressed first. Read through a ref
   // so a parent re-rendering with a new callback does not restart the pause.
   const proceeded = useRef(false);
   const latest = useRef({ onPassed, deviceName, keepStored, setDevice });
@@ -170,11 +206,12 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
       .then(next);
   };
 
+  // A pass in doubt about the language waits longer, for the candidate to read what was heard.
   useEffect(() => {
     if (!open || phase !== 'passed') return;
-    const id = window.setTimeout(proceed, PASSED_PAUSE_MS);
+    const id = window.setTimeout(proceed, languageDoubt ? DOUBT_PAUSE_MS : PASSED_PAUSE_MS);
     return () => window.clearTimeout(id);
-  }, [open, phase]);
+  }, [open, phase, languageDoubt]);
 
   const [skipWarned, setSkipWarned] = useState(false);
   // Nothing is known when the check could not run, so there is nothing to warn about either.
@@ -209,14 +246,113 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
     !unverifiable &&
     (hintDue || phase === 'timedOut' || phase === 'failed');
 
+  // The pickers open by themselves once the check is in trouble, and then stay open for the
+  // opening, so nothing folds away from under a candidate reaching for it. The fix steps open by
+  // themselves only once the check has stopped; while it still listens, the hint says enough.
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [fixesOpen, setFixesOpen] = useState<boolean | null>(null);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setSettingsOpen(false);
+      setFixesOpen(null);
+    }
+  }
+  if (open && !settingsOpen && (hintDue || mismatchShown || stopped || noDevices)) {
+    setSettingsOpen(true);
+  }
+
+  // From the doubtful pass: the check starts again and focus goes to the language, once the form
+  // is no longer inert.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const sentenceRef = useRef<HTMLDivElement>(null);
+  const passedRef = useRef<HTMLDivElement>(null);
+  // The form goes inert on a pass, which drops focus to the page: it goes to the success panel,
+  // or to its Start button when there is one.
+  useEffect(() => {
+    if (passed && !languageDoubt) passedRef.current?.focus();
+  }, [passed, languageDoubt]);
+  const focusLanguage = useRef(false);
+  const changeLanguage = () => {
+    focusLanguage.current = true;
+    setSettingsOpen(true);
+    retry();
+  };
+  useEffect(() => {
+    if (passed || !focusLanguage.current) return;
+    focusLanguage.current = false;
+    contentRef.current
+      ?.querySelector<HTMLElement>('[aria-labelledby="language-field-label"]')
+      ?.focus();
+  }, [passed]);
+
+  // Ticked on words, never on sound: noise in the room moves the level of any microphone, and a
+  // wrong one in the same room was ticked "picks up your voice" before a word had been said. Sound
+  // without words is left to the language line and the hint; no sound at all is the warning.
+  const micState: CheckState =
+    passed || heard !== ''
+      ? 'done'
+      : noDevices || (!soundSeen && (hintDue || (stopped && !unverifiable)))
+        ? 'warn'
+        : 'pending';
+  const languageState: CheckState = passed
+    ? languageDoubt
+      ? 'warn'
+      : 'done'
+    : wordsMatch
+      ? 'done'
+      : mismatchShown || (soundSeen && (hintDue || phase === 'timedOut'))
+        ? 'warn'
+        : 'pending';
+
+  // Opened by the check stopping, the steps land below the fold at 840x600: brought into view.
+  const fixesRef = useRef<HTMLDivElement>(null);
+  const fixesAutoOpen = showFixes && stopped && fixesOpen === null;
+  useEffect(() => {
+    if (fixesAutoOpen) fixesRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [fixesAutoOpen]);
+
+  const hint = hintDue
+    ? soundSeen
+      ? t.micCheck.noWords
+      : t.micCheck.noSound
+    : mismatchShown
+      ? t.micCheck.wordsDontMatch(languageName)
+      : null;
+
+  // Waiting only until the microphone is open: from then on what is said is held while the socket
+  // connects (`preroll`), so the candidate can read at once. With no microphone at all nothing is
+  // getting ready, and the box below says so.
+  const waitingForMic = phase === 'connecting' && !stream && !noDevices;
+  const prompt = waitingForMic
+    ? {
+        icon: <Loader className="size-3.5 animate-spin" aria-hidden="true" />,
+        text: t.micCheck.getReady,
+        tone: 'text-muted-foreground',
+      }
+    : phase === 'listening' || (phase === 'connecting' && stream)
+      ? {
+          icon: <Mic className="size-3.5 animate-pulse" aria-hidden="true" />,
+          text: sentence ? t.micCheck.readNow : t.micCheck.sayAnything(languageName),
+          tone: 'text-primary',
+        }
+      : {
+          icon: null,
+          text: sentence ? t.micCheck.readAloud : t.micCheck.sayAnything(languageName),
+          tone: 'text-muted-foreground',
+        };
+
   return (
     <Dialog open={open} onOpenChange={(next) => !next && cancel()}>
-      {/* Nothing is focused on open: the first control is the language picker, and a focus ring
-          on it reads as something to change before anything has been tried. Focus rests on the
-          dialog itself then, and its outline drew a ring around the whole dialog. */}
+      {/* Focus goes to the sentence: a focus ring on the first control reads as something to
+          change before anything has been tried, and the sentence is what to do first. */}
       <DialogContent
         className="max-h-[calc(100%-2rem)] max-w-lg outline-none"
-        onOpenAutoFocus={(event) => event.preventDefault()}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          sentenceRef.current?.focus();
+        }}
       >
         <DialogHeader>
           <DialogTitle>{t.micCheck.title}</DialogTitle>
@@ -225,124 +361,245 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
           </DialogDescription>
         </DialogHeader>
 
-        <div className="relative -mx-6 flex min-h-0 flex-1 flex-col">
+        {/* Tall enough for the doubtful pass, whose question and buttons covered more than the form
+            with its pickers folded, and were clipped. */}
+        <div
+          ref={contentRef}
+          className={cn(
+            'relative -mx-6 flex min-h-0 flex-1 flex-col',
+            passed && languageDoubt && 'min-h-80'
+          )}
+        >
           <div
             className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-1"
             inert={passed}
             aria-hidden={passed || undefined}
           >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label id="mic-check-microphone-label">{t.micCheck.microphone}</Label>
-                {noDevices ? (
-                  <p className="flex items-start gap-1.5 text-xs text-destructive">
-                    <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>{t.microphoneField.noDevices}</span>
-                  </p>
-                ) : (
-                  <Select
-                    value={deviceName}
-                    disabled={switching || !ready || passed}
-                    onValueChange={(name) => void setDevice(name)}
-                  >
-                    <SelectTrigger aria-labelledby="mic-check-microphone-label" className="w-full">
-                      <SelectValue
-                        placeholder={
-                          ready
-                            ? t.microphoneField.selectPlaceholder
-                            : t.microphoneField.lookingPlaceholder
-                        }
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {devices.map((device) => (
-                        // A made-up name ("Input Device 2") cannot be opened or stored: it matches
-                        // no device. Its real label arrives once the check opens the microphone.
-                        <SelectItem
-                          key={device.name}
-                          value={device.name}
-                          disabled={!device.labelled}
-                        >
-                          <span className="truncate">{device.name}</span>
-                          {device.isSystemDefault && (
-                            <span className="shrink-0 text-xs text-muted-foreground">
-                              {t.micCheck.systemDefault}
-                            </span>
-                          )}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              <LanguageField description={null} showVoice={kind === 'mock'} disabled={passed} />
-            </div>
-
-            <div className="space-y-3 rounded-xl border bg-muted/40 p-4">
-              <p className="text-xs font-medium text-muted-foreground">
-                {sentence
-                  ? t.micCheck.readAloud
-                  : t.micCheck.sayAnything(languageOption.nativeName)}
+            <div
+              ref={sentenceRef}
+              tabIndex={-1}
+              data-mic-check-sentence
+              className="space-y-3 rounded-xl border bg-muted/40 p-4 outline-none"
+            >
+              <p
+                role="status"
+                className={cn('flex items-center gap-1.5 text-xs font-medium', prompt.tone)}
+              >
+                {prompt.icon}
+                <span>{prompt.text}</span>
               </p>
               {parts && (
-                <p dir="auto" lang={language} className="text-lg leading-relaxed font-medium">
-                  {parts.map((part, index) => (
-                    <span
-                      key={index}
-                      className={cn(
-                        'transition-colors duration-200',
-                        part.word !== null && matched.has(index) && 'text-primary'
-                      )}
-                    >
-                      {part.text}
-                    </span>
-                  ))}
+                <p
+                  dir="auto"
+                  lang={language}
+                  className={cn(
+                    'text-lg leading-relaxed font-medium transition-opacity duration-300',
+                    waitingForMic && 'opacity-40'
+                  )}
+                >
+                  {parts.map((part, index) => {
+                    const lit = part.word !== null && matched.has(index);
+                    return (
+                      // Underlined as well as coloured, so a heard word does not rely on colour.
+                      <span
+                        key={index}
+                        data-lit={lit || undefined}
+                        className={cn(
+                          'transition-colors duration-200',
+                          lit &&
+                            'text-primary underline decoration-primary/50 decoration-2 underline-offset-4'
+                        )}
+                      >
+                        {part.text}
+                      </span>
+                    );
+                  })}
                 </p>
               )}
-              {/* Kept for its height but hidden once passed: the microphone is let go then, and
-                "Silent" under "We can hear you" reads as a problem. */}
+              {/* Kept for its height but hidden once passed: the microphone is let go then. Its
+                  own "Hearing you" is left out, since the prompt and the checklist say it. */}
               <div className={cn(passed && 'invisible')} aria-hidden={passed || undefined}>
-                <MicLevelMeter stream={stream} />
+                <MicLevelMeter stream={stream} showHint={false} />
               </div>
             </div>
 
-            {/* What was heard and what to do about it, in one place, right under the sentence:
-              at the minimum window size a status line of its own was scrolled out of view, and
-              it carries the hint the candidate needs most when nothing is working. */}
+            <CheckList mic={micState} language={languageState} languageName={languageName} />
+
             <Feedback
               phase={noDevices ? 'failed' : phase}
+              silent={!soundSeen && !unverifiable}
               heard={heard}
+              showHeard={
+                heard !== '' &&
+                !passed &&
+                (parts === null || (offScript && (hintDue || mismatchShown || stopped)))
+              }
               language={language}
-              hint={hintDue ? (soundSeen ? t.micCheck.noWords : t.micCheck.noSound) : null}
+              hint={hint}
               error={noDevices ? t.microphoneField.noDevices : error}
             />
 
-            {showFixes && <HowToFix />}
+            {settingsOpen ? (
+              // Side by side, the microphone given the larger share for its long names: stacked,
+              // the language picker fell below the fold at 840x600, the moment it was needed.
+              <div className="grid grid-cols-[3fr_2fr] gap-3" data-mic-check-settings>
+                <div className="min-w-0 space-y-2">
+                  <Label id="mic-check-microphone-label">{t.micCheck.microphone}</Label>
+                  {noDevices ? (
+                    <p className="flex items-start gap-1.5 text-xs text-destructive">
+                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>{t.microphoneField.noDevices}</span>
+                    </p>
+                  ) : (
+                    <Select
+                      value={deviceName}
+                      disabled={switching || !ready || passed}
+                      onValueChange={(name) => void setDevice(name)}
+                    >
+                      <SelectTrigger
+                        aria-labelledby="mic-check-microphone-label"
+                        className="w-full"
+                      >
+                        <SelectValue
+                          placeholder={
+                            ready
+                              ? t.microphoneField.selectPlaceholder
+                              : t.microphoneField.lookingPlaceholder
+                          }
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {devices.map((device) => (
+                          // A made-up name ("Input Device 2") cannot be opened or stored: it
+                          // matches no device. Its real label arrives once the check opens the
+                          // microphone.
+                          <SelectItem
+                            key={device.name}
+                            value={device.name}
+                            disabled={!device.labelled}
+                          >
+                            <span className="truncate">{device.name}</span>
+                            {device.isSystemDefault && (
+                              <span className="shrink-0 text-xs text-muted-foreground">
+                                {t.micCheck.systemDefault}
+                              </span>
+                            )}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+
+                {/* No voice notice even for a mock: the interviewer's voice is chosen in the mock
+                    setup, and has nothing to do with whether the microphone is heard. */}
+                <div className="min-w-0">
+                  <LanguageField description={null} disabled={passed} />
+                </div>
+              </div>
+            ) : (
+              <div
+                data-mic-check-settings-summary
+                className="flex items-center gap-3 rounded-xl border px-3 py-1.5 text-sm"
+              >
+                <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                  <Mic className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span className="sr-only">{t.micCheck.microphone}: </span>
+                  <span className="truncate" title={deviceName}>
+                    {deviceName ||
+                      (ready
+                        ? t.microphoneField.selectPlaceholder
+                        : t.microphoneField.lookingPlaceholder)}
+                  </span>
+                </span>
+                <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+                  <Languages className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="sr-only">{t.languageField.label}: </span>
+                  <span dir="auto">{languageName}</span>
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="shrink-0"
+                  disabled={passed}
+                  onClick={() => setSettingsOpen(true)}
+                >
+                  {t.micCheck.change}
+                </Button>
+              </div>
+            )}
+
+            {showFixes && (
+              <div ref={fixesRef}>
+                <HowToFix
+                  open={fixesOpen ?? stopped}
+                  onToggle={() => setFixesOpen(!(fixesOpen ?? stopped))}
+                />
+              </div>
+            )}
           </div>
 
           {/* The pass is its own moment, not a line in the status box: it covers the form in place,
             so the dialog keeps its size, and says which microphone was heard. */}
           {passed && (
             <div
+              ref={passedRef}
+              tabIndex={-1}
               role="status"
               data-mic-check-passed
-              className="absolute inset-0 flex animate-in flex-col items-center justify-center gap-3 bg-popover px-6 text-center duration-300 fade-in-0 zoom-in-95"
+              data-language-doubt={languageDoubt || undefined}
+              className="absolute inset-0 flex animate-in flex-col items-center justify-center-safe gap-3 overflow-y-auto bg-popover px-6 text-center outline-none duration-300 fade-in-0 zoom-in-95"
             >
-              <span className="flex size-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="size-8" aria-hidden="true" />
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="size-7" aria-hidden="true" />
               </span>
               <p className="text-lg font-semibold">{t.micCheck.passed}</p>
-              {deviceName && (
-                <p className="flex max-w-full items-center gap-1.5 text-sm text-muted-foreground">
-                  <Mic className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{deviceName}</span>
-                </p>
+              <CheckList
+                mic="done"
+                language={languageDoubt ? 'warn' : 'done'}
+                languageName={languageName}
+                deviceName={deviceName}
+              />
+              {languageDoubt ? (
+                <div className="w-full max-w-sm space-y-3">
+                  <div className="flex items-start gap-2 text-left text-sm">
+                    <AlertTriangle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <p className="text-amber-800 dark:text-amber-300">
+                        {t.micCheck.passedDoubt(languageName)}
+                      </p>
+                      {/* What was heard decides it: the candidate's own words read right, or
+                          speech-to-text in the wrong language made nonsense of them. */}
+                      <p className="line-clamp-2 break-words">
+                        <span className="text-muted-foreground">{t.micCheck.heardLabel} </span>
+                        <span dir="auto" lang={language} data-heard>
+                          {heard}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button variant="outline" onClick={changeLanguage}>
+                      <Languages aria-hidden="true" />
+                      {t.micCheck.changeLanguage}
+                    </Button>
+                    <Button autoFocus onClick={proceed}>
+                      {t.micCheck.startInterview}
+                    </Button>
+                  </div>
+                  <div className="flex justify-center">
+                    <PassedProgress duration={DOUBT_PAUSE_MS} />
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2">
+                  <PassedProgress duration={PASSED_PAUSE_MS} />
+                  <p className="text-sm text-muted-foreground">{t.micCheck.starting}</p>
+                </div>
               )}
-              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Loader className="size-3.5 animate-spin" aria-hidden="true" />
-                {t.micCheck.starting}
-              </p>
             </div>
           )}
         </div>
@@ -379,9 +636,10 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
                 {t.micCheck.skip}
               </Button>
             )}
-            {/* No Continue on a pass: the check goes on by itself once it hears the candidate. */}
+            {/* No Continue on a pass: the check goes on by itself once it hears the candidate.
+                Focused when it appears, so trying again after a fix is one key. */}
             {stopped && (
-              <Button onClick={retry} disabled={!deviceName}>
+              <Button autoFocus onClick={retry} disabled={!deviceName}>
                 <RotateCcw aria-hidden="true" />
                 {t.micCheck.tryAgain}
               </Button>
@@ -393,114 +651,195 @@ export default function MicCheckDialog({ open, kind, onPassed, onCancel }: MicCh
   );
 }
 
+/** What the check proves, ticked off as each is shown: a working microphone, the right language. */
+function CheckList({
+  mic,
+  language,
+  languageName,
+  deviceName,
+}: {
+  mic: CheckState;
+  language: CheckState;
+  languageName: string;
+  /** Under the microphone line, on the pass, so the candidate sees which one was heard. */
+  deviceName?: string;
+}) {
+  const t = useT();
+  return (
+    <ul data-mic-check-list className="space-y-1 text-left text-sm">
+      <CheckItem state={mic} text={t.micCheck.checkMic} detail={deviceName} />
+      <CheckItem state={language} text={t.micCheck.checkLanguage(languageName)} />
+    </ul>
+  );
+}
+
+function CheckItem({ state, text, detail }: { state: CheckState; text: string; detail?: string }) {
+  return (
+    <li data-state={state} className="flex items-start gap-2">
+      <span className="mt-0.5 shrink-0">
+        {state === 'done' ? (
+          <CheckCircle2
+            className="size-4 text-emerald-600 dark:text-emerald-400"
+            aria-hidden="true"
+          />
+        ) : state === 'warn' ? (
+          <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+        ) : (
+          <Circle className="size-4 text-muted-foreground/60" aria-hidden="true" />
+        )}
+      </span>
+      <span className="min-w-0">
+        <span className={cn(state === 'pending' && 'text-muted-foreground')}>{text}</span>
+        {detail && (
+          <span className="block truncate text-xs text-muted-foreground" title={detail}>
+            {detail}
+          </span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** Fills over the pause before the interview starts, so starting by itself reads as intended. */
+function PassedProgress({ duration }: { duration: number }) {
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    // Two frames: the empty bar has to be painted once for the width to transition from it.
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setFilled(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, []);
+  return (
+    <div className="h-1 w-40 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+      <div
+        className="h-full rounded-full bg-emerald-500 transition-[width] ease-linear motion-reduce:transition-none"
+        style={{ width: filled ? '100%' : '0%', transitionDuration: `${duration}ms` }}
+      />
+    </div>
+  );
+}
+
 /** What to try when no sound reaches the app at all, for this platform only. */
-function HowToFix() {
+function HowToFix({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const t = useT();
   const fix = t.micCheck.fix;
   const system = isWindows ? fix.systemWindows : isMac ? fix.systemMac : fix.systemOther;
   const steps = [fix.pickOther, fix.unmute, system, fix.replug];
   return (
-    <div data-mic-check-fixes className="space-y-2 rounded-xl border px-3 py-2.5 text-sm">
-      <p className="font-medium">{fix.title}</p>
-      <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-        {steps.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
-      </ol>
-      {(isWindows || isMac) && (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => void getElectron()?.permissions.openSettings('sound')}
-        >
-          <ExternalLink aria-hidden="true" />
-          {fix.openSettings}
-        </Button>
+    <div data-mic-check-fixes className="rounded-xl border text-sm">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="mic-check-fix-steps"
+        onClick={onToggle}
+        className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/15"
+      >
+        {fix.title}
+        <ChevronDown
+          className={cn('size-4 shrink-0 opacity-60 transition-transform', open && 'rotate-180')}
+          aria-hidden="true"
+        />
+      </button>
+      {open && (
+        <div id="mic-check-fix-steps" className="space-y-2 px-3 pb-2.5">
+          <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          {(isWindows || isMac) && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void getElectron()?.permissions.openSettings('sound')}
+            >
+              <ExternalLink aria-hidden="true" />
+              {fix.openSettings}
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );
 }
 
+/**
+ * What went wrong and what to do about it, right under the checklist. Connecting and listening are
+ * said by the prompt above the sentence, so this box is empty until there is something to act on.
+ * Its status line is always in the tree, so a screen reader hears it change, and what was heard is
+ * kept out of it, since that changes with every partial.
+ */
 function Feedback({
   phase,
+  silent,
   heard,
+  showHeard,
   language,
   hint,
   error,
 }: {
   phase: ReturnType<typeof useMicCheck>['phase'];
+  /** No sound at all: a stop says so, rather than the "no words" it says after sound. */
+  silent: boolean;
   heard: string;
+  showHeard: boolean;
   language: string;
   hint: string | null;
   error: string | null;
 }) {
   const t = useT();
 
-  const { icon, text, tone, border } =
-    phase === 'passed'
+  const status =
+    phase === 'failed'
       ? {
-          icon: <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
-          text: t.micCheck.passed,
-          tone: 'text-emerald-600 dark:text-emerald-400',
-          border: 'border-emerald-500/50',
+          icon: <XCircle className="h-4 w-4" aria-hidden="true" />,
+          text: error ?? t.micCheck.failed,
+          tone: 'text-destructive',
+          border: 'border-destructive/50',
         }
-      : phase === 'failed'
+      : phase === 'timedOut'
         ? {
-            icon: <XCircle className="h-4 w-4" aria-hidden="true" />,
-            text: error ?? t.micCheck.failed,
-            tone: 'text-destructive',
-            border: 'border-destructive/50',
+            icon: <AlertTriangle className="h-4 w-4" aria-hidden="true" />,
+            text: silent ? t.micCheck.noSound : t.micCheck.timedOut,
+            tone: 'text-amber-600 dark:text-amber-400',
+            border: 'border-amber-500/50',
           }
-        : phase === 'timedOut'
+        : hint && phase === 'listening'
           ? {
               icon: <AlertTriangle className="h-4 w-4" aria-hidden="true" />,
-              text: t.micCheck.timedOut,
+              text: hint,
               tone: 'text-amber-600 dark:text-amber-400',
               border: 'border-amber-500/50',
             }
-          : phase === 'connecting'
-            ? {
-                icon: <Loader className="h-4 w-4 animate-spin" aria-hidden="true" />,
-                text: t.micCheck.connecting,
-                tone: 'text-muted-foreground',
-                border: '',
-              }
-            : hint
-              ? {
-                  icon: <AlertTriangle className="h-4 w-4" aria-hidden="true" />,
-                  text: hint,
-                  tone: 'text-amber-600 dark:text-amber-400',
-                  border: 'border-amber-500/50',
-                }
-              : {
-                  icon: <Mic className="h-4 w-4 animate-pulse" aria-hidden="true" />,
-                  text: heard ? null : t.micCheck.listening,
-                  tone: 'text-muted-foreground',
-                  border: '',
-                };
+          : null;
+  const visible = status !== null || showHeard;
 
   return (
     <div
-      role="status"
+      data-mic-check-feedback
       className={cn(
-        'flex min-h-12 items-start gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition-colors',
-        border
+        visible && 'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-sm',
+        status?.border
       )}
     >
-      <span className={cn('mt-0.5 shrink-0', tone)}>{icon}</span>
+      {status && <span className={cn('mt-0.5 shrink-0', status.tone)}>{status.icon}</span>}
       <div className="min-w-0 flex-1 space-y-0.5">
-        {heard && (
-          <p dir="auto" lang={language} data-heard className="break-words">
-            {heard}
+        {showHeard && (
+          <p className="break-words">
+            <span className="text-muted-foreground">{t.micCheck.heardLabel} </span>
+            <span dir="auto" lang={language} data-heard>
+              {heard}
+            </span>
           </p>
         )}
-        {text && <p className={tone}>{text}</p>}
-        {phase === 'passed' && (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Loader className="h-3 w-3 animate-spin" aria-hidden="true" />
-            {t.micCheck.starting}
-          </p>
-        )}
+        <p role="status" className={status ? status.tone : 'sr-only'}>
+          {status?.text}
+        </p>
       </div>
     </div>
   );

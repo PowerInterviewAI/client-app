@@ -304,13 +304,22 @@ export const ja: Translation = {
     microphone: 'マイク',
     systemDefault: 'システムの既定',
     readAloud: '声に出して読む',
+    getReady: '準備しています…',
+    readNow: '今すぐ声に出して読んでください',
+    heardLabel: '認識された言葉:',
+    checkMic: 'マイクが声を拾っている',
+    checkLanguage: (language: string) => `${language}で言葉が認識される`,
+    wordsDontMatch: (language: string) =>
+      `言葉は聞こえますが、文と一致しません。面接で話すのは${language}ですか？`,
+    passedDoubt: (language: string) =>
+      `声は聞こえましたが、文と一致しませんでした。面接で話すのは${language}ですか？`,
+    changeLanguage: '言語を変更',
+    startInterview: '面接を開始',
+    change: '変更',
     sayAnything: (language: string) =>
       `${language}で何か話してください。短い自己紹介でも構いません。`,
-    connecting: '準備中…',
-    listening: '聞き取り中…',
     passed: '声が聞こえています',
-    noSound:
-      'このマイクから音が届いていません。通話で使っているマイクを選ぶか、ミュートになっていないか確認してください。',
+    noSound: 'このマイクから音が届いていません。',
     noWords:
       '音は届いていますが、まだ言葉が認識されていません。もう少しマイクに近づいて話し、面接の言語を確認してください。',
     timedOut: '言葉を認識できませんでした。マイクと言語を確認して、もう一度お試しください。',

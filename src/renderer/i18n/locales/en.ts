@@ -325,12 +325,21 @@ export const en = {
     microphone: 'Microphone',
     systemDefault: 'System default',
     readAloud: 'Read aloud',
+    getReady: 'One moment, getting ready…',
+    readNow: 'Go ahead, read it aloud now',
+    heardLabel: 'Heard:',
+    checkMic: 'Your microphone picks up your voice',
+    checkLanguage: (language: string) => `Your words come through in ${language}`,
+    wordsDontMatch: (language: string) =>
+      `We hear words, but not the sentence. Is ${language} the language you will speak?`,
+    passedDoubt: (language: string) =>
+      `We heard you, but not the sentence. Is ${language} the language you will speak?`,
+    changeLanguage: 'Change language',
+    startInterview: 'Start interview',
+    change: 'Change',
     sayAnything: (language: string) => `Say anything in ${language}, a short introduction works.`,
-    connecting: 'Getting ready…',
-    listening: 'Listening…',
     passed: 'We can hear you',
-    noSound:
-      'No sound is reaching the app from this microphone. Pick the one you use in your call, or check it is not muted.',
+    noSound: 'No sound is reaching the app from this microphone.',
     noWords:
       'We hear sound but no words yet. Speak a little closer, and check the interview language.',
     timedOut: 'No words came through. Check the microphone and the language, then try again.',

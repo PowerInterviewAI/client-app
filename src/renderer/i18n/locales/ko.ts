@@ -302,13 +302,22 @@ export const ko: Translation = {
     microphone: '마이크',
     systemDefault: '시스템 기본값',
     readAloud: '소리 내어 읽기',
+    getReady: '잠시만요, 준비 중입니다…',
+    readNow: '이제 소리 내어 읽어 주세요',
+    heardLabel: '인식된 말:',
+    checkMic: '마이크에 목소리가 들어옴',
+    checkLanguage: (language: string) => `${language}(으)로 말이 인식됨`,
+    wordsDontMatch: (language: string) =>
+      `말은 들리지만 문장과 일치하지 않습니다. 면접에서 ${language}(으)로 말할 예정인가요?`,
+    passedDoubt: (language: string) =>
+      `목소리는 들렸지만 문장과 일치하지 않았습니다. 면접에서 ${language}(으)로 말할 예정인가요?`,
+    changeLanguage: '언어 변경',
+    startInterview: '면접 시작',
+    change: '변경',
     sayAnything: (language: string) =>
       `${language}(으)로 아무 말이나 해 주세요. 짧은 자기소개도 좋습니다.`,
-    connecting: '준비 중…',
-    listening: '듣는 중…',
     passed: '목소리가 잘 들립니다',
-    noSound:
-      '이 마이크에서 소리가 들어오지 않습니다. 통화에서 쓰는 마이크를 고르거나 음소거되어 있지 않은지 확인해 주세요.',
+    noSound: '이 마이크에서 소리가 들어오지 않습니다.',
     noWords:
       '소리는 들리지만 아직 단어가 인식되지 않습니다. 조금 더 가까이에서 말하고 면접 언어를 확인해 주세요.',
     timedOut: '단어가 인식되지 않았습니다. 마이크와 언어를 확인한 뒤 다시 시도해 주세요.',

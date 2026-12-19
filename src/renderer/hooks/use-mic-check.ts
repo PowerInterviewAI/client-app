@@ -3,7 +3,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useMicLevel } from '@/hooks/use-mic-level';
 import { currentTranslation } from '@/i18n';
 import { errorText } from '@/lib/error-text';
-import { heardWords, micCheckPassed, sentenceParts } from '@/lib/mic-check-match';
+import {
+  heardWords,
+  matchesSentence,
+  MIC_CHECK_MIN_WORDS,
+  micCheckPassed,
+  sentenceParts,
+} from '@/lib/mic-check-match';
 import { micCheckSentence } from '@/lib/mic-check-sentences';
 import { getElectron } from '@/lib/utils';
 import {
@@ -103,6 +109,9 @@ export function useMicCheck({
   // Once offered, starting without the check stays offered for the rest of the opening, so the
   // button never disappears from under a candidate reaching for it.
   const [skipLatched, setSkipLatched] = useState(false);
+  // Passed on plenty of speech that was not the sentence: the microphone works, but the words may
+  // be coming through in another language, which a pass would carry into the whole interview.
+  const [languageDoubt, setLanguageDoubt] = useState(false);
 
   // A new opening starts from nothing, reset while rendering rather than in an effect: a `passed`
   // left over from the last opening must never reach a commit, or the dialog would carry a
@@ -119,6 +128,7 @@ export function useMicCheck({
       setSoundSeen(false);
       setUnverifiable(false);
       setSkipLatched(false);
+      setLanguageDoubt(false);
     }
   }
 
@@ -163,6 +173,7 @@ export function useMicCheck({
     setListeningSince(null);
     setSoundSeen(false);
     setUnverifiable(false);
+    setLanguageDoubt(false);
 
     const release = () => {
       if (timer !== null) window.clearTimeout(timer);
@@ -190,9 +201,11 @@ export function useMicCheck({
       const shown = finals ? `${finals} ${text}` : text;
       if (payload.type === 'final') finals = shown;
       setHeard(shown);
-      if (micCheckPassed(parts, heardWords(shown, language))) {
+      const words = heardWords(shown, language);
+      if (micCheckPassed(parts, words)) {
         cancelled = true;
         release();
+        setLanguageDoubt(parts !== null && !matchesSentence(parts, words));
         setPhase('passed');
       }
     };
@@ -245,6 +258,9 @@ export function useMicCheck({
         channels: 1,
         kind: 'mic-check',
         clientSessionId: crypto.randomUUID(),
+        // What is said while the socket opens is held and sent once it has: the candidate reads
+        // the sentence as soon as it is on screen, not when the connection is ready.
+        preroll: true,
         // Closed for the balance (4402) or by a newer session on the account (4409): it never
         // reconnects, so say why now, not "check the microphone" when the listening time runs out.
         onOutOfCredits: () => {
@@ -325,8 +341,19 @@ export function useMicCheck({
 
   // Not once words are on screen: "no words yet" beside them read as the check not working.
   const hintShown = hintDue && phase === 'listening' && heard === '';
+  // Words that are not the sentence: the microphone works, the language is what to look at. Not
+  // on the first word or two: a slow reader's "Hello" is a fifth of the sentence, and was told it
+  // did not match while reading it correctly.
+  const heardList = heardWords(heard, language);
+  const wordsMatch = matchesSentence(parts, heardList);
+  const mismatchShown =
+    hintDue &&
+    phase === 'listening' &&
+    heardList.length >= MIC_CHECK_MIN_WORDS &&
+    parts !== null &&
+    !wordsMatch;
   const stopped = phase === 'failed' || phase === 'timedOut';
-  if ((hintShown || stopped) && !skipLatched) setSkipLatched(true);
+  if ((hintShown || mismatchShown || stopped) && !skipLatched) setSkipLatched(true);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -339,6 +366,9 @@ export function useMicCheck({
     parts,
     soundSeen,
     hintDue: hintShown,
+    mismatchShown,
+    wordsMatch,
+    languageDoubt,
     unverifiable,
     skipOffered: skipLatched && phase !== 'passed',
     retry,

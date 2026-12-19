@@ -312,13 +312,22 @@ export const de: Translation = {
     microphone: 'Mikrofon',
     systemDefault: 'Systemstandard',
     readAloud: 'Laut vorlesen',
+    getReady: 'Einen Moment, wird vorbereitet…',
+    readNow: 'Jetzt laut vorlesen',
+    heardLabel: 'Gehört:',
+    checkMic: 'Dein Mikrofon nimmt deine Stimme auf',
+    checkLanguage: (language: string) => `Deine Wörter kommen auf ${language} an`,
+    wordsDontMatch: (language: string) =>
+      `Wir hören Wörter, aber nicht den Satz. Sprichst du im Interview ${language}?`,
+    passedDoubt: (language: string) =>
+      `Wir hören dich, aber nicht den Satz. Sprichst du im Interview ${language}?`,
+    changeLanguage: 'Sprache ändern',
+    startInterview: 'Interview starten',
+    change: 'Ändern',
     sayAnything: (language: string) =>
       `Sag etwas auf ${language}, zum Beispiel eine kurze Vorstellung.`,
-    connecting: 'Wird vorbereitet…',
-    listening: 'Hört zu…',
     passed: 'Wir hören dich',
-    noSound:
-      'Von diesem Mikrofon kommt kein Ton an. Wähle das, das du im Call benutzt, oder prüfe, ob es stummgeschaltet ist.',
+    noSound: 'Von diesem Mikrofon kommt kein Ton an.',
     noWords:
       'Wir hören Ton, aber noch keine Wörter. Sprich etwas näher am Mikrofon und prüfe die Interviewsprache.',
     timedOut: 'Es kamen keine Wörter an. Prüfe Mikrofon und Sprache und versuch es erneut.',

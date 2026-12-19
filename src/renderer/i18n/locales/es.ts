@@ -314,13 +314,21 @@ export const es: Translation = {
     microphone: 'Micrófono',
     systemDefault: 'Predeterminado del sistema',
     readAloud: 'Lee en voz alta',
+    getReady: 'Un momento, preparando…',
+    readNow: 'Adelante, léela en voz alta',
+    heardLabel: 'Hemos oído:',
+    checkMic: 'Tu micrófono capta tu voz',
+    checkLanguage: (language: string) => `Tus palabras llegan en ${language}`,
+    wordsDontMatch: (language: string) =>
+      `Oímos palabras, pero no la frase. ¿Vas a hablar en ${language}?`,
+    passedDoubt: (language: string) => `Te oímos, pero no la frase. ¿Vas a hablar en ${language}?`,
+    changeLanguage: 'Cambiar idioma',
+    startInterview: 'Empezar la entrevista',
+    change: 'Cambiar',
     sayAnything: (language: string) =>
       `Di algo en ${language}, por ejemplo una breve presentación.`,
-    connecting: 'Preparando…',
-    listening: 'Escuchando…',
     passed: 'Te oímos',
-    noSound:
-      'No llega sonido de este micrófono. Elige el que usas en la llamada o comprueba que no esté silenciado.',
+    noSound: 'No llega sonido de este micrófono.',
     noWords:
       'Oímos sonido pero aún no palabras. Habla un poco más cerca y comprueba el idioma de la entrevista.',
     timedOut: 'No llegó ninguna palabra. Revisa el micrófono y el idioma, y vuelve a intentarlo.',
