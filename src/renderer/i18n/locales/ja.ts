@@ -385,10 +385,10 @@ export const ja: Translation = {
     description:
       'ウィンドウを常に最前面に表示します（macOS では Dock のアイコンも隠れます）。最小化はできません - 見失ったらアプリをもう一度起動してください。',
   },
-  allowScreenCaptureField: {
-    label: '画面キャプチャを許可',
+  hideFromCaptureField: {
+    label: '画面キャプチャからウィンドウを隠す',
     description:
-      '画面共有や録画でアプリのウィンドウが映るようにします。ステルスモードでも同じです。',
+      '画面共有や録画にアプリのウィンドウが映らないようにします。ステルスモードでも同じです。',
   },
   liveOpacityField: {
     label: 'ライブ面接中の不透明度',
@@ -801,7 +801,7 @@ export const ja: Translation = {
     hide: '非表示にする',
     capturableLabel: 'キャプチャに映ります',
     capturableHint:
-      '画面共有や録画にこのウィンドウが映ります。隠すには設定で「画面キャプチャを許可」をオフにしてください。',
+      '画面共有や録画にこのウィンドウが映ります。隠すには設定で「画面キャプチャからウィンドウを隠す」をオンにしてください。',
     limitedLabel: '保護は限定的',
     limitedHint:
       'ほとんどのキャプチャからは隠れますが、macOS では新しい録画アプリや一部の会議アプリにこのウィンドウが映ることがあります。',

@@ -397,10 +397,10 @@ export const es: Translation = {
     description:
       'Mantiene la ventana por encima de todo (en macOS también se oculta el icono del Dock). No se puede minimizar: si la pierdes, vuelve a abrir la aplicación.',
   },
-  allowScreenCaptureField: {
-    label: 'Permitir la captura de pantalla',
+  hideFromCaptureField: {
+    label: 'Ocultar la ventana en capturas de pantalla',
     description:
-      'Permite que al compartir pantalla o grabar se vea la ventana de la aplicación. También en modo sigiloso.',
+      'Al compartir pantalla o grabar no se ve la ventana de la aplicación. También en modo sigiloso.',
   },
   liveOpacityField: {
     label: 'Opacidad en la entrevista en directo',
@@ -815,7 +815,7 @@ export const es: Translation = {
     hide: 'Ocultarla',
     capturableLabel: 'Visible en capturas',
     capturableHint:
-      'Al compartir pantalla o grabar se ve esta ventana. Desactiva «Permitir la captura de pantalla» en Configuración para ocultarla.',
+      'Al compartir pantalla o grabar se ve esta ventana. Activa «Ocultar la ventana en capturas de pantalla» en Configuración para ocultarla.',
     limitedLabel: 'Protección limitada',
     limitedHint:
       'Oculta de la mayoría de capturas, pero en macOS las grabadoras más recientes y algunas apps de reuniones aún pueden verla.',

@@ -405,10 +405,10 @@ export const en = {
     description:
       'Keeps the window on top (on macOS, the Dock icon is hidden too). It cannot be minimized - relaunch the app if it gets lost.',
   },
-  allowScreenCaptureField: {
-    label: 'Allow screen capture',
+  hideFromCaptureField: {
+    label: 'Hide window from screen capture',
     description:
-      'Lets screen shares and recordings see the app window. Applies in stealth mode too.',
+      'Keeps screen shares and recordings from seeing the app window, in stealth mode too.',
   },
   liveOpacityField: {
     label: 'Live interview opacity',
@@ -835,7 +835,7 @@ export const en = {
     hide: 'Hide it',
     capturableLabel: 'Visible to capture',
     capturableHint:
-      'Screen shares and recordings can see this window. Turn off "Allow screen capture" in Configuration to hide it.',
+      'Screen shares and recordings can see this window. Turn on "Hide window from screen capture" in Configuration to hide it.',
     limitedLabel: 'Capture limited',
     limitedHint:
       'Hidden from most capture, but on macOS newer recorders and some meeting apps can still see this window.',

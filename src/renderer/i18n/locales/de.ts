@@ -397,10 +397,10 @@ export const de: Translation = {
     description:
       'Hält das Fenster im Vordergrund (unter macOS verschwindet auch das Dock-Symbol). Es lässt sich nicht minimieren - starte die App neu, falls es verloren geht.',
   },
-  allowScreenCaptureField: {
-    label: 'Bildschirmaufnahme erlauben',
+  hideFromCaptureField: {
+    label: 'Fenster vor Bildschirmaufnahmen verbergen',
     description:
-      'Lässt Bildschirmfreigaben und Aufnahmen das App-Fenster sehen. Gilt auch im Tarnmodus.',
+      'Bildschirmfreigaben und Aufnahmen sehen das App-Fenster nicht. Gilt auch im Tarnmodus.',
   },
   liveOpacityField: {
     label: 'Deckkraft im Live-Interview',
@@ -820,7 +820,7 @@ export const de: Translation = {
     hide: 'Ausblenden',
     capturableLabel: 'Aufnahme sichtbar',
     capturableHint:
-      'Bildschirmfreigaben und Aufnahmen sehen dieses Fenster. Deaktiviere „Bildschirmaufnahme erlauben“ in den Einstellungen, um es zu verbergen.',
+      'Bildschirmfreigaben und Aufnahmen sehen dieses Fenster. Aktiviere „Fenster vor Bildschirmaufnahmen verbergen“ in den Einstellungen, um es zu verbergen.',
     limitedLabel: 'Schutz begrenzt',
     limitedHint:
       'Vor den meisten Aufnahmen verborgen, aber unter macOS können neuere Rekorder und manche Meeting-Apps dieses Fenster trotzdem sehen.',

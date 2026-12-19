@@ -362,9 +362,9 @@ export const zh: Translation = {
     description:
       '让窗口保持在最前（macOS 上也会隐藏程序坞图标）。窗口无法最小化 - 如果找不到窗口，请重新启动应用。',
   },
-  allowScreenCaptureField: {
-    label: '允许屏幕捕获',
-    description: '允许屏幕共享和录屏看到应用窗口。隐身模式下同样适用。',
+  hideFromCaptureField: {
+    label: '对屏幕捕获隐藏窗口',
+    description: '屏幕共享和录屏看不到应用窗口。隐身模式下同样适用。',
   },
   liveOpacityField: {
     label: '实时面试不透明度',
@@ -759,7 +759,7 @@ export const zh: Translation = {
   screenCapture: {
     hide: '隐藏',
     capturableLabel: '可被捕获',
-    capturableHint: '屏幕共享和录屏可以看到此窗口。要隐藏它，请在设置中关闭“允许屏幕捕获”。',
+    capturableHint: '屏幕共享和录屏可以看到此窗口。要隐藏它，请在设置中开启“对屏幕捕获隐藏窗口”。',
     limitedLabel: '保护有限',
     limitedHint:
       '对大多数捕获方式隐藏，但在 macOS 上，较新的录屏软件和部分会议应用仍可看到此窗口。',

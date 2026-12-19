@@ -404,10 +404,10 @@ export const fr: Translation = {
     description:
       'Garde la fenêtre au premier plan (sur macOS, l’icône du Dock est aussi masquée). Elle ne peut pas être réduite : relancez l’application si vous la perdez.',
   },
-  allowScreenCaptureField: {
-    label: 'Autoriser la capture d’écran',
+  hideFromCaptureField: {
+    label: 'Masquer la fenêtre des captures d’écran',
     description:
-      'Laisse les partages d’écran et les enregistrements voir la fenêtre de l’application. S’applique aussi en mode furtif.',
+      'Les partages d’écran et les enregistrements ne voient pas la fenêtre de l’application. S’applique aussi en mode furtif.',
   },
   liveOpacityField: {
     label: 'Opacité en entretien en direct',
@@ -826,7 +826,7 @@ export const fr: Translation = {
     hide: 'La masquer',
     capturableLabel: 'Visible en capture',
     capturableHint:
-      'Les partages d’écran et les enregistrements voient cette fenêtre. Désactivez « Autoriser la capture d’écran » dans les Réglages pour la masquer.',
+      'Les partages d’écran et les enregistrements voient cette fenêtre. Activez « Masquer la fenêtre des captures d’écran » dans les Réglages pour la masquer.',
     limitedLabel: 'Protection limitée',
     limitedHint:
       'Masquée de la plupart des captures, mais sur macOS les enregistreurs récents et certaines applications de réunion peuvent encore la voir.',

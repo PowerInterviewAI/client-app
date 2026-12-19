@@ -45,6 +45,14 @@ export async function run() {
     !/status === 'protected'\) return null/.test(badge) && badge.includes('protectedLabel')
   );
 
+  // The setting page words both as hiding, on when hidden; the stored key keeps its old sense.
+  const field = read('../src/renderer/components/custom/settings/hide-from-capture-field.tsx');
+  check(
+    'the capture switch is on when the window is hidden, like the taskbar switch',
+    field.includes('checked={!allowed}') &&
+      field.includes('onCheckedChange={(hide) => setAllowed(!hide)}')
+  );
+
   check('the control bar shows the capture badge', panel.includes('<ScreenCaptureBadge'));
   check('the stealth status panel shows the capture badge', status.includes('<ScreenCaptureBadge'));
 

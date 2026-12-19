@@ -380,9 +380,9 @@ export const ko: Translation = {
     description:
       '창을 항상 맨 위에 둡니다(macOS에서는 Dock 아이콘도 숨겨집니다). 최소화할 수 없습니다 - 창을 잃어버리면 앱을 다시 실행하세요.',
   },
-  allowScreenCaptureField: {
-    label: '화면 캡처 허용',
-    description: '화면 공유와 녹화에서 앱 창이 보이도록 합니다. 스텔스 모드에도 적용됩니다.',
+  hideFromCaptureField: {
+    label: '화면 캡처에서 창 숨기기',
+    description: '화면 공유와 녹화에서 앱 창이 보이지 않도록 합니다. 스텔스 모드에도 적용됩니다.',
   },
   liveOpacityField: {
     label: '실시간 면접 불투명도',
@@ -792,7 +792,7 @@ export const ko: Translation = {
     hide: '숨기기',
     capturableLabel: '캡처에 보임',
     capturableHint:
-      '화면 공유와 녹화에서 이 창이 보입니다. 숨기려면 설정에서 "화면 캡처 허용"을 끄세요.',
+      '화면 공유와 녹화에서 이 창이 보입니다. 숨기려면 설정에서 "화면 캡처에서 창 숨기기"를 켜세요.',
     limitedLabel: '보호 제한됨',
     limitedHint:
       '대부분의 캡처에서는 숨겨지지만, macOS에서는 최신 녹화 앱과 일부 회의 앱에서 이 창이 보일 수 있습니다.',

@@ -389,10 +389,10 @@ export const pt: Translation = {
     description:
       'Mantém a janela por cima de tudo (no macOS, o ícone do Dock também some). Ela não pode ser minimizada: abra o app de novo se ela sumir.',
   },
-  allowScreenCaptureField: {
-    label: 'Permitir captura de tela',
+  hideFromCaptureField: {
+    label: 'Ocultar a janela da captura de tela',
     description:
-      'Deixa compartilhamentos de tela e gravações verem a janela do app. Vale também no modo furtivo.',
+      'Compartilhamentos de tela e gravações não veem a janela do app. Vale também no modo furtivo.',
   },
   liveOpacityField: {
     label: 'Opacidade na entrevista ao vivo',
@@ -807,7 +807,7 @@ export const pt: Translation = {
     hide: 'Ocultar',
     capturableLabel: 'Visível na captura',
     capturableHint:
-      'Compartilhamentos de tela e gravações veem esta janela. Desative "Permitir captura de tela" nas configurações para escondê-la.',
+      'Compartilhamentos de tela e gravações veem esta janela. Ative "Ocultar a janela da captura de tela" nas configurações para escondê-la.',
     limitedLabel: 'Proteção limitada',
     limitedHint:
       'Escondida da maioria das capturas, mas no macOS gravadores mais novos e alguns apps de reunião ainda podem vê-la.',
