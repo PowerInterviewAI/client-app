@@ -47,11 +47,12 @@ import { getLanguageOption } from '@/types/language';
 /** How long the success panel stays up before the interview starts by itself: long enough to read. */
 const PASSED_PAUSE_MS = 1600;
 /**
- * The same, when what passed was not the sentence. Long enough to read the question and what was
- * heard, and to reach Change language; short enough that someone who simply said their own "hi,
- * testing" in the right language is not held up by a button they do not need.
+ * The same, when what passed was not the sentence. The panel is some thirty words and a decision,
+ * which most people take six to eight seconds over, and running out mid-read starts an interview
+ * that may be in the wrong language; short enough still that someone who simply said their own
+ * "hi, testing" in the right language is not held up by a button they do not need.
  */
-const DOUBT_PAUSE_MS = 6000;
+const DOUBT_PAUSE_MS = 8000;
 
 type CheckState = 'pending' | 'done' | 'warn';
 
@@ -262,12 +263,17 @@ export default function MicCheckDialog({
       setFixesOpen(null);
     }
   }
-  if (open && !settingsOpen && (hintDue || mismatchShown || stopped || noDevices)) {
+  // Not for a check that could not run: the server is the problem, and the pickers are not its fix.
+  if (
+    open &&
+    !settingsOpen &&
+    (hintDue || mismatchShown || (stopped && !unverifiable) || noDevices)
+  ) {
     setSettingsOpen(true);
   }
 
-  // From the doubtful pass: the check starts again and focus goes to the language, once the form
-  // is no longer inert.
+  // From the doubtful pass: the check starts again and the language list opens, once the form is
+  // no longer inert. Opened rather than focused: changing it is what was just asked for.
   const contentRef = useRef<HTMLDivElement>(null);
   const sentenceRef = useRef<HTMLDivElement>(null);
   const passedRef = useRef<HTMLDivElement>(null);
@@ -287,7 +293,7 @@ export default function MicCheckDialog({
     focusLanguage.current = false;
     contentRef.current
       ?.querySelector<HTMLElement>('[aria-labelledby="language-field-label"]')
-      ?.focus();
+      ?.click();
   }, [passed]);
 
   // Ticked on words, never on sound: noise in the room moves the level of any microphone, and a
@@ -299,13 +305,16 @@ export default function MicCheckDialog({
       : noDevices || (!soundSeen && (hintDue || (stopped && !unverifiable)))
         ? 'warn'
         : 'pending';
+  // Warned only on evidence about the language: words that are not the sentence, or a pass on
+  // them. Silence is not evidence, and a room always has some noise, so "sound but no words" left
+  // nearly everyone who had not started reading yet with a language warning.
   const languageState: CheckState = passed
     ? languageDoubt
       ? 'warn'
       : 'done'
     : wordsMatch
       ? 'done'
-      : mismatchShown || (soundSeen && (hintDue || phase === 'timedOut'))
+      : mismatchShown
         ? 'warn'
         : 'pending';
 

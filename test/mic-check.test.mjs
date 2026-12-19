@@ -318,8 +318,14 @@ export async function run(userDataDir) {
       dialogSource.indexOf('<Feedback') < dialogSource.indexOf('data-mic-check-settings')
   );
   check(
-    'the pickers open by themselves once the check is in trouble',
-    /if \(open && !settingsOpen && \(hintDue \|\| mismatchShown \|\| stopped \|\| noDevices\)\) \{\s*setSettingsOpen\(true\);/.test(
+    'the pickers open by themselves once the check is in trouble, not for a server problem',
+    /\(hintDue \|\| mismatchShown \|\| \(stopped && !unverifiable\) \|\| noDevices\)/.test(
+      dialogSource
+    )
+  );
+  check(
+    'the language line warns only on words that are not the sentence',
+    /: wordsMatch\s*\?\s*'done'\s*:\s*mismatchShown\s*\?\s*'warn'\s*:\s*'pending';/.test(
       dialogSource
     )
   );

@@ -209,7 +209,9 @@ export default function ContextReminderDialog({
             <PenLine className="h-4 w-4" />
             {copy.edit}
           </Button>
-          <Button onClick={handleProceed}>
+          {/* Focused, so Enter continues: on the first button it went to Edit, which left the
+              start for the account page. */}
+          <Button autoFocus onClick={handleProceed}>
             <Play className="h-4 w-4" />
             {copy.proceed}
           </Button>

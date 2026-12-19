@@ -488,14 +488,15 @@ sentence can be read as soon as the microphone is open; an interview never prero
 The sentence is first, and dimmed under "One moment" until the microphone is open, since nothing
 said before then is heard. The microphone and language are one summary line under it, opening into
 pickers (side by side, or the language falls below the fold at 840x600) once a hint is due, the
-check stops, or on Change. Two lines say what is being checked, the microphone and the language,
+check stops (not for a server problem, which they cannot fix), or on Change. Two lines say what is being checked, the microphone and the language,
 and tick off as each is shown: the microphone on recognised words, never on the level, which room
 noise moves on a wrong microphone too. What was heard is shown only when it is not the sentence,
 and not while the candidate is still reading, or every "uh" flashed a box under the line. Words
 that are not the sentence get a language hint once three have arrived, never on a slow reader's
 first "Hello". A pass on plenty of other speech (`languageDoubt`) shows what was heard and asks
-about the language, then starts on its own after `DOUBT_PAUSE_MS`: most of the time it is someone
-saying their own "hi, testing" in the right language.
+about the language, then starts on its own after `DOUBT_PAUSE_MS` (8 s, about thirty words and a
+decision): most of the time it is someone saying their own "hi, testing" in the right language. The
+language line warns only on that kind of evidence, never on silence.
 
 **During a live interview the microphone is watched for the same failure** (`useMicUnheardWatch`,
 mounted in the control panel so it runs in stealth too). `micUnheard`
