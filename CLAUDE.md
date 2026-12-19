@@ -439,8 +439,17 @@ audio, and all of it was cancelled.
 
 Nothing asks for headphones. A notice used to, before every live and mock session.
 
+**Neither a full name nor a profile is required to start**, live or mock: requiring them sent new
+accounts to a form before they had seen an interview. The name falls back to the signup username,
+capitalised (`candidateName` in [candidate-name.ts](src/main/utils/candidate-name.ts), import-free so
+the renderer shares it). An empty profile is sent as `NO_PROFILE_NOTE` (`profileForRequest`), which
+keeps answers general and forbids invented employers, projects and numbers: an empty
+`[CANDIDATE PROFILE]` block invites the model to make up a background the candidate reads aloud as
+their own. Neither fallback is stored, so `hasProfileData` stays false and the context reminder
+before every start says the answers will be general. `test/optional-profile.test.mjs` pins it.
+
 **Everything a live start asks is asked on the home screen, and `/main` opens only after it**
-([live-start-flow.tsx](src/renderer/components/custom/live-start-flow.tsx)): the account, profile and
+([live-start-flow.tsx](src/renderer/components/custom/live-start-flow.tsx)): the account and
 credit checks, the context reminder, the screen capture notice, the save prompt, the macOS
 permissions and, last, the microphone check. It all used to run on `/main` after arriving, so a
 missing profile or a microphone nobody could hear was found on a console with nothing to do but go
@@ -451,14 +460,60 @@ session on arrival (`autoStartLive`) and shows "Starting your interview" in the 
 layout until it runs, because the panels hold placeholder copy until then.
 
 **The microphone check** ([mic-check-dialog.tsx](src/renderer/components/custom/mic-check-dialog.tsx),
-#185) is the last step of both starts, live and mock, and it has no Skip. It opens the microphone
+#185) is the last step of both starts, live and mock. It opens the microphone
 exactly as the session will (`openLiveMicrophone` / `openMockMicrophone`), streams it to a
 `kind=mic-check` socket the backend does not bill, and passes as soon as enough of a short sentence
 in the interview language is heard (`micCheckPassed`, partials included), then goes on by itself
 after a short pause. The picker and the language are in the dialog, because a wrong one is the
 usual reason it fails; the tested device is stored when the saved one is not connected, so the
-session opens what was heard. `test/mic-check.test.mjs` pins the rule, the sentences and the
-order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
+session opens what was heard. It can be skipped, since a hard gate turned away working microphones
+the check would not take, but only once it is in trouble: *Start without check* appears with the
+first hint (`MIC_CHECK_HINT_MS`, 7 s of listening with no word), when the check stops, or
+`MIC_CHECK_SKIP_MS` (12 s) after opening whatever it shows, and then stays for the opening. The timings
+are for real people, who read the instructions before the sentence; shorter ones landed on
+candidates about to pass. With nothing heard, skipping turns the footer into a warning (no sound,
+or sound but no words) with *Back* and *Start anyway*; with words heard, or when the check could
+not run at all (`unverifiable`: server, balance, a newer session), it goes straight on. With no
+sound at all, or a microphone that would not open, the dialog lists what to try for this platform and opens its sound settings over
+`permissions:open-settings`. A skip never stores the device. `test/mic-check.test.mjs` pins the rule, the sentences
+and the order; `test/manual/mic-check/run.mjs` runs the real dialog against a local backend.
+
+Each dialog of a start says which step of how many it is (`StartSteps`): live is the context
+reminder, the macOS permissions when missing, then the check, and the permissions are read before
+the first dialog so its count is the one the start takes; mock is setup, context, check. The save
+prompt is a question beside the start, not a step, and is not counted. What the candidate says
+while the check's socket opens is held (`preroll`, at most 8 s) and sent once it is, so the
+sentence can be read as soon as the microphone is open; an interview never prerolls.
+
+The sentence is first, and dimmed under "One moment" until the microphone is open, since nothing
+said before then is heard. The microphone and language are one summary line under it, opening into
+pickers (side by side, or the language falls below the fold at 840x600) once a hint is due, the
+check stops (not for a server problem, which they cannot fix), or on Change. Two lines say what is being checked, the microphone and the language,
+and tick off as each is shown: the microphone on recognised words, never on the level, which room
+noise moves on a wrong microphone too. What was heard is shown only when it is not the sentence,
+and not while the candidate is still reading, or every "uh" flashed a box under the line. Words
+that are not the sentence get a language hint once three have arrived, never on a slow reader's
+first "Hello". A pass on plenty of other speech (`languageDoubt`) shows what was heard and asks
+about the language, then starts on its own after `DOUBT_PAUSE_MS` (8 s, about thirty words and a
+decision): most of the time it is someone saying their own "hi, testing" in the right language. The
+language line warns only on that kind of evidence, never on silence.
+
+**During a live interview the microphone is watched for the same failure** (`useMicUnheardWatch`,
+mounted in the control panel so it runs in stealth too). `micUnheard`
+([mic-unheard.ts](src/renderer/lib/mic-unheard.ts)) goes by recognised words, not the level, since a
+wrong microphone in the same room still moves a meter: the interviewer has spoken since the
+candidate last did, has then been quiet for `MIC_UNHEARD_INTERVIEWER_QUIET_MS`, and nothing has come
+from the microphone for `MIC_UNHEARD_WARN_MS` (90 s, room for a question thought through in
+silence), counted from the last word or device change, and at least `MIC_UNHEARD_THINK_MS` (30 s) after the interviewer stops, or a long question left only the quiet gap to think in. A change is measured against the device actually in use, so a failed switch retried does get a window of its own. Before the candidate has been heard at all
+it is `MIC_UNHEARD_FIRST_MS` (30 s) from the interviewer's first words, since nearly everyone
+answers a greeting within seconds and the full window loses the first answer. The level only picks
+the message, no sound or sound without words. It raises one toast per silence with *Change
+microphone*, which opens the control bar's audio dialog (in stealth it names the hotkey instead,
+since the window takes no clicks, and closes after 15 s rather than sitting over the answers on a
+screen share); one closed or timed out stays closed for that silence. The signal pill and the
+microphone button stay amber until a word is heard. A lost capture outranks it on the pill but does
+not pause it: a muted microphone reads as lost and is recovered every minute or so, and only a real
+device change, not that recovery, restarts the window.
 
 **A release with the check has to ship after the backend that knows `kind=mic-check`** (backend
 #112). An older one reads any unknown kind as a live interview, so each check would be billed by
@@ -852,6 +907,14 @@ Account, Configuration, Documentation, Subscription and signing out moved to the
 that centre content use `min-h-full` inside an `overflow-auto` scroller, so a large zoom factor
 scrolls rather than clipping.
 
+**Dialogs never cover the titlebar.** They are portalled into the area under it (`MainFrame`'s
+`bodyRef`, the `MainContainerContext` value), so the window can be moved, minimized and closed with
+one open. The window buttons carry `pointer-events-auto`, because a modal Radix dialog turns
+pointer events off on the whole page, and `DialogContent` does not treat a press on `#titlebar` as
+a click outside, which would dismiss the dialog, and cancel a start, to minimize the window. The
+rest of the titlebar (search, menu) stays inert while a dialog is open. `test/dialog-titlebar.test.mjs`
+pins all three.
+
 **The navigation rail** ([app-rail.tsx](src/renderer/components/custom/app-rail.tsx)) is drawn
 only for a signed-in user on `RAIL_ROUTES` (`use-app-rail.ts`): never on auth, onboarding or the
 two interview routes, and never in stealth. It is disabled while `useInterviewLock().locked`, like
@@ -878,9 +941,9 @@ The Dock half has a failure mode of its own: **macOS drops a Dock call made with
 
 Whether the *shell* actually acts on `setSkipTaskbar` is not something a unit test can reach, and it fails without an error. `test/manual/taskbar-probe.mjs` drives the real service in a real Electron process and reads the taskbar back through UI Automation - Windows only, run by hand (`pnpm exec electron test/manual/taskbar-probe.mjs`), deliberately not in `test/run.mjs`.
 
-Stealth mode does **not** decide screen capture. The main process emits `stealth-changed`; the preload script toggles a `stealth` CSS class on `document.body`, and stealth means taskbar/Dock hiding, the on-top pin and click-through - nothing about capture. Whether other apps can capture the window is the `allowScreenCapture` setting alone (Configuration, off by default), applied through `setContentProtection` by `applyContentProtection()` inside `applySurfaceVisibility()`, so the setting applies live and skips no-op calls like the z-order does. Stealth used to force protection on, which implied a promise the OS does not keep: on macOS `setContentProtection` sets `NSWindowSharingNone`, and apps built on ScreenCaptureKit (newer recorders, several meeting apps) capture the window anyway, by design. The old `--disable-content-protection` launch flag is gone with it.
+Stealth mode does **not** decide screen capture. The main process emits `stealth-changed`; the preload script toggles a `stealth` CSS class on `document.body`, and stealth means taskbar/Dock hiding, the on-top pin and click-through - nothing about capture. Whether other apps can capture the window is the `allowScreenCapture` setting alone (Configuration, off by default; the switch is worded "Hide window from screen capture" and is on when the key is off, so it reads the same way as "Hide taskbar icon" beside it), applied through `setContentProtection` by `applyContentProtection()` inside `applySurfaceVisibility()`, so the setting applies live and skips no-op calls like the z-order does. Stealth used to force protection on, which implied a promise the OS does not keep: on macOS `setContentProtection` sets `NSWindowSharingNone`, and apps built on ScreenCaptureKit (newer recorders, several meeting apps) capture the window anyway, by design. The old `--disable-content-protection` launch flag is gone with it.
 
-The app is honest about it instead. `useScreenCaptureStatus()` reports `capturable` (setting on), `protected` (setting off on Windows) or `limited` (setting off anywhere else - macOS for the ScreenCaptureKit reason, Linux because Electron has no protection there at all). Anything but `protected` raises `ScreenCaptureNoticeDialog` before a live start - before the save prompt, with Cancel going home the same way - offering *Hide and start* (turns the setting off) beside *Start anyway*. During the session `ScreenCaptureBadge` sits on the control bar and in the stealth `StatusPanel` and shows all three states - red, amber, and a green "Invisible to capture" - so protection can be confirmed at a glance rather than inferred from a missing warning. Green is only ever shown where the OS honours the protection, which is why macOS reads as amber. `test/screen-capture-notice.test.mjs` pins the ordering and both badges.
+The app is honest about it instead. `useScreenCaptureStatus()` reports `capturable` (setting on), `protected` (setting off on Windows) or `limited` (setting off anywhere else - macOS for the ScreenCaptureKit reason, Linux because Electron has no protection there at all). Anything but `protected` is said on the live start's first dialog, the context reminder, as a notice with *Hide window* (turns the setting off, and the notice confirms it) - it was a dialog of its own, which made the start one pop-up longer on every Mac. The taskbar or Dock icon is the other thing a shared screen shows, so it is a second row of the same notice, shown whenever either can be seen, with *Hide icon*: that turns on `hideTaskbarWhileRunning`, which also pins the window on top and stops it minimizing, so the row says so before it is pressed. Either button moves focus to the continue button, since it goes with the row it hid. On the control bar the same badge carries the icon too, coloured by the worse of the two, because the bar has no room for a second at 840px; the stealth panel leaves the icon out, since stealth always hides it. During the session `ScreenCaptureBadge` sits on the control bar and in the stealth `StatusPanel` and shows all three states - red, amber, and a green "Invisible to capture" - so protection can be confirmed at a glance rather than inferred from a missing warning. Green is only ever shown where the OS honours the protection, which is why macOS reads as amber. `test/screen-capture-notice.test.mjs` pins the ordering and both badges.
 
 The app's own action-suggestion screenshot still goes through `withContentProtection()`, which protects the window for the capture and waits `CAPTURE_PROTECTION_SETTLE_MS` when it had to switch: the setting is about other apps seeing the window, and that screenshot exists to show the model what is behind it - with the window in it, it can cover the question and feed the model its own earlier answers. `test/content-protection.test.mjs` pins that stealth leaves protection alone and that the own capture still protects.
 

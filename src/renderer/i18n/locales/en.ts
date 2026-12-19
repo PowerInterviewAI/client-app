@@ -54,7 +54,8 @@ export const en = {
       profile: {
         label: 'Profile',
         title: 'Tell us who you are',
-        description: 'Suggestions are written from your experience, so this is required.',
+        description:
+          'Suggestions are written from your experience. Optional: without it, answers stay general.',
       },
       context: {
         label: 'Job context',
@@ -87,8 +88,6 @@ export const en = {
     blocked: {
       accountUnreachable:
         'Your account could not be reached, so nothing typed here can be saved yet.',
-      needName: 'Add your full name to continue.',
-      needProfile: 'Add your profile to continue.',
     },
 
     loadingAccount: 'Loading your account…',
@@ -281,6 +280,7 @@ export const en = {
   profileFields: {
     fullName: 'Full name',
     fullNamePlaceholder: 'The name you go by in the interview',
+    fullNameFallback: (name: string) => `Optional - leave empty to go by ${name}`,
     profile: 'Profile',
     profileKinds: 'CV, resume, LinkedIn, etc.',
     profilePlaceholder:
@@ -317,6 +317,10 @@ export const en = {
     silent: 'Silent',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Step ${current} of ${total}`,
+  },
+
   micCheck: {
     title: 'Microphone check',
     description: 'Read the sentence aloud. The interview starts as soon as we hear you.',
@@ -325,12 +329,21 @@ export const en = {
     microphone: 'Microphone',
     systemDefault: 'System default',
     readAloud: 'Read aloud',
+    getReady: 'One moment, getting ready…',
+    readNow: 'Go ahead, read it aloud now',
+    heardLabel: 'Heard:',
+    checkMic: 'Your microphone picks up your voice',
+    checkLanguage: (language: string) => `Your words come through in ${language}`,
+    wordsDontMatch: (language: string) =>
+      `We hear words, but not the sentence. Is ${language} the language you will speak?`,
+    passedDoubt: (language: string) =>
+      `We heard you, but not the sentence. Is ${language} the language you will speak?`,
+    changeLanguage: 'Change language',
+    startInterview: 'Start interview',
+    change: 'Change',
     sayAnything: (language: string) => `Say anything in ${language}, a short introduction works.`,
-    connecting: 'Getting ready…',
-    listening: 'Listening…',
     passed: 'We can hear you',
-    noSound:
-      'No sound is reaching the app from this microphone. Pick the one you use in your call, or check it is not muted.',
+    noSound: 'No sound is reaching the app from this microphone.',
     noWords:
       'We hear sound but no words yet. Speak a little closer, and check the interview language.',
     timedOut: 'No words came through. Check the microphone and the language, then try again.',
@@ -338,6 +351,36 @@ export const en = {
     unreachable: 'Could not reach the server. Check your internet connection, then try again.',
     tryAgain: 'Try again',
     starting: 'Starting…',
+    skip: 'Start without check',
+    startAnyway: 'Start anyway',
+    skipWarning:
+      'We have not heard you yet. If this is the wrong microphone, the app will not hear your answers either.',
+    skipWarningNoWords:
+      'We hear sound but no words yet. If this is the wrong microphone, the app will not hear your answers either.',
+    fix: {
+      title: 'How to fix it',
+      pickOther:
+        'Pick another microphone above, usually the one named after your headset, and watch the bar move as you speak.',
+      unmute: 'Check that your headset or microphone is not muted by a switch or button.',
+      systemWindows:
+        'In Windows sound settings, check the input device and that its volume is not at zero.',
+      systemMac:
+        'In macOS Sound settings, choose the input device and check that its level moves as you speak.',
+      systemOther:
+        'In your system sound settings, check the input device and that its volume is not at zero.',
+      replug: 'Unplug and replug a USB or Bluetooth headset, then pick it again.',
+      openSettings: 'Open sound settings',
+    },
+  },
+
+  micUnheard: {
+    title: 'We have not heard you for a while',
+    hintNoSound:
+      'Your microphone is not picking up any sound. If you have been answering, check it is not muted, or choose another one.',
+    hintNoWords:
+      'Your microphone picks up sound but no words. If you have been answering, speak closer, or choose another microphone.',
+    stealthHint: (combo: string) => `Press ${combo} to leave stealth mode and change it.`,
+    change: 'Change microphone',
   },
 
   suggestionModeField: {
@@ -362,10 +405,10 @@ export const en = {
     description:
       'Keeps the window on top (on macOS, the Dock icon is hidden too). It cannot be minimized - relaunch the app if it gets lost.',
   },
-  allowScreenCaptureField: {
-    label: 'Allow screen capture',
+  hideFromCaptureField: {
+    label: 'Hide window from screen capture',
     description:
-      'Lets screen shares and recordings see the app window. Applies in stealth mode too.',
+      'Keeps screen shares and recordings from seeing the app window, in stealth mode too.',
   },
   liveOpacityField: {
     label: 'Live interview opacity',
@@ -529,8 +572,6 @@ export const en = {
     checks: {
       configUnavailable:
         'Could not load your saved configuration. Reconnecting - try again in a moment.',
-      nameMissing: 'Full name is not set',
-      profileMissing: 'Profile data is not set',
       deviceNotFound: (deviceName: string) => `Audio input device "${deviceName}" is not found`,
     },
     startFailed: 'Failed to start assistant',
@@ -549,6 +590,9 @@ export const en = {
       inputLost: 'no audio - recovering…',
       reconnectingHint: 'Transcription connection dropped - reconnecting automatically',
       lostHint: 'Another app may have taken the microphone or speakers.',
+      unheard: 'Not hearing you',
+      unheardHint:
+        'No words from your microphone for a while. If you have been speaking, choose another microphone.',
       meterHint:
         'The bars move when each input picks up sound. If yours stay still while you talk, choose another microphone.',
     },
@@ -558,6 +602,7 @@ export const en = {
     options: 'Audio options',
     optionsSwapFailed: 'Audio options - could not switch microphone, still using the previous one',
     optionsDeviceNotFound: 'Audio options - the selected microphone was not found',
+    optionsUnheard: 'Audio options - no words heard from the microphone for a while',
     dialogTitle: 'Audio Options',
     dialogDescription: 'Choose the microphone you speak into.',
     microphone: 'Microphone',
@@ -565,6 +610,8 @@ export const en = {
     switching: 'Switching microphone…',
     swapFailed: (deviceName: string) =>
       `Could not switch to ${deviceName}. This interview is still using the previous microphone. Stop and start the assistant to use it.`,
+    unheard:
+      'No words have come through from this microphone for a while. If you have been speaking, pick another one.',
     takesEffectImmediately: 'Takes effect immediately. Transcription keeps running.',
   },
 
@@ -785,9 +832,10 @@ export const en = {
   },
 
   screenCapture: {
+    hide: 'Hide window',
     capturableLabel: 'Visible to capture',
     capturableHint:
-      'Screen shares and recordings can see this window. Turn off "Allow screen capture" in Configuration to hide it.',
+      'Screen shares and recordings can see this window. Turn on "Hide window from screen capture" in Configuration to hide it.',
     limitedLabel: 'Capture limited',
     limitedHint:
       'Hidden from most capture, but on macOS newer recorders and some meeting apps can still see this window.',
@@ -795,19 +843,27 @@ export const en = {
     protectedHint: 'Screen shares and recordings cannot see this window.',
     capturableTitle: 'Screen shares can see this window',
     capturableDescription:
-      'Screen capture is allowed, so anyone watching your screen share or recording will see the app - in stealth mode too.',
+      'Anyone watching your share or recording sees the app, in stealth mode too.',
     limitedTitle: 'Hiding is limited on macOS',
-    limitedDescription:
-      'The window is protected from capture, but macOS lets newer recorders and some meeting apps capture it anyway. Assume a shared screen may show it.',
-    startAnyway: 'Start anyway',
-    hideAndStart: 'Hide and start',
-    start: 'Start',
+    limitedDescription: 'Newer recorders and some meeting apps on macOS still see it.',
+    hideIcon: 'Hide icon',
+    taskbarVisibleTitle: 'Your taskbar shows the app icon',
+    dockVisibleTitle: 'Your Dock shows the app icon',
+    iconVisibleDescription: 'A full-screen share shows it. Hiding it also keeps the window on top.',
+    taskbarHiddenTitle: 'Taskbar icon hidden',
+    dockHiddenTitle: 'Dock icon hidden',
+    iconHiddenDescription: 'Hidden while the interview runs; the window stays on top.',
+    iconVisibleHint: 'A full-screen share shows it. Stealth mode hides it.',
   },
 
   contextReminder: {
     title: 'No interview context set',
     description:
       'Suggestions will be written from your profile alone, without knowing the role you are interviewing for.',
+    descriptionNoProfile:
+      'Suggestions will be general, without your CV or the role you are interviewing for.',
+    noProfile:
+      'No CV on your account, so answers stay general and invent nothing about you. Add it for answers about your own experience.',
     hint: 'Add the job description, notes from earlier rounds, a cover letter, or anything else about this interview for answers tailored to it.',
     edit: 'Add context',
     proceed: 'Start anyway',

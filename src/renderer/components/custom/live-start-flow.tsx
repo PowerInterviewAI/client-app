@@ -14,9 +14,8 @@ import { getElectron } from '@/lib/utils';
 import ContextReminderDialog from './context-reminder-dialog';
 import MicCheckDialog from './mic-check-dialog';
 import PermissionGateDialog from './permission-gate-dialog';
-import ScreenCaptureNoticeDialog from './screen-capture-notice-dialog';
 
-type Step = 'context' | 'capture' | 'permissions' | 'micCheck' | 'working' | null;
+type Step = 'context' | 'permissions' | 'micCheck' | 'working' | null;
 
 // How long a start pressed before the account has been read waits for it. A pull that has not
 // answered by then is reported, and retried, as one that failed.
@@ -30,9 +29,14 @@ const ACCOUNT_WAIT_MS = 8000;
  * starts the session on arrival.
  *
  * In order, cheapest and most likely to fail first: what can be checked without asking (account,
- * profile, credits), the interview context, the screen capture notice, saving the last interview,
- * the macOS permissions, and the microphone check, which goes on by itself once it hears them.
- * Backing out of any step backs out of the start and leaves the user where they were.
+ * profile, credits), the interview context with the screen capture notice beside it, saving the
+ * last interview, the macOS permissions, and the microphone check, which goes on by itself once
+ * it hears them. Backing out of any step backs out of the start and leaves the user where they
+ * were.
+ *
+ * Each dialog says which step of how many it is. The permissions are read before the first one
+ * opens, so the count it shows is the count the start will take; the save prompt is a question
+ * beside the start rather than a step of it, and is not counted.
  */
 export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs: ReactNode } {
   const t = useT();
@@ -42,6 +46,7 @@ export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs:
   const { confirmDiscard } = useSaveHistoryGuard();
   const captureStatus = useScreenCaptureStatus();
   const [step, setStep] = useState<Step>(null);
+  const [needsPermissions, setNeedsPermissions] = useState(false);
 
   const canStart = () => {
     const checks: { ok: boolean; message: string; onFail?: () => void }[] = [
@@ -53,16 +58,10 @@ export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs:
         // Nothing else re-pulls after a failed startup fetch, so "try again" has to retry.
         onFail: () => void getElectron()?.account?.refresh(),
       },
-      {
-        ok: !!appState?.interviewConfig?.fullName,
-        message: t.controlPanel.checks.nameMissing,
-        onFail: () => navigate('/account'),
-      },
-      {
-        ok: appState?.interviewConfig?.hasProfileData ?? false,
-        message: t.controlPanel.checks.profileMissing,
-        onFail: () => navigate('/account'),
-      },
+      // No name or profile check. Both used to be required, which stopped new accounts at a form
+      // before they had seen an interview: the name falls back to the username, and a missing
+      // profile is sent as a note that keeps the answers general (`profileForRequest`). The
+      // context reminder that follows shows what is missing, with a way to add it.
     ];
     for (const { ok, message, onFail } of checks) {
       if (!ok) {
@@ -84,9 +83,30 @@ export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs:
     return true;
   };
 
+  // Read before the first dialog, so its step count is the count the start will take. A check
+  // that fails is read as missing: the gate checks again, and shows what it finds.
+  const permissionsMissing = async () => {
+    if (!isMac) return false;
+    const electron = getElectron();
+    if (!electron) return false;
+    const perms = await electron.permissions.checkAll();
+    const micOk = perms.mic === 'granted';
+    const screenOk =
+      (perms.screen === 'granted' || perms.screen === 'not-determined') &&
+      !perms.screenNeedsRelaunch;
+    return !micOk || !screenOk || !config?.systemAudioHeard;
+  };
+
   const proceed = () => {
     if (!canStart()) return;
-    setStep('context');
+    // Busy while the permissions are read: `begin` reads null as idle.
+    setStep('working');
+    void permissionsMissing()
+      .catch(() => true)
+      .then((missing) => {
+        setNeedsPermissions(missing);
+        setStep('context');
+      });
   };
 
   // Pressed in the first moments after launch, the account may not have been read yet, and its
@@ -123,14 +143,7 @@ export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs:
     else setWaitingForAccount(true);
   };
 
-  // A screen share that can see the app goes wrong silently, and it is decided by a setting the
-  // user may have turned on and forgotten.
-  const afterContext = () => {
-    if (captureStatus === 'protected') void afterCapture();
-    else setStep('capture');
-  };
-
-  const afterCapture = async () => {
+  const afterContext = async () => {
     // Not null while the save prompt and the permission check are awaited: `begin` reads null as
     // idle, and a second start from the command palette would run a second flow over this one.
     setStep('working');
@@ -151,19 +164,9 @@ export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs:
       return;
     }
 
-    if (isMac) {
-      const electron = getElectron();
-      if (electron) {
-        const perms = await electron.permissions.checkAll();
-        const micOk = perms.mic === 'granted';
-        const screenOk =
-          (perms.screen === 'granted' || perms.screen === 'not-determined') &&
-          !perms.screenNeedsRelaunch;
-        if (!micOk || !screenOk || !config?.systemAudioHeard) {
-          setStep('permissions');
-          return;
-        }
-      }
+    if (needsPermissions) {
+      setStep('permissions');
+      return;
     }
 
     // Last, once the microphone permission is settled: the check needs it to hear anything.
@@ -172,31 +175,29 @@ export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs:
 
   const cancel = () => setStep(null);
 
+  const total = needsPermissions ? 3 : 2;
+
   const dialogs = (
     <>
       <ContextReminderDialog
         open={step === 'context'}
         onOpenChange={(open) => !open && setStep((s) => (s === 'context' ? null : s))}
         hasContext={appState?.interviewConfig?.hasContextData ?? false}
-        onProceed={afterContext}
+        // A screen share that can see the app goes wrong silently, and it is decided by a setting
+        // the user may have turned on and forgotten.
+        captureStatus={captureStatus}
+        steps={{ current: 1, total }}
+        onProceed={() => void afterContext()}
         onEditContext={() => {
           setStep(null);
           navigate('/account');
         }}
         onCancel={cancel}
       />
-      {captureStatus !== 'protected' && (
-        <ScreenCaptureNoticeDialog
-          open={step === 'capture'}
-          status={captureStatus}
-          onOpenChange={(open) => !open && setStep((s) => (s === 'capture' ? null : s))}
-          onProceed={() => void afterCapture()}
-          onCancel={cancel}
-        />
-      )}
       {isMac && (
         <PermissionGateDialog
           open={step === 'permissions'}
+          steps={{ current: 2, total }}
           onOpenChange={(open) => !open && setStep((s) => (s === 'permissions' ? null : s))}
           onProceed={() => setStep('micCheck')}
           onCancel={cancel}
@@ -205,6 +206,7 @@ export function useLiveStartFlow(): { begin: () => void; busy: boolean; dialogs:
       <MicCheckDialog
         open={step === 'micCheck'}
         kind="live"
+        steps={{ current: total, total }}
         onPassed={() => {
           setStep(null);
           navigate('/main', { state: { autoStartLive: true } });

@@ -86,8 +86,10 @@ export default function MainFrame({ children }: { children: React.ReactNode }) {
 
   const railVisible = useAppRailVisible();
 
+  // Dialogs are portalled into the area under the titlebar, not over it, so the window can still be
+  // moved, minimized and closed with one open. In stealth there is no titlebar and it is the window.
   const [container, setContainer] = React.useState<HTMLElement | null>(null);
-  const mainRef = React.useCallback((el: HTMLElement | null) => {
+  const bodyRef = React.useCallback((el: HTMLElement | null) => {
     setContainer(el);
   }, []);
 
@@ -119,10 +121,10 @@ export default function MainFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <MainContainerContext.Provider value={container}>
-      <main ref={mainRef} className="relative overflow-hidden bg-background">
+      <main className="relative overflow-hidden bg-background">
         <div className="flex flex-col h-dvh">
           <Titlebar />
-          <div className="flex flex-1 min-h-0">
+          <div ref={bodyRef} className="relative flex flex-1 min-h-0">
             {railVisible && <AppRail />}
             {/* Keyed on the route so each rail destination plays the enter transition once. Never
                 on whether the rail is showing: that flips on the same route - Home as sign-in

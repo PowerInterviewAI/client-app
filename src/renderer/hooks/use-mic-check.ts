@@ -3,11 +3,18 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useMicLevel } from '@/hooks/use-mic-level';
 import { currentTranslation } from '@/i18n';
 import { errorText } from '@/lib/error-text';
-import { heardWords, micCheckPassed, sentenceParts } from '@/lib/mic-check-match';
+import {
+  heardWords,
+  matchesSentence,
+  MIC_CHECK_MIN_WORDS,
+  micCheckPassed,
+  sentenceParts,
+} from '@/lib/mic-check-match';
 import { micCheckSentence } from '@/lib/mic-check-sentences';
 import { getElectron } from '@/lib/utils';
 import {
   AudioWsStream,
+  CaptureGraphError,
   openLiveMicrophone,
   OutOfCreditsError,
   resolveMicDeviceId,
@@ -28,8 +35,20 @@ export const MIC_CHECK_LISTEN_MS = 20_000;
  */
 export const MIC_CHECK_CONNECT_MS = 10_000;
 
-/** How long without a pass before the dialog suggests what to fix. */
-export const MIC_CHECK_HINT_MS = 5_000;
+/**
+ * How long without a word before the dialog suggests what to fix, counted from when it starts
+ * listening. A candidate reads the instructions first, then the sentence, and speech-to-text
+ * answers a moment after they start: under seven seconds a hint lands on people who are about to
+ * pass.
+ */
+export const MIC_CHECK_HINT_MS = 7_000;
+/**
+ * When starting without the check is offered whatever it shows, counted from the opening rather
+ * than from listening, so a microphone that never finishes opening cannot hold it back. A slow
+ * reader, a strong accent or the wrong interview language can keep a working microphone from
+ * passing, and the full listening time is long to wait for a button.
+ */
+export const MIC_CHECK_SKIP_MS = 12_000;
 
 /** The meter's own threshold for "hearing you", on the same amplified scale. */
 const SOUND_LEVEL = 0.08 / 4;
@@ -86,6 +105,15 @@ export function useMicCheck({
   const [attempt, setAttempt] = useState(0);
   const [listeningSince, setListeningSince] = useState<number | null>(null);
   const [soundSeen, setSoundSeen] = useState(false);
+  // The check itself could not run (server, balance, session): nothing is known about the mic.
+  const [unverifiable, setUnverifiable] = useState(false);
+  // Once offered, starting without the check stays offered for the rest of the opening, so the
+  // button never disappears from under a candidate reaching for it.
+  const [skipLatched, setSkipLatched] = useState(false);
+  // Passed on plenty of speech that was not the sentence: the microphone works, but the words may
+  // be coming through in another language, which a pass would carry into the whole interview.
+  const [languageDoubt, setLanguageDoubt] = useState(false);
+  const [hintDue, setHintDue] = useState(false);
 
   // A new opening starts from nothing, reset while rendering rather than in an effect: a `passed`
   // left over from the last opening must never reach a commit, or the dialog would carry a
@@ -100,6 +128,12 @@ export function useMicCheck({
       setError(null);
       setListeningSince(null);
       setSoundSeen(false);
+      setUnverifiable(false);
+      setSkipLatched(false);
+      setLanguageDoubt(false);
+      // With the rest, not only by the effect after the first commit: a check closed while its
+      // hint showed reopened with it still due, which opened the pickers before anything was tried.
+      setHintDue(false);
     }
   }
 
@@ -143,6 +177,8 @@ export function useMicCheck({
     setError(null);
     setListeningSince(null);
     setSoundSeen(false);
+    setUnverifiable(false);
+    setLanguageDoubt(false);
 
     const release = () => {
       if (timer !== null) window.clearTimeout(timer);
@@ -170,9 +206,11 @@ export function useMicCheck({
       const shown = finals ? `${finals} ${text}` : text;
       if (payload.type === 'final') finals = shown;
       setHeard(shown);
-      if (micCheckPassed(parts, heardWords(shown, language))) {
+      const words = heardWords(shown, language);
+      if (micCheckPassed(parts, words)) {
         cancelled = true;
         release();
+        setLanguageDoubt(parts !== null && !matchesSentence(parts, words));
         setPhase('passed');
       }
     };
@@ -225,6 +263,9 @@ export function useMicCheck({
         channels: 1,
         kind: 'mic-check',
         clientSessionId: crypto.randomUUID(),
+        // What is said while the socket opens is held and sent once it has: the candidate reads
+        // the sentence as soon as it is on screen, not when the connection is ready.
+        preroll: true,
         // Closed for the balance (4402) or by a newer session on the account (4409): it never
         // reconnects, so say why now, not "check the microphone" when the listening time runs out.
         onOutOfCredits: () => {
@@ -233,6 +274,7 @@ export function useMicCheck({
           cancelled = true;
           release();
           setError(new OutOfCreditsError(replaced).message);
+          setUnverifiable(true);
           setPhase('failed');
         },
       });
@@ -241,6 +283,7 @@ export function useMicCheck({
         cancelled = true;
         release();
         setError(currentTranslation().micCheck.unreachable);
+        setUnverifiable(true);
         setPhase('failed');
       }, MIC_CHECK_CONNECT_MS);
       starting = channel.start();
@@ -262,8 +305,12 @@ export function useMicCheck({
       if (cancelled) return;
       console.error('[MicCheck] could not run the check:', err);
       cancelled = true;
+      // Past the microphone opening, what failed was the socket, not the microphone - unless it was
+      // the capture graph, which `preroll` builds before the socket.
+      const socketFailed = micStream !== null && !(err instanceof CaptureGraphError);
       release();
       setError(errorText(err, currentTranslation().micCheck.failed));
+      if (socketFailed) setUnverifiable(true);
       setPhase('failed');
     });
 
@@ -284,13 +331,34 @@ export function useMicCheck({
     return () => window.clearInterval(id);
   }, [stream, soundSeen, levelRef]);
 
-  const [hintDue, setHintDue] = useState(false);
   useEffect(() => {
     setHintDue(false);
     if (listeningSince === null || phase !== 'listening') return;
     const id = window.setTimeout(() => setHintDue(true), MIC_CHECK_HINT_MS);
     return () => window.clearTimeout(id);
   }, [listeningSince, phase]);
+
+  useEffect(() => {
+    if (!open) return;
+    const id = window.setTimeout(() => setSkipLatched(true), MIC_CHECK_SKIP_MS);
+    return () => window.clearTimeout(id);
+  }, [open]);
+
+  // Not once words are on screen: "no words yet" beside them read as the check not working.
+  const hintShown = hintDue && phase === 'listening' && heard === '';
+  // Words that are not the sentence: the microphone works, the language is what to look at. Not
+  // on the first word or two: a slow reader's "Hello" is a fifth of the sentence, and was told it
+  // did not match while reading it correctly.
+  const heardList = heardWords(heard, language);
+  const wordsMatch = matchesSentence(parts, heardList);
+  const mismatchShown =
+    hintDue &&
+    phase === 'listening' &&
+    heardList.length >= MIC_CHECK_MIN_WORDS &&
+    parts !== null &&
+    !wordsMatch;
+  const stopped = phase === 'failed' || phase === 'timedOut';
+  if ((hintShown || mismatchShown || stopped) && !skipLatched) setSkipLatched(true);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -302,8 +370,12 @@ export function useMicCheck({
     sentence,
     parts,
     soundSeen,
-    // Not once words are on screen: "no words yet" beside them read as the check not working.
-    hintDue: hintDue && phase === 'listening' && heard === '',
+    hintDue: hintShown,
+    mismatchShown,
+    wordsMatch,
+    languageDoubt,
+    unverifiable,
+    skipOffered: skipLatched && phase !== 'passed',
     retry,
   };
 }

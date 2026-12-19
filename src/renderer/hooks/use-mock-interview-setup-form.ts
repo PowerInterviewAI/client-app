@@ -44,16 +44,7 @@ export function useMockInterviewSetupForm(onStart: (setup: MockInterviewSetup) =
       void getElectron()?.account?.refresh();
       return false;
     }
-    if (!appState?.interviewConfig?.fullName) {
-      toast.error(t.controlPanel.checks.nameMissing);
-      navigate('/account');
-      return false;
-    }
-    if (!appState?.interviewConfig?.hasProfileData) {
-      toast.error(t.controlPanel.checks.profileMissing);
-      navigate('/account');
-      return false;
-    }
+    // No name or profile check, as on the live path: see `live-start-flow.tsx`.
     // No microphone check here: the microphone check that follows has a picker, falls back to the
     // system default when the saved device is not connected, and says when there is none.
     // Last of the checks, and the only one with somewhere to send the user. Any length may be

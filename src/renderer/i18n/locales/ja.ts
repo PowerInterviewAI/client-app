@@ -41,7 +41,8 @@ export const ja: Translation = {
       profile: {
         label: 'プロフィール',
         title: 'あなたについて教えてください',
-        description: '提案はあなたの経験をもとに作成されるため、入力が必要です。',
+        description:
+          '提案はあなたの経験をもとに作成されます。任意: 入力しない場合、回答は一般的な内容になります。',
       },
       context: {
         label: '求人情報',
@@ -73,8 +74,6 @@ export const ja: Translation = {
 
     blocked: {
       accountUnreachable: 'アカウントに接続できないため、ここに入力した内容はまだ保存できません。',
-      needName: '続けるにはフルネームを入力してください。',
-      needProfile: '続けるにはプロフィールを入力してください。',
     },
 
     loadingAccount: 'アカウントを読み込んでいます…',
@@ -261,6 +260,7 @@ export const ja: Translation = {
   profileFields: {
     fullName: 'フルネーム',
     fullNamePlaceholder: '面接で名乗る名前',
+    fullNameFallback: (name: string) => `任意 - 空欄の場合は ${name}が使われます`,
     profile: 'プロフィール',
     profileKinds: '履歴書、職務経歴書、LinkedIn など',
     profilePlaceholder:
@@ -297,6 +297,10 @@ export const ja: Translation = {
     silent: '無音',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `ステップ ${current}/${total}`,
+  },
+
   micCheck: {
     title: 'マイクチェック',
     description: '文を声に出して読んでください。声が聞こえたら面接が始まります。',
@@ -304,13 +308,22 @@ export const ja: Translation = {
     microphone: 'マイク',
     systemDefault: 'システムの既定',
     readAloud: '声に出して読む',
+    getReady: '準備しています…',
+    readNow: '今すぐ声に出して読んでください',
+    heardLabel: '認識された言葉:',
+    checkMic: 'マイクが声を拾っている',
+    checkLanguage: (language: string) => `${language}で言葉が認識される`,
+    wordsDontMatch: (language: string) =>
+      `言葉は聞こえますが、文と一致しません。面接で話すのは${language}ですか？`,
+    passedDoubt: (language: string) =>
+      `声は聞こえましたが、文と一致しませんでした。面接で話すのは${language}ですか？`,
+    changeLanguage: '言語を変更',
+    startInterview: '面接を開始',
+    change: '変更',
     sayAnything: (language: string) =>
       `${language}で何か話してください。短い自己紹介でも構いません。`,
-    connecting: '準備中…',
-    listening: '聞き取り中…',
     passed: '声が聞こえています',
-    noSound:
-      'このマイクから音が届いていません。通話で使っているマイクを選ぶか、ミュートになっていないか確認してください。',
+    noSound: 'このマイクから音が届いていません。',
     noWords:
       '音は届いていますが、まだ言葉が認識されていません。もう少しマイクに近づいて話し、面接の言語を確認してください。',
     timedOut: '言葉を認識できませんでした。マイクと言語を確認して、もう一度お試しください。',
@@ -319,6 +332,35 @@ export const ja: Translation = {
       'サーバーに接続できませんでした。インターネット接続を確認してから、もう一度お試しください。',
     tryAgain: 'もう一度試す',
     starting: '開始しています…',
+    skip: 'チェックせずに開始',
+    startAnyway: 'このまま開始',
+    skipWarning: 'まだ声が聞こえていません。マイクが違う場合、アプリでも回答が聞き取れません。',
+    skipWarningNoWords:
+      '音は聞こえていますが、まだ言葉として認識されていません。マイクが違う場合、アプリでも回答が聞き取れません。',
+    fix: {
+      title: '解決方法',
+      pickOther:
+        '上で別のマイクを選んでください。通常はヘッドセットの名前が付いたものです。話したときにバーが動くか確認してください。',
+      unmute: 'ヘッドセットやマイクがスイッチやボタンでミュートになっていないか確認してください。',
+      systemWindows:
+        'Windows のサウンド設定で入力デバイスを確認し、音量がゼロになっていないか確認してください。',
+      systemMac:
+        'macOS のサウンド設定で入力デバイスを選び、話したときにレベルが動くか確認してください。',
+      systemOther:
+        'システムのサウンド設定で入力デバイスを確認し、音量がゼロになっていないか確認してください。',
+      replug: 'USB または Bluetooth のヘッドセットを抜き差ししてから、もう一度選んでください。',
+      openSettings: 'サウンド設定を開く',
+    },
+  },
+
+  micUnheard: {
+    title: 'しばらく声が聞こえていません',
+    hintNoSound:
+      'マイクが音を拾っていません。回答していた場合は、ミュートになっていないか確認するか、別のマイクを選んでください。',
+    hintNoWords:
+      'マイクは音を拾っていますが、言葉として認識されていません。回答していた場合は、マイクに近づいて話すか、別のマイクを選んでください。',
+    stealthHint: (combo: string) => `${combo} でステルスモードを終了して変更してください。`,
+    change: 'マイクを変更',
   },
 
   suggestionModeField: {
@@ -343,10 +385,10 @@ export const ja: Translation = {
     description:
       'ウィンドウを常に最前面に表示します（macOS では Dock のアイコンも隠れます）。最小化はできません - 見失ったらアプリをもう一度起動してください。',
   },
-  allowScreenCaptureField: {
-    label: '画面キャプチャを許可',
+  hideFromCaptureField: {
+    label: '画面キャプチャからウィンドウを隠す',
     description:
-      '画面共有や録画でアプリのウィンドウが映るようにします。ステルスモードでも同じです。',
+      '画面共有や録画にアプリのウィンドウが映らないようにします。ステルスモードでも同じです。',
   },
   liveOpacityField: {
     label: 'ライブ面接中の不透明度',
@@ -506,8 +548,6 @@ export const ja: Translation = {
     checks: {
       configUnavailable:
         '保存済みの設定を読み込めませんでした。再接続しています - 少し待ってからもう一度お試しください。',
-      nameMissing: 'フルネームが設定されていません',
-      profileMissing: 'プロフィールが設定されていません',
       deviceNotFound: (deviceName: string) => `音声入力デバイス「${deviceName}」が見つかりません`,
     },
     startFailed: 'アシスタントを開始できませんでした',
@@ -526,6 +566,9 @@ export const ja: Translation = {
       inputLost: '音声なし - 復旧中…',
       reconnectingHint: '文字起こしの接続が切れました - 自動で再接続しています',
       lostHint: '別のアプリがマイクまたはスピーカーを使用している可能性があります。',
+      unheard: '声が聞こえません',
+      unheardHint:
+        'しばらくマイクから言葉が届いていません。話していた場合は、別のマイクを選んでください。',
       meterHint:
         '各入力が音を拾うとバーが動きます。話しているのに自分のバーが動かない場合は、別のマイクを選んでください。',
     },
@@ -535,6 +578,7 @@ export const ja: Translation = {
     options: 'オーディオ設定',
     optionsSwapFailed: 'オーディオ設定 - マイクを切り替えられず、以前のマイクを使用中です',
     optionsDeviceNotFound: 'オーディオ設定 - 選択したマイクが見つかりません',
+    optionsUnheard: 'オーディオ設定 - しばらくマイクから言葉が届いていません',
     dialogTitle: 'オーディオ設定',
     dialogDescription: '話すときに使うマイクを選択してください。',
     microphone: 'マイク',
@@ -542,6 +586,8 @@ export const ja: Translation = {
     switching: 'マイクを切り替えています…',
     swapFailed: (deviceName: string) =>
       `${deviceName} に切り替えられませんでした。この面接では以前のマイクを使い続けています。使用するにはアシスタントを停止して再開してください。`,
+    unheard:
+      'このマイクからしばらく言葉が届いていません。話していた場合は、別のマイクを選んでください。',
     takesEffectImmediately: 'すぐに反映されます。文字起こしは止まりません。',
   },
 
@@ -752,9 +798,10 @@ export const ja: Translation = {
   },
 
   screenCapture: {
+    hide: 'ウィンドウを隠す',
     capturableLabel: 'キャプチャに映ります',
     capturableHint:
-      '画面共有や録画にこのウィンドウが映ります。隠すには設定で「画面キャプチャを許可」をオフにしてください。',
+      '画面共有や録画にこのウィンドウが映ります。隠すには設定で「画面キャプチャからウィンドウを隠す」をオンにしてください。',
     limitedLabel: '保護は限定的',
     limitedHint:
       'ほとんどのキャプチャからは隠れますが、macOS では新しい録画アプリや一部の会議アプリにこのウィンドウが映ることがあります。',
@@ -762,18 +809,26 @@ export const ja: Translation = {
     protectedHint: '画面共有や録画にこのウィンドウは映りません。',
     capturableTitle: '画面共有にこのウィンドウが映ります',
     capturableDescription:
-      '画面キャプチャが許可されているため、画面共有や録画を見ている人にアプリが見えます。ステルスモードでも同様です。',
+      '画面共有や録画を見ている人にアプリが見えます。ステルスモードでも同様です。',
     limitedTitle: 'macOS では隠す機能が限定的です',
-    limitedDescription:
-      'ウィンドウはキャプチャから保護されていますが、macOS では新しい録画アプリや一部の会議アプリがそれでもキャプチャできます。共有画面に映る可能性があると考えてください。',
-    startAnyway: 'このまま開始',
-    hideAndStart: '隠して開始',
-    start: '開始',
+    limitedDescription: 'macOS では、新しい録画アプリや一部の会議アプリには映ります。',
+    hideIcon: 'アイコンを隠す',
+    taskbarVisibleTitle: 'タスクバーにアプリのアイコンが表示されています',
+    dockVisibleTitle: 'Dock にアプリのアイコンが表示されています',
+    iconVisibleDescription:
+      '画面全体の共有で映ります。非表示にするとウィンドウは最前面に固定されます。',
+    taskbarHiddenTitle: 'タスクバーのアイコンは非表示です',
+    dockHiddenTitle: 'Dock のアイコンは非表示です',
+    iconHiddenDescription: '面接中は非表示で、ウィンドウは最前面に表示されます。',
+    iconVisibleHint: '画面全体の共有では映ります。ステルスモードで非表示になります。',
   },
 
   contextReminder: {
     title: '面接の背景情報が未設定です',
     description: '応募する職種がわからないまま、プロフィールだけを元に提案が作成されます。',
+    descriptionNoProfile: '履歴書も応募職種の情報もないため、提案は一般的な内容になります。',
+    noProfile:
+      'アカウントに履歴書がないため、回答は一般的な内容になり、あなたについて何かを作り上げることはありません。自分の経験に基づいた回答を得るには追加してください。',
     hint: '求人票、これまでの面接のメモ、カバーレターなど、この面接に関する情報を追加すると、より的確な回答になります。',
     edit: '背景情報を追加',
     proceed: 'このまま開始',

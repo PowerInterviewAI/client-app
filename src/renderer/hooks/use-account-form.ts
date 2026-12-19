@@ -36,7 +36,7 @@ export function useAccountForm() {
    */
   const edited = useRef(false);
 
-  const markEdited = <T,>(set: (value: T) => void) => {
+  const markEdited = <T>(set: (value: T) => void) => {
     return (value: T) => {
       edited.current = true;
       set(value);
@@ -86,17 +86,21 @@ export function useAccountForm() {
     void load({ cancelled: false });
   }, [load]);
 
-  /** Whether there is enough here to run an interview. Mirrors `checkCanStart`'s two checks. */
-  const isComplete = fullName.trim() !== '' && profileData.trim() !== '';
+  /**
+   * Whether anything has been typed. Not a requirement for saving or for an interview: none of
+   * the three fields is required any more (the name falls back to the username, and a missing
+   * profile keeps the answers general). It decides only whether leaving the wizard has anything
+   * worth writing.
+   */
+  const hasInput = fullName.trim() !== '' || profileData.trim() !== '' || context.trim() !== '';
 
   /**
    * Persist all three fields. Throws on failure so each caller can decide what to do next - the
    * account page reports it and stays put, the wizard reports it and does not advance.
    *
-   * Trimmed on the way out, not merely validated: `isComplete` already rejects a name of pure
-   * whitespace, but a name with a trailing space would otherwise be saved as-is, and it is the
-   * string the prompts address the candidate by. The same goes for a CV pasted with a leading
-   * blank line.
+   * Trimmed on the way out: a name with a trailing space would otherwise be saved as-is, and it is
+   * the string the prompts address the candidate by. The same goes for a CV pasted with a leading
+   * blank line, and a name of pure whitespace is saved as no name at all.
    */
   const save = useCallback(async () => {
     setSaving(true);
@@ -129,7 +133,7 @@ export function useAccountForm() {
     loading,
     loaded,
     saving,
-    isComplete,
+    hasInput,
     reload,
     save,
   };

@@ -21,7 +21,9 @@ export async function run() {
   );
   check(
     'a start that never heard the system opens the gate',
-    /!config\?\.systemAudioHeard\) \{\s*setStep\('permissions'\)/.test(flow)
+    // Read before the first dialog so the step count is right, then acted on after the save prompt.
+    flow.includes('return !micOk || !screenOk || !config?.systemAudioHeard;') &&
+      /if \(needsPermissions\) \{\s*setStep\('permissions'\)/.test(flow)
   );
   check(
     'a failed check does not block the start',

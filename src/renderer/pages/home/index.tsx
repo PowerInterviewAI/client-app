@@ -357,6 +357,7 @@ export default function HomePage() {
       <MicCheckDialog
         open={mockSetupToCheck !== null}
         kind="mock"
+        steps={{ current: 3, total: 3 }}
         onPassed={() => {
           const setup = mockSetupToCheck;
           setMockSetupToCheck(null);

@@ -41,7 +41,8 @@ export const ko: Translation = {
       profile: {
         label: '프로필',
         title: '자기소개를 해 주세요',
-        description: '제안은 회원님의 경력을 바탕으로 작성되므로 필수 항목입니다.',
+        description:
+          '제안은 회원님의 경력을 바탕으로 작성됩니다. 선택 사항: 입력하지 않으면 답변이 일반적인 내용으로 작성됩니다.',
       },
       context: {
         label: '채용 정보',
@@ -74,8 +75,6 @@ export const ko: Translation = {
 
     blocked: {
       accountUnreachable: '계정에 연결할 수 없어 여기에 입력한 내용은 아직 저장할 수 없습니다.',
-      needName: '계속하려면 이름을 입력하세요.',
-      needProfile: '계속하려면 프로필을 입력하세요.',
     },
 
     loadingAccount: '계정을 불러오는 중…',
@@ -260,6 +259,7 @@ export const ko: Translation = {
   profileFields: {
     fullName: '이름',
     fullNamePlaceholder: '면접에서 사용하는 이름',
+    fullNameFallback: (name: string) => `선택 사항 - 비워 두면 ${name}(으)로 표시됩니다`,
     profile: '프로필',
     profileKinds: '이력서, 경력기술서, LinkedIn 등',
     profilePlaceholder:
@@ -294,6 +294,10 @@ export const ko: Translation = {
     silent: '무음',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `${total}단계 중 ${current}단계`,
+  },
+
   micCheck: {
     title: '마이크 확인',
     description: '문장을 소리 내어 읽어 주세요. 목소리가 들리면 바로 면접이 시작됩니다.',
@@ -302,13 +306,22 @@ export const ko: Translation = {
     microphone: '마이크',
     systemDefault: '시스템 기본값',
     readAloud: '소리 내어 읽기',
+    getReady: '잠시만요, 준비 중입니다…',
+    readNow: '이제 소리 내어 읽어 주세요',
+    heardLabel: '인식된 말:',
+    checkMic: '마이크에 목소리가 들어옴',
+    checkLanguage: (language: string) => `${language}(으)로 말이 인식됨`,
+    wordsDontMatch: (language: string) =>
+      `말은 들리지만 문장과 일치하지 않습니다. 면접에서 ${language}(으)로 말할 예정인가요?`,
+    passedDoubt: (language: string) =>
+      `목소리는 들렸지만 문장과 일치하지 않았습니다. 면접에서 ${language}(으)로 말할 예정인가요?`,
+    changeLanguage: '언어 변경',
+    startInterview: '면접 시작',
+    change: '변경',
     sayAnything: (language: string) =>
       `${language}(으)로 아무 말이나 해 주세요. 짧은 자기소개도 좋습니다.`,
-    connecting: '준비 중…',
-    listening: '듣는 중…',
     passed: '목소리가 잘 들립니다',
-    noSound:
-      '이 마이크에서 소리가 들어오지 않습니다. 통화에서 쓰는 마이크를 고르거나 음소거되어 있지 않은지 확인해 주세요.',
+    noSound: '이 마이크에서 소리가 들어오지 않습니다.',
     noWords:
       '소리는 들리지만 아직 단어가 인식되지 않습니다. 조금 더 가까이에서 말하고 면접 언어를 확인해 주세요.',
     timedOut: '단어가 인식되지 않았습니다. 마이크와 언어를 확인한 뒤 다시 시도해 주세요.',
@@ -316,6 +329,33 @@ export const ko: Translation = {
     unreachable: '서버에 연결할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.',
     tryAgain: '다시 시도',
     starting: '시작하는 중…',
+    skip: '확인 없이 시작',
+    startAnyway: '그래도 시작',
+    skipWarning:
+      '아직 목소리가 들리지 않았습니다. 마이크가 잘못 선택되었다면 앱에서도 답변이 들리지 않습니다.',
+    skipWarningNoWords:
+      '소리는 들리지만 아직 말소리가 인식되지 않았습니다. 마이크가 잘못 선택되었다면 앱에서도 답변이 들리지 않습니다.',
+    fix: {
+      title: '해결 방법',
+      pickOther:
+        '위에서 다른 마이크를 선택하세요. 보통 헤드셋 이름이 붙은 마이크입니다. 말할 때 막대가 움직이는지 확인하세요.',
+      unmute: '헤드셋이나 마이크가 스위치나 버튼으로 음소거되어 있지 않은지 확인하세요.',
+      systemWindows: 'Windows 소리 설정에서 입력 장치를 확인하고 볼륨이 0이 아닌지 확인하세요.',
+      systemMac: 'macOS 사운드 설정에서 입력 장치를 선택하고 말할 때 레벨이 움직이는지 확인하세요.',
+      systemOther: '시스템 소리 설정에서 입력 장치를 확인하고 볼륨이 0이 아닌지 확인하세요.',
+      replug: 'USB 또는 블루투스 헤드셋을 뽑았다가 다시 연결한 다음 다시 선택하세요.',
+      openSettings: '소리 설정 열기',
+    },
+  },
+
+  micUnheard: {
+    title: '한동안 목소리가 들리지 않았습니다',
+    hintNoSound:
+      '마이크에 소리가 들어오지 않습니다. 답변하고 있었다면 음소거되어 있지 않은지 확인하거나 다른 마이크를 선택하세요.',
+    hintNoWords:
+      '마이크에 소리는 들어오지만 말소리가 인식되지 않습니다. 답변하고 있었다면 마이크에 더 가까이 말하거나 다른 마이크를 선택하세요.',
+    stealthHint: (combo: string) => `${combo} 키로 스텔스 모드를 끄고 마이크를 바꾸세요.`,
+    change: '마이크 변경',
   },
 
   suggestionModeField: {
@@ -340,9 +380,9 @@ export const ko: Translation = {
     description:
       '창을 항상 맨 위에 둡니다(macOS에서는 Dock 아이콘도 숨겨집니다). 최소화할 수 없습니다 - 창을 잃어버리면 앱을 다시 실행하세요.',
   },
-  allowScreenCaptureField: {
-    label: '화면 캡처 허용',
-    description: '화면 공유와 녹화에서 앱 창이 보이도록 합니다. 스텔스 모드에도 적용됩니다.',
+  hideFromCaptureField: {
+    label: '화면 캡처에서 창 숨기기',
+    description: '화면 공유와 녹화에서 앱 창이 보이지 않도록 합니다. 스텔스 모드에도 적용됩니다.',
   },
   liveOpacityField: {
     label: '실시간 면접 불투명도',
@@ -498,8 +538,6 @@ export const ko: Translation = {
     checks: {
       configUnavailable:
         '저장된 설정을 불러오지 못했습니다. 다시 연결하는 중입니다 - 잠시 후 다시 시도하세요.',
-      nameMissing: '이름이 설정되지 않았습니다',
-      profileMissing: '프로필이 설정되지 않았습니다',
       deviceNotFound: (deviceName: string) =>
         `오디오 입력 장치 “${deviceName}”을(를) 찾을 수 없습니다`,
     },
@@ -519,6 +557,9 @@ export const ko: Translation = {
       inputLost: '오디오 없음 - 복구 중…',
       reconnectingHint: '전사 연결이 끊어졌습니다 - 자동으로 다시 연결하는 중',
       lostHint: '다른 앱이 마이크나 스피커를 사용하고 있을 수 있습니다.',
+      unheard: '목소리가 들리지 않음',
+      unheardHint:
+        '한동안 마이크에서 말소리가 인식되지 않았습니다. 말하고 있었다면 다른 마이크를 선택하세요.',
       meterHint:
         '각 입력이 소리를 받으면 막대가 움직입니다. 말하는 동안 내 막대가 움직이지 않으면 다른 마이크를 선택하세요.',
     },
@@ -528,6 +569,7 @@ export const ko: Translation = {
     options: '오디오 옵션',
     optionsSwapFailed: '오디오 옵션 - 마이크를 바꾸지 못해 이전 마이크를 계속 사용합니다',
     optionsDeviceNotFound: '오디오 옵션 - 선택한 마이크를 찾을 수 없습니다',
+    optionsUnheard: '오디오 옵션 - 한동안 마이크에서 말소리가 인식되지 않음',
     dialogTitle: '오디오 옵션',
     dialogDescription: '말할 때 사용하는 마이크를 선택하세요.',
     microphone: '마이크',
@@ -535,6 +577,8 @@ export const ko: Translation = {
     switching: '마이크를 바꾸는 중…',
     swapFailed: (deviceName: string) =>
       `${deviceName}(으)로 바꾸지 못했습니다. 이 면접은 이전 마이크를 계속 사용합니다. 사용하려면 어시스턴트를 중지했다가 다시 시작하세요.`,
+    unheard:
+      '이 마이크에서 한동안 말소리가 인식되지 않았습니다. 말하고 있었다면 다른 마이크를 선택하세요.',
     takesEffectImmediately: '바로 적용됩니다. 전사는 계속 진행됩니다.',
   },
 
@@ -745,9 +789,10 @@ export const ko: Translation = {
   },
 
   screenCapture: {
+    hide: '창 숨기기',
     capturableLabel: '캡처에 보임',
     capturableHint:
-      '화면 공유와 녹화에서 이 창이 보입니다. 숨기려면 설정에서 "화면 캡처 허용"을 끄세요.',
+      '화면 공유와 녹화에서 이 창이 보입니다. 숨기려면 설정에서 "화면 캡처에서 창 숨기기"를 켜세요.',
     limitedLabel: '보호 제한됨',
     limitedHint:
       '대부분의 캡처에서는 숨겨지지만, macOS에서는 최신 녹화 앱과 일부 회의 앱에서 이 창이 보일 수 있습니다.',
@@ -755,18 +800,25 @@ export const ko: Translation = {
     protectedHint: '화면 공유와 녹화에서 이 창이 보이지 않습니다.',
     capturableTitle: '화면 공유에서 이 창이 보입니다',
     capturableDescription:
-      '화면 캡처가 허용되어 있어 화면 공유나 녹화를 보는 사람에게 앱이 보입니다. 스텔스 모드에서도 마찬가지입니다.',
+      '화면 공유나 녹화를 보는 사람에게 앱이 보입니다. 스텔스 모드에서도 마찬가지입니다.',
     limitedTitle: 'macOS에서는 숨기기가 제한됩니다',
-    limitedDescription:
-      '창은 캡처로부터 보호되지만, macOS에서는 최신 녹화 앱과 일부 회의 앱이 그래도 캡처할 수 있습니다. 공유 화면에 보일 수 있다고 생각하세요.',
-    startAnyway: '그냥 시작',
-    hideAndStart: '숨기고 시작',
-    start: '시작',
+    limitedDescription: 'macOS에서는 최신 녹화 앱과 일부 회의 앱에 여전히 보입니다.',
+    hideIcon: '아이콘 숨기기',
+    taskbarVisibleTitle: '작업 표시줄에 앱 아이콘이 보입니다',
+    dockVisibleTitle: 'Dock에 앱 아이콘이 보입니다',
+    iconVisibleDescription: '전체 화면 공유에서 보입니다. 숨기면 창이 맨 위에 고정됩니다.',
+    taskbarHiddenTitle: '작업 표시줄 아이콘 숨김',
+    dockHiddenTitle: 'Dock 아이콘 숨김',
+    iconHiddenDescription: '면접 중에는 숨겨지고, 창은 맨 위에 유지됩니다.',
+    iconVisibleHint: '전체 화면 공유에서는 보입니다. 스텔스 모드에서는 숨겨집니다.',
   },
 
   contextReminder: {
     title: '면접 배경 정보가 설정되지 않았습니다',
     description: '지원하는 직무를 모른 채 프로필만으로 제안이 작성됩니다.',
+    descriptionNoProfile: '이력서와 지원 직무 정보가 없어 제안이 일반적인 내용으로 작성됩니다.',
+    noProfile:
+      '계정에 이력서가 없어 답변은 일반적인 내용으로 작성되며 사용자에 대해 지어내지 않습니다. 본인 경험에 맞는 답변을 받으려면 추가하세요.',
     hint: '채용 공고, 이전 면접 메모, 자기소개서 등 이번 면접에 관한 정보를 추가하면 더 잘 맞는 답변을 받을 수 있습니다.',
     edit: '배경 정보 추가',
     proceed: '그냥 시작',

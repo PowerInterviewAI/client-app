@@ -43,7 +43,8 @@ export const de: Translation = {
       profile: {
         label: 'Profil',
         title: 'Erzähl uns, wer du bist',
-        description: 'Vorschläge entstehen aus deiner Erfahrung, deshalb ist das Pflicht.',
+        description:
+          'Vorschläge entstehen aus deiner Erfahrung. Optional: Ohne sie bleiben die Antworten allgemein.',
       },
       context: {
         label: 'Stellenkontext',
@@ -77,8 +78,6 @@ export const de: Translation = {
     blocked: {
       accountUnreachable:
         'Dein Konto ist nicht erreichbar, daher kann hier noch nichts gespeichert werden.',
-      needName: 'Gib deinen vollständigen Namen ein, um fortzufahren.',
-      needProfile: 'Füge dein Profil hinzu, um fortzufahren.',
     },
 
     loadingAccount: 'Dein Konto wird geladen…',
@@ -268,6 +267,7 @@ export const de: Translation = {
   profileFields: {
     fullName: 'Vollständiger Name',
     fullNamePlaceholder: 'Der Name, unter dem du im Interview auftrittst',
+    fullNameFallback: (name: string) => `Optional - leer lassen, um als ${name} aufzutreten`,
     profile: 'Profil',
     profileKinds: 'Lebenslauf, LinkedIn-Profil usw.',
     profilePlaceholder:
@@ -304,6 +304,10 @@ export const de: Translation = {
     silent: 'Stille',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Schritt ${current} von ${total}`,
+  },
+
   micCheck: {
     title: 'Mikrofontest',
     description: 'Lies den Satz laut vor. Das Interview beginnt, sobald wir dich hören.',
@@ -312,13 +316,22 @@ export const de: Translation = {
     microphone: 'Mikrofon',
     systemDefault: 'Systemstandard',
     readAloud: 'Laut vorlesen',
+    getReady: 'Einen Moment, wird vorbereitet…',
+    readNow: 'Jetzt laut vorlesen',
+    heardLabel: 'Gehört:',
+    checkMic: 'Dein Mikrofon nimmt deine Stimme auf',
+    checkLanguage: (language: string) => `Deine Wörter kommen auf ${language} an`,
+    wordsDontMatch: (language: string) =>
+      `Wir hören Wörter, aber nicht den Satz. Sprichst du im Interview ${language}?`,
+    passedDoubt: (language: string) =>
+      `Wir hören dich, aber nicht den Satz. Sprichst du im Interview ${language}?`,
+    changeLanguage: 'Sprache ändern',
+    startInterview: 'Interview starten',
+    change: 'Ändern',
     sayAnything: (language: string) =>
       `Sag etwas auf ${language}, zum Beispiel eine kurze Vorstellung.`,
-    connecting: 'Wird vorbereitet…',
-    listening: 'Hört zu…',
     passed: 'Wir hören dich',
-    noSound:
-      'Von diesem Mikrofon kommt kein Ton an. Wähle das, das du im Call benutzt, oder prüfe, ob es stummgeschaltet ist.',
+    noSound: 'Von diesem Mikrofon kommt kein Ton an.',
     noWords:
       'Wir hören Ton, aber noch keine Wörter. Sprich etwas näher am Mikrofon und prüfe die Interviewsprache.',
     timedOut: 'Es kamen keine Wörter an. Prüfe Mikrofon und Sprache und versuch es erneut.',
@@ -327,6 +340,37 @@ export const de: Translation = {
       'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuch es dann erneut.',
     tryAgain: 'Erneut versuchen',
     starting: 'Wird gestartet…',
+    skip: 'Ohne Test starten',
+    startAnyway: 'Trotzdem starten',
+    skipWarning:
+      'Wir haben dich noch nicht gehört. Ist es das falsche Mikrofon, hört die App deine Antworten auch nicht.',
+    skipWarningNoWords:
+      'Wir hören Ton, aber noch keine Worte. Ist es das falsche Mikrofon, hört die App deine Antworten auch nicht.',
+    fix: {
+      title: 'So behebst du es',
+      pickOther:
+        'Wähl oben ein anderes Mikrofon, meist das mit dem Namen deines Headsets, und achte darauf, ob sich der Balken beim Sprechen bewegt.',
+      unmute: 'Prüf, ob dein Headset oder Mikrofon per Schalter oder Taste stummgeschaltet ist.',
+      systemWindows:
+        'Prüf in den Windows-Soundeinstellungen das Eingabegerät und ob seine Lautstärke nicht auf null steht.',
+      systemMac:
+        'Wähl in den macOS-Toneinstellungen das Eingabegerät und prüf, ob sich der Pegel beim Sprechen bewegt.',
+      systemOther:
+        'Prüf in den Soundeinstellungen deines Systems das Eingabegerät und ob seine Lautstärke nicht auf null steht.',
+      replug: 'Steck ein USB- oder Bluetooth-Headset aus und wieder ein und wähl es dann erneut.',
+      openSettings: 'Soundeinstellungen öffnen',
+    },
+  },
+
+  micUnheard: {
+    title: 'Wir haben dich eine Weile nicht gehört',
+    hintNoSound:
+      'Dein Mikrofon nimmt keinen Ton auf. Wenn du geantwortet hast, prüf, ob es stummgeschaltet ist, oder wähl ein anderes.',
+    hintNoWords:
+      'Dein Mikrofon nimmt Ton auf, aber keine Worte. Wenn du geantwortet hast, sprich näher am Mikrofon oder wähl ein anderes.',
+    stealthHint: (combo: string) =>
+      `Drück ${combo}, um den Tarnmodus zu verlassen und es zu wechseln.`,
+    change: 'Mikrofon wechseln',
   },
 
   suggestionModeField: {
@@ -353,10 +397,10 @@ export const de: Translation = {
     description:
       'Hält das Fenster im Vordergrund (unter macOS verschwindet auch das Dock-Symbol). Es lässt sich nicht minimieren - starte die App neu, falls es verloren geht.',
   },
-  allowScreenCaptureField: {
-    label: 'Bildschirmaufnahme erlauben',
+  hideFromCaptureField: {
+    label: 'Fenster vor Bildschirmaufnahmen verbergen',
     description:
-      'Lässt Bildschirmfreigaben und Aufnahmen das App-Fenster sehen. Gilt auch im Tarnmodus.',
+      'Bildschirmfreigaben und Aufnahmen sehen das App-Fenster nicht. Gilt auch im Tarnmodus.',
   },
   liveOpacityField: {
     label: 'Deckkraft im Live-Interview',
@@ -519,8 +563,6 @@ export const de: Translation = {
     checks: {
       configUnavailable:
         'Deine gespeicherten Einstellungen konnten nicht geladen werden. Verbindung wird neu aufgebaut - versuche es gleich noch einmal.',
-      nameMissing: 'Vollständiger Name fehlt',
-      profileMissing: 'Profildaten fehlen',
       deviceNotFound: (deviceName: string) => `Audio-Eingabegerät „${deviceName}“ nicht gefunden`,
     },
     startFailed: 'Assistent konnte nicht gestartet werden',
@@ -540,6 +582,9 @@ export const de: Translation = {
       reconnectingHint:
         'Transkriptionsverbindung unterbrochen - wird automatisch wiederhergestellt',
       lostHint: 'Eine andere App hat möglicherweise Mikrofon oder Lautsprecher übernommen.',
+      unheard: 'Hört dich nicht',
+      unheardHint:
+        'Seit einer Weile keine Worte von deinem Mikrofon. Wenn du gesprochen hast, wähl ein anderes Mikrofon.',
       meterHint:
         'Die Balken bewegen sich, wenn ein Eingang Ton empfängt. Bleiben Ihre still, während Sie sprechen, wählen Sie ein anderes Mikrofon.',
     },
@@ -550,6 +595,7 @@ export const de: Translation = {
     optionsSwapFailed:
       'Audio-Optionen - Mikrofonwechsel fehlgeschlagen, das bisherige wird weiter genutzt',
     optionsDeviceNotFound: 'Audio-Optionen - das gewählte Mikrofon wurde nicht gefunden',
+    optionsUnheard: 'Audiooptionen - seit einer Weile keine Worte vom Mikrofon',
     dialogTitle: 'Audio-Optionen',
     dialogDescription: 'Wähle das Mikrofon, in das du sprichst.',
     microphone: 'Mikrofon',
@@ -557,6 +603,8 @@ export const de: Translation = {
     switching: 'Mikrofon wird gewechselt…',
     swapFailed: (deviceName: string) =>
       `Wechsel zu ${deviceName} fehlgeschlagen. Dieses Interview nutzt weiter das bisherige Mikrofon. Beende und starte den Assistenten, um es zu verwenden.`,
+    unheard:
+      'Von diesem Mikrofon kommen seit einer Weile keine Worte an. Wenn du gesprochen hast, wähl ein anderes.',
     takesEffectImmediately: 'Wirkt sofort. Die Transkription läuft weiter.',
   },
 
@@ -769,9 +817,10 @@ export const de: Translation = {
   },
 
   screenCapture: {
+    hide: 'Fenster ausblenden',
     capturableLabel: 'Aufnahme sichtbar',
     capturableHint:
-      'Bildschirmfreigaben und Aufnahmen sehen dieses Fenster. Deaktiviere „Bildschirmaufnahme erlauben“ in den Einstellungen, um es zu verbergen.',
+      'Bildschirmfreigaben und Aufnahmen sehen dieses Fenster. Aktiviere „Fenster vor Bildschirmaufnahmen verbergen“ in den Einstellungen, um es zu verbergen.',
     limitedLabel: 'Schutz begrenzt',
     limitedHint:
       'Vor den meisten Aufnahmen verborgen, aber unter macOS können neuere Rekorder und manche Meeting-Apps dieses Fenster trotzdem sehen.',
@@ -779,19 +828,29 @@ export const de: Translation = {
     protectedHint: 'Bildschirmfreigaben und Aufnahmen können dieses Fenster nicht sehen.',
     capturableTitle: 'Bildschirmfreigaben sehen dieses Fenster',
     capturableDescription:
-      'Die Bildschirmaufnahme ist erlaubt. Wer deine Freigabe oder Aufnahme sieht, sieht auch die App - auch im Tarnmodus.',
+      'Wer deine Freigabe oder Aufnahme sieht, sieht die App, auch im Tarnmodus.',
     limitedTitle: 'Verbergen ist unter macOS begrenzt',
-    limitedDescription:
-      'Das Fenster ist vor Aufnahmen geschützt, aber macOS lässt neuere Rekorder und manche Meeting-Apps es trotzdem aufnehmen. Rechne damit, dass ein geteilter Bildschirm es zeigt.',
-    startAnyway: 'Trotzdem starten',
-    hideAndStart: 'Verbergen und starten',
-    start: 'Starten',
+    limitedDescription: 'Neuere Rekorder und manche Meeting-Apps unter macOS sehen es trotzdem.',
+    hideIcon: 'Symbol ausblenden',
+    taskbarVisibleTitle: 'Deine Taskleiste zeigt das App-Symbol',
+    dockVisibleTitle: 'Dein Dock zeigt das App-Symbol',
+    iconVisibleDescription:
+      'Eine Vollbildfreigabe zeigt es. Beim Ausblenden bleibt das Fenster im Vordergrund.',
+    taskbarHiddenTitle: 'Taskleisten-Symbol ausgeblendet',
+    dockHiddenTitle: 'Dock-Symbol ausgeblendet',
+    iconHiddenDescription:
+      'Während des Interviews ausgeblendet; das Fenster bleibt im Vordergrund.',
+    iconVisibleHint: 'Eine Vollbildfreigabe zeigt es. Der Tarnmodus blendet es aus.',
   },
 
   contextReminder: {
     title: 'Kein Interviewkontext hinterlegt',
     description:
       'Vorschläge entstehen dann nur aus deinem Profil, ohne die Stelle zu kennen, für die du dich bewirbst.',
+    descriptionNoProfile:
+      'Die Vorschläge bleiben allgemein, ohne deinen Lebenslauf und ohne die Rolle, für die du dich bewirbst.',
+    noProfile:
+      'Kein Lebenslauf in deinem Konto, daher bleiben die Antworten allgemein und erfinden nichts über dich. Füg ihn hinzu, um Antworten zu deiner eigenen Erfahrung zu bekommen.',
     hint: 'Füge die Stellenbeschreibung, Notizen aus früheren Runden, ein Anschreiben oder andere Infos zu diesem Interview hinzu, damit die Antworten darauf zugeschnitten sind.',
     edit: 'Kontext hinzufügen',
     proceed: 'Trotzdem starten',

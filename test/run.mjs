@@ -90,6 +90,8 @@ for (const module of [
   './audio-device-switch.test.mjs',
   // Transpiles the check's pass rule and reads both start paths off disk; independent.
   './mic-check.test.mjs',
+  // Loads two import-free helpers and reads the request and start paths off disk; independent.
+  './optional-profile.test.mjs',
   './virtual-microphone.test.mjs',
   './language-switch.test.mjs',
   './capture-stall.test.mjs',
@@ -106,6 +108,7 @@ for (const module of [
   // and the mock route off disk, so it sits with the other source-level checks.
   './interview-lock.test.mjs',
   './screen-capture-notice.test.mjs',
+  './dialog-titlebar.test.mjs',
   './system-audio-permission.test.mjs',
   './subscription-expiry-warning.test.mjs',
   // Source-level too, and next to the lock for the same reason: it reads which component owns

@@ -195,7 +195,7 @@ const electronApi = {
   permissions: {
     checkAll: () => ipcRenderer.invoke('permissions:check-all'),
     requestMicrophone: () => ipcRenderer.invoke('permissions:request-microphone'),
-    openSettings: (pane: 'microphone' | 'screen') =>
+    openSettings: (pane: 'microphone' | 'screen' | 'sound') =>
       ipcRenderer.invoke('permissions:open-settings', pane),
     relaunch: () => ipcRenderer.invoke('permissions:relaunch'),
   },

@@ -1,6 +1,7 @@
 import { useConfigStore } from '@/hooks/use-config-store';
 import { currentTranslation } from '@/i18n';
 import { isMac } from '@/lib/consts';
+import type { MicHearing } from '@/lib/mic-unheard';
 import { openSystemAudio } from '@/lib/system-audio';
 import { getElectron } from '@/lib/utils';
 import { DEFAULT_LANGUAGE, Language } from '@/types/language';
@@ -88,6 +89,18 @@ export class OutOfCreditsError extends Error {
     const { tooLow, replaced: replacedMessage } = currentTranslation().creditGate;
     super(replaced ? replacedMessage : tooLow);
     this.name = 'OutOfCreditsError';
+  }
+}
+
+/**
+ * The capture graph could not be built: the microphone opened, but its audio cannot be processed.
+ * Told apart from a socket failure because a caller reads "the microphone opened, then it failed" as
+ * the server's fault, and with `preroll` the graph is built before the socket.
+ */
+export class CaptureGraphError extends Error {
+  constructor(cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause));
+    this.name = 'CaptureGraphError';
   }
 }
 
@@ -211,7 +224,17 @@ export interface AudioWsStreamOptions {
   onCaptureLost?: () => Promise<void>;
   /** Treat sustained exact-zero audio as a lost source. For the microphone only. */
   detectDigitalSilence?: boolean;
+  /**
+   * Capture from before the socket is open, and send what was said meanwhile once it is. For the
+   * microphone check only, where the candidate reads the sentence the moment it is on screen and
+   * the connection can take a second or more: without it the first words were never heard. Not
+   * for an interview, whose start is not waiting on anyone speaking.
+   */
+  preroll?: boolean;
 }
+
+/** At most this much audio held for `preroll`, the newest kept: 8 s of 16 kHz 16-bit mono. */
+const PREROLL_MAX_BYTES = 16_000 * 2 * 8;
 
 /**
  * What drives a capture graph's rendering. The graph has to end at `destination` for the worklet
@@ -390,6 +413,10 @@ export class AudioWsStream {
   private readonly onOutOfCredits: (() => void) | undefined;
   private readonly onCaptureLost: (() => Promise<void>) | undefined;
   private readonly detectDigitalSilence: boolean;
+  private readonly preroll: boolean;
+  // Audio captured before the socket opened, while `preroll` is on and the start is under way.
+  private prerollQueue: ArrayBuffer[] | null = null;
+  private prerollBytes = 0;
 
   // Capture health. The socket staying open says nothing about whether audio is reaching it: the
   // backend keeps an audio-less stream alive indefinitely, so a dead source used to look exactly
@@ -432,6 +459,7 @@ export class AudioWsStream {
     this.onOutOfCredits = options.onOutOfCredits;
     this.onCaptureLost = options.onCaptureLost;
     this.detectDigitalSilence = options.detectDigitalSilence ?? false;
+    this.preroll = options.preroll ?? false;
   }
 
   /** Whether this channel's audio source is currently lost. Polled by the control bar. */
@@ -453,9 +481,22 @@ export class AudioWsStream {
     this.outOfCredits = false;
     this.replacedByNewer = false;
     this.clock = 'speakers';
-    await this.connectWithRetry();
-
-    await this.buildGraph();
+    if (this.preroll) {
+      this.prerollQueue = [];
+      this.prerollBytes = 0;
+      await this.buildGraphForStart();
+      try {
+        await this.connectWithRetry();
+      } catch (error) {
+        this.prerollQueue = null;
+        await this.teardownGraph();
+        throw error;
+      }
+      this.flushPreroll();
+    } else {
+      await this.connectWithRetry();
+      await this.buildGraphForStart();
+    }
 
     // Refused for credits while the graph above was being built: the socket opened (the backend
     // accepts before it checks) and was closed straight after. Thrown rather than reported
@@ -469,6 +510,29 @@ export class AudioWsStream {
     this.lastRefusal = null;
     this.resetCaptureJudgement();
     this.captureTimer = window.setInterval(() => this.checkCapture(), CAPTURE_CHECK_INTERVAL_MS);
+  }
+
+  private async buildGraphForStart(): Promise<void> {
+    try {
+      await this.buildGraph();
+    } catch (error) {
+      throw new CaptureGraphError(error);
+    }
+  }
+
+  /**
+   * Send what `preroll` held, oldest first. Frames keep queueing behind it until the socket has
+   * sent the burst: the live path drops anything over `MAX_WS_BUFFERED_BYTES`, a third of a second,
+   * so going straight back to it dropped every word said while seconds of held audio went up - on
+   * a slow uplink, the middle of the sentence being read.
+   */
+  private flushPreroll(): void {
+    const queued = this.prerollQueue ?? [];
+    this.prerollQueue = null;
+    this.prerollBytes = 0;
+    if (this.ws?.readyState !== WebSocket.OPEN) return;
+    for (const buffer of queued) this.ws.send(buffer);
+    if (this.ws.bufferedAmount > MAX_WS_BUFFERED_BYTES) this.prerollQueue = [];
   }
 
   /** Start judging capture afresh: a new source, a rebuilt graph, or a new session. */
@@ -523,6 +587,23 @@ export class AudioWsStream {
       // Counted before the socket check: a reconnect is not a capture failure.
       this.noteFrame(float32);
 
+      if (this.prerollQueue) {
+        const pcm = this.convertTo16kPcm(float32, ctx.sampleRate).buffer as ArrayBuffer;
+        this.prerollQueue.push(pcm);
+        this.prerollBytes += pcm.byteLength;
+        while (this.prerollBytes > PREROLL_MAX_BYTES && this.prerollQueue.length > 1) {
+          this.prerollBytes -= this.prerollQueue.shift()!.byteLength;
+        }
+        // Behind a flushed burst: sent in order once the socket has caught up.
+        if (
+          this.active &&
+          this.ws?.readyState === WebSocket.OPEN &&
+          this.ws.bufferedAmount <= MAX_WS_BUFFERED_BYTES
+        ) {
+          this.flushPreroll();
+        }
+        return;
+      }
       if (!this.active || this.ws?.readyState !== WebSocket.OPEN) return;
       if ((this.ws?.bufferedAmount ?? 0) > MAX_WS_BUFFERED_BYTES) {
         console.log(`[AudioWsStream] ws buffer full of ${this.channel} channel, dropping data`);
@@ -727,6 +808,8 @@ export class AudioWsStream {
   async stop() {
     this.active = false;
     this.stopping = true;
+    this.prerollQueue = null;
+    this.prerollBytes = 0;
     this.captureLost = false;
     if (this.captureTimer !== null) {
       window.clearInterval(this.captureTimer);
@@ -1092,6 +1175,10 @@ class LiveTranscriptionService {
   private loopbackChannel: AudioWsStream | null = null;
   // The device the microphone was opened on, for re-acquiring it after it is lost.
   private micDeviceName = '';
+  // The device actually feeding ch_1: moved only by a swap that succeeded. A failed switch has
+  // already moved `micDeviceName`, and measuring a change against that made a retry of the same
+  // device read as no change, so the new microphone was never given a window of its own.
+  private micLiveDevice = '';
 
   // Bumped per device change, so a swap can tell it has been superseded while it was awaiting.
   // Two changes in flight resolve in completion order, not request order, so without this the
@@ -1109,6 +1196,14 @@ class LiveTranscriptionService {
   // the other is still starting reports nothing: `start()` rejects, and the caller's start path
   // tears the session down. Reporting it as well would run a stop alongside that teardown.
   private running = false;
+
+  // When words were last recognised on each channel, for `micUnheard`.
+  private hearing: MicHearing = {
+    judgedFrom: 0,
+    lastSelfAt: null,
+    firstOtherAt: null,
+    lastOtherAt: null,
+  };
 
   /** Subscribe to the running session being closed for credits. Returns the unsubscribe. */
   onOutOfCredits(listener: () => void): () => void {
@@ -1143,6 +1238,11 @@ class LiveTranscriptionService {
     };
   }
 
+  /** When each side was last heard, or null when stopped. Read-only. */
+  getHearing(): MicHearing | null {
+    return this.running ? { ...this.hearing } : null;
+  }
+
   /** Whether the session ended because a newer interview on this account replaced it. */
   wasReplaced(): boolean {
     return this.channels.some((channel) => channel.replaced);
@@ -1166,6 +1266,7 @@ class LiveTranscriptionService {
     await electron.transcription.setSessionToken(sessionToken);
 
     this.micDeviceName = audioInputDeviceName;
+    this.micLiveDevice = audioInputDeviceName;
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
     this.canceller = { failed: !systemWideCanceller };
     this.micStream = await openLiveMicrophone(micDeviceId, this.canceller);
@@ -1183,6 +1284,14 @@ class LiveTranscriptionService {
       type: 'partial' | 'final';
       text: string;
     }) => {
+      if (payload.text.trim()) {
+        const now = Date.now();
+        if (payload.channel === 'ch_1') this.hearing.lastSelfAt = now;
+        else {
+          this.hearing.firstOtherAt ??= now;
+          this.hearing.lastOtherAt = now;
+        }
+      }
       await electron.transcription.ingest(payload);
     };
 
@@ -1205,6 +1314,12 @@ class LiveTranscriptionService {
     this.loopbackChannel = loopbackChannel;
     this.micChannel = micChannel;
     this.channels = [micChannel, loopbackChannel];
+    this.hearing = {
+      judgedFrom: Date.now(),
+      lastSelfAt: null,
+      firstOtherAt: null,
+      lastOtherAt: null,
+    };
     await Promise.all(this.channels.map((channel) => channel.start()));
     this.running = true;
   }
@@ -1270,6 +1385,9 @@ class LiveTranscriptionService {
   async setAudioInputDevice(deviceName: string): Promise<void> {
     const channel = this.micChannel;
     if (!channel) return;
+    // A recovery re-acquires the same device. Only a real change earns a fresh unheard window: a
+    // muted microphone is recovered every minute or so, and that must not keep resetting it.
+    const changed = deviceName !== this.micLiveDevice;
     // Remembered so a lost microphone is re-acquired on the device the user picked.
     this.micDeviceName = deviceName;
 
@@ -1295,7 +1413,10 @@ class LiveTranscriptionService {
     }
 
     this.micStream = nextStream;
+    this.micLiveDevice = deviceName;
     previous?.getTracks().forEach((track) => track.stop());
+    // A new microphone gets a full window of its own before it is questioned.
+    if (changed) this.hearing.judgedFrom = Date.now();
   }
 
   async stop(): Promise<void> {

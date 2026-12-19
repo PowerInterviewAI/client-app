@@ -40,7 +40,7 @@ export const zh: Translation = {
       profile: {
         label: '个人资料',
         title: '介绍一下你自己',
-        description: '建议内容根据你的经历生成，因此此项必填。',
+        description: '建议内容根据你的经历生成。可选：不填写时，回答会比较通用。',
       },
       context: {
         label: '职位背景',
@@ -72,8 +72,6 @@ export const zh: Translation = {
 
     blocked: {
       accountUnreachable: '无法连接到你的账户，因此这里输入的内容暂时无法保存。',
-      needName: '请填写全名以继续。',
-      needProfile: '请填写个人资料以继续。',
     },
 
     loadingAccount: '正在加载你的账户…',
@@ -253,6 +251,7 @@ export const zh: Translation = {
   profileFields: {
     fullName: '全名',
     fullNamePlaceholder: '你在面试中使用的名字',
+    fullNameFallback: (name: string) => `可选 - 留空则使用 ${name}`,
     profile: '个人资料',
     profileKinds: '简历、LinkedIn 等',
     profilePlaceholder:
@@ -285,6 +284,10 @@ export const zh: Translation = {
     silent: '无声音',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `第 ${current} 步，共 ${total} 步`,
+  },
+
   micCheck: {
     title: '麦克风检测',
     description: '请大声朗读下面的句子。一听到你的声音，面试就会开始。',
@@ -292,17 +295,49 @@ export const zh: Translation = {
     microphone: '麦克风',
     systemDefault: '系统默认',
     readAloud: '请大声朗读',
+    getReady: '请稍候，正在准备…',
+    readNow: '现在请大声朗读',
+    heardLabel: '识别到：',
+    checkMic: '麦克风能收到你的声音',
+    checkLanguage: (language: string) => `能识别出${language}`,
+    wordsDontMatch: (language: string) => `听到了说话，但和句子不一致。你面试时会说${language}吗？`,
+    passedDoubt: (language: string) =>
+      `听到了你的声音，但和句子不一致。你面试时会说${language}吗？`,
+    changeLanguage: '更换语言',
+    startInterview: '开始面试',
+    change: '更改',
     sayAnything: (language: string) => `请用${language}随便说几句，比如简短的自我介绍。`,
-    connecting: '正在准备…',
-    listening: '正在聆听…',
     passed: '能听到你',
-    noSound: '这个麦克风没有声音传入。请选择你在通话中使用的麦克风，或检查它是否被静音。',
+    noSound: '这个麦克风没有声音传入。',
     noWords: '能听到声音，但还没有识别到文字。请离麦克风近一点，并检查面试语言。',
     timedOut: '没有识别到任何文字。请检查麦克风和语言后重试。',
     failed: '无法启动麦克风检测。',
     unreachable: '无法连接到服务器。请检查网络连接，然后重试。',
     tryAgain: '重试',
     starting: '正在开始…',
+    skip: '跳过检查并开始',
+    startAnyway: '仍然开始',
+    skipWarning: '还没有听到你的声音。如果麦克风选错了，应用也听不到你的回答。',
+    skipWarningNoWords: '听到了声音，但还没有识别到语音。如果麦克风选错了，应用也听不到你的回答。',
+    fix: {
+      title: '解决方法',
+      pickOther: '在上方换一个麦克风，通常是以你的耳机命名的那个，说话时看看音量条是否在动。',
+      unmute: '检查耳机或麦克风是否被开关或按键静音。',
+      systemWindows: '在 Windows 声音设置中检查输入设备，并确认音量没有调到零。',
+      systemMac: '在 macOS 声音设置中选择输入设备，并确认说话时电平在动。',
+      systemOther: '在系统声音设置中检查输入设备，并确认音量没有调到零。',
+      replug: '拔下再重新插上 USB 或蓝牙耳机，然后重新选择它。',
+      openSettings: '打开声音设置',
+    },
+  },
+
+  micUnheard: {
+    title: '已经有一阵没听到你的声音了',
+    hintNoSound: '麦克风没有收到任何声音。如果你一直在回答，请检查它是否被静音，或换一个麦克风。',
+    hintNoWords:
+      '麦克风收到了声音，但没有识别到语音。如果你一直在回答，请靠近麦克风说话，或换一个麦克风。',
+    stealthHint: (combo: string) => `按 ${combo} 退出隐身模式后更换。`,
+    change: '更换麦克风',
   },
 
   suggestionModeField: {
@@ -327,9 +362,9 @@ export const zh: Translation = {
     description:
       '让窗口保持在最前（macOS 上也会隐藏程序坞图标）。窗口无法最小化 - 如果找不到窗口，请重新启动应用。',
   },
-  allowScreenCaptureField: {
-    label: '允许屏幕捕获',
-    description: '允许屏幕共享和录屏看到应用窗口。隐身模式下同样适用。',
+  hideFromCaptureField: {
+    label: '对屏幕捕获隐藏窗口',
+    description: '屏幕共享和录屏看不到应用窗口。隐身模式下同样适用。',
   },
   liveOpacityField: {
     label: '实时面试不透明度',
@@ -478,8 +513,6 @@ export const zh: Translation = {
 
     checks: {
       configUnavailable: '无法加载已保存的设置。正在重新连接 - 请稍后再试。',
-      nameMissing: '尚未填写全名',
-      profileMissing: '尚未填写个人资料',
       deviceNotFound: (deviceName: string) => `找不到音频输入设备“${deviceName}”`,
     },
     startFailed: '启动助手失败',
@@ -498,6 +531,8 @@ export const zh: Translation = {
       inputLost: '无音频 - 正在恢复…',
       reconnectingHint: '转录连接已断开 - 正在自动重新连接',
       lostHint: '可能有其他应用占用了麦克风或扬声器。',
+      unheard: '听不到你',
+      unheardHint: '麦克风已有一阵没有识别到语音。如果你一直在说话，请换一个麦克风。',
       meterHint: '每个输入收到声音时条形会跳动。如果你说话时自己的条形不动，请换一个麦克风。',
     },
   },
@@ -506,6 +541,7 @@ export const zh: Translation = {
     options: '音频选项',
     optionsSwapFailed: '音频选项 - 无法切换麦克风，仍在使用之前的麦克风',
     optionsDeviceNotFound: '音频选项 - 找不到所选麦克风',
+    optionsUnheard: '音频选项 - 麦克风已有一阵没有识别到语音',
     dialogTitle: '音频选项',
     dialogDescription: '选择你说话时使用的麦克风。',
     microphone: '麦克风',
@@ -513,6 +549,7 @@ export const zh: Translation = {
     switching: '正在切换麦克风…',
     swapFailed: (deviceName: string) =>
       `无法切换到 ${deviceName}。本次面试仍在使用之前的麦克风。停止并重新启动助手后即可使用它。`,
+    unheard: '这个麦克风已有一阵没有识别到语音。如果你一直在说话，请换一个。',
     takesEffectImmediately: '立即生效，转录不会中断。',
   },
 
@@ -720,27 +757,34 @@ export const zh: Translation = {
   },
 
   screenCapture: {
+    hide: '隐藏窗口',
     capturableLabel: '可被捕获',
-    capturableHint: '屏幕共享和录屏可以看到此窗口。要隐藏它，请在设置中关闭“允许屏幕捕获”。',
+    capturableHint: '屏幕共享和录屏可以看到此窗口。要隐藏它，请在设置中开启“对屏幕捕获隐藏窗口”。',
     limitedLabel: '保护有限',
     limitedHint:
       '对大多数捕获方式隐藏，但在 macOS 上，较新的录屏软件和部分会议应用仍可看到此窗口。',
     protectedLabel: '捕获不可见',
     protectedHint: '屏幕共享和录屏无法看到此窗口。',
     capturableTitle: '屏幕共享可以看到此窗口',
-    capturableDescription:
-      '已允许屏幕捕获，观看你屏幕共享或录屏的人都会看到本应用，隐身模式下也一样。',
+    capturableDescription: '观看你屏幕共享或录屏的人都会看到本应用，隐身模式下也一样。',
     limitedTitle: 'macOS 上的隐藏能力有限',
-    limitedDescription:
-      '窗口已受捕获保护，但 macOS 仍允许较新的录屏软件和部分会议应用捕获它。请假设共享的屏幕可能会显示它。',
-    startAnyway: '仍然开始',
-    hideAndStart: '隐藏并开始',
-    start: '开始',
+    limitedDescription: '在 macOS 上，较新的录屏工具和部分会议应用仍能看到它。',
+    hideIcon: '隐藏图标',
+    taskbarVisibleTitle: '任务栏显示了本应用的图标',
+    dockVisibleTitle: '程序坞显示了本应用的图标',
+    iconVisibleDescription: '共享整个屏幕时会显示。隐藏后窗口会始终置顶。',
+    taskbarHiddenTitle: '任务栏图标已隐藏',
+    dockHiddenTitle: '程序坞图标已隐藏',
+    iconHiddenDescription: '面试期间保持隐藏，窗口保持置顶。',
+    iconVisibleHint: '共享整个屏幕时会显示。隐身模式会隐藏它。',
   },
 
   contextReminder: {
     title: '尚未设置面试背景',
     description: '建议将仅根据你的个人资料生成，而不了解你应聘的职位。',
+    descriptionNoProfile: '没有你的简历和应聘职位信息，建议会比较通用。',
+    noProfile:
+      '你的账户中没有简历，因此回答会保持通用，不会编造关于你的内容。添加简历可获得基于你自身经历的回答。',
     hint: '添加职位描述、之前轮次的笔记、求职信或与本次面试相关的其他信息，以获得更有针对性的回答。',
     edit: '添加背景',
     proceed: '仍然开始',

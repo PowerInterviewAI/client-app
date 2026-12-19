@@ -43,7 +43,7 @@ export const es: Translation = {
         label: 'Perfil',
         title: 'Cuéntanos quién eres',
         description:
-          'Las sugerencias se escriben a partir de tu experiencia, así que es obligatorio.',
+          'Las sugerencias se basan en tu experiencia. Opcional: sin ella, las respuestas son generales.',
       },
       context: {
         label: 'Contexto del puesto',
@@ -76,8 +76,6 @@ export const es: Translation = {
     blocked: {
       accountUnreachable:
         'No se pudo acceder a tu cuenta, así que todavía no se puede guardar nada de lo que escribas aquí.',
-      needName: 'Añade tu nombre completo para continuar.',
-      needProfile: 'Añade tu perfil para continuar.',
     },
 
     loadingAccount: 'Cargando tu cuenta…',
@@ -269,6 +267,7 @@ export const es: Translation = {
   profileFields: {
     fullName: 'Nombre completo',
     fullNamePlaceholder: 'El nombre que usas en la entrevista',
+    fullNameFallback: (name: string) => `Opcional - déjalo vacío para usar ${name}`,
     profile: 'Perfil',
     profileKinds: 'CV, currículum, LinkedIn, etc.',
     profilePlaceholder:
@@ -307,6 +306,10 @@ export const es: Translation = {
     silent: 'Silencio',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Paso ${current} de ${total}`,
+  },
+
   micCheck: {
     title: 'Prueba del micrófono',
     description: 'Lee la frase en voz alta. La entrevista empieza en cuanto te oigamos.',
@@ -315,13 +318,21 @@ export const es: Translation = {
     microphone: 'Micrófono',
     systemDefault: 'Predeterminado del sistema',
     readAloud: 'Lee en voz alta',
+    getReady: 'Un momento, preparando…',
+    readNow: 'Adelante, léela en voz alta',
+    heardLabel: 'Hemos oído:',
+    checkMic: 'Tu micrófono capta tu voz',
+    checkLanguage: (language: string) => `Tus palabras llegan en ${language}`,
+    wordsDontMatch: (language: string) =>
+      `Oímos palabras, pero no la frase. ¿Vas a hablar en ${language}?`,
+    passedDoubt: (language: string) => `Te oímos, pero no la frase. ¿Vas a hablar en ${language}?`,
+    changeLanguage: 'Cambiar idioma',
+    startInterview: 'Empezar la entrevista',
+    change: 'Cambiar',
     sayAnything: (language: string) =>
       `Di algo en ${language}, por ejemplo una breve presentación.`,
-    connecting: 'Preparando…',
-    listening: 'Escuchando…',
     passed: 'Te oímos',
-    noSound:
-      'No llega sonido de este micrófono. Elige el que usas en la llamada o comprueba que no esté silenciado.',
+    noSound: 'No llega sonido de este micrófono.',
     noWords:
       'Oímos sonido pero aún no palabras. Habla un poco más cerca y comprueba el idioma de la entrevista.',
     timedOut: 'No llegó ninguna palabra. Revisa el micrófono y el idioma, y vuelve a intentarlo.',
@@ -330,6 +341,37 @@ export const es: Translation = {
       'No se pudo conectar con el servidor. Revisa tu conexión a internet y vuelve a intentarlo.',
     tryAgain: 'Reintentar',
     starting: 'Iniciando…',
+    skip: 'Empezar sin prueba',
+    startAnyway: 'Empezar de todos modos',
+    skipWarning:
+      'Aún no te hemos oído. Si es el micrófono equivocado, la app tampoco oirá tus respuestas.',
+    skipWarningNoWords:
+      'Oímos sonido pero aún no palabras. Si es el micrófono equivocado, la app tampoco oirá tus respuestas.',
+    fix: {
+      title: 'Cómo solucionarlo',
+      pickOther:
+        'Elige otro micrófono arriba, normalmente el que lleva el nombre de tus auriculares, y mira si la barra se mueve al hablar.',
+      unmute:
+        'Comprueba que tus auriculares o tu micrófono no estén silenciados con un interruptor o botón.',
+      systemWindows:
+        'En la configuración de sonido de Windows, revisa el dispositivo de entrada y que su volumen no esté a cero.',
+      systemMac:
+        'En la configuración de Sonido de macOS, elige el dispositivo de entrada y comprueba que su nivel se mueve al hablar.',
+      systemOther:
+        'En la configuración de sonido del sistema, revisa el dispositivo de entrada y que su volumen no esté a cero.',
+      replug: 'Desconecta y vuelve a conectar los auriculares USB o Bluetooth y elígelos de nuevo.',
+      openSettings: 'Abrir configuración de sonido',
+    },
+  },
+
+  micUnheard: {
+    title: 'Hace un rato que no te oímos',
+    hintNoSound:
+      'Tu micrófono no capta ningún sonido. Si has estado respondiendo, comprueba que no esté silenciado o elige otro.',
+    hintNoWords:
+      'Tu micrófono capta sonido pero no palabras. Si has estado respondiendo, habla más cerca o elige otro micrófono.',
+    stealthHint: (combo: string) => `Pulsa ${combo} para salir del modo sigiloso y cambiarlo.`,
+    change: 'Cambiar micrófono',
   },
 
   suggestionModeField: {
@@ -355,10 +397,10 @@ export const es: Translation = {
     description:
       'Mantiene la ventana por encima de todo (en macOS también se oculta el icono del Dock). No se puede minimizar: si la pierdes, vuelve a abrir la aplicación.',
   },
-  allowScreenCaptureField: {
-    label: 'Permitir la captura de pantalla',
+  hideFromCaptureField: {
+    label: 'Ocultar la ventana en capturas de pantalla',
     description:
-      'Permite que al compartir pantalla o grabar se vea la ventana de la aplicación. También en modo sigiloso.',
+      'Al compartir pantalla o grabar no se ve la ventana de la aplicación. También en modo sigiloso.',
   },
   liveOpacityField: {
     label: 'Opacidad en la entrevista en directo',
@@ -516,8 +558,6 @@ export const es: Translation = {
     checks: {
       configUnavailable:
         'No se pudo cargar tu configuración guardada. Reconectando: inténtalo de nuevo en un momento.',
-      nameMissing: 'No has indicado tu nombre completo',
-      profileMissing: 'No has indicado los datos del perfil',
       deviceNotFound: (deviceName: string) =>
         `No se encuentra el dispositivo de entrada de audio "${deviceName}"`,
     },
@@ -537,6 +577,9 @@ export const es: Translation = {
       inputLost: 'sin audio - recuperando…',
       reconnectingHint: 'Se perdió la conexión de transcripción - reconectando automáticamente',
       lostHint: 'Es posible que otra aplicación haya tomado el micrófono o los altavoces.',
+      unheard: 'No te oye',
+      unheardHint:
+        'Hace un rato que no llegan palabras de tu micrófono. Si has estado hablando, elige otro micrófono.',
       meterHint:
         'Las barras se mueven cuando cada entrada capta sonido. Si las tuyas no se mueven mientras hablas, elige otro micrófono.',
     },
@@ -547,6 +590,7 @@ export const es: Translation = {
     optionsSwapFailed:
       'Opciones de audio: no se pudo cambiar de micrófono, se sigue usando el anterior',
     optionsDeviceNotFound: 'Opciones de audio: no se encontró el micrófono seleccionado',
+    optionsUnheard: 'Opciones de audio - hace un rato que no llegan palabras del micrófono',
     dialogTitle: 'Opciones de audio',
     dialogDescription: 'Elige el micrófono por el que hablas.',
     microphone: 'Micrófono',
@@ -554,6 +598,8 @@ export const es: Translation = {
     switching: 'Cambiando de micrófono…',
     swapFailed: (deviceName: string) =>
       `No se pudo cambiar a ${deviceName}. Esta entrevista sigue usando el micrófono anterior. Detén e inicia el asistente para usarlo.`,
+    unheard:
+      'Hace un rato que no llegan palabras de este micrófono. Si has estado hablando, elige otro.',
     takesEffectImmediately: 'Se aplica al instante. La transcripción sigue funcionando.',
   },
 
@@ -766,9 +812,10 @@ export const es: Translation = {
   },
 
   screenCapture: {
+    hide: 'Ocultar ventana',
     capturableLabel: 'Visible en capturas',
     capturableHint:
-      'Al compartir pantalla o grabar se ve esta ventana. Desactiva «Permitir la captura de pantalla» en Configuración para ocultarla.',
+      'Al compartir pantalla o grabar se ve esta ventana. Activa «Ocultar la ventana en capturas de pantalla» en Configuración para ocultarla.',
     limitedLabel: 'Protección limitada',
     limitedHint:
       'Oculta de la mayoría de capturas, pero en macOS las grabadoras más recientes y algunas apps de reuniones aún pueden verla.',
@@ -776,19 +823,27 @@ export const es: Translation = {
     protectedHint: 'Al compartir pantalla o grabar no se ve esta ventana.',
     capturableTitle: 'Al compartir pantalla se ve esta ventana',
     capturableDescription:
-      'La captura de pantalla está permitida, así que quien vea lo que compartes o grabas verá la aplicación, también en modo sigiloso.',
+      'Quien vea lo que compartes o grabas ve la aplicación, también en modo sigiloso.',
     limitedTitle: 'En macOS la ocultación es limitada',
-    limitedDescription:
-      'La ventana está protegida, pero macOS permite que las grabadoras más recientes y algunas apps de reuniones la capturen igualmente. Cuenta con que una pantalla compartida puede mostrarla.',
-    startAnyway: 'Empezar igualmente',
-    hideAndStart: 'Ocultar y empezar',
-    start: 'Empezar',
+    limitedDescription: 'En macOS, grabadoras recientes y algunas apps de reuniones aún la ven.',
+    hideIcon: 'Ocultar icono',
+    taskbarVisibleTitle: 'Tu barra de tareas muestra el icono de la aplicación',
+    dockVisibleTitle: 'Tu Dock muestra el icono de la aplicación',
+    iconVisibleDescription:
+      'Se ve al compartir la pantalla completa. Al ocultarlo, la ventana queda encima.',
+    taskbarHiddenTitle: 'Icono de la barra de tareas oculto',
+    dockHiddenTitle: 'Icono del Dock oculto',
+    iconHiddenDescription: 'Oculto durante la entrevista; la ventana queda encima.',
+    iconVisibleHint: 'Se ve al compartir la pantalla completa. El modo sigiloso lo oculta.',
   },
 
   contextReminder: {
     title: 'No has añadido contexto de la entrevista',
     description:
       'Las sugerencias se basarán solo en tu perfil, sin conocer el puesto al que aspiras.',
+    descriptionNoProfile: 'Las sugerencias serán generales, sin tu CV ni el puesto al que aspiras.',
+    noProfile:
+      'No hay CV en tu cuenta, así que las respuestas serán generales y no inventarán nada sobre ti. Añádelo para obtener respuestas sobre tu propia experiencia.',
     hint: 'Añade la descripción del puesto, notas de rondas anteriores, una carta de presentación o cualquier otro dato de esta entrevista para recibir respuestas adaptadas.',
     edit: 'Añadir contexto',
     proceed: 'Empezar igualmente',

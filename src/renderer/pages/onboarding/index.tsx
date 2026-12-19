@@ -97,26 +97,18 @@ export default function OnboardingPage() {
     headingRef.current?.focus();
   }, [stepIndex]);
 
-  // Only the profile step gates progress: the name and CV are what the start sequence checks
-  // before it will run anything, so letting the wizard past them would only move the failure
-  // later.
-  const profileBlocked = step === 'profile' && !(form.isComplete && form.loaded);
+  // The profile step holds only while the account cannot be read, since Continue saves it and a
+  // save before the load would overwrite the account with an empty form. The name and CV are
+  // optional now, so nothing typed is required to go on.
+  const profileBlocked = step === 'profile' && !form.loaded;
 
   /**
    * Why Continue is disabled, named after the thing that is missing.
    *
    * A disabled button with no explanation is the most common way a wizard strands someone: they
-   * can see they cannot go on and cannot see what to do about it. Two distinct causes reach this
-   * button and they need different answers - one is something to type, the other is something to
-   * retry - so it is not one message.
+   * can see they cannot go on and cannot see what to do about it.
    */
-  const blockedReason = !profileBlocked
-    ? null
-    : !form.loaded
-      ? t.onboarding.blocked.accountUnreachable
-      : form.fullName.trim() === ''
-        ? t.onboarding.blocked.needName
-        : t.onboarding.blocked.needProfile;
+  const blockedReason = profileBlocked ? t.onboarding.blocked.accountUnreachable : null;
 
   /**
    * Record on the account that setup is done. Reports whether the write landed, so Finish can
@@ -155,7 +147,7 @@ export default function OnboardingPage() {
       // who pastes a CV and then decides they would rather set the rest up later should not find
       // the CV gone too. Best-effort: a failure here cannot be allowed to stop them leaving,
       // which is the entire point of Skip, so it warns and goes anyway.
-      if (form.loaded && form.isComplete) {
+      if (form.loaded && form.hasInput) {
         try {
           await form.save();
         } catch (e) {

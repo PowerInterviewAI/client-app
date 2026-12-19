@@ -79,6 +79,7 @@ export class AccountService {
         appStateService.updateState({
           onboardingCompleted: AccountService.readsAsOnboarded(account),
           accountEmail: account.email ?? '',
+          accountUsername: account.username ?? '',
         });
       }
 
@@ -261,6 +262,7 @@ export class AccountService {
       // machine would inherit the previous one's answer and never be offered setup.
       onboardingCompleted: false,
       accountEmail: '',
+      accountUsername: '',
     });
   }
 

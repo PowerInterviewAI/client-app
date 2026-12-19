@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 import { HotkeyCheatsheetDialog } from '@/components/custom/hotkey-cheatsheet';
 import PageHeader from '@/components/custom/page-header';
-import { AllowScreenCaptureField } from '@/components/custom/settings/allow-screen-capture-field';
+import { HideFromCaptureField } from '@/components/custom/settings/hide-from-capture-field';
 import { HideTaskbarField } from '@/components/custom/settings/hide-taskbar-field';
 import { LanguageField } from '@/components/custom/settings/language-field';
 import { LiveOpacityField } from '@/components/custom/settings/live-opacity-field';
@@ -67,7 +67,7 @@ export default function ConfigurationPage() {
         <SettingsSection title={t.configuration.sections.window}>
           <LiveOpacityField />
           <HideTaskbarField />
-          <AllowScreenCaptureField />
+          <HideFromCaptureField />
         </SettingsSection>
 
         {/* The wizard is not a one-time thing the user is stuck having skipped. Reachable here

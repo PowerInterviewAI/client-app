@@ -85,12 +85,16 @@ app.whenReady().then(async () => {
       js(`(() => {
         const dialog = document.querySelector('[role=dialog]');
         if (!dialog) return null;
-        const feedback = [...dialog.querySelectorAll('[role=status]:not([data-mic-check-passed])')].at(-1);
+        const prompt = dialog.querySelector('[data-mic-check-sentence] [role=status]')?.innerText ?? '';
+        const feedback = dialog.querySelector('[data-mic-check-feedback] [role=status]')?.innerText ?? '';
+        const passedPanel = dialog.querySelector('[data-mic-check-passed]');
         return {
-          status: [...(feedback?.querySelectorAll('p:not([data-heard])') ?? [])].map((p) => p.innerText).join(' '),
-          heard: feedback?.querySelector('[data-heard]')?.innerText ?? '',
+          status: passedPanel ? passedPanel.innerText.split('\\n')[0] : feedback || prompt,
+          heard: dialog.querySelector('[data-heard]')?.innerText ?? '',
+          checks: [...dialog.querySelectorAll('[data-mic-check-list] li')].map((li) => li.dataset.state).join(','),
+          doubt: passedPanel?.dataset.languageDoubt === 'true',
           buttons: [...dialog.querySelectorAll('button')].map((b) => b.innerText + (b.disabled ? ' (off)' : '')).filter(Boolean),
-          lit: [...dialog.querySelectorAll('p.text-lg span.text-primary')].map((s) => s.innerText).join(' '),
+          lit: [...dialog.querySelectorAll('[data-lit]')].map((s) => s.innerText).join(' '),
           passed: document.body.dataset.passed ?? null,
           cancelled: document.body.dataset.cancelled ?? null,
         };
@@ -109,16 +113,17 @@ app.whenReady().then(async () => {
     let state = null;
     while (Date.now() - started < (expectSilence ? 26_000 : 15_000)) {
       state = await read();
-      const line = state && `${state.status} | ${state.heard}`;
+      const line = state && `${state.status} | ${state.heard} | ${state.checks}`;
       if (line && line !== last) {
         timeline.push(`${((Date.now() - started) / 1000).toFixed(1)}s  ${line}`);
         last = line;
       }
       if (state) {
         for (const [key, test] of [
-          ['listening', () => state.status.startsWith('Listening')],
+          ['listening', () => state.status.startsWith('Go ahead')],
           ['hint', () => state.status.startsWith('No sound')],
-          ['heard', () => Boolean(state.heard)],
+          // Words the sentence has light up in it; only others are shown as heard text.
+          ['heard', () => Boolean(state.heard || state.lit)],
           ['passed-state', () => state.status.startsWith('We can hear you')],
           ['timed-out', () => state.status.startsWith('No words came through')],
         ]) {

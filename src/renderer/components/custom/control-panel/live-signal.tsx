@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAppState } from '@/hooks/use-app-state';
 import { useMicLevel } from '@/hooks/use-mic-level';
+import { useMicUnheard } from '@/hooks/use-mic-unheard';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
 import {
@@ -84,6 +85,7 @@ export function LiveSignal({
 
   const [mic, setMic] = useState<InputView>(IDLE);
   const [system, setSystem] = useState<InputView>(IDLE);
+  const unheard = useMicUnheard((s) => s.unheard);
 
   useEffect(() => {
     if (!running) {
@@ -112,6 +114,8 @@ export function LiveSignal({
   // lost its audio read as an amber "Reconnecting…" that asks nothing of anyone. So the amber state
   // is a reconnect with nothing lost; the tooltip still gives each input its own state.
   const reconnecting = !lost && (mic.health === 'reconnecting' || system.health === 'reconnecting');
+  // Below both: a capture that is gone or a socket that is down explains the silence by itself.
+  const micUnheard = unheard !== null && !lost && !reconnecting;
   // Both lost at once is not named after either: speakers taken in exclusive mode stall both
   // captures (#164), and "Microphone lost" there sends the candidate to change a microphone that
   // works.
@@ -124,7 +128,9 @@ export function LiveSignal({
           ? signal.systemLost
           : reconnecting
             ? signal.reconnecting
-            : signal.listening;
+            : micUnheard
+              ? signal.unheard
+              : signal.listening;
 
   const stateText = (health: InputHealth) =>
     health === 'reconnecting'
@@ -136,7 +142,13 @@ export function LiveSignal({
     `${signal.mic}: ${stateText(mic.health)}`,
     `${signal.system}: ${stateText(system.health)}`,
   ];
-  const hint = lost ? signal.lostHint : reconnecting ? signal.reconnectingHint : signal.meterHint;
+  const hint = lost
+    ? signal.lostHint
+    : reconnecting
+      ? signal.reconnectingHint
+      : micUnheard
+        ? signal.unheardHint
+        : signal.meterHint;
 
   return (
     <Tooltip>
@@ -147,9 +159,9 @@ export function LiveSignal({
           className={cn(
             'flex items-center gap-2 border text-xs font-medium',
             variant === 'bar' ? 'h-8 rounded-lg px-2.5' : 'h-6 rounded px-2',
-            healthy
+            healthy && !micUnheard
               ? 'border-border text-muted-foreground'
-              : reconnecting
+              : reconnecting || micUnheard
                 ? 'border-amber-500/40 bg-amber-500/10 text-foreground'
                 : 'border-destructive/40 bg-destructive/10 text-foreground',
             className
@@ -165,7 +177,11 @@ export function LiveSignal({
               aria-hidden="true"
               className={cn(
                 'h-2 w-2 shrink-0 rounded-full',
-                healthy ? 'bg-emerald-500' : 'animate-pulse bg-destructive'
+                micUnheard
+                  ? 'animate-pulse bg-amber-500'
+                  : healthy
+                    ? 'bg-emerald-500'
+                    : 'animate-pulse bg-destructive'
               )}
             />
           )}
@@ -179,12 +195,14 @@ export function LiveSignal({
           <span
             className={cn(
               'max-w-28 truncate',
-              variant === 'status' && !healthy ? 'inline' : 'hidden min-[1000px]:inline'
+              variant === 'status' && (!healthy || micUnheard)
+                ? 'inline'
+                : 'hidden min-[1000px]:inline'
             )}
           >
             {label}
           </span>
-          <InputMeter icon={Mic} view={mic} />
+          <InputMeter icon={Mic} view={mic} unheard={micUnheard} />
           <InputMeter icon={Volume2} view={system} />
         </div>
       </TooltipTrigger>
@@ -203,7 +221,15 @@ export function LiveSignal({
  * One input's icon and level. The meter writes bar heights to the DOM from its own animation
  * frame, the same way `MicLevelMeter` does, so the control bar does not re-render at frame rate.
  */
-function InputMeter({ icon: Icon, view }: { icon: LucideIcon; view: InputView }) {
+function InputMeter({
+  icon: Icon,
+  view,
+  unheard = false,
+}: {
+  icon: LucideIcon;
+  view: InputView;
+  unheard?: boolean;
+}) {
   const ok = view.health === 'ok';
   const levelRef = useMicLevel(ok ? view.stream : null);
   const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
@@ -231,7 +257,7 @@ function InputMeter({ icon: Icon, view }: { icon: LucideIcon; view: InputView })
       <Icon
         className={cn(
           'h-3.5 w-3.5 shrink-0',
-          view.health === 'reconnecting' && AMBER_TEXT,
+          (view.health === 'reconnecting' || unheard) && AMBER_TEXT,
           view.health === 'lost' && 'animate-pulse text-destructive'
         )}
       />

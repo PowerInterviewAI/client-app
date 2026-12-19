@@ -106,6 +106,19 @@ export async function run(userDataDir) {
     )
   );
 
+  const { matchesSentence } = await loadModule(userDataDir, MATCH, 'match-language');
+  const enParts = sentenceParts(en, 'en');
+  check(
+    'the sentence heard counts as the right language',
+    matchesSentence(enParts, heardWords('Hello, can you hear me', 'en'))
+  );
+  check(
+    'plenty of other speech passes, but not as the right language',
+    passes(en, 'Ola que tal como estas hoy amigo', 'en') &&
+      !matchesSentence(enParts, heardWords('Ola que tal como estas hoy amigo', 'en'))
+  );
+  check('no sentence: the language is never doubted', !matchesSentence(null, ['a', 'b', 'c']));
+
   const parts = sentenceParts(en, 'en');
   const lit = matchedParts(parts, heardWords('hello can', 'en'));
   check(
@@ -130,13 +143,20 @@ export async function run(userDataDir) {
   // The gate in front of the live start, on the home screen: opened last, and `/main` only on a
   // pass, so a microphone that cannot be heard is found before the interview screen opens.
   const flow = codeOnly(readSource(FLOW));
-  const afterCapture = flow.slice(
-    flow.indexOf('const afterCapture'),
+  const askThenCheck = flow.slice(
+    flow.indexOf('const askThenCheck'),
     flow.indexOf('const cancel = ')
   );
   check(
     'live: the check opens at the end of the start sequence',
-    /setStep\('micCheck'\);\s*\};\s*$/.test(afterCapture)
+    /setStep\('micCheck'\);\s*\};\s*$/.test(askThenCheck)
+  );
+  check(
+    'live: each dialog says its step, counted before the first opens',
+    /setNeedsPermissions\(missing\);\s*setStep\('context'\);/.test(flow) &&
+      flow.includes('const total = needsPermissions ? 3 : 2;') &&
+      flow.includes('steps={{ current: 1, total }}') &&
+      flow.includes('steps={{ current: total, total }}')
   );
   check(
     'live: the permission gate hands over to the check',
@@ -165,7 +185,6 @@ export async function run(userDataDir) {
     'live: the interview screen asks nothing more, it starts',
     !panel.includes('MicCheckDialog') &&
       !panel.includes('PermissionGateDialog') &&
-      !panel.includes('ScreenCaptureNoticeDialog') &&
       /autoStartLiveRequested\.current = false;\s*setAutoStartPending\(false\);\s*void doStart\(\)/.test(
         panel
       )
@@ -234,6 +253,18 @@ export async function run(userDataDir) {
   check('the live check opens the live microphone', hook.includes('openLiveMicrophone('));
   check('the mock check opens the mock microphone', hook.includes('openMockMicrophone('));
   check("the check's socket is the unbilled kind", hook.includes("kind: 'mic-check'"));
+  // The candidate reads as soon as the sentence is up: what is said while the socket opens is
+  // held and sent, and only the check holds it, never an interview.
+  const liveService = codeOnly(readSource(LIVE));
+  check(
+    'the check holds what is said while connecting, and only the check',
+    hook.includes('preroll: true,') &&
+      /if \(this\.preroll\) \{[\s\S]*?await this\.buildGraphForStart\(\);[\s\S]*?await this\.connectWithRetry\(\);[\s\S]*?this\.flushPreroll\(\);/.test(
+        liveService
+      ) &&
+      /while \(this\.prerollBytes > PREROLL_MAX_BYTES/.test(liveService) &&
+      (liveService.match(/preroll: true/g) ?? []).length === 0
+  );
   // Real labels arriving for the device already open must not restart a check mid-sentence.
   check(
     'the check restarts on a different device, not on its label arriving',
@@ -242,7 +273,7 @@ export async function run(userDataDir) {
   // A socket closed for the balance or by a newer session says so, rather than blaming the mic.
   check(
     'a refused check socket says why at once',
-    /onOutOfCredits: \(\) => \{[\s\S]*?setError\(new OutOfCreditsError\(replaced\)\.message\);\s*setPhase\('failed'\);/.test(
+    /onOutOfCredits: \(\) => \{[\s\S]*?setError\(new OutOfCreditsError\(replaced\)\.message\);\s*setUnverifiable\(true\);\s*setPhase\('failed'\);/.test(
       hook
     )
   );
@@ -260,6 +291,13 @@ export async function run(userDataDir) {
       /const PASSED_PAUSE_MS = 1600;/.test(readSource(DIALOG)) &&
       readSource(DIALOG).includes('inert={passed}')
   );
+  // Skippable, but never silently past a microphone that has not been heard.
+  check(
+    'a skip with nothing heard warns first and stores no device',
+    /if \(warnOnSkip && !skipWarned\) \{\s*setSkipWarned\(true\);\s*return;\s*\}\s*proceeded\.current = true;\s*setSkipWarned\(false\);\s*latest\.current\.onPassed\(\);/.test(
+      readSource(DIALOG)
+    ) && readSource(DIALOG).includes('data-mic-check-skip-warning')
+  );
   // Once passed nothing is left to change, and the released microphone must not read "Silent".
   check(
     'a pass holds both pickers and hides the meter',
@@ -268,7 +306,91 @@ export async function run(userDataDir) {
   );
   check(
     'the no-words hint never shows beside words already heard',
-    hook.includes("hintDue: hintDue && phase === 'listening' && heard === '',")
+    hook.includes("const hintShown = hintDue && phase === 'listening' && heard === '';") &&
+      hook.includes('hintDue: hintShown,')
+  );
+  // The sentence is the task: it comes first, and the pickers fold into one line until needed.
+  const dialogSource = codeOnly(readSource(DIALOG));
+  check(
+    'the sentence comes before the checklist, the feedback and the pickers',
+    dialogSource.indexOf('data-mic-check-sentence') < dialogSource.indexOf('<CheckList mic=') &&
+      dialogSource.indexOf('<CheckList mic=') < dialogSource.indexOf('<Feedback') &&
+      dialogSource.indexOf('<Feedback') < dialogSource.indexOf('data-mic-check-settings')
+  );
+  check(
+    'the pickers open by themselves once the check is in trouble, not for a server problem',
+    /\(hintDue \|\| mismatchShown \|\| \(stopped && !unverifiable\) \|\| noDevices\)/.test(
+      dialogSource
+    )
+  );
+  check(
+    'the language line warns only on words that are not the sentence',
+    /: wordsMatch\s*\?\s*'done'\s*:\s*mismatchShown\s*\?\s*'warn'\s*:\s*'pending';/.test(
+      dialogSource
+    )
+  );
+  // Nothing said before the socket is open is heard, so the sentence waits with the prompt.
+  check(
+    'the sentence is dimmed and the prompt says to wait while connecting',
+    dialogSource.includes(
+      "const waitingForMic = phase === 'connecting' && !stream && !noDevices;"
+    ) &&
+      dialogSource.includes("waitingForMic && 'opacity-40'") &&
+      dialogSource.includes('text: t.micCheck.getReady,')
+  );
+  // A pass on speech that was not the sentence asks about the language instead of starting.
+  check(
+    'a pass in doubt about the language waits longer and shows what was heard',
+    hook.includes('setLanguageDoubt(parts !== null && !matchesSentence(parts, words));') &&
+      dialogSource.includes(
+        'window.setTimeout(proceed, languageDoubt ? DOUBT_PAUSE_MS : PASSED_PAUSE_MS)'
+      ) &&
+      dialogSource.includes('onClick={changeLanguage}')
+  );
+  check(
+    'heard text is shown only when it is not the sentence, not mid-read, and outside the live region',
+    /\(parts === null \|\| \(offScript && \(hintDue \|\| mismatchShown \|\| stopped\)\)\)/.test(
+      dialogSource
+    ) && /<p role="status" className=\{status \? status\.tone : 'sr-only'\}>/.test(dialogSource)
+  );
+  const meter = readSource(
+    new URL('../src/renderer/components/custom/settings/mic-level-meter.tsx', import.meta.url)
+  );
+  check(
+    'the meter writes its live region only on a change, and its text is off in the check',
+    meter.includes('hintRef.current.textContent !== hint') &&
+      dialogSource.includes('<MicLevelMeter stream={stream} showHint={false} />')
+  );
+  check(
+    'Try again takes focus, and a heard word is not shown by colour alone',
+    dialogSource.includes('<Button autoFocus onClick={retry}') &&
+      dialogSource.includes('underline decoration-primary/50')
+  );
+
+  // Real people read the instructions, then the sentence: a hint or a skip sooner lands on
+  // people about to pass, and a skip that comes and goes moves under the pointer.
+  check(
+    'the hint waits 7 s and the skip 12 s from opening, and the skip stays once offered',
+    hook.includes('export const MIC_CHECK_HINT_MS = 7_000;') &&
+      hook.includes('export const MIC_CHECK_SKIP_MS = 12_000;') &&
+      hook.includes(
+        'if ((hintShown || mismatchShown || stopped) && !skipLatched) setSkipLatched(true);'
+      ) &&
+      /if \(!open\) return;\s*const id = window\.setTimeout\(\(\) => setSkipLatched\(true\), MIC_CHECK_SKIP_MS\);/.test(
+        hook
+      )
+  );
+  check(
+    'a check that could not run is not blamed on the microphone',
+    /setError\(currentTranslation\(\)\.micCheck\.unreachable\);\s*setUnverifiable\(true\);/.test(
+      hook
+    ) && readSource(DIALOG).includes("const warnOnSkip = heard === '' && !unverifiable;")
+  );
+  check(
+    'the skip warning takes the footer, with Back',
+    /confirming \? \(\s*<div\s*role="alert"\s*data-mic-check-skip-warning/.test(
+      readSource(DIALOG)
+    ) && readSource(DIALOG).includes('onClick={() => setSkipWarned(false)}')
   );
   // A Mac without system audio: the system-wide canceller can feed silence, which no check passes.
   check(
@@ -289,15 +411,122 @@ export async function run(userDataDir) {
   // The socket's own retries run for most of a minute against a server that cannot be reached.
   check(
     'the check gives up connecting after MIC_CHECK_CONNECT_MS',
-    /setError\(currentTranslation\(\)\.micCheck\.unreachable\);\s*setPhase\('failed'\);\s*\}, MIC_CHECK_CONNECT_MS\);\s*starting = channel\.start\(\)/.test(
+    /setError\(currentTranslation\(\)\.micCheck\.unreachable\);\s*setUnverifiable\(true\);\s*setPhase\('failed'\);\s*\}, MIC_CHECK_CONNECT_MS\);\s*starting = channel\.start\(\)/.test(
       hook
     )
+  );
+  check(
+    'the skip warning is dropped once words arrive or the check passes, and on reopening',
+    dialogSource.includes(
+      "if (skipWarned && (!warnOnSkip || phase === 'passed')) setSkipWarned(false);"
+    ) && /setFixesOpen\(null\);\s*setSkipWarned\(false\);/.test(dialogSource)
+  );
+  check(
+    'held audio drains before live frames go straight out, so none is dropped behind the burst',
+    /this\.ws\.send\(buffer\);\s*if \(this\.ws\.bufferedAmount > MAX_WS_BUFFERED_BYTES\) this\.prerollQueue = \[\];/.test(
+      liveService
+    ) &&
+      /this\.ws\.bufferedAmount <= MAX_WS_BUFFERED_BYTES\s*\)\s*\{\s*this\.flushPreroll\(\);/.test(
+        liveService
+      )
+  );
+  check(
+    'a capture graph that fails is the microphone, not the server',
+    /catch \(error\) \{\s*throw new CaptureGraphError\(error\);/.test(liveService) &&
+      hook.includes('micStream !== null && !(err instanceof CaptureGraphError)')
+  );
+  check(
+    'a toast closed through its Change microphone action stays closed for that silence',
+    /onClick: \(\) => \{\s*dismissed\.current = true;\s*useMicUnheard\.getState\(\)\.setAudioDialogOpen\(true\);/.test(
+      readSource(new URL('../src/renderer/hooks/use-mic-unheard.ts', import.meta.url))
+    )
+  );
+  check(
+    'a reopened check starts with no hint due, so its pickers and skip wait for this opening',
+    /setSkipLatched\(false\);[\s\S]{0,400}?setHintDue\(false\);\s*\}/.test(hook)
   );
   check(
     'the check releases the microphone and socket on a pass',
     /micCheckPassed\([\s\S]*?release\(\);[\s\S]*?setPhase\('passed'\)/.test(hook)
   );
   check('mic-check is a socket kind', /SessionKind = [^;]*'mic-check'/.test(readSource(LIVE)));
+
+  // In the interview: a microphone that turns nothing into words is questioned, a listener is not.
+  const UNHEARD = new URL('../src/renderer/lib/mic-unheard.ts', import.meta.url);
+  const {
+    micUnheard,
+    MIC_UNHEARD_WARN_MS: WARN,
+    MIC_UNHEARD_FIRST_MS: FIRST,
+    MIC_UNHEARD_INTERVIEWER_QUIET_MS: QUIET,
+    MIC_UNHEARD_THINK_MS: THINK,
+  } = await loadModule(userDataDir, UNHEARD, 'mic-unheard');
+  const start = 1_000_000;
+  const at = (ms) => start + ms;
+  const hearing = (self, first, last, judged = 0) => ({
+    judgedFrom: at(judged),
+    lastSelfAt: self === null ? null : at(self),
+    firstOtherAt: first === null ? null : at(first),
+    lastOtherAt: last === null ? null : at(last),
+  });
+  check(
+    'never questioned before the interviewer has spoken',
+    !micUnheard(hearing(null, null, null), at(WARN * 5))
+  );
+  check(
+    'never heard: questioned 30 s after the interviewer first spoke, once they pause',
+    micUnheard(hearing(null, 1000, 5000), at(1000 + FIRST)) &&
+      !micUnheard(hearing(null, 1000, 5000), at(1000 + FIRST - 1))
+  );
+  check(
+    'never heard: not while the interviewer is still talking',
+    !micUnheard(hearing(null, 1000, 40_000), at(40_000 + QUIET - 1)) &&
+      micUnheard(hearing(null, 1000, 40_000), at(40_000 + QUIET))
+  );
+  check(
+    'heard once: a 60 s silence to think is not questioned, 90 s is',
+    !micUnheard(hearing(10_000, 0, 12_000), at(10_000 + 60_000)) &&
+      micUnheard(hearing(10_000, 0, 12_000), at(10_000 + WARN))
+  );
+  check(
+    'heard once: a long question still leaves time to think before it is questioned',
+    !micUnheard(hearing(0, 5_000, 85_000), at(WARN + 1_000)) &&
+      !micUnheard(hearing(0, 5_000, 85_000), at(85_000 + THINK - 1)) &&
+      micUnheard(hearing(0, 5_000, 85_000), at(85_000 + THINK))
+  );
+  check(
+    'not when the candidate spoke after the interviewer',
+    !micUnheard(hearing(20_000, 10_000, 10_000), at(WARN * 2))
+  );
+  check(
+    'a new microphone gets a window of its own',
+    !micUnheard(hearing(0, 0, WARN + 1000, WARN), at(WARN + 60_000)) &&
+      micUnheard(hearing(0, 0, WARN + 1000, WARN), at(WARN + WARN))
+  );
+  const liveSource = readSource(LIVE);
+  check(
+    'the service records who was heard and resets on a device change, not on a recovery',
+    /if \(payload\.channel === 'ch_1'\) this\.hearing\.lastSelfAt = now;/.test(liveSource) &&
+      /previous\?\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\);\s*\/\/[^\n]*\n\s*if \(changed\) this\.hearing\.judgedFrom = Date\.now\(\);/.test(
+        liveSource
+      )
+  );
+  check(
+    'a change is measured against the device in use, moved only by a swap that succeeded',
+    liveSource.includes('const changed = deviceName !== this.micLiveDevice;') &&
+      /this\.micStream = nextStream;\s*this\.micLiveDevice = deviceName;/.test(liveSource)
+  );
+  const watch = readSource(new URL('../src/renderer/hooks/use-mic-unheard.ts', import.meta.url));
+  check(
+    'a toast the candidate closed is not raised again for the same silence',
+    /if \(dismissed\.current\) return;/.test(watch) &&
+      /onDismiss: \(\) => \{\s*if \(useMicUnheard\.getState\(\)\.unheard\) dismissed\.current = true;/.test(
+        watch
+      )
+  );
+  check(
+    'the watch runs from the control panel, whose hooks run in stealth too',
+    readSource(CONTROL_PANEL).includes('useMicUnheardWatch();')
+  );
 
   // The default microphone is the system's, not the first in the list, matched by its label.
   const { filterAudioDevices, defaultMicrophoneName, aliasReplacement, nextMicCheckKey } =

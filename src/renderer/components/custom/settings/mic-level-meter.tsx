@@ -14,7 +14,14 @@ import { useT } from '@/i18n';
  * component simply is not receiving, so the caller pairs it with the "say something" copy and the
  * `speaking` hint below, which is what tells the user the test is actually working.
  */
-export function MicLevelMeter({ stream }: { stream: MediaStream | null }) {
+export function MicLevelMeter({
+  stream,
+  showHint = true,
+}: {
+  stream: MediaStream | null;
+  /** Off where the surface already says whether it hears the user, so it is not said twice. */
+  showHint?: boolean;
+}) {
   const t = useT();
   const levelRef = useMicLevel(stream);
   const barRef = useRef<HTMLDivElement>(null);
@@ -34,9 +41,11 @@ export function MicLevelMeter({ stream }: { stream: MediaStream | null }) {
       peak = Math.max(level, peak * 0.94);
 
       if (barRef.current) barRef.current.style.width = `${Math.round(level * 100)}%`;
-      if (hintRef.current) {
-        hintRef.current.textContent =
-          peak > 0.08 ? t.micLevelMeter.hearing : t.micLevelMeter.silent;
+      // Only on a change: the hint is a live region, and a screen reader can announce every
+      // write to one, even of the same text, sixty times a second.
+      const hint = peak > 0.08 ? t.micLevelMeter.hearing : t.micLevelMeter.silent;
+      if (hintRef.current && hintRef.current.textContent !== hint) {
+        hintRef.current.textContent = hint;
       }
 
       raf = requestAnimationFrame(tick);
@@ -57,9 +66,11 @@ export function MicLevelMeter({ stream }: { stream: MediaStream | null }) {
       >
         <div ref={barRef} className="h-full w-0 rounded-full bg-primary transition-[width]" />
       </div>
-      <p ref={hintRef} className="text-xs text-muted-foreground tabular-nums" role="status">
-        {t.micLevelMeter.silent}
-      </p>
+      {showHint && (
+        <p ref={hintRef} className="text-xs text-muted-foreground tabular-nums" role="status">
+          {t.micLevelMeter.silent}
+        </p>
+      )}
     </div>
   );
 }

@@ -72,11 +72,24 @@ export function matchedParts(parts: SentencePart[], heard: string[]): Set<number
   return matched;
 }
 
+/** Share of the sentence's words that were heard, or null when there is no sentence to compare. */
+export function matchShare(parts: SentencePart[] | null, heard: string[]): number | null {
+  const sentenceWords = parts?.filter((part) => part.word !== null).length ?? 0;
+  if (!parts || sentenceWords === 0) return null;
+  return matchedParts(parts, heard).size / sentenceWords;
+}
+
+/** Whether enough of the sentence was heard to say the words came through in its language. */
+export function matchesSentence(parts: SentencePart[] | null, heard: string[]): boolean {
+  const share = matchShare(parts, heard);
+  return share !== null && share >= MIC_CHECK_MIN_OVERLAP;
+}
+
 /** `parts` is null for a language with no example sentence, where any speech is enough. */
 export function micCheckPassed(parts: SentencePart[] | null, heard: string[]): boolean {
   if (heard.length >= MIC_CHECK_ENOUGH_WORDS) return true;
   const sentenceWords = parts?.filter((part) => part.word !== null).length ?? 0;
   if (!parts || sentenceWords === 0) return heard.length >= MIC_CHECK_MIN_WORDS;
   if (heard.length < Math.min(MIC_CHECK_MIN_WORDS, sentenceWords)) return false;
-  return matchedParts(parts, heard).size / sentenceWords >= MIC_CHECK_MIN_OVERLAP;
+  return matchesSentence(parts, heard);
 }

@@ -45,7 +45,7 @@ export const fr: Translation = {
         label: 'Profil',
         title: 'Présentez-vous',
         description:
-          'Les suggestions s’appuient sur votre expérience, ce champ est donc obligatoire.',
+          'Les suggestions s’appuient sur votre expérience. Facultatif : sans elle, les réponses restent générales.',
       },
       context: {
         label: 'Contexte du poste',
@@ -78,8 +78,6 @@ export const fr: Translation = {
     blocked: {
       accountUnreachable:
         'Votre compte est inaccessible : rien de ce que vous saisissez ici ne peut encore être enregistré.',
-      needName: 'Ajoutez votre nom complet pour continuer.',
-      needProfile: 'Ajoutez votre profil pour continuer.',
     },
 
     loadingAccount: 'Chargement de votre compte…',
@@ -274,6 +272,7 @@ export const fr: Translation = {
   profileFields: {
     fullName: 'Nom complet',
     fullNamePlaceholder: 'Le nom que vous utilisez pendant l’entretien',
+    fullNameFallback: (name: string) => `Facultatif - laissez vide pour utiliser ${name}`,
     profile: 'Profil',
     profileKinds: 'CV, profil LinkedIn, etc.',
     profilePlaceholder:
@@ -311,6 +310,10 @@ export const fr: Translation = {
     silent: 'Silence',
   },
 
+  startSteps: {
+    stepOf: (current: number, total: number) => `Étape ${current} sur ${total}`,
+  },
+
   micCheck: {
     title: 'Test du micro',
     description: 'Lisez la phrase à voix haute. L’entretien commence dès que nous vous entendons.',
@@ -319,13 +322,22 @@ export const fr: Translation = {
     microphone: 'Micro',
     systemDefault: 'Par défaut du système',
     readAloud: 'À lire à voix haute',
+    getReady: 'Un instant, préparation…',
+    readNow: 'Allez-y, lisez-la à voix haute',
+    heardLabel: 'Entendu :',
+    checkMic: 'Votre micro capte votre voix',
+    checkLanguage: (language: string) => `Vos mots arrivent en ${language}`,
+    wordsDontMatch: (language: string) =>
+      `Nous entendons des mots, mais pas la phrase. Allez-vous parler en ${language} ?`,
+    passedDoubt: (language: string) =>
+      `Nous vous entendons, mais pas la phrase. Allez-vous parler en ${language} ?`,
+    changeLanguage: 'Changer de langue',
+    startInterview: 'Commencer l’entretien',
+    change: 'Modifier',
     sayAnything: (language: string) =>
       `Dites quelque chose en ${language}, par exemple une courte présentation.`,
-    connecting: 'Préparation…',
-    listening: 'À l’écoute…',
     passed: 'Nous vous entendons',
-    noSound:
-      'Aucun son ne parvient de ce micro. Choisissez celui que vous utilisez pendant l’appel, ou vérifiez qu’il n’est pas coupé.',
+    noSound: 'Aucun son ne parvient de ce micro.',
     noWords:
       'Nous entendons du son, mais pas encore de mots. Rapprochez-vous un peu et vérifiez la langue de l’entretien.',
     timedOut: 'Aucun mot n’a été reçu. Vérifiez le micro et la langue, puis réessayez.',
@@ -334,6 +346,39 @@ export const fr: Translation = {
       'Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.',
     tryAgain: 'Réessayer',
     starting: 'Démarrage…',
+    skip: 'Démarrer sans test',
+    startAnyway: 'Démarrer quand même',
+    skipWarning:
+      'Nous ne vous avons pas encore entendu. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
+    skipWarningNoWords:
+      'Nous entendons du son mais pas encore de mots. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
+    fix: {
+      title: 'Comment résoudre le problème',
+      pickOther:
+        'Choisissez un autre micro ci-dessus, généralement celui qui porte le nom de votre casque, et regardez si la barre bouge quand vous parlez.',
+      unmute:
+        'Vérifiez que votre casque ou votre micro n’est pas coupé par un interrupteur ou un bouton.',
+      systemWindows:
+        'Dans les paramètres son de Windows, vérifiez le périphérique d’entrée et que son volume n’est pas à zéro.',
+      systemMac:
+        'Dans les réglages Son de macOS, choisissez le périphérique d’entrée et vérifiez que son niveau bouge quand vous parlez.',
+      systemOther:
+        'Dans les paramètres son du système, vérifiez le périphérique d’entrée et que son volume n’est pas à zéro.',
+      replug:
+        'Débranchez puis rebranchez un casque USB ou Bluetooth, puis sélectionnez-le à nouveau.',
+      openSettings: 'Ouvrir les paramètres son',
+    },
+  },
+
+  micUnheard: {
+    title: 'Nous ne vous entendons plus depuis un moment',
+    hintNoSound:
+      'Votre micro ne capte aucun son. Si vous avez répondu, vérifiez qu’il n’est pas coupé, ou choisissez-en un autre.',
+    hintNoWords:
+      'Votre micro capte du son mais aucun mot. Si vous avez répondu, rapprochez-vous du micro ou choisissez-en un autre.',
+    stealthHint: (combo: string) =>
+      `Appuyez sur ${combo} pour quitter le mode furtif et le changer.`,
+    change: 'Changer de micro',
   },
 
   suggestionModeField: {
@@ -359,10 +404,10 @@ export const fr: Translation = {
     description:
       'Garde la fenêtre au premier plan (sur macOS, l’icône du Dock est aussi masquée). Elle ne peut pas être réduite : relancez l’application si vous la perdez.',
   },
-  allowScreenCaptureField: {
-    label: 'Autoriser la capture d’écran',
+  hideFromCaptureField: {
+    label: 'Masquer la fenêtre des captures d’écran',
     description:
-      'Laisse les partages d’écran et les enregistrements voir la fenêtre de l’application. S’applique aussi en mode furtif.',
+      'Les partages d’écran et les enregistrements ne voient pas la fenêtre de l’application. S’applique aussi en mode furtif.',
   },
   liveOpacityField: {
     label: 'Opacité en entretien en direct',
@@ -524,8 +569,6 @@ export const fr: Translation = {
     checks: {
       configUnavailable:
         'Impossible de charger vos réglages enregistrés. Reconnexion : réessayez dans un instant.',
-      nameMissing: 'Le nom complet n’est pas renseigné',
-      profileMissing: 'Les données du profil ne sont pas renseignées',
       deviceNotFound: (deviceName: string) =>
         `Périphérique d’entrée audio « ${deviceName} » introuvable`,
     },
@@ -545,6 +588,9 @@ export const fr: Translation = {
       inputLost: 'aucun son - récupération…',
       reconnectingHint: 'Connexion de transcription perdue - reconnexion automatique',
       lostHint: 'Une autre application a peut-être pris le micro ou les haut-parleurs.',
+      unheard: 'Ne vous entend pas',
+      unheardHint:
+        'Aucun mot de votre micro depuis un moment. Si vous avez parlé, choisissez un autre micro.',
       meterHint:
         'Les barres bougent quand chaque entrée capte du son. Si les vôtres restent immobiles pendant que vous parlez, choisissez un autre micro.',
     },
@@ -554,6 +600,7 @@ export const fr: Translation = {
     options: 'Options audio',
     optionsSwapFailed: 'Options audio : impossible de changer de micro, le précédent reste utilisé',
     optionsDeviceNotFound: 'Options audio : le micro choisi est introuvable',
+    optionsUnheard: 'Options audio - aucun mot du micro depuis un moment',
     dialogTitle: 'Options audio',
     dialogDescription: 'Choisissez le micro dans lequel vous parlez.',
     microphone: 'Micro',
@@ -561,6 +608,8 @@ export const fr: Translation = {
     switching: 'Changement de micro…',
     swapFailed: (deviceName: string) =>
       `Impossible de passer à ${deviceName}. Cet entretien utilise toujours le micro précédent. Arrêtez puis relancez l’assistant pour l’utiliser.`,
+    unheard:
+      'Aucun mot n’arrive de ce micro depuis un moment. Si vous avez parlé, choisissez-en un autre.',
     takesEffectImmediately: 'S’applique immédiatement. La transcription continue.',
   },
 
@@ -774,9 +823,10 @@ export const fr: Translation = {
   },
 
   screenCapture: {
+    hide: 'Masquer la fenêtre',
     capturableLabel: 'Visible en capture',
     capturableHint:
-      'Les partages d’écran et les enregistrements voient cette fenêtre. Désactivez « Autoriser la capture d’écran » dans les Réglages pour la masquer.',
+      'Les partages d’écran et les enregistrements voient cette fenêtre. Activez « Masquer la fenêtre des captures d’écran » dans les Réglages pour la masquer.',
     limitedLabel: 'Protection limitée',
     limitedHint:
       'Masquée de la plupart des captures, mais sur macOS les enregistreurs récents et certaines applications de réunion peuvent encore la voir.',
@@ -784,19 +834,28 @@ export const fr: Translation = {
     protectedHint: 'Les partages d’écran et les enregistrements ne voient pas cette fenêtre.',
     capturableTitle: 'Les partages d’écran voient cette fenêtre',
     capturableDescription:
-      'La capture d’écran est autorisée : quiconque regarde votre partage ou votre enregistrement verra l’application, y compris en mode furtif.',
+      'Quiconque regarde votre partage ou enregistrement voit l’application, même en mode furtif.',
     limitedTitle: 'Le masquage est limité sur macOS',
     limitedDescription:
-      'La fenêtre est protégée, mais macOS laisse les enregistreurs récents et certaines applications de réunion la capturer quand même. Partez du principe qu’un écran partagé peut la montrer.',
-    startAnyway: 'Démarrer quand même',
-    hideAndStart: 'Masquer et démarrer',
-    start: 'Démarrer',
+      'Sur macOS, des enregistreurs récents et certaines apps de réunion la voient quand même.',
+    hideIcon: 'Masquer l’icône',
+    taskbarVisibleTitle: 'Votre barre des tâches affiche l’icône de l’application',
+    dockVisibleTitle: 'Votre Dock affiche l’icône de l’application',
+    iconVisibleDescription:
+      'Un partage de l’écran entier la montre. La masquer garde aussi la fenêtre au premier plan.',
+    taskbarHiddenTitle: 'Icône de la barre des tâches masquée',
+    dockHiddenTitle: 'Icône du Dock masquée',
+    iconHiddenDescription: 'Masquée pendant l’entretien ; la fenêtre reste au premier plan.',
+    iconVisibleHint: 'Un partage de l’écran entier la montre. Le mode furtif la masque.',
   },
 
   contextReminder: {
     title: 'Aucun contexte d’entretien',
     description:
       'Les suggestions seront rédigées à partir de votre profil seul, sans connaître le poste visé.',
+    descriptionNoProfile: 'Les suggestions resteront générales, sans votre CV ni le poste visé.',
+    noProfile:
+      'Aucun CV sur votre compte : les réponses restent générales et n’inventent rien sur vous. Ajoutez-le pour des réponses sur votre propre expérience.',
     hint: 'Ajoutez l’offre d’emploi, des notes des tours précédents, une lettre de motivation ou tout autre élément sur cet entretien pour des réponses adaptées.',
     edit: 'Ajouter un contexte',
     proceed: 'Démarrer quand même',
