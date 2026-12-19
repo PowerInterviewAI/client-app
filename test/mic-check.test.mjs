@@ -416,6 +416,10 @@ export async function run(userDataDir) {
     )
   );
   check(
+    'a reopened check starts with no hint due, so its pickers and skip wait for this opening',
+    /setSkipLatched\(false\);[\s\S]{0,400}?setHintDue\(false\);\s*\}/.test(hook)
+  );
+  check(
     'the check releases the microphone and socket on a pass',
     /micCheckPassed\([\s\S]*?release\(\);[\s\S]*?setPhase\('passed'\)/.test(hook)
   );
@@ -428,6 +432,7 @@ export async function run(userDataDir) {
     MIC_UNHEARD_WARN_MS: WARN,
     MIC_UNHEARD_FIRST_MS: FIRST,
     MIC_UNHEARD_INTERVIEWER_QUIET_MS: QUIET,
+    MIC_UNHEARD_THINK_MS: THINK,
   } = await loadModule(userDataDir, UNHEARD, 'mic-unheard');
   const start = 1_000_000;
   const at = (ms) => start + ms;
@@ -457,6 +462,12 @@ export async function run(userDataDir) {
       micUnheard(hearing(10_000, 0, 12_000), at(10_000 + WARN))
   );
   check(
+    'heard once: a long question still leaves time to think before it is questioned',
+    !micUnheard(hearing(0, 5_000, 85_000), at(WARN + 1_000)) &&
+      !micUnheard(hearing(0, 5_000, 85_000), at(85_000 + THINK - 1)) &&
+      micUnheard(hearing(0, 5_000, 85_000), at(85_000 + THINK))
+  );
+  check(
     'not when the candidate spoke after the interviewer',
     !micUnheard(hearing(20_000, 10_000, 10_000), at(WARN * 2))
   );
@@ -472,6 +483,11 @@ export async function run(userDataDir) {
       /previous\?\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\);\s*\/\/[^\n]*\n\s*if \(changed\) this\.hearing\.judgedFrom = Date\.now\(\);/.test(
         liveSource
       )
+  );
+  check(
+    'a change is measured against the device in use, moved only by a swap that succeeded',
+    liveSource.includes('const changed = deviceName !== this.micLiveDevice;') &&
+      /this\.micStream = nextStream;\s*this\.micLiveDevice = deviceName;/.test(liveSource)
   );
   const watch = readSource(new URL('../src/renderer/hooks/use-mic-unheard.ts', import.meta.url));
   check(

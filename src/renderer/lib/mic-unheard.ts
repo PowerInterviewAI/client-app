@@ -16,6 +16,13 @@ export const MIC_UNHEARD_FIRST_MS = 30_000;
  * seconds; without this a long introduction read as a dead microphone while the candidate listened.
  */
 export const MIC_UNHEARD_INTERVIEWER_QUIET_MS = 6_000;
+/**
+ * Thinking time owed after the interviewer stops, once the candidate has been heard. The window
+ * above runs from the candidate's last word, so a question that took most of it to ask left only
+ * the quiet gap to think in before the warning. Not the whole window again: an interviewer who
+ * keeps asking "can you hear me?" over a dead microphone would restart it each time.
+ */
+export const MIC_UNHEARD_THINK_MS = 30_000;
 
 export interface MicHearing {
   /** When the current microphone started being judged: session start or the last device change. */
@@ -48,5 +55,5 @@ export function micUnheard(hearing: MicHearing, now: number): boolean {
   if (lastSelfAt === null) {
     return now - Math.max(from, firstOtherAt ?? lastOtherAt) >= MIC_UNHEARD_FIRST_MS;
   }
-  return now - from >= MIC_UNHEARD_WARN_MS;
+  return now - from >= MIC_UNHEARD_WARN_MS && now - lastOtherAt >= MIC_UNHEARD_THINK_MS;
 }

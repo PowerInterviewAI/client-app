@@ -1141,6 +1141,10 @@ class LiveTranscriptionService {
   private loopbackChannel: AudioWsStream | null = null;
   // The device the microphone was opened on, for re-acquiring it after it is lost.
   private micDeviceName = '';
+  // The device actually feeding ch_1: moved only by a swap that succeeded. A failed switch has
+  // already moved `micDeviceName`, and measuring a change against that made a retry of the same
+  // device read as no change, so the new microphone was never given a window of its own.
+  private micLiveDevice = '';
 
   // Bumped per device change, so a swap can tell it has been superseded while it was awaiting.
   // Two changes in flight resolve in completion order, not request order, so without this the
@@ -1228,6 +1232,7 @@ class LiveTranscriptionService {
     await electron.transcription.setSessionToken(sessionToken);
 
     this.micDeviceName = audioInputDeviceName;
+    this.micLiveDevice = audioInputDeviceName;
     const micDeviceId = await resolveMicDeviceId(audioInputDeviceName);
     this.canceller = { failed: !systemWideCanceller };
     this.micStream = await openLiveMicrophone(micDeviceId, this.canceller);
@@ -1348,7 +1353,7 @@ class LiveTranscriptionService {
     if (!channel) return;
     // A recovery re-acquires the same device. Only a real change earns a fresh unheard window: a
     // muted microphone is recovered every minute or so, and that must not keep resetting it.
-    const changed = deviceName !== this.micDeviceName;
+    const changed = deviceName !== this.micLiveDevice;
     // Remembered so a lost microphone is re-acquired on the device the user picked.
     this.micDeviceName = deviceName;
 
@@ -1374,6 +1379,7 @@ class LiveTranscriptionService {
     }
 
     this.micStream = nextStream;
+    this.micLiveDevice = deviceName;
     previous?.getTracks().forEach((track) => track.stop());
     // A new microphone gets a full window of its own before it is questioned.
     if (changed) this.hearing.judgedFrom = Date.now();

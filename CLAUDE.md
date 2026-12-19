@@ -504,7 +504,7 @@ mounted in the control panel so it runs in stealth too). `micUnheard`
 wrong microphone in the same room still moves a meter: the interviewer has spoken since the
 candidate last did, has then been quiet for `MIC_UNHEARD_INTERVIEWER_QUIET_MS`, and nothing has come
 from the microphone for `MIC_UNHEARD_WARN_MS` (90 s, room for a question thought through in
-silence), counted from the last word or device change. Before the candidate has been heard at all
+silence), counted from the last word or device change, and at least `MIC_UNHEARD_THINK_MS` (30 s) after the interviewer stops, or a long question left only the quiet gap to think in. A change is measured against the device actually in use, so a failed switch retried does get a window of its own. Before the candidate has been heard at all
 it is `MIC_UNHEARD_FIRST_MS` (30 s) from the interviewer's first words, since nearly everyone
 answers a greeting within seconds and the full window loses the first answer. The level only picks
 the message, no sound or sound without words. It raises one toast per silence with *Change

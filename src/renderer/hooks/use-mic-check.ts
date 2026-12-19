@@ -112,6 +112,7 @@ export function useMicCheck({
   // Passed on plenty of speech that was not the sentence: the microphone works, but the words may
   // be coming through in another language, which a pass would carry into the whole interview.
   const [languageDoubt, setLanguageDoubt] = useState(false);
+  const [hintDue, setHintDue] = useState(false);
 
   // A new opening starts from nothing, reset while rendering rather than in an effect: a `passed`
   // left over from the last opening must never reach a commit, or the dialog would carry a
@@ -129,6 +130,9 @@ export function useMicCheck({
       setUnverifiable(false);
       setSkipLatched(false);
       setLanguageDoubt(false);
+      // With the rest, not only by the effect after the first commit: a check closed while its
+      // hint showed reopened with it still due, which opened the pickers before anything was tried.
+      setHintDue(false);
     }
   }
 
@@ -325,7 +329,6 @@ export function useMicCheck({
     return () => window.clearInterval(id);
   }, [stream, soundSeen, levelRef]);
 
-  const [hintDue, setHintDue] = useState(false);
   useEffect(() => {
     setHintDue(false);
     if (listeningSince === null || phase !== 'listening') return;
