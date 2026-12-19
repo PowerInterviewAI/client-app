@@ -907,6 +907,14 @@ Account, Configuration, Documentation, Subscription and signing out moved to the
 that centre content use `min-h-full` inside an `overflow-auto` scroller, so a large zoom factor
 scrolls rather than clipping.
 
+**Dialogs never cover the titlebar.** They are portalled into the area under it (`MainFrame`'s
+`bodyRef`, the `MainContainerContext` value), so the window can be moved, minimized and closed with
+one open. The window buttons carry `pointer-events-auto`, because a modal Radix dialog turns
+pointer events off on the whole page, and `DialogContent` does not treat a press on `#titlebar` as
+a click outside, which would dismiss the dialog, and cancel a start, to minimize the window. The
+rest of the titlebar (search, menu) stays inert while a dialog is open. `test/dialog-titlebar.test.mjs`
+pins all three.
+
 **The navigation rail** ([app-rail.tsx](src/renderer/components/custom/app-rail.tsx)) is drawn
 only for a signed-in user on `RAIL_ROUTES` (`use-app-rail.ts`): never on auth, onboarding or the
 two interview routes, and never in stealth. It is disabled while `useInterviewLock().locked`, like

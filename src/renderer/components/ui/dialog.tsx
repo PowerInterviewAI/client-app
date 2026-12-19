@@ -61,11 +61,21 @@ interface DialogContentProps extends React.ComponentProps<typeof DialogPrimitive
   container?: Element | null;
 }
 
+/**
+ * The titlebar's window buttons stay usable while a dialog is open (they opt back in to pointer
+ * events, which a modal turns off on the page), and pressing one is not a click outside: that
+ * would dismiss the dialog, and cancel a start, to minimize the window.
+ */
+function fromTitlebar(event: { target: EventTarget | null }) {
+  return event.target instanceof Element && event.target.closest('#titlebar') !== null;
+}
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
   container,
+  onInteractOutside,
   ...props
 }: DialogContentProps) {
   const t = useT();
@@ -83,6 +93,13 @@ function DialogContent({
           'top-[50%] left-[50%] z-50 flex flex-col w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-5 rounded-3xl p-6 duration-200 sm:max-w-lg',
           className
         )}
+        onInteractOutside={(event) => {
+          if (fromTitlebar(event)) {
+            event.preventDefault();
+            return;
+          }
+          onInteractOutside?.(event);
+        }}
         {...props}
       >
         {children}

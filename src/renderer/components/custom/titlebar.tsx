@@ -81,7 +81,10 @@ export default function Titlebar() {
               <img src={faviconSvg} alt="" className="h-5 w-5 shrink-0" />
               {/* One line, and gone on a narrow window: wrapping put the name on three lines under
                   the plan chips, and the logo already says whose window this is. */}
-              <div className="hidden truncate whitespace-nowrap text-sm font-medium min-[560px]:block" style={DRAG}>
+              <div
+                className="hidden truncate whitespace-nowrap text-sm font-medium min-[560px]:block"
+                style={DRAG}
+              >
                 {APP_NAME}
               </div>
             </>
@@ -137,7 +140,7 @@ export default function Titlebar() {
                     <button
                       onClick={handleMinimize}
                       aria-label={t.titlebar.minimize}
-                      className="h-7 w-8 flex items-center justify-center rounded hover:bg-muted"
+                      className="h-7 w-8 flex items-center justify-center rounded hover:bg-muted pointer-events-auto"
                       style={NO_DRAG}
                     >
                       <svg
@@ -162,7 +165,7 @@ export default function Titlebar() {
                   <button
                     onClick={handleMaximize}
                     aria-label={t.titlebar.maximize}
-                    className="h-7 w-8 flex items-center justify-center rounded hover:bg-muted"
+                    className="h-7 w-8 flex items-center justify-center rounded hover:bg-muted pointer-events-auto"
                     style={NO_DRAG}
                   >
                     <svg
@@ -186,7 +189,7 @@ export default function Titlebar() {
                   <button
                     onClick={handleClose}
                     aria-label={t.titlebar.close}
-                    className="h-7 w-8 flex items-center justify-center rounded hover:bg-destructive/50"
+                    className="h-7 w-8 flex items-center justify-center rounded hover:bg-destructive/50 pointer-events-auto"
                     style={NO_DRAG}
                   >
                     <svg
