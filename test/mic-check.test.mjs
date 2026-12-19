@@ -259,7 +259,7 @@ export async function run(userDataDir) {
   check(
     'the check holds what is said while connecting, and only the check',
     hook.includes('preroll: true,') &&
-      /if \(this\.preroll\) \{[\s\S]*?await this\.buildGraph\(\);[\s\S]*?await this\.connectWithRetry\(\);[\s\S]*?this\.flushPreroll\(\);/.test(
+      /if \(this\.preroll\) \{[\s\S]*?await this\.buildGraphForStart\(\);[\s\S]*?await this\.connectWithRetry\(\);[\s\S]*?this\.flushPreroll\(\);/.test(
         liveService
       ) &&
       /while \(this\.prerollBytes > PREROLL_MAX_BYTES/.test(liveService) &&
@@ -420,6 +420,26 @@ export async function run(userDataDir) {
     dialogSource.includes(
       "if (skipWarned && (!warnOnSkip || phase === 'passed')) setSkipWarned(false);"
     ) && /setFixesOpen\(null\);\s*setSkipWarned\(false\);/.test(dialogSource)
+  );
+  check(
+    'held audio drains before live frames go straight out, so none is dropped behind the burst',
+    /this\.ws\.send\(buffer\);\s*if \(this\.ws\.bufferedAmount > MAX_WS_BUFFERED_BYTES\) this\.prerollQueue = \[\];/.test(
+      liveService
+    ) &&
+      /this\.ws\.bufferedAmount <= MAX_WS_BUFFERED_BYTES\s*\)\s*\{\s*this\.flushPreroll\(\);/.test(
+        liveService
+      )
+  );
+  check(
+    'a capture graph that fails is the microphone, not the server',
+    /catch \(error\) \{\s*throw new CaptureGraphError\(error\);/.test(liveService) &&
+      hook.includes('micStream !== null && !(err instanceof CaptureGraphError)')
+  );
+  check(
+    'a toast closed through its Change microphone action stays closed for that silence',
+    /onClick: \(\) => \{\s*dismissed\.current = true;\s*useMicUnheard\.getState\(\)\.setAudioDialogOpen\(true\);/.test(
+      readSource(new URL('../src/renderer/hooks/use-mic-unheard.ts', import.meta.url))
+    )
   );
   check(
     'a reopened check starts with no hint due, so its pickers and skip wait for this opening',

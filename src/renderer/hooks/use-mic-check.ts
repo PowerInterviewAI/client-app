@@ -14,6 +14,7 @@ import { micCheckSentence } from '@/lib/mic-check-sentences';
 import { getElectron } from '@/lib/utils';
 import {
   AudioWsStream,
+  CaptureGraphError,
   openLiveMicrophone,
   OutOfCreditsError,
   resolveMicDeviceId,
@@ -304,8 +305,9 @@ export function useMicCheck({
       if (cancelled) return;
       console.error('[MicCheck] could not run the check:', err);
       cancelled = true;
-      // Past the microphone opening, what failed was the socket, not the microphone.
-      const socketFailed = micStream !== null;
+      // Past the microphone opening, what failed was the socket, not the microphone - unless it was
+      // the capture graph, which `preroll` builds before the socket.
+      const socketFailed = micStream !== null && !(err instanceof CaptureGraphError);
       release();
       setError(errorText(err, currentTranslation().micCheck.failed));
       if (socketFailed) setUnverifiable(true);

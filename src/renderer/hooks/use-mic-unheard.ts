@@ -123,7 +123,12 @@ export function useMicUnheardWatch() {
         ? undefined
         : {
             label: t.micUnheard.change,
-            onClick: () => useMicUnheard.getState().setAudioDialogOpen(true),
+            // Sonner closes the toast on an action without calling `onDismiss`, so it is marked
+            // here, or the next change of message raised it again over the audio dialog.
+            onClick: () => {
+              dismissed.current = true;
+              useMicUnheard.getState().setAudioDialogOpen(true);
+            },
           },
       onDismiss: () => {
         if (useMicUnheard.getState().unheard) dismissed.current = true;

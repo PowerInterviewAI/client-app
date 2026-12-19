@@ -92,6 +92,18 @@ export class OutOfCreditsError extends Error {
   }
 }
 
+/**
+ * The capture graph could not be built: the microphone opened, but its audio cannot be processed.
+ * Told apart from a socket failure because a caller reads "the microphone opened, then it failed" as
+ * the server's fault, and with `preroll` the graph is built before the socket.
+ */
+export class CaptureGraphError extends Error {
+  constructor(cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause));
+    this.name = 'CaptureGraphError';
+  }
+}
+
 /** The browser's own reasons ("Requested device not found") are English and say nothing to do. */
 export async function openMicrophone(constraints: MediaStreamConstraints): Promise<MediaStream> {
   try {
@@ -472,7 +484,7 @@ export class AudioWsStream {
     if (this.preroll) {
       this.prerollQueue = [];
       this.prerollBytes = 0;
-      await this.buildGraph();
+      await this.buildGraphForStart();
       try {
         await this.connectWithRetry();
       } catch (error) {
@@ -483,7 +495,7 @@ export class AudioWsStream {
       this.flushPreroll();
     } else {
       await this.connectWithRetry();
-      await this.buildGraph();
+      await this.buildGraphForStart();
     }
 
     // Refused for credits while the graph above was being built: the socket opened (the backend
@@ -500,13 +512,27 @@ export class AudioWsStream {
     this.captureTimer = window.setInterval(() => this.checkCapture(), CAPTURE_CHECK_INTERVAL_MS);
   }
 
-  /** Send what `preroll` held, oldest first, then let frames go straight to the socket. */
+  private async buildGraphForStart(): Promise<void> {
+    try {
+      await this.buildGraph();
+    } catch (error) {
+      throw new CaptureGraphError(error);
+    }
+  }
+
+  /**
+   * Send what `preroll` held, oldest first. Frames keep queueing behind it until the socket has
+   * sent the burst: the live path drops anything over `MAX_WS_BUFFERED_BYTES`, a third of a second,
+   * so going straight back to it dropped every word said while seconds of held audio went up - on
+   * a slow uplink, the middle of the sentence being read.
+   */
   private flushPreroll(): void {
     const queued = this.prerollQueue ?? [];
     this.prerollQueue = null;
     this.prerollBytes = 0;
     if (this.ws?.readyState !== WebSocket.OPEN) return;
     for (const buffer of queued) this.ws.send(buffer);
+    if (this.ws.bufferedAmount > MAX_WS_BUFFERED_BYTES) this.prerollQueue = [];
   }
 
   /** Start judging capture afresh: a new source, a rebuilt graph, or a new session. */
@@ -567,6 +593,14 @@ export class AudioWsStream {
         this.prerollBytes += pcm.byteLength;
         while (this.prerollBytes > PREROLL_MAX_BYTES && this.prerollQueue.length > 1) {
           this.prerollBytes -= this.prerollQueue.shift()!.byteLength;
+        }
+        // Behind a flushed burst: sent in order once the socket has caught up.
+        if (
+          this.active &&
+          this.ws?.readyState === WebSocket.OPEN &&
+          this.ws.bufferedAmount <= MAX_WS_BUFFERED_BYTES
+        ) {
+          this.flushPreroll();
         }
         return;
       }

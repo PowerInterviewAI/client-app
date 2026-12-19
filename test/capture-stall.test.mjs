@@ -49,7 +49,7 @@ export async function run() {
   check(
     'a session starts on the speaker clock',
     startBody.indexOf("this.clock = 'speakers'") > -1 &&
-      startBody.indexOf("this.clock = 'speakers'") < startBody.indexOf('this.buildGraph()')
+      startBody.indexOf("this.clock = 'speakers'") < startBody.indexOf('this.buildGraphForStart()')
   );
 
   // Frames are counted before the socket check: a reconnect must not read as dead capture, and a
