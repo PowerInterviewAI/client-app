@@ -220,6 +220,10 @@ export default function MicCheckDialog({
   const [skipWarned, setSkipWarned] = useState(false);
   // Nothing is known when the check could not run, so there is nothing to warn about either.
   const warnOnSkip = heard === '' && !unverifiable;
+  // The warning is about the silence it was raised on. Once words arrive, or the check passes, it
+  // is dropped rather than hidden: kept, it came back by itself when a later attempt started from
+  // nothing heard, putting Back and Start anyway where Cancel and Try again were.
+  if (skipWarned && (!warnOnSkip || phase === 'passed')) setSkipWarned(false);
 
   const skip = () => {
     if (proceeded.current) return;
@@ -261,6 +265,7 @@ export default function MicCheckDialog({
     if (open) {
       setSettingsOpen(false);
       setFixesOpen(null);
+      setSkipWarned(false);
     }
   }
   // Not for a check that could not run: the server is the problem, and the pickers are not its fix.

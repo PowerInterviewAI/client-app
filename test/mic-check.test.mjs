@@ -416,6 +416,12 @@ export async function run(userDataDir) {
     )
   );
   check(
+    'the skip warning is dropped once words arrive or the check passes, and on reopening',
+    dialogSource.includes(
+      "if (skipWarned && (!warnOnSkip || phase === 'passed')) setSkipWarned(false);"
+    ) && /setFixesOpen\(null\);\s*setSkipWarned\(false\);/.test(dialogSource)
+  );
+  check(
     'a reopened check starts with no hint due, so its pickers and skip wait for this opening',
     /setSkipLatched\(false\);[\s\S]{0,400}?setHintDue\(false\);\s*\}/.test(hook)
   );
