@@ -985,7 +985,7 @@ export const pt: Translation = {
         'Suas respostas até aqui serão avaliadas agora. Não será possível voltar às perguntas restantes.',
       endEmpty: 'Você ainda não respondeu nada, então não haverá relatório.',
       endWhileScoring:
-        'Seu relatório ainda está sendo escrito. Se encerrar agora, suas respostas ficam salvas aqui, mas sem nota.',
+        'Seu relatório ainda está sendo escrito. Se encerrar agora, suas respostas continuam aqui, mas sem nota.',
       keepGoing: 'Continuar',
       startFailed: 'Não foi possível iniciar a entrevista simulada',
       startingPage: 'Iniciando a entrevista simulada…',
