@@ -563,7 +563,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     actionNames: {
-      screenshotCapture: 'Die Bildschirmaufnahme',
+      screenshotCapture: 'Das Erstellen eines Screenshots',
       captureSuggestion: 'Das Erzeugen eines Vorschlags auf Abruf',
     },
     actionBlocked: (runningAction: string) =>
@@ -585,8 +585,8 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     cannotClearImages: 'Screenshots können nur gelöscht werden, wenn der Assistent läuft',
     cannotCaptureScreenshot: 'Screenshots sind nur möglich, wenn der Assistent läuft',
     maxCaptures: (max: number) =>
-      `Maximal ${max} Screenshots erreicht. Lösche sie und versuche es erneut.`,
-    captureFailed: 'Screenshot fehlgeschlagen. Bitte versuche es erneut.',
+      `Das Maximum von ${max} Screenshots ist erreicht. Lösche sie und versuche es erneut.`,
+    captureFailed: 'Der Screenshot konnte nicht erstellt werden. Bitte versuche es erneut.',
     cannotGenerateSuggestion: 'Vorschläge sind nur möglich, wenn der Assistent läuft',
     nothingToAnswer:
       'Noch nichts zu beantworten. Mach einen Screenshot oder warte, bis der Interviewer spricht.',
