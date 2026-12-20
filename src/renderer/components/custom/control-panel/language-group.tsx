@@ -43,7 +43,7 @@ export function LanguageGroup({ getDisabled }: LanguageGroupProps) {
     useInterviewLanguage();
   // The accessible label is a sentence, so it names the language in the reader's own words;
   // the tooltip keeps the endonym, which is what the picker lists.
-  const spokenName = languageNameIn(option.code, useUiLanguageCode(), option.nativeName);
+  const spokenName = languageNameIn(option.code, useUiLanguageCode(), option);
   const disabled = getDisabled(runningState, false) || switching;
   const [open, setOpen] = useState(false);
 

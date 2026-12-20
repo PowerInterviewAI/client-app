@@ -1,5 +1,5 @@
 import { htmlLangFor } from '@/i18n';
-import type { UiLanguage } from '@/types/ui-language';
+import { UiLanguage } from '@/types/ui-language';
 
 /**
  * Tags `Intl.DisplayNames` names as the language offered rather than as a region. CLDR calls
@@ -17,9 +17,15 @@ const INTL_TAG: Record<string, string> = {
  * A sentence needs the reader's word for the language: "Di algo en inglés", "Sprichst du
  * Englisch?". The endonym (`English`, `日本語`) is right on a chip or in a picker, where it is a
  * name the speaker recognises, and wrong mid-sentence, where it reads as a foreign word with the
- * wrong case and gender. Falls back to the endonym when the runtime has no name for the code.
+ * wrong case and gender. When the runtime has no name for the code, an English UI falls back to
+ * the English name and any other to the endonym.
  */
-export function languageNameIn(code: string, uiLanguage: UiLanguage, endonym: string): string {
+export function languageNameIn(
+  code: string,
+  uiLanguage: UiLanguage,
+  option: { name: string; nativeName: string }
+): string {
+  const fallback = uiLanguage === UiLanguage.English ? option.name : option.nativeName;
   const tag = INTL_TAG[code] ?? code;
   try {
     // `fallback: 'none'` rather than comparing the result with the code: Electron's trimmed ICU
@@ -29,8 +35,8 @@ export function languageNameIn(code: string, uiLanguage: UiLanguage, endonym: st
       type: 'language',
       fallback: 'none',
     }).of(tag);
-    return name || endonym;
+    return name || fallback;
   } catch {
-    return endonym;
+    return fallback;
   }
 }

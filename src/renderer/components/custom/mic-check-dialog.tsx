@@ -139,7 +139,7 @@ export default function MicCheckDialog({
   // The chip shows the endonym, a name the speaker recognises; sentences use the reader's own
   // word for the language, which is the one that takes the sentence's case and gender.
   const uiLanguage = useUiLanguageCode();
-  const languageName = languageNameIn(language, uiLanguage, languageOption.nativeName);
+  const languageName = languageNameIn(language, uiLanguage, languageOption);
 
   const check = useMicCheck({
     open: open && ready,
