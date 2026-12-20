@@ -171,7 +171,7 @@ export const es: Translation = {
         `Establece una nueva contraseña para tu cuenta de ${appName}`,
       sendResetCode: 'Enviar código',
       sending: 'Enviando…',
-      backToSignIn: 'Volver a iniciar sesión',
+      backToSignIn: 'Volver al inicio de sesión',
       codeNotice: (email: string) =>
         `Si existe una cuenta para ${email}, enviamos un código de restablecimiento a esa dirección. Pégalo abajo. Solo se puede usar una vez, y el correo indica cuándo caduca. ¿No llega en un minuto? Revisa la carpeta de spam o de correo no deseado.`,
       verify: 'Verificar',
@@ -270,12 +270,11 @@ export const es: Translation = {
     fullNamePlaceholder: 'El nombre que usas en la entrevista',
     fullNameFallback: (name: string) => `Opcional: si lo dejas vacío, se usará ${name}`,
     profile: 'Perfil',
-    profileKinds: 'CV, currículum, LinkedIn, etc.',
+    profileKinds: 'CV, perfil de LinkedIn, etc.',
     profilePlaceholder:
       'Pega tu CV, tu perfil de LinkedIn o una breve biografía. Las sugerencias se escriben a partir de esto, así que cuanto más detalle, más se parecerán a ti.',
     context: 'Contexto',
-    contextKinds:
-      'descripción del puesto, historial de conversaciones, carta de presentación, etc.',
+    contextKinds: 'descripción del puesto, conversaciones previas, carta de presentación, etc.',
     contextPlaceholder:
       'Pega la descripción del puesto, los requisitos del rol o cualquier otra cosa sobre la entrevista que preparas.',
     limitReached: (max: number) =>
@@ -357,7 +356,7 @@ export const es: Translation = {
       systemWindows:
         'En la configuración de sonido de Windows, revisa el dispositivo de entrada y que su volumen no esté a cero.',
       systemMac:
-        'En la configuración de Sonido de macOS, elige el dispositivo de entrada y comprueba que su nivel se mueve al hablar.',
+        'En los ajustes de Sonido de macOS, elige el dispositivo de entrada y comprueba que su nivel se mueve al hablar.',
       systemOther:
         'En la configuración de sonido del sistema, revisa el dispositivo de entrada y que su volumen no esté a cero.',
       replug: 'Desconecta y vuelve a conectar los auriculares USB o Bluetooth y elígelos de nuevo.',
@@ -390,7 +389,7 @@ export const es: Translation = {
     smaller: 'Más pequeño',
     larger: 'Más grande',
     reset: 'Restablecer',
-    description: (combo: string) => `Escala toda la aplicación. También con ${combo}.`,
+    description: (combo: string) => `Cambia el tamaño de toda la aplicación. También con ${combo}.`,
   },
 
   hideTaskbarField: {
@@ -764,7 +763,7 @@ export const es: Translation = {
       },
       stop: {
         title: '¿Guardar esta entrevista?',
-        body: 'La entrevista ha terminado. Su transcripción y sus sugerencias aún no están guardadas en ningún sitio.',
+        body: 'La entrevista ha terminado. Su transcripción y sus sugerencias aún no están guardadas en ninguna parte.',
         discard: 'Descartar e ir al inicio',
       },
       'mock-done': {
@@ -802,13 +801,13 @@ export const es: Translation = {
         discard: 'Cerrar sesión sin guardar',
       },
       'web-account': {
-        title: '¿Guardar el informe de tu entrevista de práctica antes de abrir tu cuenta?',
+        title: '¿Guardar el informe de la entrevista de práctica antes de abrir tu cuenta?',
         body: 'Si cambias tu contraseña en el sitio web, se cerrará la sesión de esta aplicación y se perderán este informe y tus respuestas.',
         discard: 'Abrir sin guardar',
       },
       stop: {
         title: '¿Guardar el informe de la entrevista de práctica?',
-        body: 'La entrevista ha terminado. Este informe aún no está guardado en ningún sitio.',
+        body: 'La entrevista ha terminado. Este informe aún no está guardado en ninguna parte.',
         discard: 'Descartar e ir al inicio',
       },
     },
@@ -870,10 +869,10 @@ export const es: Translation = {
     openSettings: 'Abrir Ajustes',
     screenRecording: 'Grabación de pantalla',
     screenChecking: 'Comprobando…',
-    screenNeedsRelaunch: 'Concedido: reinicia la aplicación para aplicarlo antes de empezar',
+    screenNeedsRelaunch: 'Concedido: reinicia la aplicación antes de empezar para que surta efecto',
     screenGranted: 'Acceso concedido',
     screenNotDetermined: 'Se pedirá cuando empiece la grabación',
-    screenBlocked: 'Actívalo en Ajustes del Sistema y reinicia la aplicación para aplicarlo',
+    screenBlocked: 'Actívalo en Ajustes del Sistema y reinicia la aplicación para que surta efecto',
     systemAudio: 'Audio del sistema',
     systemAudioRequired: 'Necesario para oír al entrevistador. Reproduce un tono breve y suave.',
     systemAudioChecking: 'Escuchando el tono… Si macOS lo pide, permite el acceso.',
@@ -948,11 +947,11 @@ export const es: Translation = {
         },
         hard: {
           label: 'Difícil',
-          description: 'Preguntas incisivas sobre ventajas e inconvenientes y casos límite.',
+          description: 'Preguntas incisivas sobre pros y contras, y casos límite.',
         },
       },
       languageDescription:
-        'El idioma en que pregunta el entrevistador, en que se transcribe y en que recibes los comentarios.',
+        'El idioma en el que pregunta el entrevistador, el que se transcribe y en el que recibes los comentarios.',
       estimate: (minutes: number) =>
         `Suele durar unos ${minutes} ${n(minutes, 'minuto', 'minutos')}.`,
       unlimited: 'Ilimitado con tu suscripción.',
@@ -1035,7 +1034,7 @@ export const es: Translation = {
       description:
         'Las sugerencias aparecen aquí en cuanto el entrevistador pregunta algo. Atajos útiles durante la entrevista:',
       interviewerUnheard:
-        'Te oímos a ti, pero todavía no al entrevistador. Comprueba que la llamada suena en este ordenador.',
+        'Te oímos a ti, pero todavía no al entrevistador. Comprueba que la llamada se oye en esta computadora.',
     },
   },
 
@@ -1055,15 +1054,15 @@ export const es: Translation = {
     language: {
       title: 'Entrevistas en otro idioma',
       oneSetting:
-        'Un único ajuste cubre toda la sesión: qué modelo de voz transcribe la llamada, en qué idioma se escriben las sugerencias y el idioma del informe exportado. Cámbialo con el botón de idioma de la barra de control, en la página de configuración o en la configuración de la entrevista de práctica: todos cambian lo mismo.',
+        'Un único ajuste cubre toda la sesión: qué modelo de voz transcribe la llamada, en qué idioma se escriben las sugerencias y el idioma del informe exportado. Cámbialo con el botón de idioma de la barra de control, en la página de configuración o en la ventana de inicio de la entrevista de práctica: todos cambian lo mismo.',
       supported: (count: number) => `Hay ${count} idiomas disponibles:`,
       midInterview:
         'Puedes cambiarlo durante la entrevista. Las sugerencias cambian de inmediato, desde la siguiente respuesta. El reconocimiento de voz tarda un poco más: se reconecta, así que la frase que se esté diciendo en ese momento puede quedar cortada en la transcripción.',
       textOnly:
-        'En una entrevista de práctica, un idioma marcado como «solo texto» en la configuración no tiene voz disponible: el entrevistador escribe sus preguntas en lugar de decirlas. Tú sigues respondiendo en voz alta y la puntuación no cambia.',
+        'En una entrevista de práctica, un idioma marcado como «solo texto» en la ventana de inicio no tiene voz disponible: el entrevistador escribe sus preguntas en lugar de decirlas. Tú sigues respondiendo en voz alta y la puntuación no cambia.',
       appLanguageTitle: 'La aplicación tiene su propio idioma',
       appLanguageBody:
-        'El idioma de arriba es el de la entrevista. El idioma en que está escrita la aplicación (sus botones, títulos y mensajes) es un ajuste aparte en la página de configuración, y también es lo primero que pregunta la configuración inicial. Ninguno se deduce del otro: alguien que habla ruso y se entrevista en inglés quiere la transcripción en inglés y la aplicación en ruso.',
+        'El idioma de arriba es el de la entrevista. El idioma en que está escrita la aplicación (sus botones, títulos y mensajes) es un ajuste aparte en la página de configuración, y también es lo primero que pregunta la configuración inicial. Ninguno se deduce del otro: alguien que habla ruso y hace la entrevista en inglés quiere la transcripción en inglés y la aplicación en ruso.',
     },
 
     microphone: {
@@ -1112,7 +1111,7 @@ export const es: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, hasta el ${date}`,
       daysLeft: (days: number) => `${n(days, 'Queda', 'Quedan')} ${days} ${n(days, 'día', 'días')}`,
       freePlan: 'Plan gratuito',
-      freeLeft: (duration: string) => `Te quedan ${duration} de entrevistas con el modelo Lite.`,
+      freeLeft: (duration: string) => `Aún tienes ${duration} de entrevistas con el modelo Lite.`,
       freeUsedUp: 'No te queda tiempo gratis. Suscríbete para seguir con tus entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1202,7 +1201,8 @@ export const es: Translation = {
   },
 
   trialNotice: {
-    freeTierLead: 'Plan gratuito: 15 minutos de entrevistas con todas las funciones en el modelo ',
+    freeTierLead:
+      'Plan gratuito: 15 minutos de entrevistas, con todas las funciones, usando el modelo ',
     freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Suscríbete para tener entrevistas ilimitadas con el modelo ',

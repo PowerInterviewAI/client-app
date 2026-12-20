@@ -389,7 +389,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     stealthSignedOut: 'Debes iniciar sesión para usar el modo sigiloso.',
     stealthDuringMock:
-      'El modo sigiloso está desactivado durante una entrevista de práctica. Es una práctica, no una llamada real.',
+      'El modo sigiloso está desactivado durante una entrevista de práctica. Aquí solo practicas, no es una llamada real.',
     stealthNotRunning: 'El modo sigiloso solo está disponible durante una entrevista en directo.',
     stealthOpacityOnly:
       'Este atajo ajusta la opacidad del modo sigiloso. Fuera de él, usa el control de opacidad de la barra.',
