@@ -59,7 +59,7 @@ const SENTENCES: Record<Exclude<Language, NoSentenceLanguage>, string> = {
   [Language.Japanese]: 'もしもし、聞こえますか？',
   [Language.Korean]: '안녕하세요, 제 목소리 들리세요?',
   [Language.Chinese]: '你好，能听到我说话吗？',
-  [Language.Vietnamese]: 'Xin chào, bạn có nghe tôi nói không?',
+  [Language.Vietnamese]: 'Xin chào, bạn có nghe rõ tôi nói không?',
   [Language.Thai]: 'สวัสดี ได้ยินเสียงไหม',
   [Language.Indonesian]: 'Halo, apakah Anda bisa mendengar saya?',
   [Language.Arabic]: 'مرحبا، هل تسمعني جيدا؟',
@@ -105,15 +105,15 @@ const SENTENCES: Record<Exclude<Language, NoSentenceLanguage>, string> = {
   [Language.Sinhala]: 'ආයුබෝවන්, මගේ කටහඬ ඇහෙනවාද?',
   [Language.Slovak]: 'Dobrý deň, počujete ma?',
   [Language.Slovenian]: 'Pozdravljeni, ali me dobro slišite?',
-  [Language.Swahili]: 'Habari, unaweza kunisikia vizuri?',
-  [Language.Tagalog]: 'Kumusta, naririnig mo ba ako?',
+  [Language.Swahili]: 'Habari, unanisikia vizuri?',
+  [Language.Tagalog]: 'Hello, naririnig mo ba ako?',
   [Language.Tamil]: 'வணக்கம், என் குரல் கேட்கிறதா?',
   [Language.Telugu]: 'నమస్కారం, నా మాట వినిపిస్తోందా?',
   [Language.Urdu]: 'السلام علیکم، کیا آپ مجھے سن سکتے ہیں؟',
   [Language.Uzbek]: 'Salom, meni yaxshi eshityapsizmi?',
   [Language.Welsh]: 'Helo, allwch chi fy nghlywed i?',
-  [Language.Yoruba]: 'Ẹ n lẹ, ṣe ẹ n gbọ mi?',
-  [Language.Zulu]: 'Sawubona, uyakwazi ukungizwa kahle?',
+  [Language.Yoruba]: 'Ẹ ǹlẹ́, ṣé ẹ ń gbọ́ mi?',
+  [Language.Zulu]: 'Sawubona, uyangizwa kahle?',
 };
 
 /** The sentence to read, or null where any sentence in the language will do. */
