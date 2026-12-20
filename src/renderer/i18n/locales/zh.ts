@@ -634,7 +634,7 @@ export const zh: Translation = {
       `${new Date(ms).toLocaleDateString('zh-CN')} ${new Date(ms).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`,
     unlimitedUntil: (date: string) => `不限时长，有效期至 ${date}`,
     endsIn: (days: number) => `${days} 天后到期`,
-    freeLeft: (availableTime: string) => `免费剩余 ${availableTime}`,
+    freeLeft: (availableTime: string) => `免费剩余：${availableTime}`,
     duration: (hours: number, minutes: number) => {
       const parts: string[] = [];
       if (hours) parts.push(`${hours} 小时`);
@@ -1040,7 +1040,7 @@ export const zh: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}：有效期至 ${date}`,
       daysLeft: (days: number) => `剩余 ${days} 天`,
       freePlan: '免费套餐',
-      freeLeft: (duration: string) => `还可使用 Lite 模型面试 ${duration}。`,
+      freeLeft: (duration: string) => `Lite 模型面试时长剩余：${duration}。`,
       freeUsedUp: '免费时长已用完。订阅后可继续面试。',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
