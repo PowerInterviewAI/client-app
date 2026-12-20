@@ -701,13 +701,13 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: '重置码发送失败',
       invalidResetCode: '重置码无效或已过期',
       resetFailed: '密码重置失败',
-      tooManyAttempts: '尝试次数过多。请等待一分钟后重试。',
+      tooManyAttempts: '尝试次数过多，请等一分钟后再试。',
       savedPasswordRejected: '已保存的密码无效。如果你在网站上修改过密码，请输入新密码。',
     },
 
     accountErrors: {
-      fetchFailed: '获取账户失败',
-      updateFailed: '更新账户失败',
+      fetchFailed: '获取账户信息失败',
+      updateFailed: '更新账户信息失败',
       onboardingFailed: '保存设置失败',
       migrateFailed: '迁移本地设置失败',
       loadConfigFailed: '加载设置失败',
@@ -727,7 +727,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       generateFailed: '生成回答失败。',
       cannotReachServer: '无法连接服务器。请检查网络连接后重试。',
       responseTimedOut: '响应超时，请重试。',
-      emptyResponse: '模型返回了空回答。',
+      emptyResponse: '模型返回了空内容。',
     },
 
     mockErrors: {
@@ -736,16 +736,16 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       firstQuestionFailedWith: (reason: string) => `无法生成第一道题：${reason}`,
       startFailed: '启动模拟面试失败',
       nothingRecorded:
-        '面试结束时没有录到任何内容。请检查是否选择了正确的麦克风且未静音，然后重试。',
+        '面试已结束，但没有录到任何内容。请确认选择了正确的麦克风且未静音，然后重试。',
       endedBeforeScoring: '面试在评分完成前就结束了。',
       notEnoughCredits: '免费时长已用完',
     },
 
     actionNames: {
       screenshotCapture: '截图',
-      captureSuggestion: '按需建议生成',
+      captureSuggestion: '生成按需建议',
     },
-    actionBlocked: (runningAction: string) => `${runningAction}正在进行中，请稍后再试。`,
+    actionBlocked: (runningAction: string) => `正在${runningAction}，请稍后再试。`,
 
     stealthSignedOut: '需要登录才能使用隐身模式。',
     stealthDuringMock: '模拟面试期间隐身模式不可用。这是练习，不是真实通话。',
@@ -753,7 +753,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthOpacityOnly:
       '此快捷键用于设置隐身模式的不透明度。非隐身模式下，请使用控制栏上的不透明度控件。',
 
-    saveTranscriptTitle: '保存转录',
+    saveTranscriptTitle: '保存转录文本',
     saveMockReportTitle: '保存模拟面试报告',
     markdownFilter: 'Markdown',
     wordFilter: 'Word 文档',
