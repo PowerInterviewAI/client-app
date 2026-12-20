@@ -17,15 +17,16 @@ const INTL_TAG: Record<string, string> = {
  * A sentence needs the reader's word for the language: "Di algo en inglés", "Sprichst du
  * Englisch?". The endonym (`English`, `日本語`) is right on a chip or in a picker, where it is a
  * name the speaker recognises, and wrong mid-sentence, where it reads as a foreign word with the
- * wrong case and gender. When the runtime has no name for the code, an English UI falls back to
- * the English name and any other to the endonym.
+ * wrong case and gender. An English UI uses the picker's own English name, since CLDR's differs for
+ * several codes ("Filipino" for Tagalog, plain "Kurdish" for Northern Kurdish). Falls back to the
+ * endonym when the runtime has no name for the code.
  */
 export function languageNameIn(
   code: string,
   uiLanguage: UiLanguage,
   option: { name: string; nativeName: string }
 ): string {
-  const fallback = uiLanguage === UiLanguage.English ? option.name : option.nativeName;
+  if (uiLanguage === UiLanguage.English) return option.name;
   const tag = INTL_TAG[code] ?? code;
   try {
     // `fallback: 'none'` rather than comparing the result with the code: Electron's trimmed ICU
@@ -35,8 +36,8 @@ export function languageNameIn(
       type: 'language',
       fallback: 'none',
     }).of(tag);
-    return name || fallback;
+    return name || option.nativeName;
   } catch {
-    return fallback;
+    return option.nativeName;
   }
 }
