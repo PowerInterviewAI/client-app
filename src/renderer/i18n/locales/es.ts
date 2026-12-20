@@ -828,7 +828,7 @@ export const es: Translation = {
       'Quien vea lo que compartes o grabas ve la aplicación, también en modo sigiloso.',
     limitedTitle: 'En macOS la ocultación es limitada',
     limitedDescription:
-      'En macOS, las grabadoras recientes y algunas aplicaciones de reuniones aún la ven.',
+      'En macOS, las grabadoras recientes y algunas aplicaciones de reuniones aún pueden ver la ventana.',
     hideIcon: 'Ocultar icono',
     taskbarVisibleTitle: 'Tu barra de tareas muestra el icono de la aplicación',
     dockVisibleTitle: 'Tu Dock muestra el icono de la aplicación',
@@ -956,7 +956,7 @@ export const es: Translation = {
         `Suele durar unos ${minutes} ${n(minutes, 'minuto', 'minutos')}.`,
       unlimited: 'Ilimitado con tu suscripción.',
       covers: (minutes: number) =>
-        `Tu tiempo gratis cubre unos ${minutes} ${n(minutes, 'minuto', 'minutos')}.`,
+        `Tu tiempo gratis cubre ${n(minutes, 'alrededor de', 'unos')} ${minutes} ${n(minutes, 'minuto', 'minutos')}.`,
       endsEarly:
         'La sesión termina cuando se acaba tu tiempo gratis, y aun así recibes tu informe.',
     },
@@ -1034,7 +1034,7 @@ export const es: Translation = {
       description:
         'Las sugerencias aparecen aquí en cuanto el entrevistador pregunta algo. Atajos útiles durante la entrevista:',
       interviewerUnheard:
-        'Te oímos a ti, pero todavía no al entrevistador. Comprueba que la llamada se oye en esta computadora.',
+        'Te oímos a ti, pero todavía no al entrevistador. Comprueba que la llamada se oye en este equipo.',
     },
   },
 
@@ -1111,7 +1111,8 @@ export const es: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, hasta el ${date}`,
       daysLeft: (days: number) => `${n(days, 'Queda', 'Quedan')} ${days} ${n(days, 'día', 'días')}`,
       freePlan: 'Plan gratuito',
-      freeLeft: (duration: string) => `Aún tienes ${duration} de entrevistas con el modelo Lite.`,
+      freeLeft: (duration: string) =>
+        `Tiempo de entrevista restante con el modelo Lite: ${duration}.`,
       freeUsedUp: 'No te queda tiempo gratis. Suscríbete para seguir con tus entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1185,7 +1186,7 @@ export const es: Translation = {
     replaced: 'Entrevista terminada: se inició otra en esta cuenta',
     replacedHint: 'Una cuenta solo puede tener una entrevista a la vez.',
     lowBalance: (minutes: number) =>
-      `Te ${n(minutes, 'queda', 'quedan')} unos ${minutes} ${n(minutes, 'minuto', 'minutos')} de tiempo gratis`,
+      `Te ${n(minutes, 'queda alrededor de', 'quedan unos')} ${minutes} ${n(minutes, 'minuto', 'minutos')} de tiempo gratis`,
     lowBalanceHint: 'La sesión termina cuando se acaba tu tiempo gratis.',
     tooLowHint:
       'Una sesión necesita al menos un minuto. Suscríbete para tener entrevistas ilimitadas con el modelo Max.',
