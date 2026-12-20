@@ -82,13 +82,13 @@ export const ko: Translation = {
       '계정에 연결할 수 없습니다. 연결이 돌아올 때까지 여기에 입력한 내용은 저장되지 않습니다.',
 
     skip: '지금은 건너뛰기',
-    skipTooltip: '나중에 설정 화면에서 초기 설정을 다시 진행할 수 있습니다',
+    skipTooltip: '나중에 설정 화면의 “설정 가이드”에서 다시 진행할 수 있습니다',
 
     allSet: '모든 준비가 끝났습니다',
     profileNotSavedOnSkip:
       '초기 설정을 건너뛰었지만 프로필은 저장되지 않았습니다. 계정 화면에서 다시 시도하세요.',
     completionNotRecorded:
-      '초기 설정을 건너뛰었지만 이를 기록하지 못했습니다. 다음에 다시 안내될 수 있습니다.',
+      '초기 설정을 건너뛴 것을 기록하지 못했습니다. 다음에 다시 안내될 수 있습니다.',
     saveProfileFailed: '프로필을 저장하지 못했습니다',
     finishFailed: '설정을 저장하지 못했습니다. 연결을 확인하고 다시 시도하세요.',
   },
@@ -266,7 +266,7 @@ export const ko: Translation = {
     profilePlaceholder:
       '이력서, LinkedIn 프로필 또는 짧은 자기소개를 붙여 넣으세요. 제안은 이 내용을 바탕으로 작성되므로 자세할수록 회원님다운 답변이 나옵니다.',
     context: '배경 정보',
-    contextKinds: '채용 공고, 대화 기록, 자기소개서 등',
+    contextKinds: '채용 공고, 이전 대화 내용, 자기소개서 등',
     contextPlaceholder: '채용 공고, 직무 요건 등 준비 중인 면접에 관한 내용을 붙여 넣으세요.',
     limitReached: (max: number) =>
       `글자 수 제한(${max.toLocaleString('ko-KR')}자)에 도달했습니다. 초과한 내용은 추가되지 않았습니다.`,
@@ -321,7 +321,7 @@ export const ko: Translation = {
     startInterview: '면접 시작',
     change: '변경',
     sayAnything: (language: string) =>
-      `${language}(으)로 아무 말이나 해 주세요. 짧은 자기소개도 좋습니다.`,
+      `면접 언어(${language})로 아무 말이나 해 주세요. 짧은 자기소개도 좋습니다.`,
     passed: '목소리가 잘 들립니다',
     noSound: '이 마이크에서 소리가 들어오지 않습니다.',
     noWords:
@@ -342,9 +342,11 @@ export const ko: Translation = {
       pickOther:
         '위에서 다른 마이크를 선택하세요. 보통 헤드셋 이름이 붙은 마이크입니다. 말할 때 막대가 움직이는지 확인하세요.',
       unmute: '헤드셋이나 마이크가 스위치나 버튼으로 음소거되어 있지 않은지 확인하세요.',
-      systemWindows: 'Windows 소리 설정에서 입력 장치를 확인하고 볼륨이 0이 아닌지 확인하세요.',
+      systemWindows:
+        'Windows 소리 설정에서 입력 장치를 확인하고, 볼륨이 0으로 되어 있지 않은지 살펴보세요.',
       systemMac: 'macOS 사운드 설정에서 입력 장치를 선택하고 말할 때 레벨이 움직이는지 확인하세요.',
-      systemOther: '시스템 소리 설정에서 입력 장치를 확인하고 볼륨이 0이 아닌지 확인하세요.',
+      systemOther:
+        '시스템 소리 설정에서 입력 장치를 확인하고, 볼륨이 0으로 되어 있지 않은지 살펴보세요.',
       replug: 'USB 또는 블루투스 헤드셋을 뽑았다가 다시 연결한 다음 다시 선택하세요.',
       openSettings: '소리 설정 열기',
     },
@@ -390,7 +392,7 @@ export const ko: Translation = {
   liveOpacityField: {
     label: '실시간 면접 불투명도',
     description: (combo: string) =>
-      `실시간 면접 중 창이 얼마나 비쳐 보이는지 정합니다. 스텔스 모드는 별도의 단계를 쓰며 ${combo} 키로 바꿉니다.`,
+      `실시간 면접 중 창이 비쳐 보이는 정도입니다. 스텔스 모드는 불투명도를 따로 쓰며 ${combo} 키로 단계를 바꿉니다.`,
     lower: '더 투명하게',
     higher: '더 불투명하게',
     current: (value: string) => `실시간 면접 불투명도: ${value}`,
@@ -428,13 +430,13 @@ export const ko: Translation = {
           '어시스턴트를 중지하고 스텔스 모드를 종료합니다. 모의 면접에서는 종료하기 전에 확인합니다.',
       },
       ToggleStealth: {
-        title: '스텔스 모드 전환',
+        title: '스텔스 모드 켜기/끄기',
         description:
           '실시간 면접 중 창을 클릭이 통과하는 오버레이로 바꾸고 작업 표시줄에서 숨깁니다. 같은 키를 누르면 다시 나타납니다.',
       },
       StealthOpacity: {
         title: '스텔스 모드 불투명도',
-        description: '스텔스 모드에서 창 불투명도를 전환합니다',
+        description: '스텔스 모드의 창 불투명도를 단계별로 바꿉니다',
       },
       ToggleSuggestionMode: {
         title: '힌트형 / 문장형',
@@ -709,8 +711,8 @@ export const ko: Translation = {
   saveHistory: {
     saveAsWord: 'Word로 저장',
     saveAsMarkdown: 'Markdown으로 저장',
-    formatHintLive: '공유하거나 인쇄하려면 Word, 일반 텍스트로 보관하려면 Markdown.',
-    formatHintMock: '공유하거나 인쇄하려면 Word, 메모와 함께 보관하려면 Markdown.',
+    formatHintLive: '공유하거나 인쇄하려면 Word를, 일반 텍스트로 보관하려면 Markdown을 선택하세요.',
+    formatHintMock: '공유하거나 인쇄하려면 Word를, 메모와 함께 보관하려면 Markdown을 선택하세요.',
     exportFailed: '면접을 내보내지 못했습니다',
 
     live: {
@@ -794,7 +796,7 @@ export const ko: Translation = {
     hide: '창 숨기기',
     capturableLabel: '캡처에 보임',
     capturableHint:
-      '화면 공유와 녹화에서 이 창이 보입니다. 숨기려면 설정에서 "화면 캡처에서 창 숨기기"를 켜세요.',
+      '화면 공유와 녹화에서 이 창이 보입니다. 숨기려면 설정에서 “화면 캡처에서 창 숨기기”를 켜세요.',
     limitedLabel: '캡처에 일부 보임',
     limitedHint:
       '대부분의 캡처에서는 숨겨지지만, macOS에서는 최신 녹화 앱과 일부 회의 앱에서 이 창이 보일 수 있습니다.',
@@ -925,7 +927,7 @@ export const ko: Translation = {
       },
       languageDescription: '면접관이 질문하고, 음성을 인식하고, 피드백을 작성하는 언어입니다.',
       estimate: (minutes: number) => `보통 약 ${minutes}분 걸립니다.`,
-      unlimited: '구독 중이라 무제한입니다.',
+      unlimited: '구독 중이므로 시간 제한이 없습니다.',
       covers: (minutes: number) => `무료 시간으로 약 ${minutes}분을 사용할 수 있습니다.`,
       endsEarly: '무료 시간이 다 되면 세션이 끝나지만, 리포트는 그대로 받을 수 있습니다.',
     },
@@ -1098,7 +1100,7 @@ export const ko: Translation = {
       prepaid: '암호화폐로 한 번 결제합니다. 이용권은 자동으로 갱신되지 않습니다.',
       refundPrompt: '환불이 필요하신가요?',
       refundContact: '지원팀에 문의',
-      extends: '구독이 활성 상태입니다. 새 이용권의 기간은 현재 종료일 이후에 추가됩니다.',
+      extends: '새 이용권을 구매하면 현재 종료일 다음부터 기간이 추가됩니다.',
       buy: '선택',
     },
 
@@ -1153,14 +1155,14 @@ export const ko: Translation = {
     endingSoonHint:
       '무제한 면접을 이어 가려면 이용권을 하나 더 구매하세요. 기간은 현재 종료일 이후에 추가됩니다.',
     ended: '구독이 끝났습니다',
-    endedHint: '이제 면접은 Lite 모델에서 무료 시간을 사용합니다.',
+    endedHint: '이제 면접은 남은 무료 시간 동안 Lite 모델로 진행됩니다.',
   },
 
   trialNotice: {
     freeTierLead: '무료 요금제: ',
     freeTier: 'Lite',
     freeTierTail: ' 모델로 모든 기능을 15분간 이용.',
-    sotaLead: '구독하면 ',
+    sotaLead: '구독 시 ',
     sota: 'Max',
     sotaTail: ' 모델로 무제한 면접.',
   },

@@ -924,7 +924,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     stealthSignedOut: '스텔스 모드를 사용하려면 로그인해야 합니다.',
     stealthDuringMock:
-      '모의 면접 중에는 스텔스 모드가 꺼집니다. 실제 통화가 아니라 연습이기 때문입니다.',
+      '모의 면접 중에는 스텔스 모드를 사용할 수 없습니다. 실제 통화가 아니라 연습이기 때문입니다.',
     stealthNotRunning: '스텔스 모드는 실시간 면접 중에만 사용할 수 있습니다.',
     stealthOpacityOnly:
       '이 단축키는 스텔스 모드의 불투명도를 설정합니다. 스텔스 모드가 아닐 때는 컨트롤 바의 불투명도 조절을 사용하세요.',
