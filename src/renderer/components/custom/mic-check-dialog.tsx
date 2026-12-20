@@ -36,9 +36,10 @@ import { defaultMicrophoneName, useAudioInputDevices } from '@/hooks/use-audio-d
 import { useAudioInputDevice } from '@/hooks/use-audio-input-device';
 import { useConfigStore } from '@/hooks/use-config-store';
 import { type MicCheckKind, useMicCheck } from '@/hooks/use-mic-check';
-import { useT } from '@/i18n';
+import { useT, useUiLanguageCode } from '@/i18n';
 import { nextMicCheckKey } from '@/lib/audio-devices';
 import { isMac, isWindows } from '@/lib/consts';
+import { languageNameIn } from '@/lib/language-name';
 import { heardWords, matchedParts } from '@/lib/mic-check-match';
 import { systemWideCancellerUsable } from '@/lib/system-audio';
 import { cn, getElectron } from '@/lib/utils';
@@ -135,7 +136,10 @@ export default function MicCheckDialog({
 
   const languageOption = getLanguageOption(config?.language);
   const language = languageOption.code;
-  const languageName = languageOption.nativeName;
+  // The chip shows the endonym, a name the speaker recognises; sentences use the reader's own
+  // word for the language, which is the one that takes the sentence's case and gender.
+  const uiLanguage = useUiLanguageCode();
+  const languageName = languageNameIn(language, uiLanguage, languageOption);
 
   const check = useMicCheck({
     open: open && ready,
@@ -533,7 +537,7 @@ export default function MicCheckDialog({
                 <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
                   <Languages className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="sr-only">{t.languageField.label}: </span>
-                  <span dir="auto">{languageName}</span>
+                  <span dir="auto">{languageOption.nativeName}</span>
                 </span>
                 <Button
                   size="sm"

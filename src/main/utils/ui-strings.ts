@@ -231,11 +231,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
   [UiLanguage.Russian]: {
     placeholderQuestion: 'Здесь будут вопросы интервьюера',
-    placeholderLiveAnswer: 'Здесь в реальном времени будут появляться подсказки с ответами',
+    placeholderLiveAnswer: 'Здесь в реальном времени появятся предлагаемые ответы',
     placeholderActionAnswer:
       'Здесь будут подсказки по запросу: например, вариант ответа, решение задачи по программированию, описание схемы и так далее.',
 
-    sessionExpired: 'Сессия истекла, войдите заново.',
+    sessionExpired: 'Сессия истекла. Войдите снова.',
 
     authErrors: {
       sendCodeFailed: 'Не удалось отправить код подтверждения',
@@ -262,7 +262,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     transportErrors: {
       timedOut: 'Время ожидания запроса истекло',
-      networkFailed: 'Сетевой запрос не удался',
+      networkFailed: 'Ошибка сетевого запроса',
     },
 
     paymentErrors: {
@@ -279,13 +279,13 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     mockErrors: {
-      liveRunning: 'Остановите живое собеседование, прежде чем начинать пробное.',
+      liveRunning: 'Остановите живого ассистента, прежде чем начинать пробное собеседование.',
       firstQuestionFailed: 'Не удалось создать первый вопрос. Попробуйте снова.',
       firstQuestionFailedWith: (reason: string) => `Не удалось создать первый вопрос: ${reason}`,
       startFailed: 'Не удалось начать пробное собеседование',
       nothingRecorded:
-        'Собеседование закончилось, и ничего не записано. Проверьте, что выбран нужный микрофон и он не выключен, затем попробуйте снова.',
-      endedBeforeScoring: 'Собеседование завершили до того, как закончилась оценка.',
+        'Собеседование завершилось, но ничего не записалось. Проверьте, что выбран нужный микрофон и он не выключен, затем попробуйте снова.',
+      endedBeforeScoring: 'Собеседование завершено до окончания оценки.',
       notEnoughCredits: 'Бесплатное время закончилось',
     },
 
@@ -299,9 +299,9 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthSignedOut: 'Скрытый режим доступен только после входа.',
     stealthDuringMock:
       'В пробном собеседовании скрытый режим выключен. Это тренировка, а не настоящий звонок.',
-    stealthNotRunning: 'Скрытый режим доступен только во время живого собеседования.',
+    stealthNotRunning: 'Скрытый режим доступен только во время настоящего собеседования.',
     stealthOpacityOnly:
-      'Эта клавиша задаёт непрозрачность в скрытом режиме. Вне его используйте регулятор непрозрачности на панели.',
+      'Это сочетание клавиш задаёт непрозрачность в скрытом режиме. Вне его используйте регулятор непрозрачности на панели.',
 
     saveTranscriptTitle: 'Сохранить расшифровку',
     saveMockReportTitle: 'Сохранить отчёт о пробном собеседовании',
@@ -312,11 +312,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     cannotClearImages: 'Нельзя очистить снимки, пока ассистент не запущен',
     cannotCaptureScreenshot: 'Нельзя сделать снимок экрана, пока ассистент не запущен',
     maxCaptures: (max: number) =>
-      `Достигнут предел снимков экрана (${max}). Очистите их и попробуйте снова.`,
+      `Достигнут лимит снимков экрана (${max}). Удалите снимки и попробуйте снова.`,
     captureFailed: 'Не удалось сделать снимок экрана. Попробуйте ещё раз.',
     cannotGenerateSuggestion: 'Нельзя создать подсказку, пока ассистент не запущен',
     nothingToAnswer:
-      'Пока не на что отвечать. Сделайте снимок экрана или дождитесь слов интервьюера.',
+      'Пока не на что отвечать. Сделайте снимок экрана или дождитесь, пока заговорит интервьюер.',
   },
 
   [UiLanguage.Spanish]: {
@@ -352,7 +352,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     transportErrors: {
       timedOut: 'La solicitud tardó demasiado',
-      networkFailed: 'La solicitud de red falló',
+      networkFailed: 'Falló la conexión de red',
     },
 
     paymentErrors: {
@@ -389,7 +389,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     stealthSignedOut: 'Debes iniciar sesión para usar el modo sigiloso.',
     stealthDuringMock:
-      'El modo sigiloso está desactivado durante una entrevista de práctica. Esto es práctica, no una llamada real.',
+      'El modo sigiloso está desactivado durante una entrevista de práctica. Aquí solo practicas, no es una llamada real.',
     stealthNotRunning: 'El modo sigiloso solo está disponible durante una entrevista en directo.',
     stealthOpacityOnly:
       'Este atajo ajusta la opacidad del modo sigiloso. Fuera de él, usa el control de opacidad de la barra.',
@@ -436,7 +436,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     accountErrors: {
-      fetchFailed: 'Não foi possível obter a conta',
+      fetchFailed: 'Não foi possível carregar a conta',
       updateFailed: 'Não foi possível atualizar a conta',
       onboardingFailed: 'Não foi possível salvar a configuração',
       migrateFailed: 'Não foi possível migrar a configuração local',
@@ -445,7 +445,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     transportErrors: {
       timedOut: 'A solicitação demorou demais',
-      networkFailed: 'A solicitação de rede falhou',
+      networkFailed: 'Falha na conexão de rede',
     },
 
     paymentErrors: {
@@ -453,7 +453,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     suggestionErrors: {
-      tooManyRequests: 'Solicitações demais. Tente mais tarde.',
+      tooManyRequests: 'Muitas solicitações. Tente de novo mais tarde.',
       generateFailed: 'Não foi possível gerar a resposta.',
       cannotReachServer:
         'Não foi possível acessar o servidor. Verifique sua conexão e tente de novo.',
@@ -468,7 +468,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
         `Não foi possível gerar a primeira pergunta: ${reason}`,
       startFailed: 'Não foi possível iniciar a entrevista simulada',
       nothingRecorded:
-        'A entrevista terminou sem nada gravado. Verifique se o microfone certo está selecionado e se não está mudo, e tente de novo.',
+        'A entrevista terminou sem nada gravado. Verifique se o microfone certo está selecionado e se ele não está silenciado, e tente de novo.',
       endedBeforeScoring: 'A entrevista foi encerrada antes de terminar a avaliação.',
       notEnoughCredits: 'Seu tempo grátis acabou',
     },
@@ -494,10 +494,10 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     actionDuringMock: 'As sugestões sob demanda ficam indisponíveis durante a entrevista simulada.',
     cannotClearImages: 'Não é possível apagar as capturas com o assistente parado',
-    cannotCaptureScreenshot: 'Não é possível tirar captura de tela com o assistente parado',
+    cannotCaptureScreenshot: 'Não é possível tirar uma captura de tela com o assistente parado',
     maxCaptures: (max: number) => `Limite de ${max} capturas atingido. Apague-as e tente de novo.`,
     captureFailed: 'Não foi possível tirar a captura de tela. Tente de novo.',
-    cannotGenerateSuggestion: 'Não é possível gerar sugestão com o assistente parado',
+    cannotGenerateSuggestion: 'Não é possível gerar uma sugestão com o assistente parado',
     nothingToAnswer:
       'Ainda não há nada para responder. Capture a tela ou espere o entrevistador falar.',
   },
@@ -551,7 +551,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     mockErrors: {
-      liveRunning: 'Beende das Live-Interview, bevor du ein Probeinterview startest.',
+      liveRunning: 'Beende den Live-Assistenten, bevor du ein Probeinterview startest.',
       firstQuestionFailed: 'Die erste Frage konnte nicht erzeugt werden. Bitte versuche es erneut.',
       firstQuestionFailedWith: (reason: string) =>
         `Die erste Frage konnte nicht erzeugt werden: ${reason}`,
@@ -563,7 +563,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     actionNames: {
-      screenshotCapture: 'Die Bildschirmaufnahme',
+      screenshotCapture: 'Das Erstellen eines Screenshots',
       captureSuggestion: 'Das Erzeugen eines Vorschlags auf Abruf',
     },
     actionBlocked: (runningAction: string) =>
@@ -574,7 +574,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       'Im Probeinterview ist der Tarnmodus aus. Das ist Übung, kein echtes Gespräch.',
     stealthNotRunning: 'Der Tarnmodus ist nur während eines Live-Interviews verfügbar.',
     stealthOpacityOnly:
-      'Dieses Tastenkürzel stellt die Deckkraft im Tarnmodus ein. Außerhalb davon nutze den Deckkraftregler in der Leiste.',
+      'Dieses Tastenkürzel stellt die Deckkraft im Tarnmodus ein. Außerhalb des Tarnmodus nutzt du den Deckkraftregler in der Leiste.',
 
     saveTranscriptTitle: 'Transkript speichern',
     saveMockReportTitle: 'Bericht zum Probeinterview speichern',
@@ -585,11 +585,11 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     cannotClearImages: 'Screenshots können nur gelöscht werden, wenn der Assistent läuft',
     cannotCaptureScreenshot: 'Screenshots sind nur möglich, wenn der Assistent läuft',
     maxCaptures: (max: number) =>
-      `Maximal ${max} Screenshots erreicht. Lösche sie und versuche es erneut.`,
-    captureFailed: 'Screenshot fehlgeschlagen. Bitte versuche es erneut.',
+      `Mehr als ${max} Screenshots sind nicht möglich. Lösche sie und versuche es erneut.`,
+    captureFailed: 'Der Screenshot konnte nicht erstellt werden. Bitte versuche es erneut.',
     cannotGenerateSuggestion: 'Vorschläge sind nur möglich, wenn der Assistent läuft',
     nothingToAnswer:
-      'Noch nichts zu beantworten. Mach einen Screenshot oder warte, bis der Interviewer spricht.',
+      'Noch nichts zu beantworten. Erstelle einen Screenshot oder warte, bis der Interviewer spricht.',
   },
 
   [UiLanguage.French]: {
@@ -641,13 +641,13 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     mockErrors: {
-      liveRunning: 'Arrêtez l’entretien en direct avant de démarrer un entretien d’entraînement.',
+      liveRunning: 'Arrêtez l’assistant en direct avant de démarrer un entretien d’entraînement.',
       firstQuestionFailed: 'Impossible de générer la première question. Veuillez réessayer.',
       firstQuestionFailedWith: (reason: string) =>
         `Impossible de générer la première question : ${reason}`,
       startFailed: 'Impossible de démarrer l’entretien d’entraînement',
       nothingRecorded:
-        'L’entretien s’est terminé sans aucun enregistrement. Vérifiez que le bon micro est sélectionné et qu’il n’est pas coupé, puis réessayez.',
+        'L’entretien s’est terminé sans que rien n’ait été enregistré. Vérifiez que le bon micro est sélectionné et qu’il n’est pas coupé, puis réessayez.',
       endedBeforeScoring: 'L’entretien a été arrêté avant la fin de la notation.',
       notEnoughCredits: 'Temps gratuit épuisé',
     },
@@ -659,12 +659,12 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     actionBlocked: (runningAction: string) =>
       `${runningAction} est en cours. Réessayez un peu plus tard.`,
 
-    stealthSignedOut: 'Vous devez être connecté pour utiliser le mode furtif.',
+    stealthSignedOut: 'Connectez-vous pour utiliser le mode furtif.',
     stealthDuringMock:
       'Le mode furtif est désactivé pendant un entretien d’entraînement. C’est un entraînement, pas un vrai appel.',
     stealthNotRunning: 'Le mode furtif n’est disponible que pendant un entretien en direct.',
     stealthOpacityOnly:
-      'Ce raccourci règle l’opacité du mode furtif. En dehors, utilisez le réglage d’opacité de la barre.',
+      'Ce raccourci règle l’opacité du mode furtif. Hors du mode furtif, utilisez le réglage d’opacité de la barre de contrôle.',
 
     saveTranscriptTitle: 'Enregistrer la transcription',
     saveMockReportTitle: 'Enregistrer le rapport de l’entretien d’entraînement',
@@ -701,13 +701,13 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       sendResetCodeFailed: '重置码发送失败',
       invalidResetCode: '重置码无效或已过期',
       resetFailed: '密码重置失败',
-      tooManyAttempts: '尝试次数过多。请等待一分钟后重试。',
+      tooManyAttempts: '尝试次数过多，请等一分钟后再试。',
       savedPasswordRejected: '已保存的密码无效。如果你在网站上修改过密码，请输入新密码。',
     },
 
     accountErrors: {
-      fetchFailed: '获取账户失败',
-      updateFailed: '更新账户失败',
+      fetchFailed: '获取账户信息失败',
+      updateFailed: '更新账户信息失败',
       onboardingFailed: '保存设置失败',
       migrateFailed: '迁移本地设置失败',
       loadConfigFailed: '加载设置失败',
@@ -727,25 +727,25 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       generateFailed: '生成回答失败。',
       cannotReachServer: '无法连接服务器。请检查网络连接后重试。',
       responseTimedOut: '响应超时，请重试。',
-      emptyResponse: '模型返回了空回答。',
+      emptyResponse: '模型返回了空内容。',
     },
 
     mockErrors: {
-      liveRunning: '请先停止实时面试，再开始模拟面试。',
+      liveRunning: '请先停止实时助手，再开始模拟面试。',
       firstQuestionFailed: '生成第一道题失败，请重试。',
       firstQuestionFailedWith: (reason: string) => `无法生成第一道题：${reason}`,
       startFailed: '启动模拟面试失败',
       nothingRecorded:
-        '面试结束时没有录到任何内容。请检查是否选择了正确的麦克风且未静音，然后重试。',
+        '面试已结束，但没有录到任何内容。请确认选择了正确的麦克风且未静音，然后重试。',
       endedBeforeScoring: '面试在评分完成前就结束了。',
       notEnoughCredits: '免费时长已用完',
     },
 
     actionNames: {
       screenshotCapture: '截图',
-      captureSuggestion: '按需建议生成',
+      captureSuggestion: '生成按需建议',
     },
-    actionBlocked: (runningAction: string) => `${runningAction}正在进行中，请稍后再试。`,
+    actionBlocked: (runningAction: string) => `正在${runningAction}，请稍后再试。`,
 
     stealthSignedOut: '需要登录才能使用隐身模式。',
     stealthDuringMock: '模拟面试期间隐身模式不可用。这是练习，不是真实通话。',
@@ -753,7 +753,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     stealthOpacityOnly:
       '此快捷键用于设置隐身模式的不透明度。非隐身模式下，请使用控制栏上的不透明度控件。',
 
-    saveTranscriptTitle: '保存转录',
+    saveTranscriptTitle: '保存转录文本',
     saveMockReportTitle: '保存模拟面试报告',
     markdownFilter: 'Markdown',
     wordFilter: 'Word 文档',
@@ -816,12 +816,12 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     mockErrors: {
-      liveRunning: '模擬面接を始める前にライブ面接を停止してください。',
+      liveRunning: '模擬面接を開始する前にライブアシスタントを停止してください。',
       firstQuestionFailed: '最初の質問を生成できませんでした。もう一度お試しください。',
       firstQuestionFailedWith: (reason: string) => `最初の質問を生成できませんでした：${reason}`,
       startFailed: '模擬面接を開始できませんでした',
       nothingRecorded:
-        '何も録音されないまま面接が終了しました。正しいマイクが選択され、ミュートになっていないか確認してから、もう一度お試しください。',
+        '何も記録されないまま面接が終了しました。正しいマイクが選択され、ミュートになっていないか確認してから、もう一度お試しください。',
       endedBeforeScoring: '採点が終わる前に面接が終了しました。',
       notEnoughCredits: '無料時間を使い切りました',
     },
@@ -835,10 +835,10 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     stealthSignedOut: 'ステルスモードを使うにはログインが必要です。',
     stealthDuringMock:
-      '模擬面接中はステルスモードを使用できません。これは練習で、本番の通話ではありません。',
+      '模擬面接は練習用のため、ステルスモードは使用できません。',
     stealthNotRunning: 'ステルスモードはライブ面接中のみ使用できます。',
     stealthOpacityOnly:
-      'このショートカットはステルスモードの不透明度を設定します。ステルスモード以外では、バーの不透明度コントロールを使ってください。',
+      'このショートカットはステルスモードの不透明度を設定します。ステルスモード以外では、コントロールバーの不透明度設定を使ってください。',
 
     saveTranscriptTitle: '文字起こしを保存',
     saveMockReportTitle: '模擬面接レポートを保存',
@@ -882,7 +882,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     accountErrors: {
       fetchFailed: '계정을 가져오지 못했습니다',
       updateFailed: '계정을 업데이트하지 못했습니다',
-      onboardingFailed: '설정을 저장하지 못했습니다',
+      onboardingFailed: '초기 설정을 저장하지 못했습니다',
       migrateFailed: '로컬 설정을 옮기지 못했습니다',
       loadConfigFailed: '설정을 불러오지 못했습니다',
     },
@@ -920,16 +920,16 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       captureSuggestion: '요청형 제안 생성',
     },
     actionBlocked: (runningAction: string) =>
-      `${runningAction}이(가) 진행 중입니다. 잠시 후 다시 시도하세요.`,
+      `${runningAction} 작업이 진행 중입니다. 잠시 후 다시 시도하세요.`,
 
     stealthSignedOut: '스텔스 모드를 사용하려면 로그인해야 합니다.',
     stealthDuringMock:
-      '모의 면접 중에는 스텔스 모드가 꺼집니다. 실제 통화가 아니라 연습이기 때문입니다.',
+      '모의 면접 중에는 스텔스 모드를 사용할 수 없습니다. 실제 통화가 아니라 연습이기 때문입니다.',
     stealthNotRunning: '스텔스 모드는 실시간 면접 중에만 사용할 수 있습니다.',
     stealthOpacityOnly:
-      '이 단축키는 스텔스 모드의 불투명도를 설정합니다. 스텔스 모드가 아닐 때는 바의 불투명도 조절을 사용하세요.',
+      '이 단축키는 스텔스 모드의 불투명도를 설정합니다. 스텔스 모드가 아닐 때는 컨트롤 바의 불투명도 조절을 사용하세요.',
 
-    saveTranscriptTitle: '전사 저장',
+    saveTranscriptTitle: '대화 기록 저장',
     saveMockReportTitle: '모의 면접 리포트 저장',
     markdownFilter: 'Markdown',
     wordFilter: 'Word 문서',

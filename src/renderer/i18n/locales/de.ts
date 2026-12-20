@@ -48,7 +48,7 @@ export const de: Translation = {
       },
       context: {
         label: 'Stellenkontext',
-        title: 'Wofür ist das Interview?',
+        title: 'Für welche Stelle ist das Interview?',
         description:
           'Optional. Füge die Stellenbeschreibung ein, damit die Antworten zur Rolle passen.',
       },
@@ -85,11 +85,11 @@ export const de: Translation = {
       'Dein Konto ist nicht erreichbar. Was du hier eingibst, kann erst gespeichert werden, wenn es wieder da ist.',
 
     skip: 'Vorerst überspringen',
-    skipTooltip: 'Du kannst die Einrichtung später unter Einstellungen erneut starten',
+    skipTooltip: 'Du kannst die Einrichtung später in den Einstellungen erneut starten',
 
     allSet: 'Alles bereit',
     profileNotSavedOnSkip:
-      'Einrichtung übersprungen, aber dein Profil wurde nicht gespeichert. Versuche es unter Konto erneut.',
+      'Einrichtung übersprungen, aber dein Profil wurde nicht gespeichert. Versuche es auf der Kontoseite erneut.',
     completionNotRecorded:
       'Einrichtung übersprungen, aber das konnten wir nicht speichern. Sie wird eventuell erneut angeboten.',
     saveProfileFailed: 'Dein Profil konnte nicht gespeichert werden',
@@ -101,7 +101,7 @@ export const de: Translation = {
     title: 'Einstellungen',
     sections: {
       general: 'Allgemein',
-      interview: 'Vorstellungsgespräch',
+      interview: 'Interviews',
       display: 'Anzeige',
       window: 'Fenster & Datenschutz',
       help: 'Hilfe',
@@ -142,7 +142,7 @@ export const de: Translation = {
       submit: 'Anmelden',
       submitting: 'Anmeldung läuft…',
       rememberMe: 'Angemeldet bleiben',
-      noAccount: 'Noch kein Konto? Erstelle eins.',
+      noAccount: 'Noch kein Konto? Jetzt erstellen',
       forgotPassword: 'Passwort vergessen?',
     },
 
@@ -151,7 +151,7 @@ export const de: Translation = {
       description: (appName: string) => `Registriere ein neues Konto für ${appName}`,
       sendCode: 'Code senden',
       sending: 'Wird gesendet…',
-      haveAccount: 'Schon ein Konto? Einfach anmelden',
+      haveAccount: 'Schon ein Konto? Jetzt anmelden',
       codeNotice: (email: string) =>
         `Falls ${email} noch kein Konto hat, haben wir einen Bestätigungscode dorthin geschickt. Füge ihn unten ein. Falls doch, haben wir stattdessen eine Anleitung zur Anmeldung geschickt. Nach einer Minute noch nichts da? Sieh im Spam- oder Junk-Ordner nach.`,
       verify: 'Bestätigen',
@@ -164,7 +164,7 @@ export const de: Translation = {
       creating: 'Wird erstellt…',
       sendCodeFailed: 'Bestätigungscode konnte nicht gesendet werden. Bitte versuche es erneut.',
       invalidCode: 'Ungültiger oder abgelaufener Bestätigungscode.',
-      succeeded: 'Registrierung erfolgreich! Bitte melde dich an.',
+      succeeded: 'Konto erstellt. Bitte melde dich an.',
       failed: 'Registrierung fehlgeschlagen. Bitte versuche es erneut.',
     },
 
@@ -227,7 +227,7 @@ export const de: Translation = {
         'Auf diesem Server noch nicht verfügbar. Aktualisiere die App oder versuche es später.',
       liveRunning:
         'Beende zuerst den Live-Assistenten - beide können sich das Mikrofon nicht teilen.',
-      unaffordable: 'Nicht genug Gratiszeit übrig. Abonniere, um weiter zu üben.',
+      unaffordable: 'Nicht genug Gratiszeit übrig. Mit einem Abonnement übst du weiter.',
     },
 
     live: {
@@ -237,7 +237,7 @@ export const de: Translation = {
       running: 'Dein Live-Assistent läuft bereits.',
       mockRunning:
         'Beende zuerst das Probeinterview - beide können sich das Mikrofon nicht teilen.',
-      unaffordable: 'Nicht genug Gratiszeit übrig. Abonniere, um weitere Interviews zu führen.',
+      unaffordable: 'Nicht genug Gratiszeit übrig. Mit einem Abonnement geht es weiter.',
     },
 
     planLabel: 'Tarif',
@@ -252,7 +252,7 @@ export const de: Translation = {
     signedInAs: 'Angemeldet als',
     web: {
       title: 'Passwort und Zahlungen',
-      body: 'Passwort ändern und Zahlungen ansehen kannst du in deinem Konto auf der Website. Sie öffnet sich im Browser, wo du dein Konto bestätigst.',
+      body: 'Passwort ändern und Zahlungen ansehen kannst du in deinem Konto auf der Website. Sie öffnet sich in deinem Browser, wo du dein Konto bestätigst.',
       changePassword: 'Passwort ändern',
       manage: 'Konto öffnen',
     },
@@ -283,7 +283,7 @@ export const de: Translation = {
 
   microphoneField: {
     label: 'Mikrofon',
-    noDevices: 'Kein Mikrofon erkannt. Schließ eines an, dann erscheint es hier.',
+    noDevices: 'Kein Mikrofon erkannt. Schließe eines an, dann erscheint es hier.',
     selectPlaceholder: 'Mikrofon auswählen',
     lookingPlaceholder: 'Mikrofone werden gesucht…',
     test: 'Testen',
@@ -293,14 +293,14 @@ export const de: Translation = {
     notConnected: (deviceName: string) =>
       `„${deviceName}“ ist nicht mehr angeschlossen. Wähle ein anderes Mikrofon.`,
     saySomething: 'Sag etwas - der Balken sollte sich beim Sprechen bewegen.',
-    runningHint: 'Das Interview nutzt dieses Mikrofon. Testen geht, sobald es beendet ist.',
+    runningHint: 'Das Interview nutzt dieses Mikrofon. Testen ist möglich, sobald es beendet ist.',
     testHint:
       'Teste es vor dem Interview - ein stummes Mikrofon sieht genauso aus wie ein ruhiger Raum.',
   },
 
   micLevelMeter: {
     label: 'Eingangspegel des Mikrofons',
-    hearing: 'Ich höre dich',
+    hearing: 'Wir hören dich',
     silent: 'Stille',
   },
 
@@ -318,9 +318,9 @@ export const de: Translation = {
     readAloud: 'Laut vorlesen',
     getReady: 'Einen Moment, wird vorbereitet…',
     readNow: 'Jetzt laut vorlesen',
-    heardLabel: 'Gehört:',
+    heardLabel: 'Erkannt:',
     checkMic: 'Dein Mikrofon nimmt deine Stimme auf',
-    checkLanguage: (language: string) => `Deine Wörter kommen auf ${language} an`,
+    checkLanguage: (language: string) => `Deine Wörter werden auf ${language} erkannt`,
     wordsDontMatch: (language: string) =>
       `Wir hören Wörter, aber nicht den Satz. Sprichst du im Interview ${language}?`,
     passedDoubt: (language: string) =>
@@ -334,10 +334,10 @@ export const de: Translation = {
     noSound: 'Von diesem Mikrofon kommt kein Ton an.',
     noWords:
       'Wir hören Ton, aber noch keine Wörter. Sprich etwas näher am Mikrofon und prüfe die Interviewsprache.',
-    timedOut: 'Es kamen keine Wörter an. Prüfe Mikrofon und Sprache und versuch es erneut.',
+    timedOut: 'Es kamen keine Wörter an. Prüfe Mikrofon und Sprache und versuche es erneut.',
     failed: 'Der Mikrofontest konnte nicht starten.',
     unreachable:
-      'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuch es dann erneut.',
+      'Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es dann erneut.',
     tryAgain: 'Erneut versuchen',
     starting: 'Wird gestartet…',
     skip: 'Ohne Test starten',
@@ -345,19 +345,19 @@ export const de: Translation = {
     skipWarning:
       'Wir haben dich noch nicht gehört. Ist es das falsche Mikrofon, hört die App deine Antworten auch nicht.',
     skipWarningNoWords:
-      'Wir hören Ton, aber noch keine Worte. Ist es das falsche Mikrofon, hört die App deine Antworten auch nicht.',
+      'Wir hören Ton, aber noch keine Wörter. Ist es das falsche Mikrofon, hört die App deine Antworten auch nicht.',
     fix: {
       title: 'So behebst du es',
       pickOther:
-        'Wähl oben ein anderes Mikrofon, meist das mit dem Namen deines Headsets, und achte darauf, ob sich der Balken beim Sprechen bewegt.',
-      unmute: 'Prüf, ob dein Headset oder Mikrofon per Schalter oder Taste stummgeschaltet ist.',
+        'Wähle oben ein anderes Mikrofon, meist das mit dem Namen deines Headsets, und achte darauf, ob sich der Balken beim Sprechen bewegt.',
+      unmute: 'Prüfe, ob dein Headset oder Mikrofon per Schalter oder Taste stummgeschaltet ist.',
       systemWindows:
-        'Prüf in den Windows-Soundeinstellungen das Eingabegerät und ob seine Lautstärke nicht auf null steht.',
+        'Prüfe in den Windows-Soundeinstellungen, ob das richtige Eingabegerät gewählt ist und seine Lautstärke über null liegt.',
       systemMac:
-        'Wähl in den macOS-Toneinstellungen das Eingabegerät und prüf, ob sich der Pegel beim Sprechen bewegt.',
+        'Wähle in den macOS-Toneinstellungen das Eingabegerät und prüfe, ob sich der Pegel beim Sprechen bewegt.',
       systemOther:
-        'Prüf in den Soundeinstellungen deines Systems das Eingabegerät und ob seine Lautstärke nicht auf null steht.',
-      replug: 'Steck ein USB- oder Bluetooth-Headset aus und wieder ein und wähl es dann erneut.',
+        'Prüfe in den Soundeinstellungen deines Systems, ob das richtige Eingabegerät gewählt ist und seine Lautstärke über null liegt.',
+      replug: 'Stecke ein USB- oder Bluetooth-Headset aus und wieder ein und wähle es dann erneut.',
       openSettings: 'Soundeinstellungen öffnen',
     },
   },
@@ -365,17 +365,17 @@ export const de: Translation = {
   micUnheard: {
     title: 'Wir haben dich eine Weile nicht gehört',
     hintNoSound:
-      'Dein Mikrofon nimmt keinen Ton auf. Wenn du geantwortet hast, prüf, ob es stummgeschaltet ist, oder wähl ein anderes.',
+      'Dein Mikrofon nimmt keinen Ton auf. Wenn du geantwortet hast, prüfe, ob es stummgeschaltet ist, oder wähle ein anderes.',
     hintNoWords:
-      'Dein Mikrofon nimmt Ton auf, aber keine Worte. Wenn du geantwortet hast, sprich näher am Mikrofon oder wähl ein anderes.',
+      'Dein Mikrofon nimmt Ton auf, aber keine Wörter. Wenn du geantwortet hast, sprich näher am Mikrofon oder wähle ein anderes.',
     stealthHint: (combo: string) =>
-      `Drück ${combo}, um den Tarnmodus zu verlassen und es zu wechseln.`,
+      `Drücke ${combo}, um den Tarnmodus zu verlassen und es zu wechseln.`,
     change: 'Mikrofon wechseln',
   },
 
   suggestionModeField: {
     label: 'Stil der Vorschläge',
-    hintOnly: 'Nur Stichpunkte',
+    hintOnly: 'Stichpunkte',
     hintOnlyDescription: 'Eine Überschrift und Stichworte zum schnellen Erfassen. Empfohlen.',
     fullSentences: 'Ganze Sätze',
     fullSentencesDescription:
@@ -419,7 +419,7 @@ export const de: Translation = {
     label: 'Interviewsprache',
     textOnly: 'nur Text',
     reconnectFailed:
-      'Die Vorschläge haben die Sprache gewechselt, die Transkription verbindet sich aber noch neu. Beende und starte den Assistenten, falls sie nicht zurückkommt.',
+      'Die Vorschläge haben die Sprache gewechselt, die Transkription verbindet sich aber noch neu. Beende und starte den Assistenten neu, falls sie sich nicht wieder verbindet.',
     description: 'Was transkribiert wird und in welcher Sprache deine Vorschläge kommen.',
     noVoiceNotice:
       'Der Interviewer schreibt seine Fragen, statt sie zu sprechen. Du antwortest weiterhin laut, und die Bewertung bleibt gleich.',
@@ -440,10 +440,10 @@ export const de: Translation = {
       StopAll: {
         title: 'Alles stoppen',
         description:
-          'Stoppt den Assistenten und beendet den Tarnmodus. Im Probeinterview wird vor dem Beenden gefragt.',
+          'Stoppt den Assistenten und beendet den Tarnmodus. Im Probeinterview kommt vorher eine Rückfrage.',
       },
       ToggleStealth: {
-        title: 'Tarnmodus',
+        title: 'Tarnmodus umschalten',
         description:
           'Macht das Fenster während eines Live-Interviews zu einem durchklickbaren Overlay ohne Taskleistensymbol. Dieselben Tasten holen es zurück.',
       },
@@ -469,7 +469,7 @@ export const de: Translation = {
         description: 'Ändert die Fenstergröße in die gewählte Richtung',
       },
       ZoomInOutReset: {
-        title: 'Zoom vergrößern/verkleinern/zurücksetzen',
+        title: 'Vergrößern/Verkleinern/Zurücksetzen',
         description: 'Passt den Zoom der Oberfläche an oder setzt ihn zurück',
       },
       ScrollLiveSuggestionPanel: {
@@ -481,21 +481,22 @@ export const de: Translation = {
         description: 'Scrollt im Bereich der Vorschläge auf Abruf nach unten, oben oder ans Ende',
       },
       Capture: {
-        title: 'Bildschirm aufnehmen',
-        description: 'Macht einen Screenshot für Vorschläge auf Abruf',
+        title: 'Screenshot erstellen',
+        description: 'Erstellt einen Screenshot für Vorschläge auf Abruf',
       },
       ClearCaptures: {
-        title: 'Aufnahmen löschen',
-        description: 'Löscht die aufgenommenen Screenshots',
+        title: 'Screenshots löschen',
+        description: 'Löscht die erstellten Screenshots',
       },
       TriggerWithoutCaptures: {
         title: 'Vorschlag abrufen',
-        description: 'Beantwortet die wartenden Aufnahmen, sonst das Gespräch',
+        description:
+          'Antwortet auf die wartenden Screenshots oder, wenn keine da sind, auf das Gespräch',
       },
       TriggerWithCaptures: {
-        title: 'Mit Aufnahmen abrufen',
+        title: 'Mit Screenshots abrufen',
         description:
-          'Erzeugt einen Vorschlag anhand der Screenshots. Gibt es keine, wird vorher einer aufgenommen.',
+          'Erzeugt einen Vorschlag anhand der Screenshots. Gibt es keine, wird vorher einer erstellt.',
       },
     },
   },
@@ -572,10 +573,10 @@ export const de: Translation = {
       listening: 'Hört zu',
       reconnecting: 'Verbindet neu…',
       micLost: 'Mikrofon verloren - wird wiederhergestellt…',
-      systemLost: 'Anrufton verloren - wird wiederhergestellt…',
+      systemLost: 'Gesprächsaudio verloren - wird wiederhergestellt…',
       bothLost: 'Audio verloren - wird wiederhergestellt…',
-      mic: 'Ihr Mikrofon',
-      system: 'Interviewer (Anrufton)',
+      mic: 'Dein Mikrofon',
+      system: 'Interviewer (Gesprächsaudio)',
       inputConnected: 'verbunden',
       inputReconnecting: 'verbindet neu…',
       inputLost: 'kein Audio - wird wiederhergestellt…',
@@ -584,9 +585,9 @@ export const de: Translation = {
       lostHint: 'Eine andere App hat möglicherweise Mikrofon oder Lautsprecher übernommen.',
       unheard: 'Hört dich nicht',
       unheardHint:
-        'Seit einer Weile keine Worte von deinem Mikrofon. Wenn du gesprochen hast, wähl ein anderes Mikrofon.',
+        'Seit einer Weile keine Wörter von deinem Mikrofon. Wenn du gesprochen hast, wähle ein anderes Mikrofon.',
       meterHint:
-        'Die Balken bewegen sich, wenn ein Eingang Ton empfängt. Bleiben Ihre still, während Sie sprechen, wählen Sie ein anderes Mikrofon.',
+        'Die Balken bewegen sich, wenn ein Eingang Ton empfängt. Bleiben deine still, während du sprichst, wähle ein anderes Mikrofon.',
     },
   },
 
@@ -595,16 +596,16 @@ export const de: Translation = {
     optionsSwapFailed:
       'Audio-Optionen - Mikrofonwechsel fehlgeschlagen, das bisherige wird weiter genutzt',
     optionsDeviceNotFound: 'Audio-Optionen - das gewählte Mikrofon wurde nicht gefunden',
-    optionsUnheard: 'Audiooptionen - seit einer Weile keine Worte vom Mikrofon',
+    optionsUnheard: 'Audio-Optionen - seit einer Weile keine Wörter vom Mikrofon',
     dialogTitle: 'Audio-Optionen',
     dialogDescription: 'Wähle das Mikrofon, in das du sprichst.',
     microphone: 'Mikrofon',
     selectPlaceholder: 'Mikrofon auswählen',
     switching: 'Mikrofon wird gewechselt…',
     swapFailed: (deviceName: string) =>
-      `Wechsel zu ${deviceName} fehlgeschlagen. Dieses Interview nutzt weiter das bisherige Mikrofon. Beende und starte den Assistenten, um es zu verwenden.`,
+      `Wechsel zu ${deviceName} fehlgeschlagen. Dieses Interview nutzt weiter das bisherige Mikrofon. Beende und starte den Assistenten neu, um es zu verwenden.`,
     unheard:
-      'Von diesem Mikrofon kommen seit einer Weile keine Worte an. Wenn du gesprochen hast, wähl ein anderes.',
+      'Von diesem Mikrofon kommen seit einer Weile keine Wörter an. Wenn du gesprochen hast, wähle ein anderes.',
     takesEffectImmediately: 'Wirkt sofort. Die Transkription läuft weiter.',
   },
 
@@ -618,7 +619,7 @@ export const de: Translation = {
     speechAndSuggestions: 'Spracherkennung und Vorschläge',
     menuLabel: 'Interviewsprache',
     halfApplied:
-      'Die Vorschläge haben gewechselt, die Transkription nicht. Sie versucht es weiter - beende und starte den Assistenten, falls sie nicht zurückkommt.',
+      'Die Vorschläge haben gewechselt, die Transkription nicht. Sie versucht es weiter - beende und starte den Assistenten neu, falls sie sich nicht wieder verbindet.',
     willReconnect:
       'Die Transkription verbindet sich neu; der aktuelle Satz kann abgeschnitten werden.',
   },
@@ -631,12 +632,12 @@ export const de: Translation = {
   suggestionMode: {
     hintOnlyBadge: 'Stichpunkte',
     fullSentencesBadge: 'Ganze Sätze',
-    hintOnlyMode: 'Stichpunkt-Modus',
-    fullSentenceMode: 'Ganze-Sätze-Modus',
+    hintOnlyMode: 'Modus: Stichpunkte',
+    fullSentenceMode: 'Modus: Ganze Sätze',
     hintOnlySummary: 'Überschrift + Stichworte',
     fullSentenceSummary: 'Vollständig ausformulierte Antworten',
     ariaHintOnly: 'Vorschlagsmodus: Stichpunkte. Zu ganzen Sätzen wechseln',
-    ariaFullSentence: 'Vorschlagsmodus: ganze Sätze. Zu Stichpunkten wechseln',
+    ariaFullSentence: 'Vorschlagsmodus: Ganze Sätze. Zu Stichpunkten wechseln',
   },
 
   toolsGroup: {
@@ -646,12 +647,12 @@ export const de: Translation = {
       'Verfügbar, sobald das Live-Interview läuft - noch gibt es nichts zu verbergen.',
     stealthAvailable:
       'Macht das Fenster zu einem durchklickbaren Overlay ohne Taskleistensymbol. Dasselbe Kürzel holt es zurück.',
-    captureScreenshot: 'Screenshot aufnehmen',
-    captureScreenshotTooltip: 'Screenshot aufnehmen',
-    captureFailed: 'Screenshot konnte nicht aufgenommen werden',
-    clearCaptures: 'Aufgenommene Screenshots löschen',
-    clearCapturesTooltip: 'Aufnahmen löschen',
-    clearCapturesFailed: 'Aufnahmen konnten nicht gelöscht werden',
+    captureScreenshot: 'Screenshot erstellen',
+    captureScreenshotTooltip: 'Screenshot erstellen',
+    captureFailed: 'Screenshot konnte nicht erstellt werden',
+    clearCaptures: 'Erstellte Screenshots löschen',
+    clearCapturesTooltip: 'Screenshots löschen',
+    clearCapturesFailed: 'Screenshots konnten nicht gelöscht werden',
     generateSuggestion: 'Vorschlag auf Abruf erzeugen',
     generateSuggestionTooltip: 'Vorschlag abrufen',
     generateSuggestionFailed: 'Vorschlag konnte nicht erzeugt werden',
@@ -720,8 +721,8 @@ export const de: Translation = {
     noTriggeredSuggestions: 'Noch keine Vorschläge auf Abruf',
     suggestionCanceled: 'Vorschlag abgebrochen',
     sendingCapture: 'Screenshot wird gesendet…',
-    captureReady: (combo: string) => `${combo} drücken für eine Antwort`,
-    askAgain: (combo: string) => `${combo} drücken, um erneut zu fragen`,
+    captureReady: (combo: string) => `Drücke ${combo} für eine Antwort`,
+    askAgain: (combo: string) => `Drücke ${combo}, um erneut zu fragen`,
 
     mockInterview: 'Probeinterview',
     questionProgress: (current: number, total: number) => `Frage ${current} von ${total}`,
@@ -743,22 +744,22 @@ export const de: Translation = {
       start: {
         title: 'Interview speichern, bevor ein neues beginnt?',
         body: 'Transkript und Vorschläge gehen verloren.',
-        discard: 'Starten ohne Speichern',
+        discard: 'Ohne Speichern starten',
       },
       close: {
         title: 'Interview vor dem Schließen speichern?',
         body: 'Transkript und Vorschläge gehen verloren.',
-        discard: 'Schließen ohne Speichern',
+        discard: 'Ohne Speichern schließen',
       },
       update: {
         title: 'Interview vor der Installation des Updates speichern?',
         body: 'Die App startet neu, und Transkript und Vorschläge gehen verloren.',
-        discard: 'Installieren ohne Speichern',
+        discard: 'Ohne Speichern installieren',
       },
       signout: {
         title: 'Interview vor dem Abmelden speichern?',
         body: 'Transkript und Vorschläge gehen verloren.',
-        discard: 'Abmelden ohne Speichern',
+        discard: 'Ohne Speichern abmelden',
       },
       'web-account': {
         title: 'Dieses Interview speichern, bevor du dein Konto öffnest?',
@@ -771,14 +772,14 @@ export const de: Translation = {
         discard: 'Verwerfen und zur Startseite',
       },
       'mock-done': {
-        title: 'Bericht speichern, bevor du fertig bist?',
+        title: 'Bericht vor dem Abschließen speichern?',
         body: 'Deine Bewertung, das Feedback und deine Antworten gehen verloren.',
-        discard: 'Fertig ohne Speichern',
+        discard: 'Ohne Speichern abschließen',
       },
       'mock-again': {
         title: 'Diesen Bericht vor der nächsten Runde speichern?',
         body: 'Diese Bewertung, das Feedback und deine Antworten werden ersetzt.',
-        discard: 'Nochmal üben ohne Speichern',
+        discard: 'Ohne Speichern erneut üben',
       },
     },
 
@@ -786,25 +787,25 @@ export const de: Translation = {
       start: {
         title: 'Zuerst den Bericht des Probeinterviews speichern?',
         body: 'Dieser Bericht und deine Antworten gehen verloren.',
-        discard: 'Starten ohne Speichern',
+        discard: 'Ohne Speichern starten',
       },
       close: {
         title: 'Bericht des Probeinterviews vor dem Schließen speichern?',
         body: 'Dieser Bericht und deine Antworten gehen verloren.',
-        discard: 'Schließen ohne Speichern',
+        discard: 'Ohne Speichern schließen',
       },
       update: {
         title: 'Bericht des Probeinterviews vor der Installation des Updates speichern?',
         body: 'Die App startet neu, und dieser Bericht und deine Antworten gehen verloren.',
-        discard: 'Installieren ohne Speichern',
+        discard: 'Ohne Speichern installieren',
       },
       signout: {
         title: 'Bericht des Probeinterviews vor dem Abmelden speichern?',
         body: 'Dieser Bericht und deine Antworten gehen verloren.',
-        discard: 'Abmelden ohne Speichern',
+        discard: 'Ohne Speichern abmelden',
       },
       'web-account': {
-        title: 'Deinen Bericht zum Probeinterview speichern, bevor du dein Konto öffnest?',
+        title: 'Bericht des Probeinterviews speichern, bevor du dein Konto öffnest?',
         body: 'Wenn du dein Passwort auf der Website änderst, wirst du in dieser App abgemeldet, und dieser Bericht und deine Antworten gehen verloren.',
         discard: 'Ohne Speichern öffnen',
       },
@@ -818,25 +819,26 @@ export const de: Translation = {
 
   screenCapture: {
     hide: 'Fenster ausblenden',
-    capturableLabel: 'Aufnahme sichtbar',
+    capturableLabel: 'Für Aufnahmen sichtbar',
     capturableHint:
       'Bildschirmfreigaben und Aufnahmen sehen dieses Fenster. Aktiviere „Fenster vor Bildschirmaufnahmen verbergen“ in den Einstellungen, um es zu verbergen.',
     limitedLabel: 'Schutz begrenzt',
     limitedHint:
-      'Vor den meisten Aufnahmen verborgen, aber unter macOS können neuere Rekorder und manche Meeting-Apps dieses Fenster trotzdem sehen.',
+      'Vor den meisten Aufnahmen verborgen, aber unter macOS können neuere Aufnahmeprogramme und manche Meeting-Apps dieses Fenster trotzdem sehen.',
     protectedLabel: 'Für Aufnahmen unsichtbar',
     protectedHint: 'Bildschirmfreigaben und Aufnahmen können dieses Fenster nicht sehen.',
     capturableTitle: 'Bildschirmfreigaben sehen dieses Fenster',
     capturableDescription:
       'Wer deine Freigabe oder Aufnahme sieht, sieht die App, auch im Tarnmodus.',
-    limitedTitle: 'Verbergen ist unter macOS begrenzt',
-    limitedDescription: 'Neuere Rekorder und manche Meeting-Apps unter macOS sehen es trotzdem.',
+    limitedTitle: 'Verbergen ist unter macOS nur eingeschränkt möglich',
+    limitedDescription:
+      'Neuere Aufnahmeprogramme und manche Meeting-Apps unter macOS sehen es trotzdem.',
     hideIcon: 'Symbol ausblenden',
     taskbarVisibleTitle: 'Deine Taskleiste zeigt das App-Symbol',
     dockVisibleTitle: 'Dein Dock zeigt das App-Symbol',
     iconVisibleDescription:
       'Eine Vollbildfreigabe zeigt es. Beim Ausblenden bleibt das Fenster im Vordergrund.',
-    taskbarHiddenTitle: 'Taskleisten-Symbol ausgeblendet',
+    taskbarHiddenTitle: 'Taskleistensymbol ausgeblendet',
     dockHiddenTitle: 'Dock-Symbol ausgeblendet',
     iconHiddenDescription:
       'Während des Interviews ausgeblendet; das Fenster bleibt im Vordergrund.',
@@ -850,7 +852,7 @@ export const de: Translation = {
     descriptionNoProfile:
       'Die Vorschläge bleiben allgemein, ohne deinen Lebenslauf und ohne die Rolle, für die du dich bewirbst.',
     noProfile:
-      'Kein Lebenslauf in deinem Konto, daher bleiben die Antworten allgemein und erfinden nichts über dich. Füg ihn hinzu, um Antworten zu deiner eigenen Erfahrung zu bekommen.',
+      'Kein Lebenslauf in deinem Konto, daher bleiben die Antworten allgemein und erfinden nichts über dich. Füge ihn hinzu, um Antworten zu deiner eigenen Erfahrung zu bekommen.',
     hint: 'Füge die Stellenbeschreibung, Notizen aus früheren Runden, ein Anschreiben oder andere Infos zu diesem Interview hinzu, damit die Antworten darauf zugeschnitten sind.',
     edit: 'Kontext hinzufügen',
     proceed: 'Trotzdem starten',
@@ -867,21 +869,21 @@ export const de: Translation = {
     microphone: 'Mikrofon',
     micChecking: 'Wird geprüft…',
     micGranted: 'Zugriff erlaubt',
-    micBlocked: 'In den Systemeinstellungen erlauben, dann auf Erneut prüfen klicken',
+    micBlocked: 'In den Systemeinstellungen erlauben, dann auf „Erneut prüfen“ klicken',
     micRequired: 'Nötig, um deine Stimme aufzunehmen',
     grantAccess: 'Zugriff erlauben',
     openSettings: 'Einstellungen öffnen',
     screenRecording: 'Bildschirmaufnahme',
     screenChecking: 'Wird geprüft…',
-    screenNeedsRelaunch: 'Erlaubt - starte die App vor dem Beginn neu, damit es greift',
+    screenNeedsRelaunch: 'Erlaubt - starte die App neu, bevor du beginnst',
     screenGranted: 'Zugriff erlaubt',
     screenNotDetermined: 'Wird beim Start der Aufnahme angefragt',
     screenBlocked: 'In den Systemeinstellungen erlauben, dann die App neu starten',
     systemAudio: 'Systemaudio',
     systemAudioRequired: 'Nötig, um den Interviewer zu hören. Spielt einen kurzen, leisen Ton ab.',
-    systemAudioChecking: 'Warte auf den Ton… Wenn macOS fragt, erlaube den Zugriff.',
+    systemAudioChecking: 'Ton wird geprüft… Wenn macOS fragt, erlaube den Zugriff.',
     systemAudioNotHeard:
-      'Der Ton war nicht zu hören. In den Systemeinstellungen erlauben, dann auf Erneut prüfen klicken. Du kannst trotzdem starten, aber der Interviewer ist dann vielleicht nicht zu hören.',
+      'Der Ton war nicht zu hören. In den Systemeinstellungen erlauben, dann auf „Erneut prüfen“ klicken. Du kannst trotzdem starten, aber der Interviewer ist dann vielleicht nicht zu hören.',
     restartApp: 'App neu starten',
     checking: 'Wird geprüft…',
     checkAgain: 'Erneut prüfen',
@@ -894,8 +896,8 @@ export const de: Translation = {
     word: 'Word',
     openFileLabel: 'Exportierte Datei öffnen',
     openFile: 'Datei öffnen',
-    showInFolderLabel: 'Exportierte Datei im Ordner zeigen',
-    showInFolder: 'Im Ordner zeigen',
+    showInFolderLabel: 'Exportierte Datei im Ordner anzeigen',
+    showInFolder: 'Im Ordner anzeigen',
     dismiss: 'Schließen',
   },
 
@@ -909,15 +911,15 @@ export const de: Translation = {
   updateNotification: {
     available: (version: string) => `Erforderliches Update: v${version}`,
     availableDescription:
-      'Dieses Update ist erforderlich. Es wird im Hintergrund geladen, und bis es installiert ist, funktionieren manche Funktionen möglicherweise nicht.',
+      'Dieses Update ist erforderlich. Es wird im Hintergrund geladen, und bis es installiert ist, sind manche Funktionen möglicherweise nicht verfügbar.',
     downloading: (percent: string) => `Update wird geladen… ${percent} %`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} MB / ${totalMb} MB`,
     downloaded: (version: string) => `Erforderliches Update bereit: v${version}`,
     downloadedDescriptionMac:
-      'Installiere es jetzt: Öffne das Installationsprogramm und zieh die App in Programme. Bis dahin funktionieren manche Funktionen möglicherweise nicht.',
+      'Installiere es jetzt: Öffne das Installationsprogramm und zieh die App in den Ordner „Programme“. Bis dahin sind manche Funktionen möglicherweise nicht verfügbar.',
     downloadedDescription:
-      'Starte jetzt neu, um es zu installieren. Bis dahin funktionieren manche Funktionen möglicherweise nicht.',
+      'Starte jetzt neu, um es zu installieren. Bis dahin sind manche Funktionen möglicherweise nicht verfügbar.',
     openInstaller: 'Installationsprogramm öffnen',
     restartNow: 'Jetzt neu starten',
   },
@@ -956,7 +958,8 @@ export const de: Translation = {
       },
       languageDescription:
         'In welcher Sprache der Interviewer fragt, was transkribiert wird und in welcher Sprache dein Feedback kommt.',
-      estimate: (minutes: number) => `Meist etwa ${minutes} Min.`,
+      estimate: (minutes: number) =>
+        `Dauert meist etwa ${minutes} ${n(minutes, 'Minute', 'Minuten')}.`,
       unlimited: 'Unbegrenzt mit deinem Abonnement.',
       covers: (minutes: number) =>
         `Deine Gratiszeit reicht für etwa ${minutes} ${n(minutes, 'Minute', 'Minuten')}.`,
@@ -967,7 +970,7 @@ export const de: Translation = {
     session: {
       heading: 'Probeinterview-Sitzung',
       starting: 'Wird gestartet…',
-      generating: 'Die nächste Frage wird überlegt…',
+      generating: 'Die nächste Frage wird vorbereitet…',
       evaluating: 'Denkt nach…',
       scoring: 'Das Interview wird bewertet…',
       stopping: 'Das Interview wird beendet…',
@@ -986,8 +989,8 @@ export const de: Translation = {
       endInterview: 'Interview beenden',
       howTo: (done: string) =>
         `Antworte laut, wie im echten Gespräch. Drücke „${done}“, wenn du fertig bist. Auch eine lange Pause schickt deine Antwort ab.`,
-      pausing: 'Sprich weiter, sonst wird deine Antwort gesendet in',
-      nothingHeard: 'Nichts zu hören - prüfe dein Mikrofon. Weiter in',
+      pausing: 'Sprich weiter - automatisches Absenden in',
+      nothingHeard: 'Nichts zu hören - prüfe dein Mikrofon. Überspringen in',
       notHearing:
         'Verbindung verloren - wird wiederhergestellt. Was du jetzt sagst, geht vielleicht verloren.',
       microphoneLost: 'Dein Mikrofon liefert nichts mehr. Prüfe, ob es angeschlossen ist.',
@@ -1033,7 +1036,7 @@ export const de: Translation = {
     redirectingToLogin: 'Weiterleitung zur Anmeldung…',
     authenticating: 'Anmeldung wird geprüft…',
     awaitingFirstQuestion: {
-      title: 'Warte auf die erste Frage…',
+      title: 'Warten auf die erste Frage…',
       starting: 'Dein Interview wird gestartet…',
       description:
         'Vorschläge erscheinen hier, sobald der Interviewer etwas fragt. Hilfreiche Tastenkürzel während des Gesprächs:',
@@ -1058,12 +1061,12 @@ export const de: Translation = {
     language: {
       title: 'Interviews in einer anderen Sprache',
       oneSetting:
-        'Eine einzige Einstellung gilt für die ganze Sitzung: welches Sprachmodell das Gespräch transkribiert, in welcher Sprache die Vorschläge geschrieben werden und die Sprache des exportierten Berichts. Stell sie über die Sprach-Schaltfläche in der Steuerleiste, auf der Einstellungsseite oder im Dialog des Probeinterviews ein - alle ändern dasselbe.',
+        'Eine einzige Einstellung gilt für die ganze Sitzung: welches Sprachmodell das Gespräch transkribiert, in welcher Sprache die Vorschläge geschrieben werden und die Sprache des exportierten Berichts. Stell sie über die Sprach-Schaltfläche in der Steuerleiste, auf der Einstellungsseite oder im Einrichtungsdialog des Probeinterviews ein - alle ändern dasselbe.',
       supported: (count: number) => `${count} Sprachen werden unterstützt:`,
       midInterview:
         'Du kannst sie mitten im Interview ändern. Die Vorschläge folgen sofort, ab der nächsten Antwort. Die Spracherkennung braucht etwas länger: Sie verbindet sich neu, daher kann der gerade gesprochene Satz im Transkript abgeschnitten sein.',
       textOnly:
-        'Im Probeinterview hat eine im Dialog mit „nur Text“ markierte Sprache keine Stimme: Der Interviewer schreibt seine Fragen, statt sie zu sprechen. Du antwortest weiterhin laut, und die Bewertung bleibt gleich.',
+        'Im Probeinterview hat eine im Einrichtungsdialog mit „nur Text“ markierte Sprache keine Stimme: Der Interviewer schreibt seine Fragen, statt sie zu sprechen. Du antwortest weiterhin laut, und die Bewertung bleibt gleich.',
       appLanguageTitle: 'Die App hat ihre eigene Sprache',
       appLanguageBody:
         'Die Sprache oben ist die des Interviews. Die Sprache, in der die App selbst geschrieben ist - Schaltflächen, Überschriften und Meldungen -, ist eine eigene Einstellung auf der Einstellungsseite und auch die erste Frage der Ersteinrichtung. Keine wird aus der anderen abgeleitet: Wer Russisch spricht und auf Englisch interviewt wird, will ein englisches Transkript und eine russische App.',
@@ -1071,7 +1074,7 @@ export const de: Translation = {
 
     microphone: {
       title: 'Mikrofon im Interview wechseln',
-      body: 'Die Mikrofon-Schaltfläche in der Steuerleiste bleibt während des Interviews verfügbar. Wenn dein Headset leer ist, abgezogen wird oder von Anfang an das falsche Gerät war, wähle dort ein anderes, statt den Assistenten zu stoppen - Stoppen löscht auch das Transkript und die Vorschläge.',
+      body: 'Die Mikrofon-Schaltfläche in der Steuerleiste bleibt während des Interviews verfügbar. Wenn dein Headset ausfällt, abgezogen wird oder von Anfang an das falsche Gerät war, wähle dort ein anderes, statt den Assistenten zu stoppen - Stoppen löscht auch das Transkript und die Vorschläge.',
       immediate:
         'Der Wechsel wirkt sofort und die Transkription läuft weiter, es wird also nichts abgeschnitten. Lässt sich das gewählte Gerät nicht öffnen - abgezogen oder von einer anderen App belegt -, läuft das Interview mit dem bisherigen weiter, und die App sagt dir Bescheid.',
     },
@@ -1080,14 +1083,14 @@ export const de: Translation = {
       title: 'Stichpunkte oder ganze Sätze',
       body: 'Stichpunkte sind die Voreinstellung: Jeder Vorschlag kommt als einzeilige Überschrift mit Stichworten, damit du ihn auf einen Blick erfasst und weitersprichst. Ganze Sätze schreiben die Antwort so aus, wie man sie sagen würde - mehr zu lesen, weniger zu improvisieren.',
       switching: (combo: string) =>
-        `Wechsle in der Steuerleiste, auf der Einstellungsseite oder mit ${combo}, das auch im Tarnmodus funktioniert. Vorschläge, die schon auf dem Bildschirm sind, behalten ihren Stil; nur der nächste ändert sich.`,
+        `Umschalten kannst du in der Steuerleiste, auf der Einstellungsseite oder mit ${combo} - das funktioniert auch im Tarnmodus. Vorschläge, die schon auf dem Bildschirm sind, behalten ihren Stil; nur der nächste ändert sich.`,
     },
 
     settings: {
       title: 'Wo deine Einstellungen liegen',
       accountLabel: 'Konto',
       accountBody:
-        ' enthält, wer du bist - den Namen, unter dem du auftrittst, das Profil oder den Lebenslauf, aus dem die Vorschläge entstehen, und den Stellenkontext deines Interviews. Passwort, Tarif und Zahlungen findest du in deinem Konto auf der Website, das sie für dich öffnet.',
+        ' enthält, wer du bist - den Namen, unter dem du auftrittst, das Profil oder den Lebenslauf, aus dem die Vorschläge entstehen, und den Stellenkontext deines Interviews. Passwort, Tarif und Zahlungen findest du in deinem Konto auf der Website, das du von dort aus öffnen kannst.',
       configurationLabel: 'Einstellungen',
       configurationBody:
         ' enthalten, wie das Interview läuft - die App-Sprache, dein Mikrofon (mit Test), die Interviewsprache und den Stil der Vorschläge. Speichern ist nicht nötig; jede Änderung wirkt sofort.',
@@ -1104,7 +1107,7 @@ export const de: Translation = {
     buy: {
       extend: 'Verlängern',
       opening: 'Wird geöffnet…',
-      checkoutOnWeb: 'Der Kauf öffnet sich im Browser, wo du dein Konto bestätigst.',
+      checkoutOnWeb: 'Der Kauf öffnet sich in deinem Browser, wo du dein Konto bestätigst.',
       openFailed: 'Der Browser konnte nicht geöffnet werden.',
       features: {
         unlimited: 'Unbegrenzte Live- und Probeinterviews',
@@ -1115,8 +1118,8 @@ export const de: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, bis ${date}`,
       daysLeft: (days: number) => `Noch ${days} ${n(days, 'Tag', 'Tage')}`,
       freePlan: 'Gratis-Tarif',
-      freeLeft: (duration: string) => `Noch ${duration} Interviews mit dem Lite-Modell.`,
-      freeUsedUp: 'Keine Gratiszeit mehr. Abonniere, um weitere Interviews zu führen.',
+      freeLeft: (duration: string) => `${duration} Interviewzeit mit dem Lite-Modell übrig.`,
+      freeUsedUp: 'Keine Gratiszeit mehr. Mit einem Abonnement geht es weiter.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
         if (hours) parts.push(`${hours} ${n(hours, 'Stunde', 'Stunden')}`);
@@ -1151,12 +1154,12 @@ export const de: Translation = {
     saveMicrophoneFailed: 'Das gewählte Mikrofon konnte nicht gespeichert werden',
     microphoneSwapFailed: 'Gespeichert, aber das Interview nutzt weiter das bisherige Mikrofon',
     microphoneSwapFailedHint:
-      'Prüfe, ob das Gerät angeschlossen ist, dann beende und starte den Assistenten.',
+      'Prüfe, ob das Gerät angeschlossen ist, dann beende und starte den Assistenten neu.',
     saveLanguageFailed: 'Die Interviewsprache konnte nicht gespeichert werden',
     languageHalfApplied:
       'Die Vorschläge haben die Sprache gewechselt; die Transkription verbindet sich noch neu',
     languageHalfAppliedHint:
-      'Sie versucht es weiter. Beende und starte den Assistenten, falls sie nicht zurückkommt.',
+      'Sie versucht es weiter. Beende und starte den Assistenten neu, falls sie sich nicht wieder verbindet.',
     saveSuggestionModeFailed: 'Der Vorschlagsmodus konnte nicht gespeichert werden',
     saveMockHintsFailed: 'Die Einstellung der Live-Vorschläge konnte nicht gespeichert werden',
     saveHideTaskbarFailed:
@@ -1185,14 +1188,14 @@ export const de: Translation = {
   creditGate: {
     tooLow: 'Nicht genug Gratiszeit zum Starten',
     outOfCredits: 'Gratiszeit aufgebraucht - die Sitzung wurde beendet',
-    outOfCreditsHint: 'Abonniere für unbegrenzte Interviews.',
+    outOfCreditsHint: 'Mit einem Abonnement sind Interviews unbegrenzt.',
     replaced: 'Interview beendet - auf diesem Konto wurde ein neues gestartet',
-    replacedHint: 'Ein Konto kann nur ein Interview gleichzeitig führen.',
+    replacedHint: 'Pro Konto läuft immer nur ein Interview.',
     lowBalance: (minutes: number) =>
       `Noch etwa ${minutes} ${n(minutes, 'Minute', 'Minuten')} Gratiszeit`,
     lowBalanceHint: 'Die Sitzung endet, wenn deine Gratiszeit aufgebraucht ist.',
     tooLowHint:
-      'Eine Sitzung braucht mindestens eine Minute. Abonniere für unbegrenzte Interviews mit dem Max-Modell.',
+      'Eine Sitzung braucht mindestens eine Minute. Mit einem Abonnement sind Interviews mit dem Max-Modell unbegrenzt.',
     subscribe: 'Tarife ansehen',
   },
 
@@ -1205,10 +1208,10 @@ export const de: Translation = {
   },
 
   trialNotice: {
-    freeTierLead: 'Gratis-Tarif: 15 Minuten Interviews mit allen Funktionen, auf dem ',
+    freeTierLead: 'Gratis-Tarif: 15 Minuten Interviews mit allen Funktionen und dem ',
     freeTier: 'Lite',
     freeTierTail: '-Modell.',
-    sotaLead: 'Abonniere für unbegrenzte Interviews mit dem ',
+    sotaLead: 'Mit einem Abonnement: unbegrenzte Interviews mit dem ',
     sota: 'Max',
     sotaTail: '-Modell.',
   },

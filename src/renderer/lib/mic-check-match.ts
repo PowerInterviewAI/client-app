@@ -41,6 +41,9 @@ function normalizeWord(text: string): string {
     text
       .normalize('NFKD')
       .replace(/\p{M}/gu, '')
+      // Armenian writes its stress, exclamation and question marks inside the word ("լսո՞ւմ"), and
+      // the speech-to-text leaves them out.
+      .replace(/[\u055B-\u055E]/g, '')
       // The sentences are typeset with ’ and the speech-to-text writes ', which split "l’entretien"
       // and "ddechrau’r" from what was heard.
       .replace(/[’‘ʼ`´]/g, "'")
