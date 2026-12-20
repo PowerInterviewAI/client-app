@@ -608,7 +608,7 @@ export const es: Translation = {
   languageGroup: {
     current: (languageName: string) => `Idioma de la entrevista: ${languageName}`,
     currentHalfApplied: (languageName: string) =>
-      `Idioma de la entrevista: ${languageName} - la transcripción no cambió`,
+      `Idioma de la entrevista: ${languageName} (la transcripción no cambió)`,
     tooltip: (nativeName: string) => `Idioma de la entrevista: ${nativeName}`,
     reconnecting: 'Reconectando la transcripción…',
     suggestionsOnly: 'Solo sugerencias: la transcripción sigue reconectándose',
@@ -953,7 +953,7 @@ export const es: Translation = {
       languageDescription:
         'El idioma en el que pregunta el entrevistador, el que se transcribe y en el que recibes los comentarios.',
       estimate: (minutes: number) =>
-        `Suele durar unos ${minutes} ${n(minutes, 'minuto', 'minutos')}.`,
+        `Suele durar ${n(minutes, 'alrededor de', 'unos')} ${minutes} ${n(minutes, 'minuto', 'minutos')}.`,
       unlimited: 'Ilimitado con tu suscripción.',
       covers: (minutes: number) =>
         `Tu tiempo gratis cubre ${n(minutes, 'alrededor de', 'unos')} ${minutes} ${n(minutes, 'minuto', 'minutos')}.`,
@@ -1055,7 +1055,8 @@ export const es: Translation = {
       title: 'Entrevistas en otro idioma',
       oneSetting:
         'Un único ajuste cubre toda la sesión: qué modelo de voz transcribe la llamada, en qué idioma se escriben las sugerencias y el idioma del informe exportado. Cámbialo con el botón de idioma de la barra de control, en la página de configuración o en la ventana de inicio de la entrevista de práctica: todos cambian lo mismo.',
-      supported: (count: number) => `Hay ${count} idiomas disponibles:`,
+      supported: (count: number) =>
+        `Hay ${count} ${n(count, 'idioma disponible', 'idiomas disponibles')}:`,
       midInterview:
         'Puedes cambiarlo durante la entrevista. Las sugerencias cambian de inmediato, desde la siguiente respuesta. El reconocimiento de voz tarda un poco más: se reconecta, así que la frase que se esté diciendo en ese momento puede quedar cortada en la transcripción.',
       textOnly:
@@ -1112,7 +1113,7 @@ export const es: Translation = {
       daysLeft: (days: number) => `${n(days, 'Queda', 'Quedan')} ${days} ${n(days, 'día', 'días')}`,
       freePlan: 'Plan gratuito',
       freeLeft: (duration: string) =>
-        `Tiempo de entrevista restante con el modelo Lite: ${duration}.`,
+        `Tiempo de entrevista restante con el modelo Lite: ${String(duration).charAt(0).toLowerCase()}${String(duration).slice(1)}.`,
       freeUsedUp: 'No te queda tiempo gratis. Suscríbete para seguir con tus entrevistas.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
