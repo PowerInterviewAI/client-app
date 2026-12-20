@@ -326,17 +326,16 @@ export const fr: Translation = {
     readNow: 'Allez-y, lisez-la à voix haute',
     heardLabel: 'Entendu :',
     checkMic: 'Votre micro capte votre voix',
-    checkLanguage: (language: string) =>
-      `Vos paroles sont reconnues dans la langue choisie (${language})`,
+    checkLanguage: (language: string) => `Vos paroles sont reconnues en ${language}`,
     wordsDontMatch: (language: string) =>
-      `Nous entendons des mots, mais pas la phrase. La langue choisie (${language}) est-elle bien celle que vous allez parler ?`,
+      `Nous entendons des mots, mais pas la phrase. Allez-vous bien parler en ${language} ?`,
     passedDoubt: (language: string) =>
-      `Nous vous entendons, mais pas la phrase. La langue choisie (${language}) est-elle bien celle que vous allez parler ?`,
+      `Nous vous entendons, mais pas la phrase. Allez-vous bien parler en ${language} ?`,
     changeLanguage: 'Changer de langue',
     startInterview: 'Commencer l’entretien',
     change: 'Modifier',
     sayAnything: (language: string) =>
-      `Dites quelque chose dans la langue choisie (${language}), par exemple une courte présentation.`,
+      `Dites quelque chose en ${language}, par exemple une courte présentation.`,
     passed: 'Nous vous entendons',
     noSound: 'Aucun son ne parvient à l’application depuis ce micro.',
     noWords:
