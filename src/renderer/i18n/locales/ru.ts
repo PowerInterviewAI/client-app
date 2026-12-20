@@ -703,9 +703,9 @@ export const ru: Translation = {
     freeModel: 'Модель Lite',
     sotaModel: 'Модель Max',
     planNames: {
-      monthly: 'Месячная',
-      quarterly: 'Квартальная',
-      yearly: 'Годовая',
+      monthly: 'Месячный',
+      quarterly: 'Квартальный',
+      yearly: 'Годовой',
       other: 'Подписка',
     },
     // The numeric form ("30.10.2026"), which needs no format options: those are English words to
@@ -1139,7 +1139,8 @@ export const ru: Translation = {
       },
       currentPlan: 'Ваш тариф',
       subscribedUntil: (plan: string, date: string) => `${plan}, до ${date}`,
-      daysLeft: (days: number) => `Осталось ${days} ${plural(days, 'день', 'дня', 'дней')}`,
+      daysLeft: (days: number) =>
+        `${plural(days, 'Остался', 'Осталось', 'Осталось')} ${days} ${plural(days, 'день', 'дня', 'дней')}`,
       freePlan: 'Бесплатный тариф',
       // Also handed `creditsDisplay.lessThanAMinute` ("Меньше минуты"), so the value follows a
       // colon in the nominative, lowercased because it is no longer the start of a sentence.
