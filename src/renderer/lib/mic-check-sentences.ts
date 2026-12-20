@@ -67,7 +67,7 @@ const SENTENCES: Record<Exclude<Language, NoSentenceLanguage>, string> = {
   [Language.Afrikaans]: 'Hallo, kan jy my goed hoor?',
   [Language.Albanian]: 'Përshëndetje, më dëgjoni mirë?',
   [Language.Amharic]: 'ሰላም፣ ድምፄ በደንብ ይሰማል ወይ?',
-  [Language.Armenian]: 'Բարև, լսում եք ինձ։',
+  [Language.Armenian]: 'Բարև ձեզ, լսո՞ւմ եք ինձ։',
   [Language.Assamese]: 'নমস্কাৰ, আপুনি মোক শুনিব পাইছেনে?',
   [Language.Azerbaijani]: 'Salam, məni yaxşı eşidirsiniz?',
   [Language.Basque]: 'Kaixo, ondo entzuten didazu?',
