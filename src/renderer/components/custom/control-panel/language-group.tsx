@@ -8,7 +8,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useAppState } from '@/hooks/use-app-state';
 import { useInterviewLanguage } from '@/hooks/use-interview-language';
 import { useQuietFocusReturn } from '@/hooks/use-quiet-focus-return';
-import { useT } from '@/i18n';
+import { useT, useUiLanguageCode } from '@/i18n';
+import { languageNameIn } from '@/lib/language-name';
 import { cn } from '@/lib/utils';
 import { RunningState } from '@/types/app-state';
 
@@ -40,6 +41,9 @@ export function LanguageGroup({ getDisabled }: LanguageGroupProps) {
   const { runningState } = useAppState();
   const { language, option, switching, reconnectFailed, setLanguage, clearReconnectFailed } =
     useInterviewLanguage();
+  // The accessible label is a sentence, so it names the language in the reader's own words;
+  // the tooltip keeps the endonym, which is what the picker lists.
+  const spokenName = languageNameIn(option.code, useUiLanguageCode(), option.nativeName);
   const disabled = getDisabled(runningState, false) || switching;
   const [open, setOpen] = useState(false);
 
@@ -73,8 +77,8 @@ export function LanguageGroup({ getDisabled }: LanguageGroupProps) {
                 disabled={disabled}
                 aria-label={
                   halfApplied
-                    ? t.languageGroup.currentHalfApplied(option.name)
-                    : t.languageGroup.current(option.name)
+                    ? t.languageGroup.currentHalfApplied(spokenName)
+                    : t.languageGroup.current(spokenName)
                 }
                 aria-busy={switching}
               >
