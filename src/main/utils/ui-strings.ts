@@ -821,7 +821,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       firstQuestionFailedWith: (reason: string) => `最初の質問を生成できませんでした：${reason}`,
       startFailed: '模擬面接を開始できませんでした',
       nothingRecorded:
-        '何も録音されないまま面接が終了しました。正しいマイクが選択され、ミュートになっていないか確認してから、もう一度お試しください。',
+        '何も記録されないまま面接が終了しました。正しいマイクが選択され、ミュートになっていないか確認してから、もう一度お試しください。',
       endedBeforeScoring: '採点が終わる前に面接が終了しました。',
       notEnoughCredits: '無料時間を使い切りました',
     },
@@ -835,10 +835,10 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     stealthSignedOut: 'ステルスモードを使うにはログインが必要です。',
     stealthDuringMock:
-      '模擬面接中はステルスモードを使用できません。これは練習で、本番の通話ではありません。',
+      '模擬面接中はステルスモードを使用できません。本番の通話ではなく練習のためです。',
     stealthNotRunning: 'ステルスモードはライブ面接中のみ使用できます。',
     stealthOpacityOnly:
-      'このショートカットはステルスモードの不透明度を設定します。ステルスモード以外では、バーの不透明度コントロールを使ってください。',
+      'このショートカットはステルスモードの不透明度を設定します。ステルスモード以外では、コントロールバーの不透明度設定を使ってください。',
 
     saveTranscriptTitle: '文字起こしを保存',
     saveMockReportTitle: '模擬面接レポートを保存',
