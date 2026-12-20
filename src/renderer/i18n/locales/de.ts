@@ -958,7 +958,8 @@ export const de: Translation = {
       },
       languageDescription:
         'In welcher Sprache der Interviewer fragt, was transkribiert wird und in welcher Sprache dein Feedback kommt.',
-      estimate: (minutes: number) => `Meist etwa ${minutes} Min.`,
+      estimate: (minutes: number) =>
+        `Dauert meist etwa ${minutes} ${n(minutes, 'Minute', 'Minuten')}.`,
       unlimited: 'Unbegrenzt mit deinem Abonnement.',
       covers: (minutes: number) =>
         `Deine Gratiszeit reicht für etwa ${minutes} ${n(minutes, 'Minute', 'Minuten')}.`,
