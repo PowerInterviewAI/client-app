@@ -345,16 +345,16 @@ export const ru: Translation = {
     readNow: 'Теперь прочитайте вслух',
     heardLabel: 'Услышали:',
     checkMic: 'Микрофон слышит ваш голос',
-    checkLanguage: (language: string) => `Слова распознаются на языке: ${language}`,
+    checkLanguage: (language: string) => `Слова распознаются, язык: ${language}`,
     wordsDontMatch: (language: string) =>
-      `Мы слышим слова, но это не та фраза. Вы будете говорить на языке: ${language}?`,
+      `Мы слышим слова, но не ту фразу. Язык собеседования: ${language}. Вы будете говорить на нём?`,
     passedDoubt: (language: string) =>
-      `Мы вас слышим, но не узнаём фразу. Вы будете говорить на языке: ${language}?`,
+      `Мы вас слышим, но не узнаём фразу. Язык собеседования: ${language}. Вы будете говорить на нём?`,
     changeLanguage: 'Сменить язык',
     startInterview: 'Начать собеседование',
     change: 'Изменить',
     sayAnything: (language: string) =>
-      `Скажите что-нибудь на языке «${language}» - например, коротко представьтесь.`,
+      `Язык: ${language}. Скажите что-нибудь, например коротко представьтесь.`,
     passed: 'Вас слышно',
     noSound: 'С этого микрофона не поступает звук.',
     noWords:
