@@ -37,15 +37,15 @@ export const fr: Translation = {
     steps: {
       uiLanguage: {
         label: 'Langue de l’application',
-        title: 'Dans quelle langue voulez-vous l’application ?',
+        title: 'Dans quelle langue afficher l’application ?',
         description:
-          'Choisissez celle que vous lisez le plus facilement. La suite de la configuration la suivra.',
+          'Choisissez celle que vous lisez le plus facilement. La suite de la configuration s’affichera dans cette langue.',
       },
       profile: {
         label: 'Profil',
         title: 'Présentez-vous',
         description:
-          'Les suggestions s’appuient sur votre expérience. Facultatif : sans elle, les réponses restent générales.',
+          'Les suggestions s’appuient sur votre parcours. Facultatif : sans profil, les réponses restent générales.',
       },
       context: {
         label: 'Contexte du poste',
@@ -63,7 +63,7 @@ export const fr: Translation = {
       },
       mode: {
         label: 'Suggestions',
-        title: 'Sous quelle forme lire les suggestions ?',
+        title: 'Sous quelle forme afficher les suggestions ?',
       },
       mockHints: {
         label: 'Entretien d’entraînement',
@@ -82,16 +82,16 @@ export const fr: Translation = {
 
     loadingAccount: 'Chargement de votre compte…',
     accountUnreachable:
-      'Votre compte est inaccessible. Rien de ce que vous saisissez ici ne pourra être enregistré avant son retour.',
+      'Votre compte est inaccessible. Rien de ce que vous saisissez ici ne pourra être enregistré tant que la connexion ne sera pas rétablie.',
 
     skip: 'Passer pour l’instant',
     skipTooltip: 'Vous pourrez relancer la configuration plus tard depuis les Réglages',
 
     allSet: 'Tout est prêt',
     profileNotSavedOnSkip:
-      'Configuration ignorée, mais votre profil n’a pas été enregistré. Réessayez depuis Compte.',
+      'Configuration ignorée, mais votre profil n’a pas été enregistré. Réessayez depuis la page Compte.',
     completionNotRecorded:
-      'Configuration ignorée, mais nous n’avons pas pu l’enregistrer. Elle pourra vous être proposée à nouveau.',
+      'Configuration ignorée, mais ce choix n’a pas pu être enregistré. Elle pourra vous être proposée à nouveau.',
     saveProfileFailed: 'Impossible d’enregistrer votre profil',
     finishFailed:
       'Impossible d’enregistrer votre configuration. Vérifiez votre connexion et réessayez.',
@@ -109,7 +109,7 @@ export const fr: Translation = {
     setupGuide: {
       title: 'Guide de configuration',
       description:
-        'Parcourez tout ce qui se trouve sur cette page, ainsi que votre profil, étape par étape.',
+        'Passez en revue, étape par étape, les réglages de cette page ainsi que votre profil.',
       action: 'Lancer la configuration',
     },
     logs: {
@@ -143,7 +143,7 @@ export const fr: Translation = {
       submit: 'Se connecter',
       submitting: 'Connexion…',
       rememberMe: 'Se souvenir de moi',
-      noAccount: 'Pas de compte ? Créez-en un.',
+      noAccount: 'Pas de compte ? Créez-en un',
       forgotPassword: 'Mot de passe oublié ?',
     },
 
@@ -154,7 +154,7 @@ export const fr: Translation = {
       sending: 'Envoi…',
       haveAccount: 'Déjà un compte ? Connectez-vous',
       codeNotice: (email: string) =>
-        `Si ${email} n’a pas encore de compte, nous y avons envoyé un code de vérification. Collez-le ci-dessous. S’il en a déjà un, nous y avons envoyé un message expliquant comment vous connecter. Rien après une minute ? Vérifiez votre dossier de courrier indésirable (spam).`,
+        `Si ${email} n’a pas encore de compte, nous y avons envoyé un code de vérification. Collez-le ci-dessous. Si cette adresse a déjà un compte, nous y avons envoyé un message expliquant comment vous connecter. Rien après une minute ? Vérifiez votre dossier de courrier indésirable (spam).`,
       verify: 'Vérifier',
       verifying: 'Vérification…',
       changeEmail: 'Changer d’adresse',
@@ -165,7 +165,7 @@ export const fr: Translation = {
       creating: 'Création…',
       sendCodeFailed: 'Impossible d’envoyer le code de vérification. Veuillez réessayer.',
       invalidCode: 'Code de vérification invalide ou expiré.',
-      succeeded: 'Inscription réussie ! Connectez-vous.',
+      succeeded: 'Compte créé. Connectez-vous.',
       failed: 'Échec de l’inscription. Veuillez réessayer.',
     },
 
@@ -191,7 +191,7 @@ export const fr: Translation = {
       startOver: 'Recommencer',
       sendFailed: 'Impossible d’envoyer le code. Veuillez réessayer.',
       verifyFailed: 'Impossible de vérifier le code.',
-      succeeded: 'Mot de passe réinitialisé. Connectez-vous avec le nouveau mot de passe.',
+      succeeded: 'Mot de passe réinitialisé. Connectez-vous avec votre nouveau mot de passe.',
       failed: 'Échec de la réinitialisation. Le code a peut-être expiré : demandez-en un nouveau.',
     },
 
@@ -217,8 +217,8 @@ export const fr: Translation = {
   },
 
   home: {
-    welcome: (firstName: string) => `Bon retour, ${firstName}`,
-    welcomeAnonymous: 'Bon retour',
+    welcome: (firstName: string) => `Ravi de vous revoir, ${firstName}`,
+    welcomeAnonymous: 'Ravi de vous revoir',
     subtitle:
       'Entraînez-vous face à un recruteur IA, ou recevez de l’aide en direct pendant un vrai appel.',
 
@@ -237,7 +237,7 @@ export const fr: Translation = {
     live: {
       title: 'Démarrer l’assistant en direct',
       resumeTitle: 'Revenir à votre entretien',
-      ready: 'Transcrit votre véritable entretien et suggère des réponses en temps réel.',
+      ready: 'Transcrit votre entretien réel et suggère des réponses au fil de la conversation.',
       running: 'Votre assistant en direct est déjà lancé.',
       mockRunning:
         'Terminez d’abord l’entretien d’entraînement : les deux ne peuvent pas partager votre micro.',
@@ -262,7 +262,7 @@ export const fr: Translation = {
       manage: 'Ouvrir le compte',
     },
     loadFailed:
-      'Impossible de charger vos informations enregistrées. Reconnectez-vous avant de modifier.',
+      'Impossible de charger vos informations enregistrées. Rétablissez la connexion avant de modifier quoi que ce soit.',
     save: 'Enregistrer les modifications',
     saving: 'Enregistrement…',
     saved: 'Informations du compte enregistrées',
@@ -271,7 +271,7 @@ export const fr: Translation = {
 
   profileFields: {
     fullName: 'Nom complet',
-    fullNamePlaceholder: 'Le nom que vous utilisez pendant l’entretien',
+    fullNamePlaceholder: 'Le nom sous lequel vous vous présentez en entretien',
     fullNameFallback: (name: string) => `Facultatif - laissez vide pour utiliser ${name}`,
     profile: 'Profil',
     profileKinds: 'CV, profil LinkedIn, etc.',
@@ -301,12 +301,12 @@ export const fr: Translation = {
     saySomething: 'Dites quelque chose : la barre doit bouger pendant que vous parlez.',
     runningHint: 'L’entretien utilise ce micro. Le test sera possible une fois qu’il sera terminé.',
     testHint:
-      'Testez-le avant l’entretien : un micro muet ressemble exactement à une pièce silencieuse.',
+      'Testez-le avant l’entretien : un micro muet ne se distingue pas d’une pièce silencieuse.',
   },
 
   micLevelMeter: {
     label: 'Niveau d’entrée du micro',
-    hearing: 'Je vous entends',
+    hearing: 'Voix captée',
     silent: 'Silence',
   },
 
@@ -322,11 +322,11 @@ export const fr: Translation = {
     microphone: 'Micro',
     systemDefault: 'Par défaut du système',
     readAloud: 'À lire à voix haute',
-    getReady: 'Un instant, préparation…',
+    getReady: 'Un instant, préparation en cours…',
     readNow: 'Allez-y, lisez-la à voix haute',
     heardLabel: 'Entendu :',
     checkMic: 'Votre micro capte votre voix',
-    checkLanguage: (language: string) => `Vos mots arrivent en ${language}`,
+    checkLanguage: (language: string) => `Vos paroles sont reconnues en ${language}`,
     wordsDontMatch: (language: string) =>
       `Nous entendons des mots, mais pas la phrase. Allez-vous parler en ${language} ?`,
     passedDoubt: (language: string) =>
@@ -337,10 +337,10 @@ export const fr: Translation = {
     sayAnything: (language: string) =>
       `Dites quelque chose en ${language}, par exemple une courte présentation.`,
     passed: 'Nous vous entendons',
-    noSound: 'Aucun son ne parvient de ce micro.',
+    noSound: 'Aucun son ne parvient à l’application depuis ce micro.',
     noWords:
       'Nous entendons du son, mais pas encore de mots. Rapprochez-vous un peu et vérifiez la langue de l’entretien.',
-    timedOut: 'Aucun mot n’a été reçu. Vérifiez le micro et la langue, puis réessayez.',
+    timedOut: 'Aucun mot n’a été capté. Vérifiez le micro et la langue, puis réessayez.',
     failed: 'Le test du micro n’a pas pu démarrer.',
     unreachable:
       'Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.',
@@ -349,9 +349,9 @@ export const fr: Translation = {
     skip: 'Démarrer sans test',
     startAnyway: 'Démarrer quand même',
     skipWarning:
-      'Nous ne vous avons pas encore entendu. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
+      'Nous n’avons encore rien entendu. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
     skipWarningNoWords:
-      'Nous entendons du son mais pas encore de mots. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
+      'Nous entendons du son, mais pas encore de mots. Si ce n’est pas le bon micro, l’application n’entendra pas non plus vos réponses.',
     fix: {
       title: 'Comment résoudre le problème',
       pickOther:
@@ -359,14 +359,14 @@ export const fr: Translation = {
       unmute:
         'Vérifiez que votre casque ou votre micro n’est pas coupé par un interrupteur ou un bouton.',
       systemWindows:
-        'Dans les paramètres son de Windows, vérifiez le périphérique d’entrée et que son volume n’est pas à zéro.',
+        'Dans les paramètres de son de Windows, vérifiez le périphérique d’entrée et assurez-vous que son volume n’est pas à zéro.',
       systemMac:
         'Dans les réglages Son de macOS, choisissez le périphérique d’entrée et vérifiez que son niveau bouge quand vous parlez.',
       systemOther:
-        'Dans les paramètres son du système, vérifiez le périphérique d’entrée et que son volume n’est pas à zéro.',
+        'Dans les paramètres de son du système, vérifiez le périphérique d’entrée et assurez-vous que son volume n’est pas à zéro.',
       replug:
-        'Débranchez puis rebranchez un casque USB ou Bluetooth, puis sélectionnez-le à nouveau.',
-      openSettings: 'Ouvrir les paramètres son',
+        'Débranchez et rebranchez votre casque USB ou Bluetooth, puis sélectionnez-le à nouveau.',
+      openSettings: 'Ouvrir les paramètres de son',
     },
   },
 
@@ -377,7 +377,7 @@ export const fr: Translation = {
     hintNoWords:
       'Votre micro capte du son mais aucun mot. Si vous avez répondu, rapprochez-vous du micro ou choisissez-en un autre.',
     stealthHint: (combo: string) =>
-      `Appuyez sur ${combo} pour quitter le mode furtif et le changer.`,
+      `Appuyez sur ${combo} pour quitter le mode furtif et changer de micro.`,
     change: 'Changer de micro',
   },
 
@@ -396,7 +396,8 @@ export const fr: Translation = {
     smaller: 'Plus petit',
     larger: 'Plus grand',
     reset: 'Réinitialiser',
-    description: (combo: string) => `Met à l’échelle toute l’application. Aussi avec ${combo}.`,
+    description: (combo: string) =>
+      `Agrandit ou réduit toute l’application. Également avec ${combo}.`,
   },
 
   hideTaskbarField: {
@@ -405,17 +406,17 @@ export const fr: Translation = {
       'Garde la fenêtre au premier plan (sur macOS, l’icône du Dock est aussi masquée). Elle ne peut pas être réduite : relancez l’application si vous la perdez.',
   },
   hideFromCaptureField: {
-    label: 'Masquer la fenêtre des captures d’écran',
+    label: 'Masquer la fenêtre lors des captures d’écran',
     description:
       'Les partages d’écran et les enregistrements ne voient pas la fenêtre de l’application. S’applique aussi en mode furtif.',
   },
   liveOpacityField: {
-    label: 'Opacité en entretien en direct',
+    label: 'Opacité pendant les entretiens en direct',
     description: (combo: string) =>
-      `Le degré de transparence de la fenêtre pendant un entretien en direct. Le mode furtif garde son propre niveau, à changer avec ${combo}.`,
+      `Le degré de transparence de la fenêtre pendant un entretien en direct. Le mode furtif garde son propre niveau, réglable avec ${combo}.`,
     lower: 'Plus transparente',
     higher: 'Plus opaque',
-    current: (value: string) => `Opacité en entretien en direct : ${value}`,
+    current: (value: string) => `Opacité pendant l’entretien en direct : ${value}`,
   },
   mockHintsField: {
     label: 'Afficher les suggestions en direct pendant les entretiens d’entraînement',
@@ -427,8 +428,8 @@ export const fr: Translation = {
     label: 'Langue de l’entretien',
     textOnly: 'texte seul',
     reconnectFailed:
-      'Les suggestions ont changé de langue, mais la transcription se reconnecte encore. Arrêtez puis relancez l’assistant si elle ne revient pas.',
-    description: 'Ce qui est transcrit, et la langue de vos suggestions.',
+      'Les suggestions ont changé de langue, mais la transcription se reconnecte encore. Arrêtez puis relancez l’assistant si elle ne se rétablit pas.',
+    description: 'La langue de la transcription et celle de vos suggestions.',
     noVoiceNotice:
       'Le recruteur écrira ses questions au lieu de les prononcer. Vous répondez toujours à voix haute, et la notation reste la même.',
   },
@@ -458,7 +459,7 @@ export const fr: Translation = {
       },
       StealthOpacity: {
         title: 'Opacité en mode furtif',
-        description: 'Fait défiler l’opacité de la fenêtre en mode furtif',
+        description: 'Alterne entre les niveaux d’opacité de la fenêtre en mode furtif',
       },
       ToggleSuggestionMode: {
         title: 'Indices / Phrases complètes',
@@ -478,7 +479,7 @@ export const fr: Translation = {
         description: 'Redimensionne la fenêtre dans la direction indiquée',
       },
       ZoomInOutReset: {
-        title: 'Zoom avant/arrière/réinitialiser',
+        title: 'Zoom avant / arrière / par défaut',
         description: 'Ajuste ou réinitialise le zoom de l’interface',
       },
       ScrollLiveSuggestionPanel: {
@@ -568,7 +569,7 @@ export const fr: Translation = {
 
     checks: {
       configUnavailable:
-        'Impossible de charger vos réglages enregistrés. Reconnexion : réessayez dans un instant.',
+        'Impossible de charger vos réglages enregistrés. Reconnexion en cours, réessayez dans un instant.',
       deviceNotFound: (deviceName: string) =>
         `Périphérique d’entrée audio « ${deviceName} » introuvable`,
     },
@@ -578,17 +579,17 @@ export const fr: Translation = {
     signal: {
       listening: 'À l’écoute',
       reconnecting: 'Reconnexion…',
-      micLost: 'Micro perdu - récupération…',
-      systemLost: 'Son de l’appel perdu - récupération…',
-      bothLost: 'Audio perdu - récupération…',
+      micLost: 'Micro perdu - reprise en cours…',
+      systemLost: 'Son de l’appel perdu - reprise en cours…',
+      bothLost: 'Son perdu - reprise en cours…',
       mic: 'Votre micro',
       system: 'Recruteur (son de l’appel)',
       inputConnected: 'connecté',
       inputReconnecting: 'reconnexion…',
-      inputLost: 'aucun son - récupération…',
-      reconnectingHint: 'Connexion de transcription perdue - reconnexion automatique',
+      inputLost: 'aucun son - reprise en cours…',
+      reconnectingHint: 'Connexion à la transcription perdue - reconnexion automatique',
       lostHint: 'Une autre application a peut-être pris le micro ou les haut-parleurs.',
-      unheard: 'Ne vous entend pas',
+      unheard: 'Aucune voix captée',
       unheardHint:
         'Aucun mot de votre micro depuis un moment. Si vous avez parlé, choisissez un autre micro.',
       meterHint:
@@ -600,7 +601,7 @@ export const fr: Translation = {
     options: 'Options audio',
     optionsSwapFailed: 'Options audio : impossible de changer de micro, le précédent reste utilisé',
     optionsDeviceNotFound: 'Options audio : le micro choisi est introuvable',
-    optionsUnheard: 'Options audio - aucun mot du micro depuis un moment',
+    optionsUnheard: 'Options audio : aucun mot capté par le micro depuis un moment',
     dialogTitle: 'Options audio',
     dialogDescription: 'Choisissez le micro dans lequel vous parlez.',
     microphone: 'Micro',
@@ -623,7 +624,7 @@ export const fr: Translation = {
     speechAndSuggestions: 'Reconnaissance vocale et suggestions',
     menuLabel: 'Langue de l’entretien',
     halfApplied:
-      'Les suggestions ont changé, pas la transcription. Elle réessaie : arrêtez puis relancez l’assistant si elle ne revient pas.',
+      'Les suggestions ont changé de langue, mais pas la transcription. Elle réessaie : arrêtez puis relancez l’assistant si elle ne se rétablit pas.',
     willReconnect: 'La transcription se reconnecte ; la phrase en cours peut être coupée.',
   },
 
@@ -695,7 +696,7 @@ export const fr: Translation = {
       `${new Date(ms).toLocaleDateString('fr-FR')}, ${new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`,
     unlimitedUntil: (date: string) => `Illimité jusqu’au ${date}`,
     endsIn: (days: number) => `Se termine dans ${days} ${n(days, 'jour', 'jours')}`,
-    freeLeft: (availableTime: string) => `${availableTime} gratuites`,
+    freeLeft: (availableTime: string) => `Gratuit : ${availableTime}`,
     duration: (hours: number, minutes: number) => {
       const parts: string[] = [];
       if (hours) parts.push(`${hours} h`);
@@ -725,7 +726,7 @@ export const fr: Translation = {
     suggestionCanceled: 'Suggestion annulée',
     sendingCapture: 'Envoi de la capture…',
     captureReady: (combo: string) => `Appuyez sur ${combo} pour obtenir une réponse`,
-    askAgain: (combo: string) => `Appuyez sur ${combo} pour redemander`,
+    askAgain: (combo: string) => `Appuyez sur ${combo} pour demander à nouveau`,
 
     mockInterview: 'Entretien d’entraînement',
     questionProgress: (current: number, total: number) => `Question ${current} sur ${total}`,
@@ -780,7 +781,7 @@ export const fr: Translation = {
         discard: 'Terminer sans enregistrer',
       },
       'mock-again': {
-        title: 'Enregistrer ce rapport avant la prochaine série ?',
+        title: 'Enregistrer ce rapport avant de recommencer ?',
         body: 'Cette note, les commentaires et vos réponses seront remplacés.',
         discard: 'Recommencer sans enregistrer',
       },
@@ -809,8 +810,7 @@ export const fr: Translation = {
         discard: 'Se déconnecter sans enregistrer',
       },
       'web-account': {
-        title:
-          'Enregistrer le rapport de votre entretien d’entraînement avant d’ouvrir votre compte ?',
+        title: 'Enregistrer le rapport de l’entretien d’entraînement avant d’ouvrir votre compte ?',
         body: 'Changer votre mot de passe sur le site déconnecte cette application, et ce rapport et vos réponses seraient perdus.',
         discard: 'Ouvrir sans enregistrer',
       },
@@ -826,7 +826,7 @@ export const fr: Translation = {
     hide: 'Masquer la fenêtre',
     capturableLabel: 'Visible en capture',
     capturableHint:
-      'Les partages d’écran et les enregistrements voient cette fenêtre. Activez « Masquer la fenêtre des captures d’écran » dans les Réglages pour la masquer.',
+      'Les partages d’écran et les enregistrements voient cette fenêtre. Activez « Masquer la fenêtre lors des captures d’écran » dans les Réglages pour la masquer.',
     limitedLabel: 'Protection limitée',
     limitedHint:
       'Masquée de la plupart des captures, mais sur macOS les enregistreurs récents et certaines applications de réunion peuvent encore la voir.',
@@ -837,16 +837,16 @@ export const fr: Translation = {
       'Quiconque regarde votre partage ou enregistrement voit l’application, même en mode furtif.',
     limitedTitle: 'Le masquage est limité sur macOS',
     limitedDescription:
-      'Sur macOS, des enregistreurs récents et certaines apps de réunion la voient quand même.',
+      'Sur macOS, des enregistreurs récents et certaines applications de réunion la voient quand même.',
     hideIcon: 'Masquer l’icône',
     taskbarVisibleTitle: 'Votre barre des tâches affiche l’icône de l’application',
     dockVisibleTitle: 'Votre Dock affiche l’icône de l’application',
     iconVisibleDescription:
-      'Un partage de l’écran entier la montre. La masquer garde aussi la fenêtre au premier plan.',
+      'Elle apparaît lors d’un partage en plein écran. La masquer garde aussi la fenêtre au premier plan.',
     taskbarHiddenTitle: 'Icône de la barre des tâches masquée',
     dockHiddenTitle: 'Icône du Dock masquée',
     iconHiddenDescription: 'Masquée pendant l’entretien ; la fenêtre reste au premier plan.',
-    iconVisibleHint: 'Un partage de l’écran entier la montre. Le mode furtif la masque.',
+    iconVisibleHint: 'Elle apparaît lors d’un partage en plein écran. Le mode furtif la masque.',
   },
 
   contextReminder: {
@@ -872,22 +872,22 @@ export const fr: Translation = {
     microphone: 'Micro',
     micChecking: 'Vérification…',
     micGranted: 'Accès autorisé',
-    micBlocked: 'Activez-le dans Réglages Système, puis cliquez sur Vérifier à nouveau',
+    micBlocked: 'Activez l’accès dans Réglages Système, puis cliquez sur Vérifier à nouveau',
     micRequired: 'Nécessaire pour capter votre voix',
     grantAccess: 'Autoriser l’accès',
     openSettings: 'Ouvrir les Réglages',
     screenRecording: 'Enregistrement de l’écran',
     screenChecking: 'Vérification…',
-    screenNeedsRelaunch: 'Autorisé : redémarrez l’application avant de commencer pour l’appliquer',
+    screenNeedsRelaunch: 'Autorisé : redémarrez l’application pour l’appliquer avant de commencer',
     screenGranted: 'Accès autorisé',
-    screenNotDetermined: 'Sera demandé au début de l’enregistrement',
+    screenNotDetermined: 'L’accès sera demandé au début de l’enregistrement',
     screenBlocked:
-      'Activez-le dans Réglages Système, puis redémarrez l’application pour l’appliquer',
+      'Activez l’accès dans Réglages Système, puis redémarrez l’application pour l’appliquer',
     systemAudio: 'Audio du système',
-    systemAudioRequired: 'Nécessaire pour entendre le recruteur. Joue un son bref et discret.',
-    systemAudioChecking: 'Écoute du son… Si macOS le demande, autorisez l’accès.',
+    systemAudioRequired: 'Nécessaire pour entendre le recruteur. Émet un son bref et discret.',
+    systemAudioChecking: 'Détection du son… Si macOS le demande, autorisez l’accès.',
     systemAudioNotHeard:
-      'Le son n’a pas été entendu. Activez l’accès dans Réglages Système, puis cliquez sur Vérifier à nouveau. Vous pouvez commencer quand même, mais le recruteur ne sera peut-être pas entendu.',
+      'Le son n’a pas été détecté. Activez l’accès dans Réglages Système, puis cliquez sur Vérifier à nouveau. Vous pouvez commencer quand même, mais le recruteur ne sera peut-être pas entendu.',
     restartApp: 'Redémarrer l’application',
     checking: 'Vérification…',
     checkAgain: 'Vérifier à nouveau',
@@ -915,15 +915,15 @@ export const fr: Translation = {
   updateNotification: {
     available: (version: string) => `Mise à jour obligatoire : v${version}`,
     availableDescription:
-      'Cette mise à jour est obligatoire. Elle se télécharge en arrière-plan et, tant qu’elle n’est pas installée, certaines fonctionnalités risquent de ne pas marcher.',
+      'Cette mise à jour est obligatoire. Elle se télécharge en arrière-plan et, tant qu’elle n’est pas installée, certaines fonctionnalités risquent de ne pas fonctionner.',
     downloading: (percent: string) => `Téléchargement de la mise à jour… ${percent} %`,
     downloadProgress: (transferredMb: string, totalMb: string) =>
       `${transferredMb} Mo / ${totalMb} Mo`,
     downloaded: (version: string) => `Mise à jour obligatoire prête : v${version}`,
     downloadedDescriptionMac:
-      'Installez-la maintenant : ouvrez le programme d’installation et faites glisser l’app dans Applications. D’ici là, certaines fonctionnalités risquent de ne pas marcher.',
+      'Installez-la maintenant : ouvrez le programme d’installation et faites glisser l’application dans Applications. D’ici là, certaines fonctionnalités risquent de ne pas fonctionner.',
     downloadedDescription:
-      'Redémarrez maintenant pour l’installer. D’ici là, certaines fonctionnalités risquent de ne pas marcher.',
+      'Redémarrez maintenant pour l’installer. D’ici là, certaines fonctionnalités risquent de ne pas fonctionner.',
     openInstaller: 'Ouvrir le programme d’installation',
     restartNow: 'Redémarrer maintenant',
   },
@@ -949,11 +949,11 @@ export const fr: Translation = {
       difficultyOptions: {
         easy: {
           label: 'Échauffement',
-          description: 'Questions simples, avec une seule demande claire chacune.',
+          description: 'Questions simples, chacune avec une seule demande claire.',
         },
         standard: {
           label: 'Standard',
-          description: 'Ce qu’un recruteur ordinaire demanderait vraiment.',
+          description: 'Les questions que poserait vraiment un recruteur ordinaire.',
         },
         hard: {
           label: 'Difficile',
@@ -962,7 +962,7 @@ export const fr: Translation = {
       },
       languageDescription:
         'La langue des questions du recruteur, de la transcription et de vos commentaires.',
-      estimate: (minutes: number) => `Environ ${minutes} min en général.`,
+      estimate: (minutes: number) => `En général, environ ${minutes} minutes.`,
       unlimited: 'Illimité avec votre abonnement.',
       covers: (minutes: number) =>
         `Votre temps gratuit couvre environ ${minutes} ${n(minutes, 'minute', 'minutes')}.`,
@@ -979,9 +979,9 @@ export const fr: Translation = {
       stopping: 'Fin de l’entretien…',
       speaking: 'Le recruteur parle. Votre micro est coupé pendant la question.',
       readThenReady:
-        'Lisez la question. Votre réponse est enregistrée à partir du moment où vous êtes prêt.',
+        'Lisez la question. L’enregistrement de votre réponse commence quand vous appuyez sur « Je commence ».',
       listening: 'À l’écoute…',
-      ready: 'Je suis prêt',
+      ready: 'Je commence',
       doneAnswering: 'J’ai terminé',
       doneAnsweringTooltip: 'Envoyer votre réponse et passer à la suite',
       toggleHints: 'Activer ou désactiver les suggestions en direct',
@@ -991,16 +991,16 @@ export const fr: Translation = {
       hintsOffHint: 'S’entraîner sans suggestions',
       endInterview: 'Terminer l’entretien',
       howTo: (done: string) =>
-        `Répondez à voix haute, comme en entretien réel. Appuyez sur « ${done} » quand vous avez fini. Une longue pause envoie aussi votre réponse.`,
+        `Répondez à voix haute, comme dans un vrai entretien. Appuyez sur « ${done} » quand vous avez fini. Une longue pause envoie aussi votre réponse.`,
       pausing: 'Continuez, sinon votre réponse est envoyée dans',
-      nothingHeard: 'Rien entendu, vérifiez votre micro. La question sera ignorée dans',
+      nothingHeard: 'Rien entendu - vérifiez votre micro. Question suivante dans',
       notHearing:
         'Connexion perdue - reconnexion en cours. Ce que vous dites maintenant risque de ne pas être entendu.',
       microphoneLost: 'Votre micro ne répond plus. Vérifiez qu’il est bien branché.',
       endTitle: 'Terminer l’entretien ?',
       endScored:
         'Vos réponses seront notées maintenant. Vous ne pourrez pas revenir aux questions restantes.',
-      endEmpty: 'Vous n’avez encore répondu à rien, il n’y aura donc pas de rapport.',
+      endEmpty: 'Vous n’avez encore répondu à aucune question, il n’y aura donc pas de rapport.',
       endWhileScoring:
         'Votre rapport est encore en cours de rédaction. Si vous terminez maintenant, vos réponses sont conservées mais sans note.',
       keepGoing: 'Continuer',
@@ -1059,18 +1059,18 @@ export const fr: Translation = {
     lostWindow: {
       title: 'Fenêtre perdue ?',
       body: (appName: string) =>
-        `En mode furtif, ${appName} quitte la barre des tâches et le Dock de macOS pour rester invisible lorsque vous partagez votre écran, ce qui signifie aussi qu’une fenêtre réduite n’a aucun bouton sur lequel cliquer. Relancez simplement ${appName} : il ne démarre pas une deuxième copie, il fait revenir cette fenêtre. Hors du mode furtif, le bouton de la barre des tâches et l’icône du Dock sont là comme d’habitude, sauf si vous avez activé « Masquer l’icône de la barre des tâches pendant les entretiens en direct ».`,
+        `En mode furtif, ${appName} quitte la barre des tâches et le Dock de macOS pour rester invisible lorsque vous partagez votre écran, ce qui signifie aussi qu’une fenêtre réduite n’a aucun bouton sur lequel cliquer. Relancez simplement ${appName} : au lieu d’ouvrir une deuxième instance, il fait réapparaître cette fenêtre. Hors du mode furtif, le bouton de la barre des tâches et l’icône du Dock sont là comme d’habitude, sauf si vous avez activé « Masquer l’icône de la barre des tâches pendant les entretiens en direct ».`,
     },
 
     language: {
       title: 'Passer un entretien dans une autre langue',
       oneSetting:
-        'Un seul réglage couvre toute la séance : le modèle vocal qui transcrit l’appel, la langue des suggestions et celle du rapport exporté. Réglez-le avec le bouton de langue de la barre de contrôle, sur la page Réglages ou dans la fenêtre de l’entretien d’entraînement : tous modifient la même chose.',
+        'Un seul réglage couvre toute la séance : le modèle vocal qui transcrit l’appel, la langue des suggestions et celle du rapport exporté. Réglez-le avec le bouton de langue de la barre de contrôle, sur la page Réglages ou dans la fenêtre de configuration de l’entretien d’entraînement : tous trois modifient le même réglage.',
       supported: (count: number) => `${count} langues sont prises en charge :`,
       midInterview:
         'Vous pouvez la changer en cours d’entretien. Les suggestions suivent immédiatement, dès la réponse suivante. La reconnaissance vocale met un peu plus de temps : elle se reconnecte, donc la phrase prononcée à cet instant peut être coupée dans la transcription.',
       textOnly:
-        'Dans un entretien d’entraînement, une langue marquée « texte seul » n’a pas de voix disponible : le recruteur écrit ses questions au lieu de les prononcer. Vous répondez toujours à voix haute et la notation ne change pas.',
+        'Dans un entretien d’entraînement, une langue marquée « texte seul » dans la fenêtre de configuration n’a pas de voix disponible : le recruteur écrit ses questions au lieu de les prononcer. Vous répondez toujours à voix haute et la notation ne change pas.',
       appLanguageTitle: 'L’application a sa propre langue',
       appLanguageBody:
         'La langue ci-dessus est celle de l’entretien. La langue dans laquelle l’application elle-même est écrite - ses boutons, titres et messages - est un réglage distinct sur la page Réglages, et c’est aussi la première question de la configuration initiale. Aucune n’est déduite de l’autre : une personne russophone qui passe un entretien en anglais veut une transcription en anglais et une application en russe.',
@@ -1094,11 +1094,11 @@ export const fr: Translation = {
       title: 'Où se trouvent vos réglages',
       accountLabel: 'Compte',
       accountBody:
-        ' contient qui vous êtes : le nom que vous utilisez, le profil ou CV dont s’inspirent vos suggestions et le contexte du poste visé. Votre mot de passe, votre formule et vos paiements sont dans votre compte sur le site, qu’elle ouvre pour vous.',
+        ' décrit qui vous êtes : le nom que vous utilisez, le profil ou CV dont s’inspirent vos suggestions et le contexte du poste visé. Votre mot de passe, votre formule et vos paiements se gèrent dans votre compte sur le site, que cette page ouvre pour vous.',
       configurationLabel: 'Réglages',
       configurationBody:
-        ' contient le déroulement de l’entretien : la langue de l’application, votre micro (avec un test), la langue de l’entretien et le style des suggestions. Rien n’est à enregistrer ; chaque modification s’applique aussitôt.',
-      both: 'Les deux sont accessibles depuis la barre de navigation à gauche et la palette Cmd/Ctrl+K. Une nouvelle installation les parcourt toutes une fois au premier lancement.',
+        ' définit le déroulement de l’entretien : la langue de l’application, votre micro (avec un test), la langue de l’entretien et le style des suggestions. Rien n’est à enregistrer ; chaque modification s’applique aussitôt.',
+      both: 'Les deux sont accessibles depuis la barre de navigation à gauche et la palette Cmd/Ctrl+K. Après une nouvelle installation, la configuration initiale vous les fait parcourir une fois au premier lancement.',
     },
 
     hotkeys: 'Raccourcis',
@@ -1122,7 +1122,8 @@ export const fr: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, jusqu’au ${date}`,
       daysLeft: (days: number) => `${days} ${n(days, 'jour restant', 'jours restants')}`,
       freePlan: 'Formule gratuite',
-      freeLeft: (duration: string) => `Il vous reste ${duration} d’entretiens avec le modèle Lite.`,
+      freeLeft: (duration: string) =>
+        `Temps d’entretien restant avec le modèle Lite : ${duration}.`,
       freeUsedUp: 'Plus de temps gratuit. Abonnez-vous pour continuer vos entretiens.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1138,9 +1139,10 @@ export const fr: Translation = {
         yearly: 'Entretiens illimités avec le modèle Max pendant un an',
       },
       perMonth: ' / mois',
-      billedAs: (price: number, months: number) => `${price} $ payés une fois, pour ${months} mois`,
+      billedAs: (price: number, months: number) =>
+        `${price} $ payés en une fois, pour ${months} mois`,
       save: (percent: number) => `Économisez ${percent} %`,
-      prepaid: 'Payé une fois en crypto. Un pass ne se renouvelle jamais tout seul.',
+      prepaid: 'Payé en une fois, en crypto. Un pass ne se renouvelle jamais automatiquement.',
       refundPrompt: 'Besoin d’un remboursement ?',
       refundContact: 'Contacter le support',
       extends:
@@ -1162,7 +1164,7 @@ export const fr: Translation = {
     languageHalfApplied:
       'Les suggestions ont changé de langue ; la transcription se reconnecte encore',
     languageHalfAppliedHint:
-      'Elle continue d’essayer. Arrêtez puis relancez l’assistant si elle ne revient pas.',
+      'Elle continue d’essayer. Arrêtez puis relancez l’assistant si elle ne se rétablit pas.',
     saveSuggestionModeFailed: 'Impossible d’enregistrer le mode de suggestion',
     saveMockHintsFailed: 'Impossible d’enregistrer le réglage des suggestions en direct',
     saveHideTaskbarFailed:
@@ -1212,7 +1214,7 @@ export const fr: Translation = {
 
   trialNotice: {
     freeTierLead:
-      'Formule gratuite : 15 minutes d’entretiens, toutes fonctions incluses, avec le modèle ',
+      'Formule gratuite : 15 minutes d’entretiens, toutes les fonctionnalités incluses, avec le modèle ',
     freeTier: 'Lite',
     freeTierTail: '.',
     sotaLead: 'Abonnez-vous pour des entretiens illimités avec le modèle ',

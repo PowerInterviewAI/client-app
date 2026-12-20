@@ -647,7 +647,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
         `Impossible de générer la première question : ${reason}`,
       startFailed: 'Impossible de démarrer l’entretien d’entraînement',
       nothingRecorded:
-        'L’entretien s’est terminé sans aucun enregistrement. Vérifiez que le bon micro est sélectionné et qu’il n’est pas coupé, puis réessayez.',
+        'L’entretien s’est terminé sans que rien n’ait été enregistré. Vérifiez que le bon micro est sélectionné et qu’il n’est pas coupé, puis réessayez.',
       endedBeforeScoring: 'L’entretien a été arrêté avant la fin de la notation.',
       notEnoughCredits: 'Temps gratuit épuisé',
     },
@@ -664,7 +664,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       'Le mode furtif est désactivé pendant un entretien d’entraînement. C’est un entraînement, pas un vrai appel.',
     stealthNotRunning: 'Le mode furtif n’est disponible que pendant un entretien en direct.',
     stealthOpacityOnly:
-      'Ce raccourci règle l’opacité du mode furtif. En dehors, utilisez le réglage d’opacité de la barre.',
+      'Ce raccourci règle l’opacité du mode furtif. Hors du mode furtif, utilisez le réglage d’opacité de la barre.',
 
     saveTranscriptTitle: 'Enregistrer la transcription',
     saveMockReportTitle: 'Enregistrer le rapport de l’entretien d’entraînement',
