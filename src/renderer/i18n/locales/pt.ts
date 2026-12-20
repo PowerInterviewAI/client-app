@@ -38,11 +38,11 @@ export const pt: Translation = {
         label: 'Idioma do app',
         title: 'Em que idioma você quer o app?',
         description:
-          'Escolha o que você lê com mais facilidade. O resto da configuração segue ele.',
+          'Escolha o que você lê com mais facilidade. O restante da configuração usa esse idioma.',
       },
       profile: {
         label: 'Perfil',
-        title: 'Conte quem você é',
+        title: 'Conte um pouco sobre você',
         description:
           'As sugestões são escritas a partir da sua experiência. Opcional: sem ela, as respostas ficam gerais.',
       },
@@ -106,7 +106,7 @@ export const pt: Translation = {
     },
     setupGuide: {
       title: 'Guia de configuração',
-      description: 'Passe por tudo desta página, e pelo seu perfil, uma etapa de cada vez.',
+      description: 'Revise tudo o que há nesta página, e também seu perfil, uma etapa de cada vez.',
       action: 'Iniciar configuração',
     },
     logs: {
@@ -118,7 +118,7 @@ export const pt: Translation = {
     },
     hotkeys: {
       title: 'Atalhos de teclado',
-      description: 'Tudo o que você alcança sem tocar no app durante uma entrevista.',
+      description: 'Tudo o que você pode fazer sem tocar no app durante uma entrevista.',
     },
   },
 
@@ -140,7 +140,7 @@ export const pt: Translation = {
       submit: 'Entrar',
       submitting: 'Entrando…',
       rememberMe: 'Lembrar de mim',
-      noAccount: 'Não tem conta? Crie uma nova.',
+      noAccount: 'Não tem uma conta? Crie uma',
       forgotPassword: 'Esqueceu sua senha?',
     },
 
@@ -149,14 +149,14 @@ export const pt: Translation = {
       description: (appName: string) => `Cadastre uma nova conta no ${appName}`,
       sendCode: 'Enviar código',
       sending: 'Enviando…',
-      haveAccount: 'Já tem conta? Entre',
+      haveAccount: 'Já tem uma conta? Entre',
       codeNotice: (email: string) =>
-        `Se ${email} ainda não tem conta, enviamos um código de verificação para ele. Cole o código abaixo. Se já tem, enviamos uma mensagem explicando como entrar. Nada depois de um minuto? Confira a pasta de spam ou lixo eletrônico.`,
+        `Se ${email} ainda não tem conta, enviamos um código de verificação para esse endereço. Cole o código abaixo. Se já tem, enviamos uma mensagem explicando como entrar. Não chegou nada em um minuto? Confira a pasta de spam ou lixo eletrônico.`,
       verify: 'Verificar',
       verifying: 'Verificando…',
       changeEmail: 'Trocar e-mail',
       resendCode: 'Reenviar código',
-      requestResent: 'Solicitação enviada de novo.',
+      requestResent: 'Solicitação reenviada.',
       resendFailed: 'Não foi possível reenviar.',
       create: 'Criar conta',
       creating: 'Criando…',
@@ -173,7 +173,7 @@ export const pt: Translation = {
       sending: 'Enviando…',
       backToSignIn: 'Voltar para o login',
       codeNotice: (email: string) =>
-        `Se existe uma conta para ${email}, enviamos um código de redefinição para ele. Cole o código abaixo. Ele só pode ser usado uma vez, e o e-mail diz quando expira. Nada depois de um minuto? Confira a pasta de spam ou lixo eletrônico.`,
+        `Se existe uma conta para ${email}, enviamos um código de redefinição para esse endereço. Cole o código abaixo. Ele só pode ser usado uma vez, e o e-mail informa quando expira. Não chegou nada em um minuto? Confira a pasta de spam ou lixo eletrônico.`,
       verify: 'Verificar',
       verifying: 'Verificando…',
       changeEmail: 'Trocar e-mail',
@@ -213,8 +213,8 @@ export const pt: Translation = {
   },
 
   home: {
-    welcome: (firstName: string) => `Que bom te ver de novo, ${firstName}`,
-    welcomeAnonymous: 'Que bom te ver de novo',
+    welcome: (firstName: string) => `Que bom ver você de novo, ${firstName}`,
+    welcomeAnonymous: 'Que bom ver você de novo',
     subtitle: 'Treine com um entrevistador de IA ou receba ajuda ao vivo durante uma chamada real.',
 
     mock: {
@@ -260,7 +260,7 @@ export const pt: Translation = {
   profileFields: {
     fullName: 'Nome completo',
     fullNamePlaceholder: 'O nome que você usa na entrevista',
-    fullNameFallback: (name: string) => `Opcional - deixe vazio para usar ${name}`,
+    fullNameFallback: (name: string) => `Opcional - deixe em branco para usar ${name}`,
     profile: 'Perfil',
     profileKinds: 'currículo, LinkedIn etc.',
     profilePlaceholder:
@@ -268,7 +268,7 @@ export const pt: Translation = {
     context: 'Contexto',
     contextKinds: 'descrição da vaga, histórico de conversas, carta de apresentação etc.',
     contextPlaceholder:
-      'Cole a descrição da vaga, os requisitos do cargo ou qualquer outra coisa sobre a entrevista que você está preparando.',
+      'Cole a descrição da vaga, os requisitos do cargo ou qualquer outra coisa sobre a entrevista para a qual você está se preparando.',
     limitReached: (max: number) =>
       `Limite de caracteres atingido (${max.toLocaleString('pt-BR')}). O texto excedente não foi adicionado.`,
     charactersLeft: (remaining: number) =>
@@ -289,7 +289,8 @@ export const pt: Translation = {
     saySomething: 'Fale algo: a barra deve se mexer enquanto você fala.',
     runningHint:
       'A entrevista está usando este microfone. O teste fica disponível quando ela parar.',
-    testHint: 'Teste antes da entrevista: um microfone mudo parece exatamente uma sala silenciosa.',
+    testHint:
+      'Teste antes da entrevista: um microfone sem sinal parece exatamente uma sala silenciosa.',
   },
 
   micLevelMeter: {
@@ -314,7 +315,7 @@ export const pt: Translation = {
     readNow: 'Pode ler em voz alta agora',
     heardLabel: 'Ouvimos:',
     checkMic: 'Seu microfone capta sua voz',
-    checkLanguage: (language: string) => `Suas palavras chegam em ${language}`,
+    checkLanguage: (language: string) => `Suas palavras são reconhecidas em ${language}`,
     wordsDontMatch: (language: string) =>
       `Ouvimos palavras, mas não a frase. Você vai falar em ${language}?`,
     passedDoubt: (language: string) =>
@@ -344,7 +345,7 @@ export const pt: Translation = {
       title: 'Como resolver',
       pickOther:
         'Escolha outro microfone acima, geralmente o que tem o nome do seu headset, e veja se a barra se mexe quando você fala.',
-      unmute: 'Verifique se o headset ou o microfone não está mudo por um botão ou chave.',
+      unmute: 'Verifique se o headset ou o microfone não foi silenciado por um botão ou chave.',
       systemWindows:
         'Nas configurações de som do Windows, verifique o dispositivo de entrada e se o volume dele não está em zero.',
       systemMac:
@@ -359,7 +360,7 @@ export const pt: Translation = {
   micUnheard: {
     title: 'Faz um tempo que não ouvimos você',
     hintNoSound:
-      'Seu microfone não está captando nenhum som. Se você estava respondendo, verifique se ele não está mudo ou escolha outro.',
+      'Seu microfone não está captando nenhum som. Se você estava respondendo, verifique se ele não está silenciado ou escolha outro.',
     hintNoWords:
       'Seu microfone capta som, mas nenhuma palavra. Se você estava respondendo, fale mais perto ou escolha outro microfone.',
     stealthHint: (combo: string) => `Pressione ${combo} para sair do modo furtivo e trocá-lo.`,
@@ -420,7 +421,7 @@ export const pt: Translation = {
 
   hotkeys: {
     dialogTitle: 'Atalhos de teclado',
-    dialogDescription: 'Tudo o que você alcança sem tocar no app durante uma entrevista.',
+    dialogDescription: 'Tudo o que você pode fazer sem tocar no app durante uma entrevista.',
 
     groups: {
       general: 'Geral',
@@ -543,7 +544,7 @@ export const pt: Translation = {
   controlPanel: {
     stop: 'Parar',
     stopTooltip: 'Parar o assistente',
-    stopRunningHint: 'Encerra a sessão, oferece salvá-la e volta ao início',
+    stopRunningHint: 'Encerra a sessão, pergunta se você quer salvá-la e volta ao início',
     stopIdleHint: 'Nada em execução: inicie uma entrevista na tela inicial',
     stopTransientHint: 'Disponível quando a sessão estiver em execução',
 
@@ -559,17 +560,17 @@ export const pt: Translation = {
     signal: {
       listening: 'Ouvindo',
       reconnecting: 'Reconectando…',
-      micLost: 'Microfone perdido - recuperando…',
-      systemLost: 'Áudio da chamada perdido - recuperando…',
-      bothLost: 'Áudio perdido - recuperando…',
+      micLost: 'Sem sinal do microfone - recuperando…',
+      systemLost: 'Sem áudio da chamada - recuperando…',
+      bothLost: 'Sem áudio - recuperando…',
       mic: 'Seu microfone',
       system: 'Entrevistador (áudio da chamada)',
       inputConnected: 'conectado',
       inputReconnecting: 'reconectando…',
       inputLost: 'sem áudio - recuperando…',
-      reconnectingHint: 'Conexão de transcrição perdida - reconectando automaticamente',
+      reconnectingHint: 'A conexão da transcrição caiu - reconectando automaticamente',
       lostHint: 'Outro aplicativo pode ter assumido o microfone ou os alto-falantes.',
-      unheard: 'Não está ouvindo você',
+      unheard: 'Não estamos ouvindo você',
       unheardHint:
         'Faz um tempo que nenhuma palavra chega do seu microfone. Se você estava falando, escolha outro microfone.',
       meterHint:
@@ -582,7 +583,7 @@ export const pt: Translation = {
     optionsSwapFailed:
       'Opções de áudio: não foi possível trocar o microfone, o anterior continua em uso',
     optionsDeviceNotFound: 'Opções de áudio: o microfone selecionado não foi encontrado',
-    optionsUnheard: 'Opções de áudio - nenhuma palavra do microfone faz um tempo',
+    optionsUnheard: 'Opções de áudio - nenhuma palavra do microfone há algum tempo',
     dialogTitle: 'Opções de áudio',
     dialogDescription: 'Escolha o microfone em que você fala.',
     microphone: 'Microfone',
@@ -713,7 +714,7 @@ export const pt: Translation = {
     questionProgress: (current: number, total: number) => `Pergunta ${current} de ${total}`,
     preparingFirstQuestion: 'Preparando sua primeira pergunta…',
     you: 'Você',
-    followUp: 'Pergunta de acompanhamento',
+    followUp: 'Pergunta complementar',
     skipped: 'Pulada',
     noAnswer: 'Sem resposta',
   },
@@ -749,13 +750,13 @@ export const pt: Translation = {
       },
       'web-account': {
         title: 'Salvar esta entrevista antes de abrir sua conta?',
-        body: 'Trocar sua senha no site desconecta este app, e a transcrição e as sugestões seriam perdidas.',
+        body: 'Trocar a senha no site encerra a sessão neste app, e a transcrição e as sugestões seriam perdidas.',
         discard: 'Abrir sem salvar',
       },
       stop: {
         title: 'Salvar esta entrevista?',
         body: 'A entrevista terminou. A transcrição e as sugestões ainda não foram salvas em lugar nenhum.',
-        discard: 'Descartar e ir ao início',
+        discard: 'Descartar e voltar ao início',
       },
       'mock-done': {
         title: 'Salvar seu relatório antes de concluir?',
@@ -792,13 +793,13 @@ export const pt: Translation = {
       },
       'web-account': {
         title: 'Salvar o relatório da sua entrevista simulada antes de abrir sua conta?',
-        body: 'Trocar sua senha no site desconecta este app, e este relatório e suas respostas seriam perdidos.',
+        body: 'Trocar a senha no site encerra a sessão neste app, e este relatório e suas respostas seriam perdidos.',
         discard: 'Abrir sem salvar',
       },
       stop: {
         title: 'Salvar o relatório da entrevista simulada?',
         body: 'A entrevista terminou. Este relatório ainda não foi salvo em lugar nenhum.',
-        discard: 'Descartar e ir ao início',
+        discard: 'Descartar e voltar ao início',
       },
     },
   },
@@ -807,7 +808,7 @@ export const pt: Translation = {
     hide: 'Ocultar janela',
     capturableLabel: 'Visível na captura',
     capturableHint:
-      'Compartilhamentos de tela e gravações veem esta janela. Ative "Ocultar a janela da captura de tela" nas configurações para escondê-la.',
+      'Compartilhamentos de tela e gravações veem esta janela. Ative "Ocultar a janela da captura de tela" em Configurações para escondê-la.',
     limitedLabel: 'Proteção limitada',
     limitedHint:
       'Escondida da maioria das capturas, mas no macOS gravadores mais novos e alguns apps de reunião ainda podem vê-la.',
@@ -816,13 +817,13 @@ export const pt: Translation = {
     capturableTitle: 'Compartilhamentos de tela veem esta janela',
     capturableDescription:
       'Quem vir seu compartilhamento ou gravação vê o app, inclusive no modo furtivo.',
-    limitedTitle: 'Esconder é limitado no macOS',
+    limitedTitle: 'No macOS, a ocultação é limitada',
     limitedDescription: 'No macOS, gravadores recentes e alguns apps de reunião ainda a veem.',
     hideIcon: 'Ocultar ícone',
     taskbarVisibleTitle: 'Sua barra de tarefas mostra o ícone do app',
     dockVisibleTitle: 'Seu Dock mostra o ícone do app',
     iconVisibleDescription:
-      'Compartilhar a tela inteira mostra o ícone. Ao ocultá-lo, a janela fica por cima.',
+      'Compartilhar a tela inteira mostra o ícone. Ocultá-lo também mantém a janela por cima.',
     taskbarHiddenTitle: 'Ícone da barra de tarefas oculto',
     dockHiddenTitle: 'Ícone do Dock oculto',
     iconHiddenDescription: 'Oculto durante a entrevista; a janela fica por cima.',
@@ -830,7 +831,7 @@ export const pt: Translation = {
   },
 
   contextReminder: {
-    title: 'Nenhum contexto da entrevista',
+    title: 'Nenhum contexto de entrevista definido',
     description:
       'As sugestões serão escritas só a partir do seu perfil, sem saber a vaga para a qual você está concorrendo.',
     descriptionNoProfile:
@@ -842,7 +843,7 @@ export const pt: Translation = {
     proceed: 'Começar assim mesmo',
     setTitle: 'Seu contexto está atualizado?',
     setDescription:
-      'As sugestões e as perguntas simuladas seguem o contexto salvo na sua conta. Se ele ainda descreve uma entrevista anterior, serão para a vaga errada.',
+      'As sugestões e as perguntas simuladas seguem o contexto salvo na sua conta. Se ele ainda descreve uma entrevista anterior, elas vão mirar a vaga errada.',
     review: 'Revisar contexto',
     confirm: 'Está atualizado',
     notSet: 'Não definido',
@@ -865,7 +866,7 @@ export const pt: Translation = {
     screenBlocked: 'Ative em Ajustes do Sistema e reinicie o app para aplicar',
     systemAudio: 'Áudio do sistema',
     systemAudioRequired: 'Necessário para ouvir o entrevistador. Toca um som curto e baixo.',
-    systemAudioChecking: 'Ouvindo o som… Se o macOS pedir, permita o acesso.',
+    systemAudioChecking: 'Aguardando o som de teste… Se o macOS pedir, permita o acesso.',
     systemAudioNotHeard:
       'O som não foi ouvido. Ative em Ajustes do Sistema e clique em Verificar de novo. Você pode começar assim mesmo, mas talvez o entrevistador não seja ouvido.',
     restartApp: 'Reiniciar app',
@@ -929,7 +930,7 @@ export const pt: Translation = {
       difficultyOptions: {
         easy: {
           label: 'Aquecimento',
-          description: 'Perguntas diretas, com um único pedido claro cada.',
+          description: 'Perguntas diretas, cada uma com um único pedido claro.',
         },
         standard: {
           label: 'Padrão',
@@ -937,12 +938,12 @@ export const pt: Translation = {
         },
         hard: {
           label: 'Difícil',
-          description: 'Perguntas incisivas sobre trade-offs e casos extremos.',
+          description: 'Perguntas incisivas sobre trade-offs e casos-limite.',
         },
       },
       languageDescription:
         'O idioma em que o entrevistador pergunta, em que tudo é transcrito e em que seu feedback chega.',
-      estimate: (minutes: number) => `Normalmente cerca de ${minutes} min.`,
+      estimate: (minutes: number) => `Normalmente leva cerca de ${minutes} min.`,
       unlimited: 'Ilimitado com a sua assinatura.',
       covers: (minutes: number) =>
         `Seu tempo grátis cobre cerca de ${minutes} ${n(minutes, 'minuto', 'minutos')}.`,
@@ -959,9 +960,9 @@ export const pt: Translation = {
       speaking:
         'O entrevistador está falando. Seu microfone fica desligado enquanto a pergunta toca.',
       readThenReady:
-        'Leia a pergunta. Sua resposta é gravada a partir de quando você estiver pronto.',
+        'Leia a pergunta. Sua resposta só começa a ser gravada quando você pressionar “Começar a responder”.',
       listening: 'Ouvindo…',
-      ready: 'Estou pronto',
+      ready: 'Começar a responder',
       doneAnswering: 'Terminei',
       doneAnsweringTooltip: 'Envie sua resposta e siga em frente',
       toggleHints: 'Ativar ou desativar as sugestões ao vivo',
@@ -973,7 +974,7 @@ export const pt: Translation = {
       howTo: (done: string) =>
         `Responda em voz alta, como numa entrevista real. Pressione “${done}” quando terminar. Uma pausa longa também envia sua resposta.`,
       pausing: 'Continue falando ou sua resposta será enviada em',
-      nothingHeard: 'Nada ouvido, verifique seu microfone. A pergunta será pulada em',
+      nothingHeard: 'Não ouvimos nada. Verifique seu microfone. A pergunta será pulada em',
       notHearing: 'Conexão perdida - reconectando. O que você disser agora pode não ser ouvido.',
       microphoneLost: 'Seu microfone parou de funcionar. Verifique se ele está conectado.',
       endTitle: 'Encerrar a entrevista?',
@@ -990,7 +991,7 @@ export const pt: Translation = {
     report: {
       heading: 'Relatório da entrevista simulada',
       verdictExcellent: 'Excelente',
-      verdictStrong: 'Forte',
+      verdictStrong: 'Muito bom',
       verdictDeveloping: 'Em desenvolvimento',
       verdictNeedsWork: 'Precisa melhorar',
       scoreFailed: (reason: string) =>
@@ -1005,7 +1006,7 @@ export const pt: Translation = {
       yourAnswer: 'Sua resposta',
       noAnswerRecorded: '(nenhuma resposta gravada)',
       score: 'Nota',
-      strongerAnswer: 'Resposta mais forte',
+      strongerAnswer: 'Resposta melhor',
       saveAsWord: 'Salvar como Word',
       saveAsMarkdown: 'Salvar como Markdown',
       exportFailed: 'Não foi possível exportar o relatório',
@@ -1037,18 +1038,18 @@ export const pt: Translation = {
     lostWindow: {
       title: 'Perdeu a janela?',
       body: (appName: string) =>
-        `No modo furtivo, o ${appName} sai da barra de tarefas e do Dock do macOS para não aparecer quando você compartilha a tela, o que também significa que uma janela minimizada não tem botão para clicar. Basta abrir o ${appName} de novo: ele não inicia uma segunda cópia, traz esta janela de volta. Fora do modo furtivo, o botão da barra de tarefas e o ícone do Dock continuam lá, a menos que você tenha ativado "Ocultar o ícone da barra de tarefas durante entrevistas ao vivo".`,
+        `No modo furtivo, o ${appName} sai da barra de tarefas e do Dock do macOS para não aparecer quando você compartilha a tela, o que também significa que uma janela minimizada não tem botão para clicar. Basta abrir o ${appName} de novo: ele não abre uma segunda cópia, e sim traz esta janela de volta. Fora do modo furtivo, o botão da barra de tarefas e o ícone do Dock continuam lá, a menos que você tenha ativado "Ocultar o ícone da barra de tarefas durante entrevistas ao vivo".`,
     },
 
     language: {
       title: 'Entrevistas em outro idioma',
       oneSetting:
-        'Uma única configuração vale para a sessão toda: qual modelo de fala transcreve a chamada, em que idioma as sugestões são escritas e o idioma do relatório exportado. Altere no botão de idioma da barra de controle, na página de configurações ou na janela da entrevista simulada: todos mudam a mesma coisa.',
+        'Uma única configuração vale para a sessão toda: qual modelo de fala transcreve a chamada, em que idioma as sugestões são escritas e o idioma do relatório exportado. Altere-a pelo botão de idioma da barra de controle, na página de configurações ou na janela de configuração da entrevista simulada: todos mudam a mesma coisa.',
       supported: (count: number) => `${count} idiomas disponíveis:`,
       midInterview:
         'Você pode mudar durante a entrevista. As sugestões seguem na hora, a partir da próxima resposta. O reconhecimento de fala demora um pouco mais: ele reconecta, então a frase dita naquele instante pode sair cortada na transcrição.',
       textOnly:
-        'Numa entrevista simulada, um idioma marcado como “só texto” não tem voz disponível: o entrevistador escreve as perguntas em vez de falar. Você continua respondendo em voz alta, e a nota não muda.',
+        'Numa entrevista simulada, um idioma marcado como “só texto” na janela de configuração não tem voz disponível: o entrevistador escreve as perguntas em vez de falar. Você continua respondendo em voz alta, e a nota não muda.',
       appLanguageTitle: 'O app tem o próprio idioma',
       appLanguageBody:
         'O idioma acima é o da entrevista. O idioma em que o próprio app está escrito (botões, títulos e mensagens) é uma configuração separada na página de configurações, e é também a primeira pergunta da configuração inicial. Um não é deduzido do outro: quem fala russo e faz entrevista em inglês quer a transcrição em inglês e o app em russo.',
@@ -1056,7 +1057,7 @@ export const pt: Translation = {
 
     microphone: {
       title: 'Trocar de microfone durante a entrevista',
-      body: 'O botão do microfone na barra de controle continua disponível durante a entrevista. Se o fone descarregar, for desconectado ou for o dispositivo errado, escolha outro ali em vez de parar o assistente: parar apaga também a transcrição e as sugestões.',
+      body: 'O botão do microfone na barra de controle continua disponível durante a entrevista. Se o headset descarregar, for desconectado ou já for o dispositivo errado desde o início, escolha outro ali em vez de parar o assistente: parar apaga também a transcrição e as sugestões.',
       immediate:
         'A troca vale na hora e a transcrição continua, então nada é cortado. Se o dispositivo escolhido não puder ser aberto (desconectado ou em uso por outro app), a entrevista continua com o anterior e o app avisa.',
     },
@@ -1123,7 +1124,7 @@ export const pt: Translation = {
       refundPrompt: 'Precisa de reembolso?',
       refundContact: 'Fale com o suporte',
       extends:
-        'Sua assinatura está ativa: um novo passe soma o tempo dele depois da data de término atual.',
+        'Sua assinatura está ativa: o tempo de um novo passe é somado a partir da data de término atual.',
       buy: 'Escolher',
     },
 
@@ -1155,7 +1156,7 @@ export const pt: Translation = {
     cannotReachServer:
       'Não foi possível acessar o servidor. Verifique sua conexão e tente de novo.',
     microphoneUnavailable:
-      'Não foi possível abrir o microfone. Verifique se ele está conectado, permitido e se nenhum outro app o está usando.',
+      'Não foi possível abrir o microfone. Verifique se ele está conectado, se o acesso foi permitido e se nenhum outro app o está usando.',
     mockRunning: 'Pare a entrevista simulada antes de iniciar uma sessão ao vivo.',
     stoppedUncleanly: 'O assistente parou, mas nem tudo foi encerrado corretamente',
     stoppedUncleanlyHint: 'Reinicie o app se transcrições ou sugestões continuarem chegando.',

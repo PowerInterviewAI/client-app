@@ -436,7 +436,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     accountErrors: {
-      fetchFailed: 'Não foi possível obter a conta',
+      fetchFailed: 'Não foi possível carregar a conta',
       updateFailed: 'Não foi possível atualizar a conta',
       onboardingFailed: 'Não foi possível salvar a configuração',
       migrateFailed: 'Não foi possível migrar a configuração local',
@@ -445,7 +445,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     transportErrors: {
       timedOut: 'A solicitação demorou demais',
-      networkFailed: 'A solicitação de rede falhou',
+      networkFailed: 'Falha na conexão de rede',
     },
 
     paymentErrors: {
@@ -453,7 +453,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     suggestionErrors: {
-      tooManyRequests: 'Solicitações demais. Tente mais tarde.',
+      tooManyRequests: 'Muitas solicitações. Tente de novo mais tarde.',
       generateFailed: 'Não foi possível gerar a resposta.',
       cannotReachServer:
         'Não foi possível acessar o servidor. Verifique sua conexão e tente de novo.',
@@ -468,7 +468,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
         `Não foi possível gerar a primeira pergunta: ${reason}`,
       startFailed: 'Não foi possível iniciar a entrevista simulada',
       nothingRecorded:
-        'A entrevista terminou sem nada gravado. Verifique se o microfone certo está selecionado e se não está mudo, e tente de novo.',
+        'A entrevista terminou sem nada gravado. Verifique se o microfone certo está selecionado e se ele não está silenciado, e tente de novo.',
       endedBeforeScoring: 'A entrevista foi encerrada antes de terminar a avaliação.',
       notEnoughCredits: 'Seu tempo grátis acabou',
     },
