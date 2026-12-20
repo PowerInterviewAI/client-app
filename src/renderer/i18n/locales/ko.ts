@@ -1030,7 +1030,7 @@ export const ko: Translation = {
         '모의 면접에서 설정 창에 “텍스트만”으로 표시된 언어는 음성이 없습니다. 면접관이 질문을 읽어 주는 대신 글로 보여 줍니다. 답변은 여전히 소리 내어 하며 채점은 달라지지 않습니다.',
       appLanguageTitle: '앱에는 별도의 언어가 있습니다',
       appLanguageBody:
-        '위의 언어는 면접 언어입니다. 버튼, 제목, 메시지 등 앱 자체의 언어는 설정 페이지의 별도 항목이며, 처음 실행할 때 초기 설정에서 가장 먼저 묻는 항목이기도 합니다. 어느 쪽도 다른 쪽에서 추측하지 않습니다. 영어로 면접을 보는 한국어 사용자라면 대화 기록은 영어로, 앱은 한국어로 보고 싶을 것이기 때문입니다.',
+        '위의 언어는 면접 언어입니다. 버튼, 제목, 메시지 등 앱 자체의 언어는 설정 페이지의 별도 항목이며, 처음 실행할 때 초기 설정에서 가장 먼저 묻는 항목이기도 합니다. 두 설정은 서로 연동되지 않습니다. 영어로 면접을 보는 한국어 사용자라면 대화 기록은 영어로, 앱은 한국어로 보고 싶을 것이기 때문입니다.',
     },
 
     microphone: {
@@ -1079,7 +1079,7 @@ export const ko: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, ${date}까지`,
       daysLeft: (days: number) => `${days}일 남음`,
       freePlan: '무료 요금제',
-      freeLeft: (duration: string) => `Lite 모델로 면접을 ${duration} 더 볼 수 있습니다.`,
+      freeLeft: (duration: string) => `Lite 모델로 면접할 수 있는 시간이 ${duration} 남았습니다.`,
       freeUsedUp: '무료 시간을 모두 썼습니다. 계속 면접을 보려면 구독하세요.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
