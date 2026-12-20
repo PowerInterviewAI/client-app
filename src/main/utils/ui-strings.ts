@@ -574,7 +574,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       'Im Probeinterview ist der Tarnmodus aus. Das ist Übung, kein echtes Gespräch.',
     stealthNotRunning: 'Der Tarnmodus ist nur während eines Live-Interviews verfügbar.',
     stealthOpacityOnly:
-      'Dieses Tastenkürzel stellt die Deckkraft im Tarnmodus ein. Außerhalb davon nutze den Deckkraftregler in der Leiste.',
+      'Dieses Tastenkürzel stellt die Deckkraft im Tarnmodus ein. Außerhalb des Tarnmodus nutzt du den Deckkraftregler in der Leiste.',
 
     saveTranscriptTitle: 'Transkript speichern',
     saveMockReportTitle: 'Bericht zum Probeinterview speichern',
@@ -585,7 +585,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     cannotClearImages: 'Screenshots können nur gelöscht werden, wenn der Assistent läuft',
     cannotCaptureScreenshot: 'Screenshots sind nur möglich, wenn der Assistent läuft',
     maxCaptures: (max: number) =>
-      `Das Maximum von ${max} Screenshots ist erreicht. Lösche sie und versuche es erneut.`,
+      `Mehr als ${max} Screenshots sind nicht möglich. Lösche sie und versuche es erneut.`,
     captureFailed: 'Der Screenshot konnte nicht erstellt werden. Bitte versuche es erneut.',
     cannotGenerateSuggestion: 'Vorschläge sind nur möglich, wenn der Assistent läuft',
     nothingToAnswer:
