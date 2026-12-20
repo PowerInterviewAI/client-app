@@ -435,7 +435,7 @@ export const ja: Translation = {
       ToggleStealth: {
         title: 'ステルスモードの切り替え',
         description:
-          'ライブ面接中、ウィンドウをクリックを透過するオーバーレイにし、タスクバーから隠します。同じキーで元に戻ります。',
+          'ライブ面接中にウィンドウを、クリックを透過するオーバーレイにし、タスクバーから隠します。同じキーで元に戻ります。',
       },
       StealthOpacity: {
         title: 'ステルスモードの不透明度',
@@ -629,7 +629,7 @@ export const ja: Translation = {
     stealthMode: 'ステルスモード',
     stealthUnavailable: 'ライブ面接の実行中に使用できます。今はまだ隠すものがありません。',
     stealthAvailable:
-      'ウィンドウをクリックを透過するオーバーレイにし、タスクバーから隠します。同じショートカットで元に戻ります。',
+      'ウィンドウを、クリックを透過するオーバーレイにし、タスクバーから隠します。同じショートカットで元に戻ります。',
     captureScreenshot: 'スクリーンショットを撮る',
     captureScreenshotTooltip: '画面をキャプチャ',
     captureFailed: 'スクリーンショットを撮れませんでした',
