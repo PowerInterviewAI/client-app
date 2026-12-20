@@ -95,6 +95,11 @@ export async function run(userDataDir) {
     );
     check("a typeset ’ matches the ASR's plain '", heard.size === 6);
   }
+  {
+    const hy = 'Բարև ձեզ, լսո՞ւմ եք ինձ։';
+    const heard = matchedParts(sentenceParts(hy, 'hy'), heardWords('Բարև ձեզ լսում եք ինձ', 'hy'));
+    check('an Armenian question mark inside a word still matches', heard.size === 5);
+  }
   check('no sentence: three words pass', passes(null, 'one two three', 'kab'));
   check('no sentence: one word does not', !passes(null, 'hello', 'kab'));
   check(
