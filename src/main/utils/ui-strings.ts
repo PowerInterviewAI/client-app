@@ -882,7 +882,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     accountErrors: {
       fetchFailed: '계정을 가져오지 못했습니다',
       updateFailed: '계정을 업데이트하지 못했습니다',
-      onboardingFailed: '설정을 저장하지 못했습니다',
+      onboardingFailed: '초기 설정을 저장하지 못했습니다',
       migrateFailed: '로컬 설정을 옮기지 못했습니다',
       loadConfigFailed: '설정을 불러오지 못했습니다',
     },
@@ -920,16 +920,16 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
       captureSuggestion: '요청형 제안 생성',
     },
     actionBlocked: (runningAction: string) =>
-      `${runningAction}이(가) 진행 중입니다. 잠시 후 다시 시도하세요.`,
+      `${runningAction} 작업이 진행 중입니다. 잠시 후 다시 시도하세요.`,
 
     stealthSignedOut: '스텔스 모드를 사용하려면 로그인해야 합니다.',
     stealthDuringMock:
       '모의 면접 중에는 스텔스 모드가 꺼집니다. 실제 통화가 아니라 연습이기 때문입니다.',
     stealthNotRunning: '스텔스 모드는 실시간 면접 중에만 사용할 수 있습니다.',
     stealthOpacityOnly:
-      '이 단축키는 스텔스 모드의 불투명도를 설정합니다. 스텔스 모드가 아닐 때는 바의 불투명도 조절을 사용하세요.',
+      '이 단축키는 스텔스 모드의 불투명도를 설정합니다. 스텔스 모드가 아닐 때는 컨트롤 바의 불투명도 조절을 사용하세요.',
 
-    saveTranscriptTitle: '전사 저장',
+    saveTranscriptTitle: '대화 기록 저장',
     saveMockReportTitle: '모의 면접 리포트 저장',
     markdownFilter: 'Markdown',
     wordFilter: 'Word 문서',
