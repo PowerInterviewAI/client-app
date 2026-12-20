@@ -551,7 +551,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     mockErrors: {
-      liveRunning: 'Beende das Live-Interview, bevor du ein Probeinterview startest.',
+      liveRunning: 'Beende den Live-Assistenten, bevor du ein Probeinterview startest.',
       firstQuestionFailed: 'Die erste Frage konnte nicht erzeugt werden. Bitte versuche es erneut.',
       firstQuestionFailedWith: (reason: string) =>
         `Die erste Frage konnte nicht erzeugt werden: ${reason}`,
@@ -589,7 +589,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     captureFailed: 'Der Screenshot konnte nicht erstellt werden. Bitte versuche es erneut.',
     cannotGenerateSuggestion: 'Vorschläge sind nur möglich, wenn der Assistent läuft',
     nothingToAnswer:
-      'Noch nichts zu beantworten. Mach einen Screenshot oder warte, bis der Interviewer spricht.',
+      'Noch nichts zu beantworten. Erstelle einen Screenshot oder warte, bis der Interviewer spricht.',
   },
 
   [UiLanguage.French]: {

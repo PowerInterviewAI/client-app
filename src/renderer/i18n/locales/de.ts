@@ -101,7 +101,7 @@ export const de: Translation = {
     title: 'Einstellungen',
     sections: {
       general: 'Allgemein',
-      interview: 'Vorstellungsgespräch',
+      interview: 'Interviews',
       display: 'Anzeige',
       window: 'Fenster & Datenschutz',
       help: 'Hilfe',
@@ -151,7 +151,7 @@ export const de: Translation = {
       description: (appName: string) => `Registriere ein neues Konto für ${appName}`,
       sendCode: 'Code senden',
       sending: 'Wird gesendet…',
-      haveAccount: 'Schon ein Konto? Einfach anmelden',
+      haveAccount: 'Schon ein Konto? Jetzt anmelden',
       codeNotice: (email: string) =>
         `Falls ${email} noch kein Konto hat, haben wir einen Bestätigungscode dorthin geschickt. Füge ihn unten ein. Falls doch, haben wir stattdessen eine Anleitung zur Anmeldung geschickt. Nach einer Minute noch nichts da? Sieh im Spam- oder Junk-Ordner nach.`,
       verify: 'Bestätigen',
@@ -375,7 +375,7 @@ export const de: Translation = {
 
   suggestionModeField: {
     label: 'Stil der Vorschläge',
-    hintOnly: 'Nur Stichpunkte',
+    hintOnly: 'Stichpunkte',
     hintOnlyDescription: 'Eine Überschrift und Stichworte zum schnellen Erfassen. Empfohlen.',
     fullSentences: 'Ganze Sätze',
     fullSentencesDescription:
@@ -490,7 +490,8 @@ export const de: Translation = {
       },
       TriggerWithoutCaptures: {
         title: 'Vorschlag abrufen',
-        description: 'Beantwortet die wartenden Screenshots oder, wenn keine da sind, das Gespräch',
+        description:
+          'Antwortet auf die wartenden Screenshots oder, wenn keine da sind, auf das Gespräch',
       },
       TriggerWithCaptures: {
         title: 'Mit Screenshots abrufen',
@@ -602,7 +603,7 @@ export const de: Translation = {
     selectPlaceholder: 'Mikrofon auswählen',
     switching: 'Mikrofon wird gewechselt…',
     swapFailed: (deviceName: string) =>
-      `Wechsel zu ${deviceName} fehlgeschlagen. Dieses Interview nutzt weiter das bisherige Mikrofon. Beende und starte den Assistenten, um es zu verwenden.`,
+      `Wechsel zu ${deviceName} fehlgeschlagen. Dieses Interview nutzt weiter das bisherige Mikrofon. Beende und starte den Assistenten neu, um es zu verwenden.`,
     unheard:
       'Von diesem Mikrofon kommen seit einer Weile keine Wörter an. Wenn du gesprochen hast, wähle ein anderes.',
     takesEffectImmediately: 'Wirkt sofort. Die Transkription läuft weiter.',
@@ -631,12 +632,12 @@ export const de: Translation = {
   suggestionMode: {
     hintOnlyBadge: 'Stichpunkte',
     fullSentencesBadge: 'Ganze Sätze',
-    hintOnlyMode: 'Stichpunkt-Modus',
-    fullSentenceMode: 'Ganze-Sätze-Modus',
+    hintOnlyMode: 'Modus: Stichpunkte',
+    fullSentenceMode: 'Modus: Ganze Sätze',
     hintOnlySummary: 'Überschrift + Stichworte',
     fullSentenceSummary: 'Vollständig ausformulierte Antworten',
     ariaHintOnly: 'Vorschlagsmodus: Stichpunkte. Zu ganzen Sätzen wechseln',
-    ariaFullSentence: 'Vorschlagsmodus: ganze Sätze. Zu Stichpunkten wechseln',
+    ariaFullSentence: 'Vorschlagsmodus: Ganze Sätze. Zu Stichpunkten wechseln',
   },
 
   toolsGroup: {
@@ -829,7 +830,7 @@ export const de: Translation = {
     capturableTitle: 'Bildschirmfreigaben sehen dieses Fenster',
     capturableDescription:
       'Wer deine Freigabe oder Aufnahme sieht, sieht die App, auch im Tarnmodus.',
-    limitedTitle: 'Verbergen ist unter macOS begrenzt',
+    limitedTitle: 'Verbergen ist unter macOS nur eingeschränkt möglich',
     limitedDescription:
       'Neuere Aufnahmeprogramme und manche Meeting-Apps unter macOS sehen es trotzdem.',
     hideIcon: 'Symbol ausblenden',
@@ -987,8 +988,8 @@ export const de: Translation = {
       endInterview: 'Interview beenden',
       howTo: (done: string) =>
         `Antworte laut, wie im echten Gespräch. Drücke „${done}“, wenn du fertig bist. Auch eine lange Pause schickt deine Antwort ab.`,
-      pausing: 'Sprich weiter, sonst wird deine Antwort abgeschickt in',
-      nothingHeard: 'Nichts zu hören - prüfe dein Mikrofon. Wird übersprungen in',
+      pausing: 'Sprich weiter - automatisches Absenden in',
+      nothingHeard: 'Nichts zu hören - prüfe dein Mikrofon. Überspringen in',
       notHearing:
         'Verbindung verloren - wird wiederhergestellt. Was du jetzt sagst, geht vielleicht verloren.',
       microphoneLost: 'Dein Mikrofon liefert nichts mehr. Prüfe, ob es angeschlossen ist.',
@@ -1072,7 +1073,7 @@ export const de: Translation = {
 
     microphone: {
       title: 'Mikrofon im Interview wechseln',
-      body: 'Die Mikrofon-Schaltfläche in der Steuerleiste bleibt während des Interviews verfügbar. Wenn dein Headset leer ist, abgezogen wird oder von Anfang an das falsche Gerät war, wähle dort ein anderes, statt den Assistenten zu stoppen - Stoppen löscht auch das Transkript und die Vorschläge.',
+      body: 'Die Mikrofon-Schaltfläche in der Steuerleiste bleibt während des Interviews verfügbar. Wenn dein Headset ausfällt, abgezogen wird oder von Anfang an das falsche Gerät war, wähle dort ein anderes, statt den Assistenten zu stoppen - Stoppen löscht auch das Transkript und die Vorschläge.',
       immediate:
         'Der Wechsel wirkt sofort und die Transkription läuft weiter, es wird also nichts abgeschnitten. Lässt sich das gewählte Gerät nicht öffnen - abgezogen oder von einer anderen App belegt -, läuft das Interview mit dem bisherigen weiter, und die App sagt dir Bescheid.',
     },
@@ -1152,7 +1153,7 @@ export const de: Translation = {
     saveMicrophoneFailed: 'Das gewählte Mikrofon konnte nicht gespeichert werden',
     microphoneSwapFailed: 'Gespeichert, aber das Interview nutzt weiter das bisherige Mikrofon',
     microphoneSwapFailedHint:
-      'Prüfe, ob das Gerät angeschlossen ist, dann beende und starte den Assistenten.',
+      'Prüfe, ob das Gerät angeschlossen ist, dann beende und starte den Assistenten neu.',
     saveLanguageFailed: 'Die Interviewsprache konnte nicht gespeichert werden',
     languageHalfApplied:
       'Die Vorschläge haben die Sprache gewechselt; die Transkription verbindet sich noch neu',
