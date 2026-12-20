@@ -1144,7 +1144,7 @@ export const ru: Translation = {
       // Also handed `creditsDisplay.lessThanAMinute` ("Меньше минуты"), so the value follows a
       // colon in the nominative, lowercased because it is no longer the start of a sentence.
       freeLeft: (duration: string) =>
-        `Осталось бесплатного времени на модели Lite: ${duration.charAt(0).toLowerCase()}${duration.slice(1)}.`,
+        `Осталось бесплатного времени на модели Lite: ${String(duration).charAt(0).toLowerCase()}${String(duration).slice(1)}.`,
       freeUsedUp: 'Бесплатное время закончилось. Оформите подписку, чтобы продолжить.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
