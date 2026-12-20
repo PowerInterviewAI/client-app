@@ -329,9 +329,9 @@ export const fr: Translation = {
     checkLanguage: (language: string) =>
       `Vos paroles sont reconnues dans la langue choisie (${language})`,
     wordsDontMatch: (language: string) =>
-      `Nous entendons des mots, mais pas la phrase. ${language} est-elle bien la langue que vous allez parler ?`,
+      `Nous entendons des mots, mais pas la phrase. La langue choisie (${language}) est-elle bien celle que vous allez parler ?`,
     passedDoubt: (language: string) =>
-      `Nous vous entendons, mais pas la phrase. ${language} est-elle bien la langue que vous allez parler ?`,
+      `Nous vous entendons, mais pas la phrase. La langue choisie (${language}) est-elle bien celle que vous allez parler ?`,
     changeLanguage: 'Changer de langue',
     startInterview: 'Commencer l’entretien',
     change: 'Modifier',
@@ -697,7 +697,7 @@ export const fr: Translation = {
       `${new Date(ms).toLocaleDateString('fr-FR')}, ${new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`,
     unlimitedUntil: (date: string) => `Illimité jusqu’au ${date}`,
     endsIn: (days: number) => `Se termine dans ${days} ${n(days, 'jour', 'jours')}`,
-    freeLeft: (availableTime: string) => `${availableTime} gratuites`,
+    freeLeft: (availableTime: string) => `${availableTime} de temps gratuit`,
     duration: (hours: number, minutes: number) => {
       const parts: string[] = [];
       if (hours) parts.push(`${hours} h`);
