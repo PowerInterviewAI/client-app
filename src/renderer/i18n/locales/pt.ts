@@ -1110,7 +1110,7 @@ export const pt: Translation = {
         const parts: string[] = [];
         if (hours) parts.push(`${hours} ${n(hours, 'hora', 'horas')}`);
         if (minutes) parts.push(`${minutes} ${n(minutes, 'minuto', 'minutos')}`);
-        return parts.join(' ') || '0 minutos';
+        return parts.join(' e ') || '0 minutos';
       },
       loadingPlans: 'Carregando planos…',
       mostPopular: 'Mais popular',
