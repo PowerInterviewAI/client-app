@@ -312,16 +312,16 @@ export const ja: Translation = {
     readNow: 'どうぞ、声に出して読んでください',
     heardLabel: '認識された言葉：',
     checkMic: 'マイクが声を拾っている',
-    checkLanguage: (language: string) => `「${language}」で言葉が認識される`,
+    checkLanguage: (language: string) => `${language}で言葉が認識される`,
     wordsDontMatch: (language: string) =>
-      `言葉は聞こえますが、文と一致しません。面接で話す言語は「${language}」で合っていますか？`,
+      `言葉は聞こえますが、文と一致しません。面接で話す言語は${language}で合っていますか？`,
     passedDoubt: (language: string) =>
-      `声は聞こえましたが、文と一致しませんでした。面接で話す言語は「${language}」で合っていますか？`,
+      `声は聞こえましたが、文と一致しませんでした。面接で話す言語は${language}で合っていますか？`,
     changeLanguage: '言語を変更',
     startInterview: '面接を開始',
     change: '変更',
     sayAnything: (language: string) =>
-      `「${language}」で何か話してください。短い自己紹介でも構いません。`,
+      `${language}で何か話してください。短い自己紹介でも構いません。`,
     passed: '声が聞こえています',
     noSound: 'このマイクから音が届いていません。',
     noWords:
