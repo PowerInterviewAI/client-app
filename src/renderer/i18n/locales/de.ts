@@ -1117,7 +1117,7 @@ export const de: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}, bis ${date}`,
       daysLeft: (days: number) => `Noch ${days} ${n(days, 'Tag', 'Tage')}`,
       freePlan: 'Gratis-Tarif',
-      freeLeft: (duration: string) => `Noch ${duration} Interviewzeit mit dem Lite-Modell.`,
+      freeLeft: (duration: string) => `${duration} Interviewzeit mit dem Lite-Modell übrig.`,
       freeUsedUp: 'Keine Gratiszeit mehr. Mit einem Abonnement geht es weiter.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
