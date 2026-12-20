@@ -816,7 +816,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     mockErrors: {
-      liveRunning: '模擬面接を始める前にライブ面接を停止してください。',
+      liveRunning: '模擬面接を開始する前にライブアシスタントを停止してください。',
       firstQuestionFailed: '最初の質問を生成できませんでした。もう一度お試しください。',
       firstQuestionFailedWith: (reason: string) => `最初の質問を生成できませんでした：${reason}`,
       startFailed: '模擬面接を開始できませんでした',
@@ -835,7 +835,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     stealthSignedOut: 'ステルスモードを使うにはログインが必要です。',
     stealthDuringMock:
-      '模擬面接中はステルスモードを使用できません。本番の通話ではなく練習のためです。',
+      '模擬面接は練習用のため、ステルスモードは使用できません。',
     stealthNotRunning: 'ステルスモードはライブ面接中のみ使用できます。',
     stealthOpacityOnly:
       'このショートカットはステルスモードの不透明度を設定します。ステルスモード以外では、コントロールバーの不透明度設定を使ってください。',

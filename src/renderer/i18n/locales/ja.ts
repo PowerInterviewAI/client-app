@@ -192,7 +192,7 @@ export const ja: Translation = {
     passwordsDoNotMatch: 'パスワードが一致しません',
     nameRequired: '名前を入力してください。',
 
-    passwordHint: '8 文字以上。',
+    passwordHint: '8 文字以上で入力してください。',
 
     passwordTooLong: 'パスワードが長すぎます。文字数を減らしてください。',
 
@@ -312,16 +312,16 @@ export const ja: Translation = {
     readNow: 'どうぞ、声に出して読んでください',
     heardLabel: '認識された言葉：',
     checkMic: 'マイクが声を拾っている',
-    checkLanguage: (language: string) => `${language}で言葉が認識される`,
+    checkLanguage: (language: string) => `「${language}」で言葉が認識される`,
     wordsDontMatch: (language: string) =>
-      `言葉は聞こえますが、文と一致しません。面接で話すのは${language}ですか？`,
+      `言葉は聞こえますが、文と一致しません。面接で話す言語は「${language}」で合っていますか？`,
     passedDoubt: (language: string) =>
-      `声は聞こえましたが、文と一致しませんでした。面接で話すのは${language}ですか？`,
+      `声は聞こえましたが、文と一致しませんでした。面接で話す言語は「${language}」で合っていますか？`,
     changeLanguage: '言語を変更',
     startInterview: '面接を開始',
     change: '変更',
     sayAnything: (language: string) =>
-      `${language}で何か話してください。短い自己紹介でも構いません。`,
+      `「${language}」で何か話してください。短い自己紹介でも構いません。`,
     passed: '声が聞こえています',
     noSound: 'このマイクから音が届いていません。',
     noWords:
@@ -360,7 +360,8 @@ export const ja: Translation = {
       'マイクが音を拾っていません。回答していた場合は、ミュートになっていないか確認するか、別のマイクを選んでください。',
     hintNoWords:
       'マイクは音を拾っていますが、言葉として認識されていません。回答していた場合は、マイクに近づいて話すか、別のマイクを選んでください。',
-    stealthHint: (combo: string) => `${combo} でステルスモードを終了して変更してください。`,
+    stealthHint: (combo: string) =>
+      `${combo} でステルスモードを終了してから、マイクを変更してください。`,
     change: 'マイクを変更',
   },
 
@@ -434,11 +435,11 @@ export const ja: Translation = {
       ToggleStealth: {
         title: 'ステルスモードの切り替え',
         description:
-          'ライブ面接中、ウィンドウをクリックが透過するオーバーレイにし、タスクバーから隠します。同じキーで元に戻ります。',
+          'ライブ面接中、ウィンドウをクリックを透過するオーバーレイにし、タスクバーから隠します。同じキーで元に戻ります。',
       },
       StealthOpacity: {
         title: 'ステルスモードの不透明度',
-        description: 'ステルスモードでウィンドウの不透明度を切り替えます',
+        description: 'ステルスモードでウィンドウの不透明度を切り替えます。',
       },
       ToggleSuggestionMode: {
         title: 'ヒントのみ / 全文',
@@ -447,42 +448,42 @@ export const ja: Translation = {
       },
       PlaceWin: {
         title: 'ウィンドウの配置',
-        description: 'ウィンドウを角、端、または中央に配置します',
+        description: 'ウィンドウを角、端、または中央に配置します。',
       },
-      MoveWin: { title: 'ウィンドウの移動', description: '指定した方向にウィンドウを移動します' },
+      MoveWin: { title: 'ウィンドウの移動', description: '指定した方向にウィンドウを移動します。' },
       ResizeWin: {
         title: 'ウィンドウのサイズ変更',
-        description: '指定した方向にウィンドウのサイズを変更します',
+        description: '指定した方向にウィンドウのサイズを変更します。',
       },
       ZoomInOutReset: {
         title: '拡大/縮小/リセット',
-        description: '画面の拡大率を調整またはリセットします',
+        description: '画面の拡大率を調整またはリセットします。',
       },
       ScrollLiveSuggestionPanel: {
         title: 'ライブパネルのスクロール',
-        description: 'ライブ提案パネルを下・上・末尾へスクロールします',
+        description: 'ライブ提案パネルを下・上・末尾へスクロールします。',
       },
       ScrollActionSuggestionPanel: {
         title: 'オンデマンドパネルのスクロール',
-        description: 'オンデマンド提案パネルを下・上・末尾へスクロールします',
+        description: 'オンデマンド提案パネルを下・上・末尾へスクロールします。',
       },
       Capture: {
         title: '画面をキャプチャ',
-        description: 'オンデマンド提案用にスクリーンショットを撮ります',
+        description: 'オンデマンド提案用にスクリーンショットを撮ります。',
       },
       ClearCaptures: {
         title: 'キャプチャを消去',
-        description: '撮影したスクリーンショットを消去します',
+        description: '撮影したスクリーンショットを消去します。',
       },
       TriggerWithoutCaptures: {
         title: '提案をリクエスト',
         description:
-          '撮影済みのキャプチャに対する回答を作成します。キャプチャがない場合は会話の内容から作成します',
+          '撮影済みのキャプチャをもとに回答を作成します。キャプチャがない場合は会話の内容から作成します。',
       },
       TriggerWithCaptures: {
         title: 'キャプチャ付きで生成',
         description:
-          'スクリーンショットを参照して提案を生成します。キャプチャがない場合は、先に 1 枚撮影を試みます。',
+          'スクリーンショットを参照して提案を生成します。キャプチャがない場合は、先に 1 枚撮影してから生成します。',
       },
     },
   },
@@ -578,16 +579,16 @@ export const ja: Translation = {
 
   audioGroup: {
     options: 'オーディオ設定',
-    optionsSwapFailed: 'オーディオ設定 - マイクを切り替えられず、以前のマイクを使用中です',
-    optionsDeviceNotFound: 'オーディオ設定 - 選択したマイクが見つかりません',
-    optionsUnheard: 'オーディオ設定 - しばらくマイクから言葉が届いていません',
+    optionsSwapFailed: 'オーディオ設定：マイクを切り替えられず、以前のマイクを使用中です',
+    optionsDeviceNotFound: 'オーディオ設定：選択したマイクが見つかりません',
+    optionsUnheard: 'オーディオ設定：しばらくマイクから言葉が届いていません',
     dialogTitle: 'オーディオ設定',
     dialogDescription: '話すときに使うマイクを選択してください。',
     microphone: 'マイク',
     selectPlaceholder: 'マイクを選択',
     switching: 'マイクを切り替えています…',
     swapFailed: (deviceName: string) =>
-      `${deviceName} に切り替えられませんでした。この面接では以前のマイクを使い続けています。切り替えるには、アシスタントを停止してもう一度開始してください。`,
+      `「${deviceName}」に切り替えられませんでした。この面接では以前のマイクを使い続けています。切り替えるには、アシスタントを停止してもう一度開始してください。`,
     unheard:
       'このマイクからしばらく言葉が届いていません。話していた場合は、別のマイクを選んでください。',
     takesEffectImmediately: 'すぐに反映されます。文字起こしは止まりません。',
@@ -596,10 +597,10 @@ export const ja: Translation = {
   languageGroup: {
     current: (languageName: string) => `面接の言語：${languageName}`,
     currentHalfApplied: (languageName: string) =>
-      `面接の言語：${languageName} - 文字起こしは切り替わっていません`,
+      `面接の言語：${languageName}（文字起こしは切り替わっていません）`,
     tooltip: (nativeName: string) => `面接の言語：${nativeName}`,
     reconnecting: '文字起こしを再接続しています…',
-    suggestionsOnly: '提案のみ - 文字起こしはまだ再接続中です',
+    suggestionsOnly: '提案のみ（文字起こしはまだ再接続中です）',
     speechAndSuggestions: '音声認識と提案',
     menuLabel: '面接の言語',
     halfApplied:
@@ -628,7 +629,7 @@ export const ja: Translation = {
     stealthMode: 'ステルスモード',
     stealthUnavailable: 'ライブ面接の実行中に使用できます。今はまだ隠すものがありません。',
     stealthAvailable:
-      'ウィンドウをクリックが透過するオーバーレイにし、タスクバーから隠します。同じショートカットで元に戻ります。',
+      'ウィンドウをクリックを透過するオーバーレイにし、タスクバーから隠します。同じショートカットで元に戻ります。',
     captureScreenshot: 'スクリーンショットを撮る',
     captureScreenshotTooltip: '画面をキャプチャ',
     captureFailed: 'スクリーンショットを撮れませんでした',
@@ -704,14 +705,14 @@ export const ja: Translation = {
     suggestionCanceled: '提案をキャンセルしました',
     sendingCapture: 'スクリーンショットを送信中…',
     captureReady: (combo: string) => `${combo} で回答を作成`,
-    askAgain: (combo: string) => `${combo} でもう一度質問`,
+    askAgain: (combo: string) => `${combo} でもう一度リクエスト`,
 
     mockInterview: '模擬面接',
     questionProgress: (current: number, total: number) => `質問 ${current}/${total}`,
     preparingFirstQuestion: '最初の質問を準備しています…',
     you: 'あなた',
     followUp: '追加質問',
-    skipped: 'スキップ',
+    skipped: 'スキップ済み',
     noAnswer: '回答なし',
   },
 
@@ -836,7 +837,7 @@ export const ja: Translation = {
     proceed: 'このまま開始',
     setTitle: '背景情報は最新ですか？',
     setDescription:
-      '提案と模擬面接の質問は、アカウントに保存された背景情報に合わせて作成されます。以前の面接の内容のままだと、別の職種向けになります。',
+      '提案と模擬面接の質問は、アカウントに保存された背景情報に合わせて作成されます。以前の面接の内容のままだと、違う職種向けの内容になってしまいます。',
     review: '背景情報を確認',
     confirm: '最新です',
     notSet: '未設定',
@@ -860,9 +861,9 @@ export const ja: Translation = {
     systemAudio: 'システム音声',
     systemAudioRequired: '面接官の声を聞き取るために必要です。短く小さな音を再生します。',
     systemAudioChecking:
-      '音を確認しています… macOS から確認を求められたら、アクセスを許可してください。',
+      'テスト音を確認しています… macOS からアクセスを求められたら、許可してください。',
     systemAudioNotHeard:
-      '音を検出できませんでした。システム設定で許可してから「再確認」をクリックしてください。このまま開始できますが、面接官の声を聞き取れない場合があります。',
+      'テスト音を検出できませんでした。システム設定で許可してから「再確認」をクリックしてください。このまま開始できますが、面接官の声を聞き取れない場合があります。',
     restartApp: 'アプリを再起動',
     checking: '確認中…',
     checkAgain: '再確認',
@@ -870,7 +871,7 @@ export const ja: Translation = {
   },
 
   exportToast: {
-    exported: (format: string) => `面接を ${format} でエクスポートしました`,
+    exported: (format: string) => `面接を ${format} 形式でエクスポートしました`,
     markdown: 'Markdown',
     word: 'Word',
     openFileLabel: 'エクスポートしたファイルを開く',
@@ -962,8 +963,8 @@ export const ja: Translation = {
       endInterview: '面接を終了',
       howTo: (done: string) =>
         `本番と同じように声に出して答えてください。終わったら「${done}」を押します。長く黙っていても回答は送信されます。`,
-      pausing: '話を続けないと回答が送信されます。残り秒数：',
-      nothingHeard: '音声が届いていません。マイクを確認してください。スキップまで：',
+      pausing: '話を続けないと送信されます。残り秒数：',
+      nothingHeard: '声が聞こえません。マイクを確認してください。スキップまで：',
       notHearing: '接続が切れたため再接続しています。今話した内容は認識されない可能性があります。',
       microphoneLost: 'マイクからの入力が止まりました。接続を確認してください。',
       endTitle: '面接を終了しますか？',
@@ -1031,7 +1032,7 @@ export const ja: Translation = {
     language: {
       title: '別の言語で面接する',
       oneSetting:
-        'ひとつの設定でセッション全体が決まります。通話を文字起こしする音声モデル、提案の言語、エクスポートするレポートの言語です。コントロールバーの言語ボタン、設定ページ、模擬面接の設定ダイアログのどこからでも変更でき、どれも同じ設定を変更します。',
+        'ひとつの設定でセッション全体が決まります。通話を文字起こしする音声モデル、提案の言語、エクスポートするレポートの言語です。コントロールバーの言語ボタン、設定画面、模擬面接の設定ダイアログのどこからでも変更でき、どれも同じ設定を変更します。',
       supported: (count: number) => `${count} 言語に対応しています：`,
       midInterview:
         '面接中でも変更できます。提案は次の回答からすぐに切り替わります。音声認識は再接続するため少し時間がかかり、その瞬間に話している文は文字起こしで途切れることがあります。',
@@ -1039,7 +1040,7 @@ export const ja: Translation = {
         '模擬面接では、設定ダイアログで「テキストのみ」と表示された言語には音声がありません。その場合、面接官は質問を読み上げずに文字で表示します。回答は引き続き声に出して行い、採点は変わりません。',
       appLanguageTitle: 'アプリには独自の言語設定があります',
       appLanguageBody:
-        '上の言語は面接の言語です。アプリ自体の表示言語（ボタン、見出し、メッセージ）は設定ページにある別の設定で、初回セットアップで最初に尋ねる項目でもあります。一方からもう一方が推測されることはありません。たとえば、ロシア語を話す人が英語で面接を受けるなら、文字起こしは英語、アプリはロシア語が適しています。',
+        '上の言語は面接の言語です。アプリ自体の表示言語（ボタン、見出し、メッセージ）は設定画面にある別の設定で、初回セットアップで最初に尋ねる項目でもあります。一方からもう一方が推測されることはありません。たとえば、ロシア語を話す人が英語で面接を受けるなら、文字起こしは英語、アプリはロシア語が適しています。',
     },
 
     microphone: {
@@ -1053,7 +1054,7 @@ export const ja: Translation = {
       title: 'ヒントのみと全文',
       body: '既定はヒントのみです。各提案は 1 行の見出しとキーワードで届くので、ひと目で把握して話し続けられます。全文は回答を話す言葉どおりに書き出します。読む量は増えますが、その場で考える部分は減ります。',
       switching: (combo: string) =>
-        `コントロールバー、設定ページ、または ${combo} で切り替えられます。${combo} はステルスモードでも使えます。すでに表示されている提案は生成時のスタイルのままで、次の提案から変わります。`,
+        `コントロールバー、設定画面、または ${combo} で切り替えられます。${combo} はステルスモードでも使えます。すでに表示されている提案は生成時のスタイルのままで、次の提案から変わります。`,
     },
 
     settings: {
@@ -1082,7 +1083,7 @@ export const ja: Translation = {
       features: {
         unlimited: 'ライブ面接と模擬面接が無制限',
         model: '最も高性能な AI モデル',
-        noRenewal: 'プリペイド - 自動更新なし',
+        noRenewal: 'プリペイド（自動更新なし）',
       },
       currentPlan: '現在のプラン',
       subscribedUntil: (plan: string, date: string) => `${plan}（${date} まで）`,
@@ -1142,7 +1143,7 @@ export const ja: Translation = {
     cannotReachServer: 'サーバーに接続できません。接続を確認してもう一度お試しください。',
     microphoneUnavailable:
       'マイクを開けませんでした。接続と許可を確認し、ほかのアプリが使用していないか確かめてください。',
-    mockRunning: 'ライブセッションを始める前に模擬面接を終了してください。',
+    mockRunning: 'ライブアシスタントを開始する前に模擬面接を終了してください。',
     stoppedUncleanly: 'アシスタントは停止しましたが、一部が正常に終了しませんでした',
     stoppedUncleanlyHint: '文字起こしや提案が届き続ける場合は、アプリを再起動してください。',
     startFailed: 'アシスタントを開始できませんでした',
@@ -1152,9 +1153,9 @@ export const ja: Translation = {
 
   creditGate: {
     tooLow: '開始するための無料時間が足りません',
-    outOfCredits: '無料時間を使い切りました - セッションは終了しました',
+    outOfCredits: '無料時間を使い切ったため、セッションを終了しました',
     outOfCreditsHint: 'サブスクリプションに登録すると面接し放題です。',
-    replaced: '面接は終了しました - このアカウントで新しい面接が開始されました',
+    replaced: 'このアカウントで新しい面接が開始されたため、この面接は終了しました',
     replacedHint: '1 つのアカウントで同時に行える面接は 1 つだけです。',
     lowBalance: (minutes: number) => `無料時間は残り約 ${minutes} 分です`,
     lowBalanceHint: '無料時間がなくなるとセッションは終了します。',
@@ -1166,7 +1167,7 @@ export const ja: Translation = {
   subscriptionExpiry: {
     endingSoon: (days: number) => `サブスクリプションはあと ${days} 日で終了します`,
     endingSoonHint:
-      '面接し放題を続けるには、別のパスを購入してください。期間は現在の終了日のあとに追加されます。',
+      '引き続き面接し放題で使うには、新しいパスを購入してください。期間は現在の終了日のあとに追加されます。',
     ended: 'サブスクリプションが終了しました',
     endedHint: '今後の面接は、Lite モデルで無料時間を使用します。',
   },
