@@ -100,7 +100,7 @@ const SENTENCES: Record<Exclude<Language, NoSentenceLanguage>, string> = {
   [Language.NorthernKurdish]: 'Silav, tu min dibihîzî?',
   [Language.Pashto]: 'سلام، زما غږ اورئ؟',
   [Language.Persian]: 'سلام، صدای من را می‌شنوید؟',
-  [Language.Punjabi]: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੇਰੀ ਆਵਾਜ਼ ਆ ਰਹੀ?',
+  [Language.Punjabi]: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਕੀ ਤੁਹਾਨੂੰ ਮੇਰੀ ਆਵਾਜ਼ ਆ ਰਹੀ ਹੈ?',
   [Language.Serbian]: 'Здраво, да ли ме чујете?',
   [Language.Sinhala]: 'ආයුබෝවන්, මගේ කටහඬ ඇහෙනවාද?',
   [Language.Slovak]: 'Dobrý deň, počujete ma?',
