@@ -641,7 +641,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     mockErrors: {
-      liveRunning: 'Arrêtez l’entretien en direct avant de démarrer un entretien d’entraînement.',
+      liveRunning: 'Arrêtez l’assistant en direct avant de démarrer un entretien d’entraînement.',
       firstQuestionFailed: 'Impossible de générer la première question. Veuillez réessayer.',
       firstQuestionFailedWith: (reason: string) =>
         `Impossible de générer la première question : ${reason}`,
@@ -659,12 +659,12 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     actionBlocked: (runningAction: string) =>
       `${runningAction} est en cours. Réessayez un peu plus tard.`,
 
-    stealthSignedOut: 'Vous devez être connecté pour utiliser le mode furtif.',
+    stealthSignedOut: 'Connectez-vous pour utiliser le mode furtif.',
     stealthDuringMock:
       'Le mode furtif est désactivé pendant un entretien d’entraînement. C’est un entraînement, pas un vrai appel.',
     stealthNotRunning: 'Le mode furtif n’est disponible que pendant un entretien en direct.',
     stealthOpacityOnly:
-      'Ce raccourci règle l’opacité du mode furtif. Hors du mode furtif, utilisez le réglage d’opacité de la barre.',
+      'Ce raccourci règle l’opacité du mode furtif. Hors du mode furtif, utilisez le réglage d’opacité de la barre de contrôle.',
 
     saveTranscriptTitle: 'Enregistrer la transcription',
     saveMockReportTitle: 'Enregistrer le rapport de l’entretien d’entraînement',

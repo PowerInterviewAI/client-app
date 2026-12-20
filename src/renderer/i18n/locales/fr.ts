@@ -49,7 +49,7 @@ export const fr: Translation = {
       },
       context: {
         label: 'Contexte du poste',
-        title: 'Pour quel poste passez-vous l’entretien ?',
+        title: 'Pour quel poste passez-vous un entretien ?',
         description: 'Facultatif. Collez l’offre d’emploi pour des réponses adaptées au poste.',
       },
       language: {
@@ -257,7 +257,7 @@ export const fr: Translation = {
     signedInAs: 'Connecté en tant que',
     web: {
       title: 'Mot de passe et paiements',
-      body: 'Changez votre mot de passe et consultez vos paiements dans votre compte sur le site. Il s’ouvre dans votre navigateur, où vous confirmez votre compte.',
+      body: 'Changez votre mot de passe et consultez vos paiements dans votre compte sur le site. Il s’ouvre dans votre navigateur, où il vous suffit de confirmer votre compte pour continuer.',
       changePassword: 'Changer le mot de passe',
       manage: 'Ouvrir le compte',
     },
@@ -326,16 +326,17 @@ export const fr: Translation = {
     readNow: 'Allez-y, lisez-la à voix haute',
     heardLabel: 'Entendu :',
     checkMic: 'Votre micro capte votre voix',
-    checkLanguage: (language: string) => `Vos paroles sont reconnues en ${language}`,
+    checkLanguage: (language: string) =>
+      `Vos paroles sont reconnues dans la langue choisie (${language})`,
     wordsDontMatch: (language: string) =>
-      `Nous entendons des mots, mais pas la phrase. Allez-vous parler en ${language} ?`,
+      `Nous entendons des mots, mais pas la phrase. ${language} est-elle bien la langue que vous allez parler ?`,
     passedDoubt: (language: string) =>
-      `Nous vous entendons, mais pas la phrase. Allez-vous parler en ${language} ?`,
+      `Nous vous entendons, mais pas la phrase. ${language} est-elle bien la langue que vous allez parler ?`,
     changeLanguage: 'Changer de langue',
     startInterview: 'Commencer l’entretien',
     change: 'Modifier',
     sayAnything: (language: string) =>
-      `Dites quelque chose en ${language}, par exemple une courte présentation.`,
+      `Dites quelque chose dans la langue choisie (${language}), par exemple une courte présentation.`,
     passed: 'Nous vous entendons',
     noSound: 'Aucun son ne parvient à l’application depuis ce micro.',
     noWords:
@@ -696,7 +697,7 @@ export const fr: Translation = {
       `${new Date(ms).toLocaleDateString('fr-FR')}, ${new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`,
     unlimitedUntil: (date: string) => `Illimité jusqu’au ${date}`,
     endsIn: (days: number) => `Se termine dans ${days} ${n(days, 'jour', 'jours')}`,
-    freeLeft: (availableTime: string) => `Gratuit : ${availableTime}`,
+    freeLeft: (availableTime: string) => `${availableTime} gratuites`,
     duration: (hours: number, minutes: number) => {
       const parts: string[] = [];
       if (hours) parts.push(`${hours} h`);
@@ -719,7 +720,7 @@ export const fr: Translation = {
     liveSuggestions: 'Suggestions en direct',
     hintAfterQuestion: 'La suggestion apparaît après la question.',
     noSuggestions: 'Aucune suggestion pour l’instant',
-    idleNoGeneration: 'Inactif : rien de généré pour l’instant',
+    idleNoGeneration: 'Inactif : aucune suggestion générée pour l’instant',
 
     triggeredSuggestions: 'Suggestions à la demande',
     noTriggeredSuggestions: 'Aucune suggestion à la demande pour l’instant',
@@ -733,7 +734,7 @@ export const fr: Translation = {
     preparingFirstQuestion: 'Préparation de votre première question…',
     you: 'Vous',
     followUp: 'Relance',
-    skipped: 'Passée',
+    skipped: 'Question passée',
     noAnswer: 'Sans réponse',
   },
 
@@ -875,7 +876,7 @@ export const fr: Translation = {
     micBlocked: 'Activez l’accès dans Réglages Système, puis cliquez sur Vérifier à nouveau',
     micRequired: 'Nécessaire pour capter votre voix',
     grantAccess: 'Autoriser l’accès',
-    openSettings: 'Ouvrir les Réglages',
+    openSettings: 'Ouvrir Réglages Système',
     screenRecording: 'Enregistrement de l’écran',
     screenChecking: 'Vérification…',
     screenNeedsRelaunch: 'Autorisé : redémarrez l’application pour l’appliquer avant de commencer',
@@ -942,7 +943,7 @@ export const fr: Translation = {
         senior: 'Senior',
         staff: 'Staff+',
       },
-      questions: 'Questions posées',
+      questions: 'Nombre de questions',
       questionOption: (count: number, minutes: number) =>
         `${count} ${n(count, 'question', 'questions')}, ~${minutes} min`,
       difficulty: 'Difficulté',
@@ -992,14 +993,14 @@ export const fr: Translation = {
       endInterview: 'Terminer l’entretien',
       howTo: (done: string) =>
         `Répondez à voix haute, comme dans un vrai entretien. Appuyez sur « ${done} » quand vous avez fini. Une longue pause envoie aussi votre réponse.`,
-      pausing: 'Continuez, sinon votre réponse est envoyée dans',
+      pausing: 'Continuez, sinon votre réponse sera envoyée dans',
       nothingHeard: 'Rien entendu - vérifiez votre micro. Question suivante dans',
       notHearing:
         'Connexion perdue - reconnexion en cours. Ce que vous dites maintenant risque de ne pas être entendu.',
       microphoneLost: 'Votre micro ne répond plus. Vérifiez qu’il est bien branché.',
       endTitle: 'Terminer l’entretien ?',
       endScored:
-        'Vos réponses seront notées maintenant. Vous ne pourrez pas revenir aux questions restantes.',
+        'Les réponses déjà données seront notées maintenant. Vous ne pourrez pas revenir aux questions restantes.',
       endEmpty: 'Vous n’avez encore répondu à aucune question, il n’y aura donc pas de rapport.',
       endWhileScoring:
         'Votre rapport est encore en cours de rédaction. Si vous terminez maintenant, vos réponses sont conservées mais sans note.',
@@ -1085,7 +1086,7 @@ export const fr: Translation = {
 
     suggestionStyle: {
       title: 'Indices seulement ou phrases complètes',
-      body: 'Indices seulement est le mode par défaut : chaque suggestion arrive sous forme d’un titre d’une ligne et de mots-clés, pour la saisir d’un coup d’œil et continuer à parler. Phrases complètes rédige la réponse comme on la dirait : plus à lire, moins à improviser.',
+      body: '« Indices seulement » est le mode par défaut : chaque suggestion arrive sous forme d’un titre d’une ligne et de mots-clés, pour la saisir d’un coup d’œil et continuer à parler. « Phrases complètes » rédige la réponse comme on la dirait : plus à lire, moins à improviser.',
       switching: (combo: string) =>
         `Passez de l’un à l’autre dans la barre de contrôle, sur la page Réglages ou avec ${combo}, qui fonctionne aussi en mode furtif. Les suggestions déjà à l’écran gardent leur style ; seule la suivante change.`,
     },
@@ -1111,7 +1112,8 @@ export const fr: Translation = {
     buy: {
       extend: 'Prolonger',
       opening: 'Ouverture…',
-      checkoutOnWeb: 'Le paiement s’ouvre dans votre navigateur, où vous confirmez votre compte.',
+      checkoutOnWeb:
+        'Le paiement s’ouvre dans votre navigateur, où il vous suffit de confirmer votre compte pour continuer.',
       openFailed: 'Impossible d’ouvrir le navigateur.',
       features: {
         unlimited: 'Entretiens en direct et d’entraînement illimités',
@@ -1180,7 +1182,7 @@ export const fr: Translation = {
     cannotReachServer: 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.',
     microphoneUnavailable:
       'Impossible d’ouvrir le micro. Vérifiez qu’il est branché, autorisé et qu’aucune autre application ne l’utilise.',
-    mockRunning: 'Arrêtez l’entretien d’entraînement avant de lancer une séance en direct.',
+    mockRunning: 'Arrêtez l’entretien d’entraînement avant de lancer l’assistant en direct.',
     stoppedUncleanly: 'L’assistant s’est arrêté, mais tout ne s’est pas fermé proprement',
     stoppedUncleanlyHint:
       'Redémarrez l’application si des transcriptions ou des suggestions continuent d’arriver.',
