@@ -494,10 +494,10 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
 
     actionDuringMock: 'As sugestões sob demanda ficam indisponíveis durante a entrevista simulada.',
     cannotClearImages: 'Não é possível apagar as capturas com o assistente parado',
-    cannotCaptureScreenshot: 'Não é possível tirar captura de tela com o assistente parado',
+    cannotCaptureScreenshot: 'Não é possível tirar uma captura de tela com o assistente parado',
     maxCaptures: (max: number) => `Limite de ${max} capturas atingido. Apague-as e tente de novo.`,
     captureFailed: 'Não foi possível tirar a captura de tela. Tente de novo.',
-    cannotGenerateSuggestion: 'Não é possível gerar sugestão com o assistente parado',
+    cannotGenerateSuggestion: 'Não é possível gerar uma sugestão com o assistente parado',
     nothingToAnswer:
       'Ainda não há nada para responder. Capture a tela ou espere o entrevistador falar.',
   },
