@@ -321,7 +321,7 @@ export const ko: Translation = {
     startInterview: '면접 시작',
     change: '변경',
     sayAnything: (language: string) =>
-      `면접 언어(${language})로 아무 말이나 해 주세요. 짧은 자기소개도 좋습니다.`,
+      `${language}로 아무 말이나 해 주세요. 짧은 자기소개도 좋습니다.`,
     passed: '목소리가 잘 들립니다',
     noSound: '이 마이크에서 소리가 들어오지 않습니다.',
     noWords:
