@@ -1089,7 +1089,7 @@ export const ja: Translation = {
       subscribedUntil: (plan: string, date: string) => `${plan}（${date} まで）`,
       daysLeft: (days: number) => `残り ${days} 日`,
       freePlan: '無料プラン',
-      freeLeft: (duration: string) => `Lite モデルでの面接は残り ${duration} です。`,
+      freeLeft: (duration: string) => `Lite モデルでの面接は残り ${duration}です。`,
       freeUsedUp:
         '無料時間を使い切りました。面接を続けるにはサブスクリプションに登録してください。',
       duration: (hours: number, minutes: number) => {
