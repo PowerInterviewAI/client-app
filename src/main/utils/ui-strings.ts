@@ -731,7 +731,7 @@ const STRINGS: Record<UiLanguage, UiStrings> = {
     },
 
     mockErrors: {
-      liveRunning: '请先停止实时面试，再开始模拟面试。',
+      liveRunning: '请先停止实时助手，再开始模拟面试。',
       firstQuestionFailed: '生成第一道题失败，请重试。',
       firstQuestionFailedWith: (reason: string) => `无法生成第一道题：${reason}`,
       startFailed: '启动模拟面试失败',

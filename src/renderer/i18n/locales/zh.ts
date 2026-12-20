@@ -1,9 +1,10 @@
 /**
  * Chinese (Simplified, Mainland China).
  *
- * Typed as `Translation`, so a missing or misspelled key is a build error. Dashes are hyphens, as
- * in every locale here. Chinese has no plural forms, so the count functions only place the number.
- * Full-width punctuation (，。：？) inside sentences, as Chinese typography expects.
+ * Typed as `Translation`, so a missing or misspelled key is a build error. Where English uses a
+ * spaced hyphen as a dash, Chinese uses full-width ，：（） instead, since a bare hyphen reads as
+ * foreign in Chinese text. Chinese has no plural forms, so the count functions only place the
+ * number. Full-width punctuation (，。：？) inside sentences, as Chinese typography expects.
  */
 import type { Translation } from './en';
 
@@ -212,7 +213,7 @@ export const zh: Translation = {
       title: '开始模拟面试',
       ready: 'AI 提问，你口头作答，结束时获得评分报告。',
       unsupported: '该服务器暂不支持此功能。请更新应用或稍后再试。',
-      liveRunning: '请先停止实时助手 - 两者无法同时使用麦克风。',
+      liveRunning: '请先停止实时助手，两者无法同时使用麦克风。',
       unaffordable: '剩余免费时长不足。订阅后可继续练习。',
     },
 
@@ -221,7 +222,7 @@ export const zh: Translation = {
       resumeTitle: '返回你的面试',
       ready: '实时转录你的真实面试，并同步给出回答建议。',
       running: '实时助手已在运行。',
-      mockRunning: '请先结束模拟面试 - 两者无法同时使用麦克风。',
+      mockRunning: '请先结束模拟面试，两者无法同时使用麦克风。',
       unaffordable: '剩余免费时长不足。订阅后可继续面试。',
     },
 
@@ -251,12 +252,12 @@ export const zh: Translation = {
   profileFields: {
     fullName: '姓名',
     fullNamePlaceholder: '你在面试中使用的名字',
-    fullNameFallback: (name: string) => `可选 - 留空则使用 ${name}`,
+    fullNameFallback: (name: string) => `选填，留空则使用 ${name}`,
     profile: '个人资料',
     profileKinds: '简历、领英资料等',
     profilePlaceholder:
       '粘贴你的简历、领英资料或简短的个人介绍。建议内容据此生成，细节越多，回答就越像你本人。',
-    context: '背景信息',
+    context: '面试背景',
     contextKinds: '职位描述、沟通记录、求职信等',
     contextPlaceholder: '粘贴职位描述、岗位要求，或与你准备的面试相关的任何信息。',
     limitReached: (max: number) =>
@@ -325,7 +326,7 @@ export const zh: Translation = {
       pickOther: '在上方换一个麦克风，通常是以你的耳机命名的那个，说话时看看音量条是否在动。',
       unmute: '检查耳机或麦克风是否被开关或按键静音。',
       systemWindows: '在 Windows 声音设置中检查输入设备，并确认音量没有调到零。',
-      systemMac: '在 macOS 声音设置中选择输入设备，并确认说话时电平在动。',
+      systemMac: '在 macOS 声音设置中选择输入设备，并确认说话时输入电平有变化。',
       systemOther: '在系统声音设置中检查输入设备，并确认音量没有调到零。',
       replug: '拔下再重新插上 USB 或蓝牙耳机，然后重新选择它。',
       openSettings: '打开声音设置',
@@ -361,7 +362,7 @@ export const zh: Translation = {
   hideTaskbarField: {
     label: '实时面试期间隐藏任务栏图标',
     description:
-      '让窗口保持在最前（macOS 上也会隐藏程序坞图标）。窗口无法最小化 - 如果找不到窗口，请重新启动应用。',
+      '让窗口保持在最前（macOS 上也会隐藏程序坞图标）。窗口将无法最小化；如果找不到窗口，请重新启动应用。',
   },
   hideFromCaptureField: {
     label: '屏幕共享和录屏时隐藏窗口',
@@ -438,9 +439,9 @@ export const zh: Translation = {
       },
       Capture: {
         title: '截取屏幕',
-        description: '为按需建议截取屏幕截图',
+        description: '截取屏幕，供按需建议使用',
       },
-      ClearCaptures: { title: '清除截图', description: '清除已截取的屏幕截图' },
+      ClearCaptures: { title: '清除截图', description: '清除已截取的截图' },
       TriggerWithoutCaptures: {
         title: '请求建议',
         description: '针对待处理的截图给出回答；没有截图时针对当前对话',
@@ -509,11 +510,11 @@ export const zh: Translation = {
     stop: '停止',
     stopTooltip: '停止助手',
     stopRunningHint: '结束会话，询问是否保存，然后返回首页',
-    stopIdleHint: '当前没有进行中的会话 - 请从首页开始面试',
+    stopIdleHint: '当前没有进行中的会话，请从首页开始面试',
     stopTransientHint: '会话运行后可用',
 
     checks: {
-      configUnavailable: '无法加载已保存的设置。正在重新连接 - 请稍后再试。',
+      configUnavailable: '无法加载已保存的设置。正在重新连接，请稍后再试。',
       deviceNotFound: (deviceName: string) => `找不到音频输入设备“${deviceName}”`,
     },
     startFailed: '启动助手失败',
@@ -522,15 +523,15 @@ export const zh: Translation = {
     signal: {
       listening: '正在聆听',
       reconnecting: '正在重新连接…',
-      micLost: '麦克风中断 - 正在恢复…',
-      systemLost: '通话音频中断 - 正在恢复…',
-      bothLost: '音频中断 - 正在恢复…',
+      micLost: '麦克风中断，正在恢复…',
+      systemLost: '通话音频中断，正在恢复…',
+      bothLost: '音频中断，正在恢复…',
       mic: '你的麦克风',
       system: '面试官（通话音频）',
       inputConnected: '已连接',
       inputReconnecting: '正在重新连接…',
-      inputLost: '无音频 - 正在恢复…',
-      reconnectingHint: '转录连接已断开 - 正在自动重新连接',
+      inputLost: '无音频，正在恢复…',
+      reconnectingHint: '转录连接已断开，正在自动重新连接',
       lostHint: '可能有其他应用占用了麦克风或扬声器。',
       unheard: '听不到你',
       unheardHint: '麦克风已有一阵没有识别到语音。如果你一直在说话，请换一个麦克风。',
@@ -541,29 +542,29 @@ export const zh: Translation = {
 
   audioGroup: {
     options: '音频选项',
-    optionsSwapFailed: '音频选项 - 无法切换麦克风，仍在使用之前的麦克风',
-    optionsDeviceNotFound: '音频选项 - 找不到所选麦克风',
-    optionsUnheard: '音频选项 - 麦克风已有一阵没有识别到语音',
+    optionsSwapFailed: '音频选项：无法切换麦克风，仍在使用之前的麦克风',
+    optionsDeviceNotFound: '音频选项：找不到所选麦克风',
+    optionsUnheard: '音频选项：麦克风已有一阵没有识别到语音',
     dialogTitle: '音频选项',
     dialogDescription: '选择你说话时使用的麦克风。',
     microphone: '麦克风',
     selectPlaceholder: '选择麦克风',
     switching: '正在切换麦克风…',
     swapFailed: (deviceName: string) =>
-      `无法切换到 ${deviceName}。本次面试仍在使用之前的麦克风。停止并重新启动助手后即可使用它。`,
+      `无法切换到“${deviceName}”。本次面试仍在使用之前的麦克风。停止并重新启动助手后即可使用它。`,
     unheard: '这个麦克风已有一阵没有识别到语音。如果你一直在说话，请换一个。',
     takesEffectImmediately: '立即生效，转录不会中断。',
   },
 
   languageGroup: {
     current: (languageName: string) => `面试语言：${languageName}`,
-    currentHalfApplied: (languageName: string) => `面试语言：${languageName} - 转录未切换`,
+    currentHalfApplied: (languageName: string) => `面试语言：${languageName}（转录未切换）`,
     tooltip: (nativeName: string) => `面试语言：${nativeName}`,
     reconnecting: '正在重新连接转录…',
-    suggestionsOnly: '仅建议已切换 - 转录仍在重新连接',
+    suggestionsOnly: '仅建议已切换，转录仍在重新连接',
     speechAndSuggestions: '语音识别和建议',
     menuLabel: '面试语言',
-    halfApplied: '建议已切换，转录尚未切换，仍在重试 - 如果一直未恢复，请停止并重新启动助手。',
+    halfApplied: '建议已切换，转录尚未切换，仍在重试。如果一直未恢复，请停止并重新启动助手。',
     willReconnect: '转录会重新连接，当前这句话可能会被截断。',
   },
 
@@ -586,9 +587,9 @@ export const zh: Translation = {
   toolsGroup: {
     enterStealth: '进入隐身模式',
     stealthMode: '隐身模式',
-    stealthUnavailable: '实时面试开始后才可用 - 现在还没有需要隐藏的内容。',
+    stealthUnavailable: '实时面试开始后才可用，现在还没有需要隐藏的内容。',
     stealthAvailable: '将窗口变为可点击穿透的悬浮层，并从任务栏隐藏。再按相同快捷键即可恢复。',
-    captureScreenshot: '截取屏幕截图',
+    captureScreenshot: '截取屏幕',
     captureScreenshotTooltip: '截取屏幕',
     captureFailed: '截图失败',
     clearCaptures: '清除已截取的截图',
@@ -656,14 +657,14 @@ export const zh: Translation = {
     liveSuggestions: '实时建议',
     hintAfterQuestion: '建议会在提问结束后显示。',
     noSuggestions: '暂无建议',
-    idleNoGeneration: '空闲 - 尚未生成内容',
+    idleNoGeneration: '空闲，尚未生成内容',
 
     triggeredSuggestions: '按需建议',
     noTriggeredSuggestions: '暂无按需建议',
     suggestionCanceled: '建议已取消',
     sendingCapture: '正在发送截图…',
     captureReady: (combo: string) => `按 ${combo} 获取回答`,
-    askAgain: (combo: string) => `按 ${combo} 再次请求`,
+    askAgain: (combo: string) => `按 ${combo} 重新获取回答`,
 
     mockInterview: '模拟面试',
     questionProgress: (current: number, total: number) => `第 ${current} 题，共 ${total} 题`,
@@ -705,7 +706,7 @@ export const zh: Translation = {
       'web-account': {
         title: '打开账户前要保存本次面试吗？',
         body: '在网站上修改密码会让此应用退出登录，转录和建议将会丢失。',
-        discard: '不保存直接打开',
+        discard: '不保存，直接打开',
       },
       stop: {
         title: '要保存本次面试吗？',
@@ -748,7 +749,7 @@ export const zh: Translation = {
       'web-account': {
         title: '打开账户前要保存模拟面试报告吗？',
         body: '在网站上修改密码会让此应用退出登录，这份报告和你的回答将会丢失。',
-        discard: '不保存直接打开',
+        discard: '不保存，直接打开',
       },
       stop: {
         title: '要保存模拟面试报告吗？',
@@ -807,10 +808,10 @@ export const zh: Translation = {
     micBlocked: '请在系统设置中开启，然后点击“重新检查”',
     micRequired: '用于采集你的声音',
     grantAccess: '授予权限',
-    openSettings: '打开设置',
+    openSettings: '打开系统设置',
     screenRecording: '屏幕录制',
     screenChecking: '检查中…',
-    screenNeedsRelaunch: '已授权 - 开始前请重启应用使其生效',
+    screenNeedsRelaunch: '已授权，开始前请重启应用使其生效',
     screenGranted: '已授权',
     screenNotDetermined: '开始录制时会请求授权',
     screenBlocked: '请在系统设置中开启，然后重启应用使其生效',
@@ -917,7 +918,7 @@ export const zh: Translation = {
         `像真实面试一样大声回答。答完后点击“${done}”。停顿较久也会提交回答。`,
       pausing: '请继续作答，否则将在倒计时结束后提交：',
       nothingHeard: '没有听到声音，请检查麦克风。即将跳过：',
-      notHearing: '连接已断开 - 正在重新连接。你现在说的话可能无法被识别。',
+      notHearing: '连接已断开，正在重新连接。你现在说的话可能无法被识别。',
       microphoneLost: '麦克风已停止工作，请检查是否已连接。',
       endTitle: '结束面试？',
       endScored: '目前的回答将立即评分，之后无法再回答剩余的问题。',
@@ -982,7 +983,7 @@ export const zh: Translation = {
     language: {
       title: '用其他语言面试',
       oneSetting:
-        '一项设置决定整场会话：用哪个语音模型转录通话、建议用什么语言撰写，以及导出报告的语言。可以通过控制栏上的语言按钮、设置页面或模拟面试的设置对话框修改 - 它们改的是同一个设置。',
+        '一项设置决定整场会话：用哪个语音模型转录通话、建议用什么语言撰写，以及导出报告的语言。可以通过控制栏上的语言按钮、设置页面或模拟面试的设置对话框修改，三处改的是同一项设置。',
       supported: (count: number) => `支持 ${count} 种语言：`,
       midInterview:
         '面试中也可以修改。建议会立即切换，从下一个回答开始生效。语音识别需要稍长一点时间：它会重新连接，因此那一刻正在说的话在转录中可能被截断。',
@@ -995,14 +996,14 @@ export const zh: Translation = {
 
     microphone: {
       title: '面试中更换麦克风',
-      body: '面试进行时，控制栏上的麦克风按钮依然可用。如果耳机没电、被拔掉，或者一开始就选错了设备，请在那里换一个，而不要停止助手 - 停止会同时清空转录和建议。',
+      body: '面试进行时，控制栏上的麦克风按钮依然可用。如果耳机没电、被拔掉，或者一开始就选错了设备，请在那里换一个，而不要停止助手，因为停止会同时清空转录和建议。',
       immediate:
         '更换立即生效，转录不会中断，所以不会有任何内容被截断。如果所选设备无法打开（已拔出或被其他应用占用），面试会继续使用之前的设备，应用也会提示你。',
     },
 
     suggestionStyle: {
       title: '仅要点与完整句子',
-      body: '默认是仅要点：每条建议以一行标题加关键词呈现，一眼看完就能继续说下去。完整句子会把回答按口语方式完整写出 - 要读的更多，要临场发挥的更少。',
+      body: '默认是仅要点：每条建议以一行标题加关键词呈现，一眼看完就能继续说下去。完整句子会把回答按口语方式完整写出：要读的内容更多，需要临场发挥的更少。',
       switching: (combo: string) =>
         `可以在控制栏、设置页面或用 ${combo} 切换，隐身模式下同样可用。已经显示在屏幕上的建议保留生成时的样式，只有下一条会改变。`,
     },
@@ -1011,10 +1012,10 @@ export const zh: Translation = {
       title: '设置在哪里',
       accountLabel: '账户',
       accountBody:
-        '页面保存的是你的个人信息 - 你使用的名字、生成建议所依据的个人资料或简历，以及你面试的职位背景。密码、套餐和付款记录在网站的账户页面中，可以从这里打开。',
+        '页面保存的是你的个人信息：你使用的名字、生成建议所依据的个人资料或简历，以及你面试的职位背景。密码、套餐和付款记录在网站的账户页面中，可以从这里打开。',
       configurationLabel: '设置',
       configurationBody:
-        '页面决定面试如何进行 - 应用语言、麦克风（含测试）、面试语言和建议样式。这里的设置无需保存，每项修改即时生效。',
+        '页面决定面试如何进行：应用语言、麦克风（含测试）、面试语言和建议样式。这里的设置无需保存，每项修改即时生效。',
       both: '两者都可以从左侧导航栏和 Cmd/Ctrl+K 命令面板进入。新安装的应用会在首次启动时带你完整设置一遍。',
     },
 
@@ -1028,18 +1029,18 @@ export const zh: Translation = {
     buy: {
       extend: '续期',
       opening: '正在打开…',
-      checkoutOnWeb: '结账会在浏览器中打开，确认账户后即可继续。',
+      checkoutOnWeb: '付款页面会在浏览器中打开，确认账户后即可继续。',
       openFailed: '无法打开浏览器。',
       features: {
         unlimited: '无限次实时面试和模拟面试',
         model: '我们最强大的 AI 模型',
-        noRenewal: '预付 - 不自动续费',
+        noRenewal: '预付费，不自动续费',
       },
       currentPlan: '你的套餐',
-      subscribedUntil: (plan: string, date: string) => `${plan}，至 ${date}`,
+      subscribedUntil: (plan: string, date: string) => `${plan}：有效期至 ${date}`,
       daysLeft: (days: number) => `剩余 ${days} 天`,
       freePlan: '免费套餐',
-      freeLeft: (duration: string) => `Lite 模型还可面试 ${duration}。`,
+      freeLeft: (duration: string) => `还可使用 Lite 模型面试 ${duration}。`,
       freeUsedUp: '免费时长已用完。订阅后可继续面试。',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
@@ -1076,10 +1077,10 @@ export const zh: Translation = {
     saveLanguageFailed: '保存面试语言失败',
     languageHalfApplied: '建议已切换语言，转录仍在重新连接',
     languageHalfAppliedHint: '它会持续重试。如果一直未恢复，请停止并重新启动助手。',
-    saveSuggestionModeFailed: '保存建议模式失败',
+    saveSuggestionModeFailed: '保存建议样式失败',
     saveMockHintsFailed: '保存实时建议设置失败',
     saveHideTaskbarFailed: '无法保存任务栏设置，请重试。',
-    saveAllowScreenCaptureFailed: '无法保存录屏隐藏设置，请重试。',
+    saveAllowScreenCaptureFailed: '无法保存窗口隐藏设置，请重试。',
     saveLiveOpacityFailed: '无法保存实时面试不透明度，请重试。',
     saveUiLanguageFailed: '保存应用语言失败',
   },
@@ -1087,7 +1088,7 @@ export const zh: Translation = {
   assistant: {
     cannotReachServer: '无法连接服务器。请检查网络连接后重试。',
     microphoneUnavailable: '无法打开麦克风。请检查它是否已连接、已获授权，且未被其他应用占用。',
-    mockRunning: '请先停止模拟面试，再开始实时会话。',
+    mockRunning: '请先结束模拟面试，再启动实时助手。',
     stoppedUncleanly: '助手已停止，但部分组件未能正常关闭',
     stoppedUncleanlyHint: '如果仍有转录或建议不断出现，请重启应用。',
     startFailed: '启动助手失败',
@@ -1097,9 +1098,9 @@ export const zh: Translation = {
 
   creditGate: {
     tooLow: '免费时长不足，无法开始',
-    outOfCredits: '免费时长已用完 - 会话已结束',
+    outOfCredits: '免费时长已用完，会话已结束',
     outOfCreditsHint: '订阅即可不限次面试。',
-    replaced: '面试已结束 - 此账户在别处开始了新的面试',
+    replaced: '面试已结束：此账户已开始另一场面试',
     replacedHint: '一个账户同一时间只能进行一场面试。',
     lowBalance: (minutes: number) => `免费时长约剩 ${minutes} 分钟`,
     lowBalanceHint: '免费时长用完时会话即结束。',
