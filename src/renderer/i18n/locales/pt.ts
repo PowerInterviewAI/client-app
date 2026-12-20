@@ -44,12 +44,13 @@ export const pt: Translation = {
         label: 'Perfil',
         title: 'Conte um pouco sobre você',
         description:
-          'As sugestões são escritas a partir da sua experiência. Opcional: sem ela, as respostas ficam gerais.',
+          'As sugestões são escritas a partir da sua experiência. É opcional: sem perfil, as respostas ficam genéricas.',
       },
       context: {
         label: 'Contexto da vaga',
         title: 'Para qual vaga é a entrevista?',
-        description: 'Opcional. Cole a descrição da vaga para respostas sob medida para o cargo.',
+        description:
+          'Opcional. Cole a descrição da vaga e receba respostas sob medida para o cargo.',
       },
       language: {
         label: 'Idioma',
@@ -58,7 +59,7 @@ export const pt: Translation = {
       microphone: {
         label: 'Microfone',
         title: 'Escolha seu microfone',
-        description: 'Escolha o microfone em que você vai falar e teste-o.',
+        description: 'Escolha o microfone que você vai usar e teste-o.',
       },
       mode: {
         label: 'Sugestões',
@@ -146,7 +147,7 @@ export const pt: Translation = {
 
     signup: {
       title: 'Criar conta',
-      description: (appName: string) => `Cadastre uma nova conta no ${appName}`,
+      description: (appName: string) => `Crie uma conta no ${appName}`,
       sendCode: 'Enviar código',
       sending: 'Enviando…',
       haveAccount: 'Já tem uma conta? Entre',
@@ -162,7 +163,7 @@ export const pt: Translation = {
       creating: 'Criando…',
       sendCodeFailed: 'Não foi possível enviar o código de verificação. Tente de novo.',
       invalidCode: 'Código de verificação inválido ou expirado.',
-      succeeded: 'Cadastro concluído! Faça login.',
+      succeeded: 'Conta criada. Faça login.',
       failed: 'Não foi possível concluir o cadastro. Tente de novo.',
     },
 
@@ -221,7 +222,8 @@ export const pt: Translation = {
       title: 'Iniciar entrevista simulada',
       ready: 'A IA pergunta, você responde em voz alta e recebe um relatório com nota no final.',
       unsupported: 'Ainda não está disponível neste servidor. Atualize o app ou tente mais tarde.',
-      liveRunning: 'Pare o assistente ao vivo primeiro: os dois não podem dividir o microfone.',
+      liveRunning:
+        'Pare o assistente ao vivo primeiro: os dois não podem usar o microfone ao mesmo tempo.',
       unaffordable: 'Não sobrou tempo grátis suficiente. Assine para continuar treinando.',
     },
 
@@ -230,7 +232,8 @@ export const pt: Translation = {
       resumeTitle: 'Voltar para a sua entrevista',
       ready: 'Transcreve sua entrevista real e sugere respostas enquanto ela acontece.',
       running: 'Seu assistente ao vivo já está em execução.',
-      mockRunning: 'Termine a entrevista simulada primeiro: as duas não podem dividir o microfone.',
+      mockRunning:
+        'Termine a entrevista simulada primeiro: os dois não podem usar o microfone ao mesmo tempo.',
       unaffordable: 'Não sobrou tempo grátis suficiente. Assine para continuar suas entrevistas.',
     },
 
@@ -246,7 +249,7 @@ export const pt: Translation = {
     signedInAs: 'Conectado como',
     web: {
       title: 'Senha e pagamentos',
-      body: 'Troque sua senha e veja seus pagamentos na sua conta no site. Ele abre no navegador, onde você confirma sua conta para continuar.',
+      body: 'Troque sua senha e veja seus pagamentos na sua conta no site, que abre no navegador. Lá, você confirma sua conta para continuar.',
       changePassword: 'Alterar senha',
       manage: 'Abrir conta',
     },
@@ -290,7 +293,7 @@ export const pt: Translation = {
     runningHint:
       'A entrevista está usando este microfone. O teste fica disponível quando ela parar.',
     testHint:
-      'Teste antes da entrevista: um microfone sem sinal parece exatamente uma sala silenciosa.',
+      'Teste antes da entrevista: um microfone que não capta nada parece igual a uma sala em silêncio.',
   },
 
   micLevelMeter: {
@@ -335,8 +338,8 @@ export const pt: Translation = {
       'Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente de novo.',
     tryAgain: 'Tentar de novo',
     starting: 'Iniciando…',
-    skip: 'Iniciar sem teste',
-    startAnyway: 'Iniciar mesmo assim',
+    skip: 'Começar sem teste',
+    startAnyway: 'Começar mesmo assim',
     skipWarning:
       'Ainda não ouvimos você. Se for o microfone errado, o app também não vai ouvir suas respostas.',
     skipWarningNoWords:
@@ -391,7 +394,7 @@ export const pt: Translation = {
       'Mantém a janela por cima de tudo (no macOS, o ícone do Dock também some). Ela não pode ser minimizada: abra o app de novo se ela sumir.',
   },
   hideFromCaptureField: {
-    label: 'Ocultar a janela da captura de tela',
+    label: 'Ocultar a janela nas capturas de tela',
     description:
       'Compartilhamentos de tela e gravações não veem a janela do app. Vale também no modo furtivo.',
   },
@@ -414,7 +417,7 @@ export const pt: Translation = {
     textOnly: 'só texto',
     reconnectFailed:
       'As sugestões mudaram de idioma, mas a transcrição ainda está reconectando. Pare e inicie o assistente se ela não voltar.',
-    description: 'O que é transcrito e o idioma em que suas sugestões chegam.',
+    description: 'O idioma da transcrição e das suas sugestões.',
     noVoiceNotice:
       'O entrevistador vai escrever as perguntas em vez de falar. Você continua respondendo em voz alta, e a nota é a mesma.',
   },
@@ -475,13 +478,13 @@ export const pt: Translation = {
         title: 'Capturar tela',
         description: 'Tira uma captura de tela para as sugestões sob demanda',
       },
-      ClearCaptures: { title: 'Limpar capturas', description: 'Apaga as capturas de tela' },
+      ClearCaptures: { title: 'Limpar capturas', description: 'Limpa as capturas de tela' },
       TriggerWithoutCaptures: {
         title: 'Pedir uma sugestão',
         description: 'Responde às capturas pendentes ou, se não houver, à conversa',
       },
       TriggerWithCaptures: {
-        title: 'Pedir com capturas',
+        title: 'Pedir sugestão com capturas',
         description:
           'Gera uma sugestão com base nas capturas de tela. Se não houver nenhuma, tenta tirar uma antes.',
       },
@@ -583,9 +586,9 @@ export const pt: Translation = {
     optionsSwapFailed:
       'Opções de áudio: não foi possível trocar o microfone, o anterior continua em uso',
     optionsDeviceNotFound: 'Opções de áudio: o microfone selecionado não foi encontrado',
-    optionsUnheard: 'Opções de áudio - nenhuma palavra do microfone há algum tempo',
+    optionsUnheard: 'Opções de áudio: nenhuma palavra do microfone há algum tempo',
     dialogTitle: 'Opções de áudio',
-    dialogDescription: 'Escolha o microfone em que você fala.',
+    dialogDescription: 'Escolha o microfone que você usa para falar.',
     microphone: 'Microfone',
     selectPlaceholder: 'Selecione um microfone',
     switching: 'Trocando de microfone…',
@@ -636,9 +639,9 @@ export const pt: Translation = {
     captureScreenshot: 'Tirar captura de tela',
     captureScreenshotTooltip: 'Capturar tela',
     captureFailed: 'Não foi possível tirar a captura de tela',
-    clearCaptures: 'Apagar as capturas de tela',
+    clearCaptures: 'Limpar as capturas de tela',
     clearCapturesTooltip: 'Limpar capturas',
-    clearCapturesFailed: 'Não foi possível apagar as capturas',
+    clearCapturesFailed: 'Não foi possível limpar as capturas',
     generateSuggestion: 'Gerar sugestão sob demanda',
     generateSuggestionTooltip: 'Pedir uma sugestão',
     generateSuggestionFailed: 'Não foi possível gerar a sugestão',
@@ -792,7 +795,7 @@ export const pt: Translation = {
         discard: 'Sair sem salvar',
       },
       'web-account': {
-        title: 'Salvar o relatório da sua entrevista simulada antes de abrir sua conta?',
+        title: 'Salvar o relatório da entrevista simulada antes de abrir sua conta?',
         body: 'Trocar a senha no site encerra a sessão neste app, e este relatório e suas respostas seriam perdidos.',
         discard: 'Abrir sem salvar',
       },
@@ -808,7 +811,7 @@ export const pt: Translation = {
     hide: 'Ocultar janela',
     capturableLabel: 'Visível na captura',
     capturableHint:
-      'Compartilhamentos de tela e gravações veem esta janela. Ative "Ocultar a janela da captura de tela" em Configurações para escondê-la.',
+      'Compartilhamentos de tela e gravações veem esta janela. Ative "Ocultar a janela nas capturas de tela" em Configurações para escondê-la.',
     limitedLabel: 'Proteção limitada',
     limitedHint:
       'Escondida da maioria das capturas, mas no macOS gravadores mais novos e alguns apps de reunião ainda podem vê-la.',
@@ -817,7 +820,7 @@ export const pt: Translation = {
     capturableTitle: 'Compartilhamentos de tela veem esta janela',
     capturableDescription:
       'Quem vir seu compartilhamento ou gravação vê o app, inclusive no modo furtivo.',
-    limitedTitle: 'No macOS, a ocultação é limitada',
+    limitedTitle: 'Ocultação limitada no macOS',
     limitedDescription: 'No macOS, gravadores recentes e alguns apps de reunião ainda a veem.',
     hideIcon: 'Ocultar ícone',
     taskbarVisibleTitle: 'Sua barra de tarefas mostra o ícone do app',
@@ -840,10 +843,10 @@ export const pt: Translation = {
       'Não há currículo na sua conta, então as respostas ficam gerais e não inventam nada sobre você. Adicione-o para receber respostas sobre a sua própria experiência.',
     hint: 'Adicione a descrição da vaga, anotações de etapas anteriores, uma carta de apresentação ou qualquer outra informação sobre esta entrevista para respostas sob medida.',
     edit: 'Adicionar contexto',
-    proceed: 'Começar assim mesmo',
+    proceed: 'Começar mesmo assim',
     setTitle: 'Seu contexto está atualizado?',
     setDescription:
-      'As sugestões e as perguntas simuladas seguem o contexto salvo na sua conta. Se ele ainda descreve uma entrevista anterior, elas vão mirar a vaga errada.',
+      'As sugestões e as perguntas simuladas seguem o contexto salvo na sua conta. Se ele ainda descreve uma entrevista anterior, elas vão se basear na vaga errada.',
     review: 'Revisar contexto',
     confirm: 'Está atualizado',
     notSet: 'Não definido',
@@ -868,7 +871,7 @@ export const pt: Translation = {
     systemAudioRequired: 'Necessário para ouvir o entrevistador. Toca um som curto e baixo.',
     systemAudioChecking: 'Aguardando o som de teste… Se o macOS pedir, permita o acesso.',
     systemAudioNotHeard:
-      'O som não foi ouvido. Ative em Ajustes do Sistema e clique em Verificar de novo. Você pode começar assim mesmo, mas talvez o entrevistador não seja ouvido.',
+      'O som não foi ouvido. Ative em Ajustes do Sistema e clique em Verificar de novo. Você pode começar mesmo assim, mas talvez o entrevistador não seja ouvido.',
     restartApp: 'Reiniciar app',
     checking: 'Verificando…',
     checkAgain: 'Verificar de novo',
@@ -1011,7 +1014,7 @@ export const pt: Translation = {
       saveAsMarkdown: 'Salvar como Markdown',
       exportFailed: 'Não foi possível exportar o relatório',
       practiseAgain: 'Treinar de novo',
-      done: 'Concluído',
+      done: 'Concluir',
     },
   },
 
@@ -1064,7 +1067,7 @@ export const pt: Translation = {
 
     suggestionStyle: {
       title: 'Sugestões só com dicas ou com frases completas',
-      body: 'Só dicas é o padrão: cada sugestão chega como um título de uma linha com palavras-chave, para você captar de relance e continuar falando. Frases completas escreve a resposta como ela seria dita: mais para ler, menos para improvisar.',
+      body: 'O modo Só dicas é o padrão: cada sugestão chega como um título de uma linha com palavras-chave, para você captar de relance e continuar falando. O modo Frases completas escreve a resposta como ela seria dita: mais para ler, menos para improvisar.',
       switching: (combo: string) =>
         `Alterne entre os dois na barra de controle, na página de configurações ou com ${combo}, que também funciona no modo furtivo. As sugestões que já estão na tela mantêm o estilo em que foram geradas; só a próxima muda.`,
     },
@@ -1073,11 +1076,11 @@ export const pt: Translation = {
       title: 'Onde ficam suas configurações',
       accountLabel: 'Conta',
       accountBody:
-        ' guarda quem você é: o nome que você usa, o perfil ou currículo de onde saem as sugestões e o contexto da vaga. Sua senha, seu plano e seus pagamentos ficam na sua conta no site, que se abre por aqui.',
+        ' guarda quem você é: o nome que você usa, o perfil ou currículo de onde saem as sugestões e o contexto da vaga. Sua senha, seu plano e seus pagamentos ficam na sua conta no site, que você acessa a partir dela.',
       configurationLabel: 'Configurações',
       configurationBody:
         ' guarda como a entrevista funciona: o idioma do app, seu microfone (com teste), o idioma da entrevista e o estilo das sugestões. Nada precisa ser salvo; cada mudança vale na hora.',
-      both: 'As duas estão na barra de navegação à esquerda e na paleta Cmd/Ctrl+K. Uma instalação nova passa por tudo isso uma vez na primeira abertura.',
+      both: 'As duas estão na barra de navegação à esquerda e na paleta Cmd/Ctrl+K. Na primeira vez que você abre o app, a configuração inicial passa por tudo isso.',
     },
 
     hotkeys: 'Atalhos',
@@ -1120,7 +1123,7 @@ export const pt: Translation = {
       billedAs: (price: number, months: number) =>
         `US$ ${price} pagos uma vez, por ${months} ${n(months, 'mês', 'meses')}`,
       save: (percent: number) => `Economize ${percent}%`,
-      prepaid: 'Pago uma vez em cripto. Um passe nunca se renova sozinho.',
+      prepaid: 'Pagamento único em criptomoeda. Um passe nunca se renova sozinho.',
       refundPrompt: 'Precisa de reembolso?',
       refundContact: 'Fale com o suporte',
       extends:
@@ -1170,7 +1173,7 @@ export const pt: Translation = {
     outOfCredits: 'Seu tempo grátis acabou: a sessão terminou',
     outOfCreditsHint: 'Assine para ter entrevistas ilimitadas.',
     replaced: 'Entrevista encerrada: outra começou nesta conta',
-    replacedHint: 'Uma conta só pode fazer uma entrevista por vez.',
+    replacedHint: 'Cada conta só pode ter uma entrevista em andamento por vez.',
     lowBalance: (minutes: number) =>
       `${n(minutes, 'Resta', 'Restam')} cerca de ${minutes} ${n(minutes, 'minuto', 'minutos')} de tempo grátis`,
     lowBalanceHint: 'A sessão termina quando seu tempo grátis acaba.',
@@ -1182,7 +1185,7 @@ export const pt: Translation = {
   subscriptionExpiry: {
     endingSoon: (days: number) => `Sua assinatura termina em ${days} ${n(days, 'dia', 'dias')}`,
     endingSoonHint:
-      'Compre outro passe para manter as entrevistas ilimitadas. O tempo dele é somado depois da data de término atual.',
+      'Compre outro passe para manter as entrevistas ilimitadas. O tempo dele é somado a partir da data de término atual.',
     ended: 'Sua assinatura terminou',
     endedHint: 'Agora as entrevistas usam seu tempo grátis no modelo Lite.',
   },
@@ -1191,7 +1194,7 @@ export const pt: Translation = {
     freeTierLead: 'Plano grátis: 15 minutos de entrevistas com todos os recursos no modelo ',
     freeTier: 'Lite',
     freeTierTail: '.',
-    sotaLead: 'Assine para ter entrevistas ilimitadas com o modelo ',
+    sotaLead: 'Assine para ter entrevistas ilimitadas no modelo ',
     sota: 'Max',
     sotaTail: '.',
   },
