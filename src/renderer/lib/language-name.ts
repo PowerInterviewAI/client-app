@@ -22,8 +22,14 @@ const INTL_TAG: Record<string, string> = {
 export function languageNameIn(code: string, uiLanguage: UiLanguage, endonym: string): string {
   const tag = INTL_TAG[code] ?? code;
   try {
-    const name = new Intl.DisplayNames([htmlLangFor(uiLanguage)], { type: 'language' }).of(tag);
-    return name && name.toLowerCase() !== tag.toLowerCase() ? name : endonym;
+    // `fallback: 'none'` rather than comparing the result with the code: Electron's trimmed ICU
+    // has no name for ten of the interview languages, and for some it hands back a canonicalised
+    // code instead (`mhr` comes back as "chm"), which a comparison with `mhr` lets through.
+    const name = new Intl.DisplayNames([htmlLangFor(uiLanguage)], {
+      type: 'language',
+      fallback: 'none',
+    }).of(tag);
+    return name || endonym;
   } catch {
     return endonym;
   }
