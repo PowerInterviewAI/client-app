@@ -272,7 +272,7 @@ export const fr: Translation = {
   profileFields: {
     fullName: 'Nom complet',
     fullNamePlaceholder: 'Le nom sous lequel vous vous présentez en entretien',
-    fullNameFallback: (name: string) => `Facultatif - laissez vide pour utiliser ${name}`,
+    fullNameFallback: (name: string) => `Facultatif : laissez vide pour utiliser ${name}`,
     profile: 'Profil',
     profileKinds: 'CV, profil LinkedIn, etc.',
     profilePlaceholder:
@@ -580,15 +580,15 @@ export const fr: Translation = {
     signal: {
       listening: 'À l’écoute',
       reconnecting: 'Reconnexion…',
-      micLost: 'Micro perdu - reprise en cours…',
-      systemLost: 'Son de l’appel perdu - reprise en cours…',
-      bothLost: 'Son perdu - reprise en cours…',
+      micLost: 'Micro perdu, reprise en cours…',
+      systemLost: 'Son de l’appel perdu, reprise en cours…',
+      bothLost: 'Son perdu, reprise en cours…',
       mic: 'Votre micro',
       system: 'Recruteur (son de l’appel)',
       inputConnected: 'connecté',
       inputReconnecting: 'reconnexion…',
       inputLost: 'aucun son - reprise en cours…',
-      reconnectingHint: 'Connexion à la transcription perdue - reconnexion automatique',
+      reconnectingHint: 'Connexion à la transcription perdue, reconnexion automatique',
       lostHint: 'Une autre application a peut-être pris le micro ou les haut-parleurs.',
       unheard: 'Aucune voix captée',
       unheardHint:
@@ -618,7 +618,7 @@ export const fr: Translation = {
   languageGroup: {
     current: (languageName: string) => `Langue de l’entretien : ${languageName}`,
     currentHalfApplied: (languageName: string) =>
-      `Langue de l’entretien : ${languageName} - la transcription n’a pas changé`,
+      `Langue de l’entretien : ${languageName} (la transcription n’a pas changé)`,
     tooltip: (nativeName: string) => `Langue de l’entretien : ${nativeName}`,
     reconnecting: 'Reconnexion de la transcription…',
     suggestionsOnly: 'Suggestions seulement : la transcription se reconnecte encore',
@@ -963,7 +963,8 @@ export const fr: Translation = {
       },
       languageDescription:
         'La langue des questions du recruteur, de la transcription et de vos commentaires.',
-      estimate: (minutes: number) => `En général, environ ${minutes} minutes.`,
+      estimate: (minutes: number) =>
+        `En général, environ ${minutes} ${n(minutes, 'minute', 'minutes')}.`,
       unlimited: 'Illimité avec votre abonnement.',
       covers: (minutes: number) =>
         `Votre temps gratuit couvre environ ${minutes} ${n(minutes, 'minute', 'minutes')}.`,
@@ -994,9 +995,9 @@ export const fr: Translation = {
       howTo: (done: string) =>
         `Répondez à voix haute, comme dans un vrai entretien. Appuyez sur « ${done} » quand vous avez fini. Une longue pause envoie aussi votre réponse.`,
       pausing: 'Continuez, sinon votre réponse sera envoyée dans',
-      nothingHeard: 'Rien entendu - vérifiez votre micro. Question suivante dans',
+      nothingHeard: 'Rien entendu : vérifiez votre micro. Question suivante dans',
       notHearing:
-        'Connexion perdue - reconnexion en cours. Ce que vous dites maintenant risque de ne pas être entendu.',
+        'Connexion perdue, reconnexion en cours. Ce que vous dites maintenant risque de ne pas être entendu.',
       microphoneLost: 'Votre micro ne répond plus. Vérifiez qu’il est bien branché.',
       endTitle: 'Terminer l’entretien ?',
       endScored:
@@ -1067,21 +1068,22 @@ export const fr: Translation = {
       title: 'Passer un entretien dans une autre langue',
       oneSetting:
         'Un seul réglage couvre toute la séance : le modèle vocal qui transcrit l’appel, la langue des suggestions et celle du rapport exporté. Réglez-le avec le bouton de langue de la barre de contrôle, sur la page Réglages ou dans la fenêtre de configuration de l’entretien d’entraînement : tous trois modifient le même réglage.',
-      supported: (count: number) => `${count} langues sont prises en charge :`,
+      supported: (count: number) =>
+        `${count} ${n(count, 'langue est prise', 'langues sont prises')} en charge :`,
       midInterview:
         'Vous pouvez la changer en cours d’entretien. Les suggestions suivent immédiatement, dès la réponse suivante. La reconnaissance vocale met un peu plus de temps : elle se reconnecte, donc la phrase prononcée à cet instant peut être coupée dans la transcription.',
       textOnly:
         'Dans un entretien d’entraînement, une langue marquée « texte seul » dans la fenêtre de configuration n’a pas de voix disponible : le recruteur écrit ses questions au lieu de les prononcer. Vous répondez toujours à voix haute et la notation ne change pas.',
       appLanguageTitle: 'L’application a sa propre langue',
       appLanguageBody:
-        'La langue ci-dessus est celle de l’entretien. La langue dans laquelle l’application elle-même est écrite - ses boutons, titres et messages - est un réglage distinct sur la page Réglages, et c’est aussi la première question de la configuration initiale. Aucune n’est déduite de l’autre : une personne russophone qui passe un entretien en anglais veut une transcription en anglais et une application en russe.',
+        'La langue ci-dessus est celle de l’entretien. La langue dans laquelle l’application elle-même est écrite (ses boutons, titres et messages) est un réglage distinct sur la page Réglages, et c’est aussi la première question de la configuration initiale. Aucune n’est déduite de l’autre : une personne russophone qui passe un entretien en anglais veut une transcription en anglais et une application en russe.',
     },
 
     microphone: {
       title: 'Changer de micro en cours d’entretien',
       body: 'Le bouton du micro dans la barre de contrôle reste disponible pendant l’entretien. Si votre casque n’a plus de batterie, est débranché ou n’était pas le bon appareil, choisissez-en un autre ici plutôt que d’arrêter l’assistant : l’arrêter efface aussi la transcription et les suggestions.',
       immediate:
-        'Le changement s’applique immédiatement et la transcription continue, donc rien n’est coupé. Si l’appareil choisi ne peut pas être ouvert - débranché ou utilisé par une autre application -, l’entretien continue avec le précédent et l’application vous le signale.',
+        'Le changement s’applique immédiatement et la transcription continue, donc rien n’est coupé. Si l’appareil choisi ne peut pas être ouvert (débranché ou utilisé par une autre application), l’entretien continue avec le précédent et l’application vous le signale.',
     },
 
     suggestionStyle: {
@@ -1118,14 +1120,14 @@ export const fr: Translation = {
       features: {
         unlimited: 'Entretiens en direct et d’entraînement illimités',
         model: 'Notre modèle d’IA le plus performant',
-        noRenewal: 'Prépayé - sans renouvellement automatique',
+        noRenewal: 'Prépayé, sans renouvellement automatique',
       },
       currentPlan: 'Votre formule',
       subscribedUntil: (plan: string, date: string) => `${plan}, jusqu’au ${date}`,
       daysLeft: (days: number) => `${days} ${n(days, 'jour restant', 'jours restants')}`,
       freePlan: 'Formule gratuite',
       freeLeft: (duration: string) =>
-        `Temps d’entretien restant avec le modèle Lite : ${duration}.`,
+        `Temps d’entretien restant avec le modèle Lite : ${String(duration).charAt(0).toLowerCase()}${String(duration).slice(1)}.`,
       freeUsedUp: 'Plus de temps gratuit. Abonnez-vous pour continuer vos entretiens.',
       duration: (hours: number, minutes: number) => {
         const parts: string[] = [];
